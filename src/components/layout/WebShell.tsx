@@ -69,6 +69,13 @@ export const WebShell: React.FC = () => {
   const [activeTab, setActiveTab] = useState<NavTabId>("dashboard");
   const [commandOpen, setCommandOpen] = useState(false);
   const [trackModalOpen, setTrackModalOpen] = useState(false);
+  const [quizFullscreen, setQuizFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!activeQuiz) {
+      setQuizFullscreen(false);
+    }
+  }, [activeQuiz]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -128,29 +135,44 @@ export const WebShell: React.FC = () => {
     setActiveTab("assessment");
   };
 
+  const hideShellChrome = Boolean(activeQuiz && quizFullscreen);
+
   return (
     <div className="spatial-canvas h-screen w-full p-3 lg:p-4 flex gap-3.5 overflow-hidden">
       {/* Left Floating Monochrome Sidebar */}
-      <Sidebar
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        onOpenTrackSwitcher={() => setTrackModalOpen(true)}
-      />
+      {!hideShellChrome && (
+        <Sidebar
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          onOpenTrackSwitcher={() => setTrackModalOpen(true)}
+        />
+      )}
 
       {/* Right Workspace Column */}
       <div className="flex-1 flex flex-col gap-3.5 min-w-0 h-full overflow-hidden">
-        <TopNav
-          activeTab={activeTab}
-          onSelectTab={setActiveTab}
-          onOpenCommandPalette={() => setCommandOpen(true)}
-          onOpenTrackSwitcher={() => setTrackModalOpen(true)}
-          onQuickStartPractice={() => setActiveTab("exercises")}
-        />
+        {!hideShellChrome && (
+          <TopNav
+            activeTab={activeTab}
+            onSelectTab={setActiveTab}
+            onOpenCommandPalette={() => setCommandOpen(true)}
+            onOpenTrackSwitcher={() => setTrackModalOpen(true)}
+            onQuickStartPractice={() => setActiveTab("exercises")}
+          />
+        )}
 
-        <main className="flex-1 min-h-0 flex gap-3.5 overflow-hidden pb-14 lg:pb-0">
+        <main
+          className={
+            hideShellChrome
+              ? "flex-1 min-h-0 flex gap-3.5 overflow-hidden"
+              : "flex-1 min-h-0 flex gap-3.5 overflow-hidden pb-14 lg:pb-0"
+          }
+        >
           <Suspense fallback={LazyFallback}>
             {activeQuiz ? (
-              <WebQuizRunner />
+              <WebQuizRunner
+                isFullscreen={quizFullscreen}
+                onToggleFullscreen={() => setQuizFullscreen((prev) => !prev)}
+              />
             ) : lastQuizResult ? (
               <WebQuizResults />
             ) : activeTab === "dashboard" ? (
@@ -185,34 +207,36 @@ export const WebShell: React.FC = () => {
       </div>
 
       {/* Mobile Floating Dock Navigation (Accrual style) */}
-      <nav
-        aria-label="Navigasi Mobile"
-        className="lg:hidden fixed bottom-3 left-3 right-3 z-40 floating-dock px-3 py-2 flex items-center justify-around"
-      >
-        {[
-          { id: "dashboard" as const, label: "Beranda", icon: Home },
-          { id: "roadmap" as const, label: "Rencana", icon: CalendarClock },
-          { id: "exercises" as const, label: "Exercices", icon: BookOpen },
-          { id: "assessment" as const, label: "CAT CBT", icon: Clock },
-          { id: "cv-studio" as const, label: "CV ATS", icon: FileText },
-        ].map((item) => {
-          const Icon = item.icon;
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setActiveTab(item.id)}
-              className={`px-3 py-1.5 rounded-full flex items-center gap-1.5 text-[11px] font-semibold transition-all ${
-                isActive ? "dynamic-island-tab-active" : "text-[var(--text-tertiary)]"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {isActive && <span>{item.label}</span>}
-            </button>
-          );
-        })}
-      </nav>
+      {!hideShellChrome && (
+        <nav
+          aria-label="Navigasi Mobile"
+          className="lg:hidden fixed bottom-3 left-3 right-3 z-40 floating-dock px-3 py-2 flex items-center justify-around"
+        >
+          {[
+            { id: "dashboard" as const, label: "Beranda", icon: Home },
+            { id: "roadmap" as const, label: "Rencana", icon: CalendarClock },
+            { id: "exercises" as const, label: "Exercices", icon: BookOpen },
+            { id: "assessment" as const, label: "CAT CBT", icon: Clock },
+            { id: "cv-studio" as const, label: "CV ATS", icon: FileText },
+          ].map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`px-3 py-1.5 rounded-full flex items-center gap-1.5 text-[11px] font-semibold transition-all ${
+                  isActive ? "dynamic-island-tab-active" : "text-[var(--text-tertiary)]"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {isActive && <span>{item.label}</span>}
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       <CommandPaletteModal
         open={commandOpen}

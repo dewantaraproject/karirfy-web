@@ -43,7 +43,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   const firstName = profile.name.split(" ")[0] || "Pembelajar";
 
   return (
-    <header className="floating-dock h-16 px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0">
+    <header className="floating-slab h-16 px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0">
       {/* Left: Dynamic Greeting & Active Target Track */}
       <div className="min-w-0 flex items-center gap-3">
         <div className="lg:hidden">
