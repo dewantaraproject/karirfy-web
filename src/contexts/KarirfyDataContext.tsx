@@ -179,7 +179,7 @@ interface KarirfyDataContextValue {
   ) => Promise<void>;
   markArtifactRead: (id: number | string) => Promise<void>;
   toggleBookmark: (q: QuestionItem) => void;
-  updateQuestionNote: (id: string, note: string) => void;
+  updateQuestionNote: (id: string, note: string, question?: QuestionItem) => void;
   removeMistake: (id: string) => void;
   toggleMissionDone: (id: string) => void;
   updatePreparation: (next: PreparationState) => void;
@@ -685,11 +685,11 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
   );
 
   const updateQuestionNote = useCallback(
-    (id: string, note: string) => {
+    (id: string, note: string, question?: QuestionItem) => {
       setSavedQuestionsMap((prev) => {
-        const existing = prev[id];
-        if (!existing?.question) return prev;
-        const next = updateQuestionNoteInMap(prev, existing.question, note);
+        const target = prev[id]?.question ?? question;
+        if (!target) return prev;
+        const next = updateQuestionNoteInMap(prev, target, note);
         saveSavedQuestions(next);
         return next;
       });

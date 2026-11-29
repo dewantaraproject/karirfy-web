@@ -31,7 +31,7 @@ const CATEGORY_VARIANT_MAP: Record<AssessmentCategoryKey, string> = {
 };
 
 export const AssessmentView: React.FC = () => {
-  const { quotaStatus, cpnsQuotaTrack, startQuizSession } = useKarirfyData();
+  const { quotaStatus, cpnsQuotaTrack, startQuizSession, checkSessionAllowed } = useKarirfyData();
   const [selectedCat, setSelectedCat] = useState<"ALL" | AssessmentCategoryKey>("ALL");
   const [search, setSearch] = useState("");
   const [weekendTrack, setWeekendTrack] = useState<WeekendTrack>("CPNS");
@@ -40,6 +40,10 @@ export const AssessmentView: React.FC = () => {
   const weekendWindow = useMemo(() => getWeekendWindow(), []);
 
   useEffect(() => {
+    if (quotaStatus.isGuest) {
+      setWeekendEvent(null);
+      return;
+    }
     let active = true;
     void getWeekendTryout(weekendTrack, weekendWindow.weekKey).then((res) => {
       if (active) setWeekendEvent(res.event);
@@ -47,9 +51,16 @@ export const AssessmentView: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [weekendTrack, weekendWindow.weekKey]);
+  }, [weekendTrack, weekendWindow.weekKey, quotaStatus.isGuest]);
 
   const handleStartWeekend = async () => {
+    if (quotaStatus.isGuest) {
+      checkSessionAllowed({
+        source: "assessment",
+        title: `Tryout Serentak Nasional (${weekendTrack})`,
+      });
+      return;
+    }
     if (!weekendEvent) return;
     setWeekendLoading(true);
     try {
@@ -159,7 +170,11 @@ export const AssessmentView: React.FC = () => {
 
             <button
               type="button"
-              disabled={!weekendEvent || weekendWindow.status !== "active" || weekendLoading}
+              disabled={
+                weekendWindow.status !== "active" ||
+                weekendLoading ||
+                (!quotaStatus.isGuest && !weekendEvent)
+              }
               onClick={() => void handleStartWeekend()}
               className="px-4 py-2 rounded-full bg-white text-black text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
             >

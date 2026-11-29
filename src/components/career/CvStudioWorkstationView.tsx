@@ -29,7 +29,6 @@ import {
   type CvTemplate,
 } from "../../lib/cv";
 import { cvSamples } from "../../data/cvSamples";
-import { exportCv } from "../../lib/cvExport";
 import { deliverCvFile, prepareCvPhoto } from "../../lib/cvFiles";
 import {
   analyzeCvMatch,
@@ -95,6 +94,7 @@ export const CvStudioWorkstationView: React.FC = () => {
   const handleExport = async (format: "pdf" | "docx") => {
     setExporting(format);
     try {
+      const { exportCv } = await import("../../lib/cvExport");
       const blob = await exportCv(cvDoc, format);
       await deliverCvFile(blob, getCvFilename(cvDoc.name || "Kandidat", format), () => true);
     } finally {

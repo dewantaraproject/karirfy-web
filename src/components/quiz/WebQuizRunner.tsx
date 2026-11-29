@@ -19,6 +19,7 @@ import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { fetchQuizQuestions } from "../../lib/questionService";
 import { evaluateQuizSession } from "../../lib/quizGrading";
 import { optionLabel } from "../../lib/questionOptions";
+import { rankedSelections, saveWeekendAnswers } from "../../lib/weekendTryoutService";
 import { QuestionVisual } from "./QuestionVisual";
 import { cn, formatDurationSeconds } from "../../lib/utils";
 import type { QuestionItem, QuizFontSize } from "../../types";
@@ -207,6 +208,13 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
     result.weekendEventId = activeQuiz.weekendEventId;
     result.weekendTrack = activeQuiz.weekendTrack;
     result.studySession = activeQuiz.studySession;
+    if (activeQuiz.weekendEventId) {
+      result.weekendSubmissionStatus = await saveWeekendAnswers(
+        activeQuiz.weekendEventId,
+        rankedSelections(questions, userAnswers),
+        true,
+      );
+    }
     await completeQuizSession(result);
   }, [
     activeQuiz,
@@ -249,10 +257,17 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
       setUserAnswers((prev) => {
         const next = [...prev];
         next[currentIndex] = optionId;
+        if (activeQuiz?.weekendEventId && questions.length > 0) {
+          void saveWeekendAnswers(
+            activeQuiz.weekendEventId,
+            rankedSelections(questions, next),
+            false,
+          );
+        }
         return next;
       });
     },
-    [currentIndex],
+    [currentIndex, activeQuiz?.weekendEventId, questions],
   );
 
   const toggleFlag = () => {

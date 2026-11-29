@@ -66,7 +66,6 @@ export default defineConfig({
         manualChunks: {
           'vendor-charts': ['recharts'],
           'vendor-supabase': ['@supabase/supabase-js'],
-          'vendor-docs': ['docx', 'pdfmake'],
           'vendor-router': ['react-router-dom'],
         },
       },

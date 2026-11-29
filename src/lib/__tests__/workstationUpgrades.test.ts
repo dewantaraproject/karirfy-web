@@ -3,7 +3,10 @@ import { canStartMeteredSession, computeDailyQuotaStatus } from "../tierAccess";
 import { analyzeCvMatch } from "../cvMatcher";
 import { EMPTY_CV } from "../cv";
 import { calculateCpns2026FinalScore } from "../cpns2026ScoreEstimator";
-import type { AttemptRecord } from "../../types";
+import { calendarDays, selectionEvents } from "../selectionCalendar";
+import { EMPTY_PREPARATION } from "../studyPreparation";
+import { computeSessionStamina } from "../statsAnalytics";
+import type { AttemptRecord, QuizResultPayload } from "../../types";
 
 describe("Workstation upgrades logic", () => {
   it("gates guest assessments and post-promo starter quotas while exempting mistake drills", () => {
@@ -125,5 +128,64 @@ describe("Workstation upgrades logic", () => {
     expect(daerahRes.additionalWeightPct).toBe(40);
     expect(daerahRes.interviewWeightPct).toBe(0);
     expect(daerahRes.warnings.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("generates selection calendar days and surfaces agenda items", () => {
+    const days = calendarDays("2026-11-29", "month");
+    expect(days.length).toBeGreaterThanOrEqual(28);
+    const events = selectionEvents(
+      {
+        ...EMPTY_PREPARATION,
+        agenda: [
+          {
+            id: 30001,
+            track: "CPNS",
+            date: "2026-11-29",
+            time: "09:00",
+            title: "Simulasi SKD Akhir Pekan",
+            category: "Tes",
+            notes: "",
+            done: false,
+            remind: false,
+          },
+        ],
+      },
+      "all",
+    );
+    expect(events.some((e) => e.title === "Simulasi SKD Akhir Pekan")).toBe(true);
+  });
+
+  it("evaluates session stamina across multi-question quiz results", () => {
+    const questions = Array.from({ length: 12 }, (_, idx) => ({
+      id: `q-${idx + 1}`,
+      question: `Soal ${idx + 1}`,
+      options: [
+        { id: "a", text: "A" },
+        { id: "b", text: "B" },
+      ],
+      correct: "a",
+      type: "Verbal Reasoning",
+    }));
+    const payload: QuizResultPayload = {
+      score: 75,
+      rawPoints: 9,
+      maxPoints: 12,
+      isSJT: false,
+      questions,
+      userAnswers: questions.map((_, idx) => (idx < 9 ? "a" : "b")),
+      flaggedIndices: [],
+      timeTaken: 360,
+      totalTime: 600,
+      correctAnswers: 9,
+      incorrectAnswers: 3,
+      unanswered: 0,
+      source: "exercise",
+      quizName: "Verbal Reasoning",
+      categoryBreakdown: [],
+      questionDurationsSec: questions.map(() => 30),
+    };
+    const stamina = computeSessionStamina(payload);
+    expect(stamina).not.toBeNull();
+    expect(stamina?.label).toBeTruthy();
   });
 });

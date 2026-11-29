@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { CheckCircle2, Mic, Sparkles } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Check, CheckCircle2, Copy, Download, Mic, Sparkles } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { EMPTY_CV, getActiveCvVersion, loadCvCollection } from "../../lib/cv";
 import {
@@ -14,15 +14,23 @@ import {
   type StarStudioSavedState,
 } from "../../lib/interviewStar";
 import { getStudyTrack } from "../../lib/studyPreparation";
+import { scheduleStudyVaultPush, VAULT_DIRTY_EVENT } from "../../lib/studyVaultSyncService";
 import { cn } from "../../lib/utils";
 
 export const StarStudioView: React.FC = () => {
-  const { profile } = useAuth();
+  const { userId, profile } = useAuth();
   const track = getStudyTrack(profile.careerGoal);
   const [state, setState] = useState<StarStudioSavedState>(() => loadStarStudioState());
   const [selectedPromptIdx, setSelectedPromptIdx] = useState(0);
+  const [copiedNotice, setCopiedNotice] = useState(false);
   const prompts = STAR_PROMPTS_BY_TRACK[track] ?? STAR_PROMPTS_BY_TRACK.CPNS;
   const activePrompt = prompts[selectedPromptIdx] || prompts[0];
+
+  useEffect(() => {
+    const onVaultDirty = () => setState(loadStarStudioState());
+    window.addEventListener(VAULT_DIRTY_EVENT, onVaultDirty);
+    return () => window.removeEventListener(VAULT_DIRTY_EVENT, onVaultDirty);
+  }, []);
 
   const col = loadCvCollection();
   const activeCv = getActiveCvVersion(col)?.draft ?? EMPTY_CV;
@@ -41,6 +49,43 @@ export const StarStudioView: React.FC = () => {
   const persist = (next: StarStudioSavedState) => {
     setState(next);
     saveStarStudioState(next);
+    if (userId) scheduleStudyVaultPush(userId, 800);
+  };
+
+  const formatStarScript = () =>
+    [
+      `Naskah Wawancara STAR (${track})`,
+      `Pertanyaan: ${activePrompt}`,
+      "",
+      `[Situation]\n${currentStory.situation || "-"}`,
+      "",
+      `[Task]\n${currentStory.task || "-"}`,
+      "",
+      `[Action]\n${currentStory.action || "-"}`,
+      "",
+      `[Result]\n${currentStory.result || "-"}`,
+    ].join("\n");
+
+  const handleCopyScript = async () => {
+    try {
+      await navigator.clipboard.writeText(formatStarScript());
+      setCopiedNotice(true);
+      window.setTimeout(() => setCopiedNotice(false), 2000);
+    } catch {
+      // ignore clipboard restrictions
+    }
+  };
+
+  const handleDownloadTxt = () => {
+    const blob = new Blob([formatStarScript()], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `karirfy-star-${track.toLowerCase().replace(/\s+/g, "-")}.txt`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
   };
 
   const updateStoryField = (
@@ -91,14 +136,32 @@ export const StarStudioView: React.FC = () => {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={generateFromCv}
-          className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5"
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Ekstrak Cerita dari Draf CV</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleCopyScript()}
+            className="inner-pseudo-glass px-3.5 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5"
+          >
+            {copiedNotice ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copiedNotice ? "Tersalin" : "Salin Naskah STAR"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadTxt}
+            className="inner-pseudo-glass px-3.5 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Unduh .TXT</span>
+          </button>
+          <button
+            type="button"
+            onClick={generateFromCv}
+            className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Ekstrak Cerita dari Draf CV</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">

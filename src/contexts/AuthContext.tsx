@@ -7,6 +7,7 @@ import {
   performSessionTeardown,
 } from "../lib/sessionCleanup";
 import {
+  deleteRemoteAccount,
   getSafeSession,
   readOfflineAuthUser,
   signOutSupabase,
@@ -47,6 +48,7 @@ interface AuthContextValue {
   enterGuestMode: (careerGoal?: CareerGoal) => void;
   exitGuestMode: () => void;
   signOut: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -219,6 +221,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           updated_at: new Date().toISOString(),
         };
         if (patch.name !== undefined) dbPatch.name = patch.name;
+        if (patch.avatar !== undefined) dbPatch.avatar = patch.avatar;
         if (patch.username !== undefined) dbPatch.username = patch.username;
         if (patch.phone !== undefined) dbPatch.phone = patch.phone;
         if (patch.careerGoal !== undefined) dbPatch.careerGoal = patch.careerGoal;
@@ -298,6 +301,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setProfile(DEFAULT_GUEST_PROFILE);
   }, []);
 
+  const deleteAccount = useCallback(async () => {
+    if (!user?.id) {
+      throw new Error("Masuk dengan akun terdaftar untuk menghapus akun.");
+    }
+    await deleteRemoteAccount(user.id);
+    await performSessionTeardown({ preserveTheme: true });
+    setSession(null);
+    setUser(null);
+    setIsGuest(false);
+    setProfile(DEFAULT_GUEST_PROFILE);
+  }, [user]);
+
   return (
     <AuthContext.Provider
       value={{
@@ -314,6 +329,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         enterGuestMode,
         exitGuestMode,
         signOut,
+        deleteAccount,
       }}
     >
       {children}

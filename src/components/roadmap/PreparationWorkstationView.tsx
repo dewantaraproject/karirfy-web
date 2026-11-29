@@ -3,11 +3,13 @@ import {
   Briefcase,
   Calculator,
   CalendarClock,
+  CalendarDays,
   CheckCircle2,
   Play,
   Plus,
   Trash2,
 } from "lucide-react";
+import { WebSelectionCalendar } from "./WebSelectionCalendar";
 import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import {
@@ -32,7 +34,7 @@ interface PreparationWorkstationViewProps {
   onLaunchAssessment: (batteryType: string) => void;
 }
 
-type PrepTab = "roadmap" | "cpns2026" | "tracker";
+type PrepTab = "roadmap" | "calendar" | "cpns2026" | "tracker";
 
 export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProps> = ({
   onLaunchExercise,
@@ -115,9 +117,10 @@ export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProp
         </div>
 
         {/* Strictly Monochrome Segmented Switcher */}
-        <div className="apple-segmented-track">
+        <div className="apple-segmented-track flex-wrap">
           {[
             { id: "roadmap" as const, label: "Kurikulum 4 Fase", icon: CalendarClock },
+            { id: "calendar" as const, label: "Kalender Seleksi", icon: CalendarDays },
             { id: "cpns2026" as const, label: "Kalkulator CPNS 2026", icon: Calculator },
             { id: "tracker" as const, label: "Tracker Lamaran", icon: Briefcase },
           ].map((item) => {
@@ -139,6 +142,14 @@ export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProp
           })}
         </div>
       </div>
+
+      {tab === "calendar" && (
+        <WebSelectionCalendar
+          preparation={preparation}
+          defaultTrack={getStudyTrack(profile.careerGoal)}
+          onUpdatePreparation={updatePreparation}
+        />
+      )}
 
       {tab === "roadmap" && (
         <div className="space-y-4">

@@ -1,6 +1,8 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Award,
+  Camera,
   Check,
   ExternalLink,
   Eye,
@@ -10,27 +12,50 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
+  Target,
+  Trash2,
   User,
   X,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
-import { KARIRFY_APP_STORE_URL } from "../../lib/supabase";
+import { KARIRFY_APP_STORE_URL, supabase, withTimeout } from "../../lib/supabase";
 import { formatTierBadge } from "../../lib/tierAccess";
+import { prepareCvPhoto } from "../../lib/cvFiles";
 import { cn } from "../../lib/utils";
+import type { CareerGoal } from "../../types";
+
+const CAREER_GOALS: CareerGoal[] = [
+  "CPNS",
+  "BUMN",
+  "Bank Indonesia",
+  "PPPK",
+  "Kedinasan",
+  "Beasiswa LPDP",
+];
+
+const DAILY_MINUTES_OPTIONS = [15, 30, 45, 60, 90] as const;
 
 export const SettingsView: React.FC = () => {
-  const { profile, user, isGuest, updateProfilePatch, signOut } = useAuth();
+  const navigate = useNavigate();
+  const { profile, user, isGuest, updateProfilePatch, signOut, deleteAccount } = useAuth();
   const { theme, toggleTheme, isPrivacyMode, togglePrivacyMode } = useTheme();
-  const { lastSyncedAt, refreshAllData } = useKarirfyData();
+  const { lastSyncedAt, refreshAllData, examPlan, updateExamPlan } = useKarirfyData();
 
   const [name, setName] = useState(profile.name);
   const [institution, setInstitution] = useState(profile.institution || "");
   const [major, setMajor] = useState(profile.major || "");
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarNotice, setAvatarNotice] = useState<string | null>(null);
   const [showProModal, setShowProModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
 
   const tierLabel = formatTierBadge(
     profile.tier,
@@ -48,6 +73,62 @@ export const SettingsView: React.FC = () => {
       window.setTimeout(() => setSavedNotice(false), 2500);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploadingAvatar(true);
+    setAvatarNotice(null);
+    try {
+      const compressedDataUrl = await prepareCvPhoto(file);
+      let finalAvatarUrl = compressedDataUrl;
+      if (user?.id) {
+        try {
+          const blobRes = await fetch(compressedDataUrl);
+          const blob = await blobRes.blob();
+          const path = `${user.id}/avatar_${Date.now()}.jpg`;
+          const { error: upErr } = await withTimeout(
+            supabase.storage.from("profiles").upload(path, blob, {
+              upsert: true,
+              contentType: "image/jpeg",
+            }),
+            9000,
+          );
+          if (!upErr) {
+            const { data: pub } = supabase.storage.from("profiles").getPublicUrl(path);
+            if (pub?.publicUrl) finalAvatarUrl = `${pub.publicUrl}?t=${Date.now()}`;
+          }
+        } catch {
+          // fallback cleanly to compressed data URL
+        }
+      }
+      await updateProfilePatch({ avatar: finalAvatarUrl });
+      setAvatarNotice("Foto profil berhasil diperbarui.");
+      window.setTimeout(() => setAvatarNotice(null), 2500);
+    } catch (err) {
+      setAvatarNotice(err instanceof Error ? err.message : "Gagal memproses foto profil.");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmText.trim().toUpperCase() !== "HAPUS" || deleting) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteAccount();
+      setShowDeleteModal(false);
+      navigate("/login", { replace: true });
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error ? err.message : "Gagal menghapus akun. Coba lagi nanti.",
+      );
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -110,10 +191,41 @@ export const SettingsView: React.FC = () => {
 
       {/* Profil Belajar Form */}
       <form onSubmit={handleSaveProfile} className="apple-card p-5 space-y-4">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-          <User className="w-4 h-4" />
-          <span>Identitas &amp; Latar Pendidikan</span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+            <User className="w-4 h-4" />
+            <span>Identitas &amp; Latar Pendidikan</span>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => void handleAvatarChange(e)}
+              className="hidden"
+            />
+            <div className="w-9 h-9 rounded-full apple-sub-box flex items-center justify-center text-xs font-bold text-[var(--text-primary)] overflow-hidden shrink-0">
+              {profile.avatar ? (
+                <img src={profile.avatar} alt={profile.name} className="w-full h-full object-cover" />
+              ) : (
+                profile.name.slice(0, 2).toUpperCase()
+              )}
+            </div>
+            <button
+              type="button"
+              disabled={uploadingAvatar}
+              onClick={() => avatarInputRef.current?.click()}
+              className="inner-pseudo-glass px-3 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>{uploadingAvatar ? "Mengunggah..." : "Unggah Foto Profil"}</span>
+            </button>
+          </div>
         </div>
+        {avatarNotice && (
+          <p className="text-xs font-semibold text-emerald-500">{avatarNotice}</p>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
@@ -167,6 +279,88 @@ export const SettingsView: React.FC = () => {
         </div>
       </form>
 
+      {/* Target Ujian & Rencana Belajar Harian */}
+      <div className="apple-card p-5 space-y-4">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+          <Target className="w-4 h-4" />
+          <span>Target Ujian &amp; Rencana Belajar Harian</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div>
+            <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
+              Jalur Seleksi Utama
+            </label>
+            <select
+              value={profile.careerGoal}
+              onChange={(e) => void updateProfilePatch({ careerGoal: e.target.value as CareerGoal })}
+              className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)] bg-transparent"
+            >
+              {CAREER_GOALS.map((goal) => (
+                <option key={goal} value={goal} className="bg-zinc-900 text-white">
+                  {goal}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
+              Tanggal Target Ujian
+            </label>
+            <input
+              type="date"
+              value={examPlan.examDate}
+              onChange={(e) => {
+                if (e.target.value) updateExamPlan({ examDate: e.target.value });
+              }}
+              className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)]"
+            />
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
+              <span>Target Akurasi</span>
+              <span className="font-bold amount text-[var(--text-primary)]">
+                {profile.target_accuracy}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min={50}
+              max={95}
+              step={5}
+              value={profile.target_accuracy}
+              onChange={(e) =>
+                void updateProfilePatch({ target_accuracy: Number(e.target.value) })
+              }
+              className="w-full accent-[var(--accent)] mt-1.5 cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 apple-sub-box p-3.5">
+          <span className="text-xs font-medium text-[var(--text-secondary)]">
+            Target Durasi Belajar Harian
+          </span>
+          <div className="apple-segmented-track">
+            {DAILY_MINUTES_OPTIONS.map((mins) => (
+              <button
+                key={mins}
+                type="button"
+                onClick={() => updateExamPlan({ dailyMinutesGoal: mins })}
+                className={cn(
+                  "apple-segmented-btn",
+                  examPlan.dailyMinutesGoal === mins && "apple-segmented-btn-active",
+                )}
+              >
+                {mins} mnt
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
       {/* Preferensi Workspace & Logout */}
       <div className="apple-card p-5 space-y-3">
         <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
@@ -200,7 +394,24 @@ export const SettingsView: React.FC = () => {
           </button>
         </div>
 
-        <div className="pt-2 flex justify-end">
+        <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
+          {!isGuest && user ? (
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteConfirmText("");
+                setDeleteError(null);
+                setShowDeleteModal(true);
+              }}
+              className="px-4 py-2 rounded-full border border-red-500/25 text-red-400 hover:bg-red-500/10 text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Hapus Akun Permanen</span>
+            </button>
+          ) : (
+            <span />
+          )}
+
           <button
             type="button"
             onClick={() => void signOut()}
@@ -211,6 +422,68 @@ export const SettingsView: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* Delete Account Confirmation Modal */}
+      {showDeleteModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
+          onClick={() => !deleting && setShowDeleteModal(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-account-title"
+        >
+          <div
+            className="relative max-w-md w-full p-6 space-y-4 rounded-[28px] bg-white/95 dark:bg-[#16161a]/95 backdrop-blur-2xl border border-[var(--glass-border)] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="dynamic-island-specular-rim" />
+            <div className="flex items-center justify-between">
+              <h3 id="delete-account-title" className="text-base font-bold text-red-400">
+                Hapus Akun Secara Permanen
+              </h3>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setShowDeleteModal(false)}
+                className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              Tindakan ini menghapus seluruh profil, riwayat skor CAT, Bank Evaluasi SRS, draf CV,
+              dan catatan STAR Anda dari server secara permanen. Ketik <strong>HAPUS</strong> untuk
+              mengonfirmasi.
+            </p>
+            <input
+              type="text"
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              placeholder="Ketik HAPUS"
+              className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)]"
+            />
+            {deleteError && <p className="text-xs text-red-400">{deleteError}</p>}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setShowDeleteModal(false)}
+                className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)]"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={deleting || deleteConfirmText.trim().toUpperCase() !== "HAPUS"}
+                onClick={() => void handleDeleteAccount()}
+                className="px-4 py-2 rounded-full bg-red-600 text-white text-xs font-bold disabled:opacity-40"
+              >
+                {deleting ? "Menghapus..." : "Ya, Hapus Permanen"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Liquid Glass Pro Comparison Card Modal */}
       {showProModal && (

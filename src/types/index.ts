@@ -241,6 +241,7 @@ export interface QuizResultPayload {
   officialSummary?: OfficialScoreSummary;
   weekendEventId?: string;
   weekendTrack?: WeekendTrack;
+  weekendSubmissionStatus?: WeekendSubmissionStatus;
   studySession?: StudySession;
   sessionMode?: QuizSessionConfig["sessionMode"];
   cpnsQuotaTrack?: CpnsQuotaTrack;
