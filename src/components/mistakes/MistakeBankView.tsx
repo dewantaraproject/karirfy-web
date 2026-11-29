@@ -20,7 +20,13 @@ export const MistakeBankView: React.FC = () => {
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
 
-  const allEntries = useMemo(() => Object.values(savedQuestionsMap), [savedQuestionsMap]);
+  const allEntries = useMemo(
+    () =>
+      Object.values(savedQuestionsMap || {}).filter(
+        (e): e is SavedQuestionEntry => Boolean(e && e.question),
+      ),
+    [savedQuestionsMap],
+  );
   const dueEntries = useMemo(() => getDueMistakes(allEntries), [allEntries]);
 
   const visibleEntries = useMemo(() => {
@@ -35,8 +41,8 @@ export const MistakeBankView: React.FC = () => {
     return base.filter(
       (e) =>
         !q ||
-        e.question.question.toLowerCase().includes(q) ||
-        e.question.type.toLowerCase().includes(q) ||
+        (e.question.question || "").toLowerCase().includes(q) ||
+        (e.question.type || "").toLowerCase().includes(q) ||
         (e.userNote || "").toLowerCase().includes(q),
     );
   }, [filter, dueEntries, allEntries, search]);

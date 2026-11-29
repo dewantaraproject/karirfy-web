@@ -106,19 +106,31 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
       }
 
       startedAtRef.current = Date.now();
-      const items = activeQuiz.customQuestions?.length
-        ? activeQuiz.customQuestions
-        : await fetchQuizQuestions(activeQuiz);
-      if (!active) return;
-      const initial = items.map((q) => activeQuiz.initialAnswers?.[q.id] ?? null);
-      const initialSeconds = activeQuiz.timeLimit > 0 ? activeQuiz.timeLimit * 60 : 0;
-      durationsRef.current = items.map(() => 0);
-      setQuestions(items);
-      setUserAnswers(initial);
-      setFlaggedIndices([]);
-      setCurrentIndex(0);
-      setSecondsLeft(initialSeconds);
-      setLoading(false);
+      try {
+        const items = activeQuiz.customQuestions?.length
+          ? activeQuiz.customQuestions
+          : await fetchQuizQuestions(activeQuiz);
+        if (!active) return;
+        const safeItems = Array.isArray(items) ? items : [];
+        const initial = safeItems.map((q) => activeQuiz.initialAnswers?.[q.id] ?? null);
+        const initialSeconds = activeQuiz.timeLimit > 0 ? activeQuiz.timeLimit * 60 : 0;
+        durationsRef.current = safeItems.map(() => 0);
+        setQuestions(safeItems);
+        setUserAnswers(initial);
+        setFlaggedIndices([]);
+        setCurrentIndex(0);
+        setSecondsLeft(initialSeconds);
+        setLoading(false);
+      } catch {
+        if (!active) return;
+        durationsRef.current = [];
+        setQuestions([]);
+        setUserAnswers([]);
+        setFlaggedIndices([]);
+        setCurrentIndex(0);
+        setSecondsLeft(0);
+        setLoading(false);
+      }
     };
 
     void load();
@@ -352,6 +364,25 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
   }
 
   const currentQuestion = questions[currentIndex];
+  if (!currentQuestion) {
+    return (
+      <div className="floating-slab flex-1 flex flex-col items-center justify-center p-10 text-center gap-3">
+        <p className="text-sm font-bold text-[var(--text-primary)]">
+          Soal tidak dapat dimuat saat ini.
+        </p>
+        <p className="text-xs text-[var(--text-tertiary)] max-w-sm">
+          Periksa koneksi internet Anda atau coba kembali membuka topik latihan lain.
+        </p>
+        <button
+          type="button"
+          onClick={closeQuizSession}
+          className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
+        >
+          Kembali ke Workstation
+        </button>
+      </div>
+    );
+  }
   const currentAnswer = userAnswers[currentIndex] ?? null;
   const isFlagged = flaggedIndices.includes(currentIndex);
   const isBookmarked = Boolean(

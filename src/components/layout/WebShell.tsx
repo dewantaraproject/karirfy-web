@@ -6,6 +6,10 @@ import { TopNav } from "./TopNav";
 import { CommandPaletteModal } from "./CommandPaletteModal";
 import { TrackSwitcherModal } from "./TrackSwitcherModal";
 import { QuotaGateModal } from "./QuotaGateModal";
+import {
+  lazyWithRetry,
+  WorkstationErrorBoundary,
+} from "./WorkstationErrorBoundary";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { ASSESSMENT_CATEGORIES, EXERCISE_DOMAINS } from "../../data/curriculum";
 import type { QuizSessionConfig } from "../../types";
@@ -24,51 +28,51 @@ const VALID_NAV_TABS = new Set<NavTabId>([
   "settings",
 ]);
 
-const DashboardView = React.lazy(() =>
+const DashboardView = lazyWithRetry(() =>
   import("../dashboard/DashboardView").then((m) => ({ default: m.DashboardView })),
 );
-const PreparationWorkstationView = React.lazy(() =>
+const PreparationWorkstationView = lazyWithRetry(() =>
   import("../roadmap/PreparationWorkstationView").then((m) => ({
     default: m.PreparationWorkstationView,
   })),
 );
-const ExercisesView = React.lazy(() =>
+const ExercisesView = lazyWithRetry(() =>
   import("../exercises/ExercisesView").then((m) => ({ default: m.ExercisesView })),
 );
-const AssessmentView = React.lazy(() =>
+const AssessmentView = lazyWithRetry(() =>
   import("../assessment/AssessmentView").then((m) => ({ default: m.AssessmentView })),
 );
-const StatisticsWorkstationView = React.lazy(() =>
+const StatisticsWorkstationView = lazyWithRetry(() =>
   import("../statistics/StatisticsWorkstationView").then((m) => ({
     default: m.StatisticsWorkstationView,
   })),
 );
-const MistakeBankView = React.lazy(() =>
+const MistakeBankView = lazyWithRetry(() =>
   import("../mistakes/MistakeBankView").then((m) => ({ default: m.MistakeBankView })),
 );
-const CvStudioWorkstationView = React.lazy(() =>
+const CvStudioWorkstationView = lazyWithRetry(() =>
   import("../career/CvStudioWorkstationView").then((m) => ({
     default: m.CvStudioWorkstationView,
   })),
 );
-const StarStudioView = React.lazy(() =>
+const StarStudioView = lazyWithRetry(() =>
   import("../career/StarStudioView").then((m) => ({ default: m.StarStudioView })),
 );
-const KraepelinLabView = React.lazy(() =>
+const KraepelinLabView = lazyWithRetry(() =>
   import("../career/KraepelinLabView").then((m) => ({ default: m.KraepelinLabView })),
 );
-const ArtifactsLibraryView = React.lazy(() =>
+const ArtifactsLibraryView = lazyWithRetry(() =>
   import("../artifacts/ArtifactsLibraryView").then((m) => ({
     default: m.ArtifactsLibraryView,
   })),
 );
-const SettingsView = React.lazy(() =>
+const SettingsView = lazyWithRetry(() =>
   import("../settings/SettingsView").then((m) => ({ default: m.SettingsView })),
 );
-const WebQuizRunner = React.lazy(() =>
+const WebQuizRunner = lazyWithRetry(() =>
   import("../quiz/WebQuizRunner").then((m) => ({ default: m.WebQuizRunner })),
 );
-const WebQuizResults = React.lazy(() =>
+const WebQuizResults = lazyWithRetry(() =>
   import("../quiz/WebQuizResults").then((m) => ({ default: m.WebQuizResults })),
 );
 
@@ -202,42 +206,50 @@ export const WebShell: React.FC = () => {
               : "flex-1 min-h-0 flex gap-3.5 overflow-hidden pb-14 lg:pb-0"
           }
         >
-          <Suspense fallback={LazyFallback}>
-            {activeQuiz ? (
-              <WebQuizRunner
-                isFullscreen={quizFullscreen}
-                onToggleFullscreen={() => setQuizFullscreen((prev) => !prev)}
-              />
-            ) : lastQuizResult ? (
-              <WebQuizResults />
-            ) : activeTab === "dashboard" ? (
-              <DashboardView
-                onNavigateTab={selectTab}
-                onLaunchExercise={launchExerciseByType}
-                onLaunchAssessment={launchAssessmentByType}
-              />
-            ) : (
-              <div className="floating-slab flex-1 overflow-hidden flex flex-col">
-                <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-5 lg:p-6">
-                  {activeTab === "roadmap" && (
-                    <PreparationWorkstationView
-                      onLaunchExercise={launchExerciseByType}
-                      onLaunchAssessment={launchAssessmentByType}
-                    />
-                  )}
-                  {activeTab === "exercises" && <ExercisesView />}
-                  {activeTab === "assessment" && <AssessmentView />}
-                  {activeTab === "statistics" && <StatisticsWorkstationView />}
-                  {activeTab === "mistakes" && <MistakeBankView />}
-                  {activeTab === "cv-studio" && <CvStudioWorkstationView />}
-                  {activeTab === "star-studio" && <StarStudioView />}
-                  {activeTab === "kraepelin" && <KraepelinLabView />}
-                  {activeTab === "artifacts" && <ArtifactsLibraryView />}
-                  {activeTab === "settings" && <SettingsView />}
+          <WorkstationErrorBoundary
+            resetKey={`${location.pathname}:${Boolean(activeQuiz)}:${Boolean(lastQuizResult)}`}
+            onResetToHome={() => {
+              closeQuizSession();
+              selectTab("dashboard");
+            }}
+          >
+            <Suspense fallback={LazyFallback}>
+              {activeQuiz ? (
+                <WebQuizRunner
+                  isFullscreen={quizFullscreen}
+                  onToggleFullscreen={() => setQuizFullscreen((prev) => !prev)}
+                />
+              ) : lastQuizResult ? (
+                <WebQuizResults />
+              ) : activeTab === "dashboard" ? (
+                <DashboardView
+                  onNavigateTab={selectTab}
+                  onLaunchExercise={launchExerciseByType}
+                  onLaunchAssessment={launchAssessmentByType}
+                />
+              ) : (
+                <div className="floating-slab flex-1 overflow-hidden flex flex-col">
+                  <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-5 lg:p-6">
+                    {activeTab === "roadmap" && (
+                      <PreparationWorkstationView
+                        onLaunchExercise={launchExerciseByType}
+                        onLaunchAssessment={launchAssessmentByType}
+                      />
+                    )}
+                    {activeTab === "exercises" && <ExercisesView />}
+                    {activeTab === "assessment" && <AssessmentView />}
+                    {activeTab === "statistics" && <StatisticsWorkstationView />}
+                    {activeTab === "mistakes" && <MistakeBankView />}
+                    {activeTab === "cv-studio" && <CvStudioWorkstationView />}
+                    {activeTab === "star-studio" && <StarStudioView />}
+                    {activeTab === "kraepelin" && <KraepelinLabView />}
+                    {activeTab === "artifacts" && <ArtifactsLibraryView />}
+                    {activeTab === "settings" && <SettingsView />}
+                  </div>
                 </div>
-              </div>
-            )}
-          </Suspense>
+              )}
+            </Suspense>
+          </WorkstationErrorBoundary>
         </main>
       </div>
 

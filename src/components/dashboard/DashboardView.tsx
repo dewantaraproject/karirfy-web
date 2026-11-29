@@ -230,20 +230,38 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
 
             <div className="text-right">
-              <div className="text-[11px] text-white/75">Proyeksi Nilai</div>
+              <div className="text-[11px] text-white/75">
+                {trackReadiness.scaleMax !== null ? "Proyeksi Nilai" : "Rata-rata Subtes"}
+              </div>
               <div className="text-3xl font-bold amount">
                 {isPrivacyMode
                   ? "•••"
                   : trackReadiness.projectedTotalScore !== null
                     ? `${trackReadiness.projectedTotalScore}`
-                    : "-"}
-                <span className="text-sm font-medium text-white/75">
-                  {" "}
-                  / {trackReadiness.scaleMax}
-                </span>
+                    : (() => {
+                        const tested = trackReadiness.subtests.filter(
+                          (s) => s.currentAccuracy !== null,
+                        );
+                        if (trackReadiness.scaleMax === null && tested.length > 0) {
+                          const avg = Math.round(
+                            tested.reduce((sum, s) => sum + (s.currentAccuracy ?? 0), 0) /
+                              tested.length,
+                          );
+                          return `${avg}%`;
+                        }
+                        return "-";
+                      })()}
+                {trackReadiness.scaleMax !== null && (
+                  <span className="text-sm font-medium text-white/75">
+                    {" "}
+                    / {trackReadiness.scaleMax}
+                  </span>
+                )}
               </div>
               <div className="text-[11px] text-white/80">
-                Ambang acuan: {trackReadiness.targetPassingScore}
+                {trackReadiness.targetPassingScore !== null
+                  ? `Ambang acuan: ${trackReadiness.targetPassingScore}`
+                  : `Target subtes >= ${trackReadiness.subtests[0]?.thresholdPct ?? 70}%`}
               </div>
             </div>
           </div>

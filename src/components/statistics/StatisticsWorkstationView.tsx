@@ -244,32 +244,42 @@ export const StatisticsWorkstationView: React.FC = () => {
           <h2 className="text-sm font-bold text-[var(--text-primary)]">
             Rekapitulasi Per Topik ({trends.length})
           </h2>
-          <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
-            {trends.map((t) => {
-              const delta = Math.round(t.recent.accuracy - t.previous.accuracy);
-              return (
-                <div
-                  key={t.key}
-                  className="apple-sub-box p-3 flex items-center justify-between text-xs"
-                >
-                  <div>
-                    <div className="font-bold text-[var(--text-primary)]">{t.type}</div>
-                    <div className="text-[11px] text-[var(--text-tertiary)]">
-                      {t.sessions} sesi · sebelumnya {Math.round(t.previous.accuracy)}%
+          {trends.length === 0 ? (
+            <p className="text-xs text-[var(--text-tertiary)]">
+              Belum ada rekap topik. Selesaikan minimal satu latihan untuk melihat tren per topik.
+            </p>
+          ) : (
+            <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
+              {trends.map((t) => {
+                const prevAcc = t.previous ? Math.round(t.previous.accuracy) : null;
+                const recentAcc = Math.round(t.recent.accuracy);
+                const delta = prevAcc !== null ? recentAcc - prevAcc : null;
+                return (
+                  <div
+                    key={t.key}
+                    className="apple-sub-box p-3 flex items-center justify-between text-xs"
+                  >
+                    <div>
+                      <div className="font-bold text-[var(--text-primary)]">{t.type}</div>
+                      <div className="text-[11px] text-[var(--text-tertiary)]">
+                        {prevAcc !== null
+                          ? `${t.sessions} sesi · sebelumnya ${prevAcc}%`
+                          : `${t.sessions} sesi · sesi perdana`}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-bold amount text-[var(--text-primary)]">
+                        {isPrivacyMode ? "••" : `${recentAcc}%`}
+                      </div>
+                      <div className="text-[10px] text-[var(--text-tertiary)]">
+                        {delta !== null ? (delta >= 0 ? `+${delta}%` : `${delta}%`) : "Baru"}
+                      </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="font-bold amount text-[var(--text-primary)]">
-                      {isPrivacyMode ? "••" : `${Math.round(t.recent.accuracy)}%`}
-                    </div>
-                    <div className="text-[10px] text-[var(--text-tertiary)]">
-                      {delta >= 0 ? `+${delta}%` : `${delta}%`}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 

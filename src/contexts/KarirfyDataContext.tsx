@@ -199,7 +199,9 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [attempts, setAttempts] = useState<AttemptRecord[]>(() => {
     try {
       const raw = localStorage.getItem(KIPRAH_STORAGE_KEYS.guestAttempts);
-      return raw ? (JSON.parse(raw) as AttemptRecord[]) : [];
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as AttemptRecord[]) : [];
     } catch {
       return [];
     }
@@ -208,7 +210,9 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [readArtifactIds, setReadArtifactIds] = useState<string[]>(() => {
     try {
       const raw = localStorage.getItem(KIPRAH_STORAGE_KEYS.readArtifacts);
-      return raw ? (JSON.parse(raw) as string[]).map(String) : [];
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(String) : [];
     } catch {
       return [];
     }

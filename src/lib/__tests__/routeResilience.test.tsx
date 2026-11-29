@@ -1,0 +1,208 @@
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { ThemeProvider } from "../../contexts/ThemeContext";
+import { AuthProvider } from "../../contexts/AuthContext";
+import { KarirfyDataProvider } from "../../contexts/KarirfyDataContext";
+import { StatisticsWorkstationView } from "../../components/statistics/StatisticsWorkstationView";
+import { DashboardView } from "../../components/dashboard/DashboardView";
+import {
+  isChunkLoadError,
+  WorkstationErrorBoundary,
+} from "../../components/layout/WorkstationErrorBoundary";
+import { KIPRAH_STORAGE_KEYS } from "../sessionCleanup";
+import type { AttemptRecord, CareerGoal } from "../../types";
+
+beforeAll(() => {
+  (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
+  if (typeof globalThis.ResizeObserver === "undefined") {
+    globalThis.ResizeObserver = class ResizeObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+  }
+});
+
+afterEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+  document.body.innerHTML = "";
+});
+
+function mountWithProviders(ui: React.ReactElement) {
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  act(() => {
+    root.render(
+      <ThemeProvider>
+        <AuthProvider>
+          <KarirfyDataProvider>{ui}</KarirfyDataProvider>
+        </AuthProvider>
+      </ThemeProvider>,
+    );
+  });
+  return {
+    container,
+    unmount: () => {
+      act(() => root.unmount());
+      container.remove();
+    },
+  };
+}
+
+describe("Route resilience and single-session statistics regression", () => {
+  it("renders StatisticsWorkstationView without crashing when a topic has only 1 session (previous === null)", () => {
+    const singleAttempt: AttemptRecord[] = [
+      {
+        id: "att-single-1",
+        user_id: "guest",
+        created_at: new Date().toISOString(),
+        attempt_type: "exercise",
+        subject_category: "National Foundation",
+        score: 80,
+        total_questions: 10,
+        correct_answers_count: 8,
+        time_taken_seconds: 300,
+      },
+    ];
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestAttempts, JSON.stringify(singleAttempt));
+
+    const mounted = mountWithProviders(<StatisticsWorkstationView />);
+    const text = mounted.container.textContent || "";
+
+    expect(text).toContain("Analitik Kesiapan");
+    expect(text).toContain("National Foundation");
+    expect(text).toContain("1 sesi");
+    expect(text).toContain("sesi perdana");
+    expect(text).toContain("Baru");
+    expect(text).toContain("80%");
+
+    mounted.unmount();
+  });
+
+  it("renders StatisticsWorkstationView cleanly for empty and multi-session histories", () => {
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+    const emptyMounted = mountWithProviders(<StatisticsWorkstationView />);
+    expect(emptyMounted.container.textContent).toContain("Belum ada rekap topik");
+    emptyMounted.unmount();
+
+    const multiAttempts: AttemptRecord[] = [
+      {
+        id: "att-m-2",
+        user_id: "guest",
+        created_at: new Date().toISOString(),
+        attempt_type: "exercise",
+        subject_category: "Verbal Reasoning",
+        score: 90,
+        total_questions: 10,
+        correct_answers_count: 9,
+        time_taken_seconds: 260,
+      },
+      {
+        id: "att-m-1",
+        user_id: "guest",
+        created_at: new Date(Date.now() - 86_400_000).toISOString(),
+        attempt_type: "exercise",
+        subject_category: "Verbal Reasoning",
+        score: 70,
+        total_questions: 10,
+        correct_answers_count: 7,
+        time_taken_seconds: 320,
+      },
+    ];
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestAttempts, JSON.stringify(multiAttempts));
+    const multiMounted = mountWithProviders(<StatisticsWorkstationView />);
+    const text = multiMounted.container.textContent || "";
+    expect(text).toContain("Verbal Reasoning");
+    expect(text).toContain("sebelumnya 70%");
+    expect(text).toContain("+20%");
+    multiMounted.unmount();
+  });
+
+  it("renders DashboardView cleanly across all 6 career tracks without null scale strings", () => {
+    const tracks: CareerGoal[] = [
+      "CPNS",
+      "BUMN",
+      "Bank Indonesia",
+      "PPPK",
+      "Kedinasan",
+      "Beasiswa LPDP",
+    ];
+
+    for (const careerGoal of tracks) {
+      localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+      localStorage.setItem(
+        KIPRAH_STORAGE_KEYS.guestProfile,
+        JSON.stringify({
+          id: "guest",
+          name: "Mode Tamu",
+          email: "",
+          careerGoal,
+          target_accuracy: 80,
+          tier: "Starter",
+          is_premium: false,
+          premium_expiry_date: null,
+        }),
+      );
+
+      const mounted = mountWithProviders(
+        <DashboardView
+          onNavigateTab={() => {}}
+          onLaunchExercise={() => {}}
+          onLaunchAssessment={() => {}}
+        />,
+      );
+      const text = mounted.container.textContent || "";
+      expect(text).toContain(careerGoal);
+      expect(text).not.toContain("/ null");
+      expect(text).not.toContain("Ambang acuan: null");
+      mounted.unmount();
+    }
+  });
+
+  it("catches runtime crashes in WorkstationErrorBoundary and recovers on resetKey change", () => {
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const Bomb: React.FC<{ shouldThrow: boolean }> = ({ shouldThrow }) => {
+      if (shouldThrow) throw new Error("Simulated route crash");
+      return <div>Route Healthy</div>;
+    };
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    act(() => {
+      root.render(
+        <WorkstationErrorBoundary resetKey="/dashboard/statistics" onResetToHome={() => {}}>
+          <Bomb shouldThrow={true} />
+        </WorkstationErrorBoundary>,
+      );
+    });
+
+    expect(container.textContent).toContain("Modul gagal dimuat sementara");
+    expect(container.textContent).toContain("Muat Ulang Halaman");
+    expect(container.textContent).toContain("Kembali ke Ringkasan");
+
+    act(() => {
+      root.render(
+        <WorkstationErrorBoundary resetKey="/dashboard/exercises" onResetToHome={() => {}}>
+          <Bomb shouldThrow={false} />
+        </WorkstationErrorBoundary>,
+      );
+    });
+
+    expect(container.textContent).toContain("Route Healthy");
+    act(() => root.unmount());
+    container.remove();
+    errSpy.mockRestore();
+  });
+
+  it("identifies dynamic chunk load errors accurately", () => {
+    expect(isChunkLoadError(new TypeError("Failed to fetch dynamically imported module"))).toBe(true);
+    expect(isChunkLoadError(new Error("Expected a JavaScript module script MIME type"))).toBe(true);
+    expect(isChunkLoadError(new Error("Cannot read properties of null"))).toBe(false);
+  });
+});
