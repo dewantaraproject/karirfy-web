@@ -1,6 +1,15 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { BookOpen, Clock, Play, Search, SlidersHorizontal, Sparkles } from "lucide-react";
+import {
+  BookOpen,
+  BookOpenCheck,
+  Clock,
+  Eye,
+  Play,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+} from "lucide-react";
 import { EXERCISE_DOMAINS } from "../../data/curriculum";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { SavedQuizDraftBanner } from "../quiz/SavedQuizDraftBanner";
@@ -18,18 +27,76 @@ const DOMAIN_VARIANT_MAP: Record<ExerciseDomainKey, string> = {
   General_Knowledge: "c-pearl",
 };
 
+const VISUAL_TOPIC_TYPES = new Set([
+  "Abstract Reasoning",
+  "Aljabar",
+  "Penalaran Analitis & Data",
+  "Numerical Matrix",
+  "Attention to Detail",
+  "Quantitative Reasoning",
+  "Logical Reasoning",
+  "TBS Penalaran Kuantitatif",
+  "TBS Pemecahan Masalah",
+  "Fundamental Economics",
+  "Accounting Principles",
+  "Monetary Policy",
+  "Payment Systems",
+  "Science & Technology Basics",
+  "World Geography & Events",
+]);
+
+const TOPIC_INDONESIAN_LABELS: Record<string, string> = {
+  "Verbal Reasoning": "Penalaran Verbal & Sinonim/Antonim",
+  "Quantitative Reasoning": "Kemampuan Numerik & Berhitung",
+  "Logical Reasoning": "Silogisme & Penalaran Logis",
+  "Abstract Reasoning": "Penalaran Figural & Pola Gambar",
+  "Numerical Matrix": "Matriks Angka 3x3",
+  "Attention to Detail": "Ketelitian & Verifikasi Data",
+  "National Foundation": "Pancasila & Pilar Kebangsaan",
+  "Government & Public Administration": "UUD 1945 & Administrasi Publik",
+  "Work Personality": "Kepribadian Kerja & TKP",
+  "Behavioral Competencies": "Kompetensi Perilaku & AKHLAK",
+  "Situational Judgement": "Dilema Situasi Kerja (SJT)",
+  "Grammar & Structure": "Tata Bahasa Inggris",
+  "Vocabulary & Usage": "Kosakata Akademik Inggris",
+  "Reading Comprehension": "Pemahaman Bacaan Inggris",
+  "Writing & Expression": "Struktur & Ekspresi Tertulis",
+  "Business English": "Bahasa Inggris Bisnis",
+  "BI Essential": "Dasar Kebanksentralan BI",
+  "BI Institutional Framework": "Kelembagaan & Mandat BI",
+  "Monetary Policy": "Kebijakan Moneter & Inflasi",
+  "Macroprudential Policy": "Kebijakan Makroprudensial",
+  "Payment Systems": "Sistem Pembayaran (QRIS & BI-FAST)",
+  "BI Strategic Role": "Peran Strategis Bank Indonesia",
+  "Fundamental Economics": "Ekonomi Mikro & Makro",
+  "Accounting Principles": "Dasar Akuntansi & Laporan",
+  "Corporate Governance": "Tata Kelola Perusahaan (GCG)",
+  "Business Law": "Hukum Bisnis & Korporasi",
+  "Contemporary Issues": "Isu Ekonomi & Publik Terkini",
+  "Indonesian History": "Sejarah Indonesia",
+  "World Geography & Events": "Geografi & Geopolitik Dunia",
+  "Science & Technology Basics": "Sains Terapan & Teknologi",
+  "Problem Solving": "Pemecahan Masalah Terstruktur",
+  "Case Reasoning": "Analisis Kasus Manajerial",
+};
+
+type ExerciseSmartFilter = "ALL" | "UNTESTED" | "NEEDS_WORK" | "VISUAL";
+
 export const ExercisesView: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const topicParam = (searchParams.get("topic") || "").trim();
   const { trends, quotaStatus, startQuizSession } = useKarirfyData();
   const [selectedDomain, setSelectedDomain] = useState<"ALL" | ExerciseDomainKey>("ALL");
+  const [smartFilter, setSmartFilter] = useState<ExerciseSmartFilter>("ALL");
   const [search, setSearch] = useState(topicParam);
   const [customCount, setCustomCount] = useState<number | null>(null);
   const [untimed, setUntimed] = useState(false);
+  const [studyMode, setStudyMode] = useState(false);
 
   useEffect(() => {
     if (topicParam) {
       setSelectedDomain("ALL");
+      setSmartFilter("ALL");
       setSearch(topicParam);
     }
   }, [topicParam]);
@@ -52,6 +119,12 @@ export const ExercisesView: React.FC = () => {
     return null;
   }, [topicParam]);
 
+  const trendByType = useMemo(() => {
+    const map = new Map<string, (typeof trends)[number]>();
+    for (const tr of trends) map.set(tr.type.toLowerCase(), tr);
+    return map;
+  }, [trends]);
+
   const visibleDomains = useMemo(() => {
     const q = search.trim().toLowerCase();
     return EXERCISE_DOMAINS.filter(
@@ -59,28 +132,40 @@ export const ExercisesView: React.FC = () => {
     )
       .map((dom) => ({
         ...dom,
-        topics: dom.topics.filter(
-          (t) =>
+        topics: dom.topics.filter((t) => {
+          const idLabel = (TOPIC_INDONESIAN_LABELS[t.type] ?? "").toLowerCase();
+          const matchesQuery =
             !q ||
             t.title.toLowerCase().includes(q) ||
             t.desc.toLowerCase().includes(q) ||
-            t.type.toLowerCase().includes(q),
-        ),
+            t.type.toLowerCase().includes(q) ||
+            idLabel.includes(q);
+          if (!matchesQuery) return false;
+          const tr = trendByType.get(t.type.toLowerCase());
+          if (smartFilter === "UNTESTED") return !tr;
+          if (smartFilter === "NEEDS_WORK") return Boolean(tr && tr.recent.accuracy < 75);
+          if (smartFilter === "VISUAL") return VISUAL_TOPIC_TYPES.has(t.type);
+          return true;
+        }),
       }))
       .filter((dom) => dom.topics.length > 0);
-  }, [selectedDomain, search]);
+  }, [selectedDomain, smartFilter, search, trendByType]);
+
+  const getScaledMinutes = (topic: ExerciseTopic) => {
+    const totalQuestions = customCount ?? topic.defaultQuestions;
+    return Math.max(5, Math.round((topic.defaultMinutes * totalQuestions) / topic.defaultQuestions));
+  };
 
   const handleLaunchTopic = (topic: ExerciseTopic) => {
     const totalQuestions = customCount ?? topic.defaultQuestions;
-    const timeLimit = untimed
-      ? 0
-      : Math.max(5, Math.round((topic.defaultMinutes * totalQuestions) / topic.defaultQuestions));
+    const timeLimit = untimed ? 0 : getScaledMinutes(topic);
     startQuizSession({
       category: topic.type,
       title: topic.title,
       totalQuestions,
       timeLimit,
       source: "exercise",
+      instantFeedback: studyMode,
     });
   };
 
@@ -173,6 +258,22 @@ export const ExercisesView: React.FC = () => {
 
           <button
             type="button"
+            onClick={() => setStudyMode((s) => !s)}
+            aria-pressed={studyMode}
+            title="Tampilkan pembahasan langsung setelah memilih jawaban di tiap soal"
+            className={cn(
+              "px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all",
+              studyMode
+                ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                : "inner-pseudo-glass text-[var(--text-tertiary)] hover:text-[var(--text-primary)]",
+            )}
+          >
+            <BookOpenCheck className="w-3.5 h-3.5" />
+            <span>{studyMode ? "Pembahasan Langsung" : "Mode Latihan"}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setUntimed((u) => !u)}
             className={cn(
               "inner-pseudo-glass px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5",
@@ -185,39 +286,84 @@ export const ExercisesView: React.FC = () => {
         </div>
       </div>
 
-      {/* Monochrome Domain Pills */}
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setSelectedDomain("ALL")}
-          className={cn(
-            "px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all",
-            selectedDomain === "ALL"
-              ? "bg-[var(--accent)] text-[var(--accent-ink)]"
-              : "inner-pseudo-glass text-[var(--text-tertiary)]",
-          )}
-        >
-          Semua Domain (8)
-        </button>
-        {EXERCISE_DOMAINS.map((dom) => (
+      {/* Monochrome Domain Pills + Smart Filter Row */}
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            key={dom.key}
             type="button"
-            onClick={() => setSelectedDomain(dom.key)}
+            onClick={() => setSelectedDomain("ALL")}
             className={cn(
               "px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all",
-              selectedDomain === dom.key
+              selectedDomain === "ALL"
                 ? "bg-[var(--accent)] text-[var(--accent-ink)]"
                 : "inner-pseudo-glass text-[var(--text-tertiary)]",
             )}
           >
-            {dom.shortLabel} ({dom.topics.length})
+            Semua Domain ({EXERCISE_DOMAINS.length})
           </button>
-        ))}
+          {EXERCISE_DOMAINS.map((dom) => (
+            <button
+              key={dom.key}
+              type="button"
+              onClick={() => setSelectedDomain(dom.key)}
+              className={cn(
+                "px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all",
+                selectedDomain === dom.key
+                  ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                  : "inner-pseudo-glass text-[var(--text-tertiary)]",
+              )}
+            >
+              {dom.shortLabel} ({dom.topics.length})
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(
+            [
+              { id: "ALL", label: "Semua Status" },
+              { id: "VISUAL", label: `Bergrafis (${VISUAL_TOPIC_TYPES.size})` },
+              { id: "UNTESTED", label: "Belum Diuji" },
+              { id: "NEEDS_WORK", label: "Akurasi < 75%" },
+            ] as const
+          ).map((flt) => (
+            <button
+              key={flt.id}
+              type="button"
+              onClick={() => setSmartFilter(flt.id)}
+              className={cn(
+                "px-3 py-1 rounded-full text-[11px] font-semibold border transition-colors",
+                smartFilter === flt.id
+                  ? "bg-black/10 dark:bg-white/15 border-transparent text-[var(--text-primary)]"
+                  : "border-[var(--glass-border)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)]",
+              )}
+            >
+              {flt.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Domains & Semantic Karirfy Colored Exercise Cards */}
       <div className="space-y-6">
+        {visibleDomains.length === 0 && (
+          <div className="apple-card p-8 text-center space-y-2">
+            <p className="text-sm font-bold text-[var(--text-primary)]">
+              Belum ada topik yang cocok dengan filter ini.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDomain("ALL");
+                setSmartFilter("ALL");
+                setSearch("");
+              }}
+              className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
+            >
+              Tampilkan Semua Topik
+            </button>
+          </div>
+        )}
         {visibleDomains.map((dom) => {
           const cardVariant = DOMAIN_VARIANT_MAP[dom.key];
           const isMilk = cardVariant === "c-milk";
@@ -232,9 +378,10 @@ export const ExercisesView: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
                 {dom.topics.map((topic) => {
-                  const trend = trends.find(
-                    (tr) => tr.type.toLowerCase() === topic.type.toLowerCase(),
-                  );
+                  const trend = trendByType.get(topic.type.toLowerCase());
+                  const hasVisual = VISUAL_TOPIC_TYPES.has(topic.type);
+                  const idLabel = TOPIC_INDONESIAN_LABELS[topic.type];
+                  const displayMinutes = getScaledMinutes(topic);
                   return (
                     <article
                       key={topic.type}
@@ -242,7 +389,20 @@ export const ExercisesView: React.FC = () => {
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider opacity-80">
-                          <span>{topic.level}</span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <span>{topic.level}</span>
+                            {hasVisual && (
+                              <span
+                                className={cn(
+                                  "px-1.5 py-0.5 rounded-md inline-flex items-center gap-0.5 normal-case tracking-normal",
+                                  isMilk ? "bg-black/10 dark:bg-white/10" : "bg-white/15",
+                                )}
+                              >
+                                <Eye className="w-2.5 h-2.5" />
+                                Visual
+                              </span>
+                            )}
+                          </span>
                           {trend ? (
                             <span>Terakhir {Math.round(trend.recent.accuracy)}%</span>
                           ) : (
@@ -250,6 +410,11 @@ export const ExercisesView: React.FC = () => {
                           )}
                         </div>
                         <h3 className="text-base font-bold mt-2 leading-snug">{topic.title}</h3>
+                        {idLabel && (
+                          <div className="text-[11px] font-semibold opacity-75 mt-0.5">
+                            {idLabel}
+                          </div>
+                        )}
                         <p className="text-xs opacity-80 mt-1.5 line-clamp-2">{topic.desc}</p>
                       </div>
 
@@ -266,7 +431,7 @@ export const ExercisesView: React.FC = () => {
                           </span>
                           <span className="inline-flex items-center gap-1">
                             <Clock className="w-3.5 h-3.5" />
-                            {untimed ? "Bebas" : `${topic.defaultMinutes}m`}
+                            {untimed ? "Bebas" : `${displayMinutes}m`}
                           </span>
                         </div>
 

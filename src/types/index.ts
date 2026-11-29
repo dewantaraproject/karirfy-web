@@ -261,6 +261,7 @@ export interface QuizSessionConfig {
   initialAnswers?: Record<string, string>;
   cpnsQuotaTrack?: CpnsQuotaTrack;
   cpnsSensoryNetra?: boolean;
+  instantFeedback?: boolean;
 }
 
 export interface CategoryBreakdownItem {

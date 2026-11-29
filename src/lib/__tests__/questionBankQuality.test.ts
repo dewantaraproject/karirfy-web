@@ -261,4 +261,36 @@ describe("CPNS SKD CAT tryout fidelity without overclaims", () => {
       }
     }
   });
+
+  it("enforces exact categoryQuotas on every multi-topic assessment battery and verifies BUMN 1/2 & Kedinasan", () => {
+    for (const cat of ASSESSMENT_CATEGORIES) {
+      for (const bat of cat.batteries) {
+        if (bat.exerciseCategories.length > 1) {
+          expect(bat.categoryQuotas).toBeDefined();
+          const quotas = bat.categoryQuotas!;
+          const sum = Object.values(quotas).reduce((acc, n) => acc + n, 0);
+          expect(sum).toBe(bat.defaultQuestions);
+          for (const key of Object.keys(quotas)) {
+            expect(bat.exerciseCategories).toContain(key);
+            expect(quotas[key]).toBeGreaterThan(0);
+          }
+        }
+      }
+    }
+
+    const govCat = ASSESSMENT_CATEGORIES.find((c) => c.key === "Government_BUMN")!;
+    const bumn1 = govCat.batteries.find((b) => b.type === "Simulasi BUMN Tahap 1");
+    const bumn2 = govCat.batteries.find((b) => b.type === "Simulasi BUMN Tahap 2");
+    const kedinasan = govCat.batteries.find((b) => b.type === "Simulasi SKD Kedinasan (110 Soal)");
+    expect(bumn1?.defaultQuestions).toBe(80);
+    expect(bumn2?.defaultQuestions).toBe(60);
+    expect(kedinasan?.defaultQuestions).toBe(110);
+
+    const kdnTotals = { TWK: 0, TIU: 0, TKP: 0 };
+    for (const topic of kedinasan!.exerciseCategories) {
+      const sub = getSkdSubtestKey(topic)!;
+      kdnTotals[sub] += kedinasan!.categoryQuotas![topic];
+    }
+    expect(kdnTotals).toEqual({ TWK: 30, TIU: 35, TKP: 45 });
+  });
 });

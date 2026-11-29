@@ -279,4 +279,128 @@ describe("CPNS SKD CAT runner, blank-TKP warning, results, and 5->1 TKP discussi
     act(() => root.unmount());
     container.remove();
   });
+
+  it("supports Mode Belajar instant feedback, option strikethrough, collapsible scratchpad, split-pane passage, pace pill, and TBS subtest tabs", async () => {
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+    const longPassage =
+      "Dalam dua tahun terakhir, pemerintah daerah memperluas jam operasional angkutan kota hingga pukul 22.00 dan memangkas tarif integrasi antar koridor secara bertahap di seluruh wilayah metropolitan. Pada periode pengamatan yang sama, survei mobilitas harian mencatat penurunan penggunaan kendaraan pribadi di koridor utama sebesar empat belas persen pada hari kerja, sementara keluhan waktu tunggu penumpang ikut berkurang drastis. Manakah pernyataan yang paling tepat dan tidak melampaui isi teks di atas?";
+
+    const tbsStudyQuestions: QuestionItem[] = [
+      {
+        id: "tbs-v-1",
+        type: "TBS Penalaran Verbal",
+        category: "Verbal - Penalaran Wacana",
+        question: longPassage,
+        options: [
+          { id: "a", text: "Penurunan kendaraan pribadi sepenuhnya karena tarif." },
+          { id: "b", text: "Perluasan layanan berlangsung bersamaan dengan turunnya kendaraan pribadi." },
+          { id: "c", text: "Seluruh warga sudah meninggalkan kendaraan pribadi." },
+          { id: "d", text: "Kemacetan telah hilang total." },
+        ],
+        correct: "b",
+        discussion: "Teks menyajikan korelasi periode waktu tanpa membuktikan sebab tunggal.",
+      },
+      {
+        id: "tbs-q-1",
+        type: "TBS Penalaran Kuantitatif",
+        category: "Kuantitatif - Aljabar",
+        question: "Jika 3x + 4 = 19, berapakah nilai 2x + 1?",
+        options: [
+          { id: "a", text: "9" },
+          { id: "b", text: "11" },
+          { id: "c", text: "13" },
+          { id: "d", text: "15" },
+        ],
+        correct: "b",
+        discussion: "3x = 15 sehingga x = 5, maka 2(5) + 1 = 11.",
+      },
+    ];
+
+    const StudyHarness: React.FC = () => {
+      const { startQuizSession } = useKarirfyData();
+      return (
+        <div>
+          <button
+            type="button"
+            data-testid="launch-tbs-study"
+            onClick={() =>
+              startQuizSession({
+                category: "Simulasi Penuh TBS LPDP",
+                title: "Latihan TBS LPDP",
+                totalQuestions: tbsStudyQuestions.length,
+                timeLimit: 10,
+                source: "exercise",
+                instantFeedback: true,
+                customQuestions: tbsStudyQuestions,
+              })
+            }
+          >
+            Launch TBS Study
+          </button>
+          <WebQuizRunner />
+        </div>
+      );
+    };
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <ThemeProvider>
+          <AuthProvider>
+            <KarirfyDataProvider>
+              <StudyHarness />
+            </KarirfyDataProvider>
+          </AuthProvider>
+        </ThemeProvider>,
+      );
+    });
+
+    const launchBtn = container.querySelector('[data-testid="launch-tbs-study"]') as HTMLButtonElement;
+    await act(async () => {
+      launchBtn.click();
+    });
+
+    const initialText = document.body.textContent || "";
+    expect(initialText).toContain("TBS · Penalaran Verbal");
+    expect(initialText).toContain("Verbal 0/1");
+    expect(initialText).toContain("Kuantitatif 0/1");
+    expect(initialText).toContain("dtk / target");
+    expect(initialText).toContain("Kosong (2)");
+
+    // Open collapsible scratchpad
+    const scratchBtn = document.body.querySelector('button[aria-label="Catatan coretan"]') as HTMLButtonElement;
+    expect(scratchBtn).toBeTruthy();
+    await act(async () => {
+      scratchBtn.click();
+    });
+    expect(document.body.textContent || "").toContain("Kertas Buram / Corat-Coret Sesi Ini");
+
+    // Strikethrough option A
+    const strikeBtnA = document.body.querySelector('button[aria-label="Coret opsi A"]') as HTMLButtonElement;
+    expect(strikeBtnA).toBeTruthy();
+    await act(async () => {
+      strikeBtnA.click();
+    });
+    expect(strikeBtnA.getAttribute("aria-pressed")).toBe("true");
+
+    // Select option B -> instant feedback renders QuestionDiscussion immediately!
+    const optB = Array.from(document.body.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Perluasan layanan berlangsung bersamaan"),
+    );
+    expect(optB).toBeTruthy();
+    await act(async () => {
+      optB!.click();
+    });
+
+    const afterSelectText = document.body.textContent || "";
+    expect(afterSelectText).toContain("Pembahasan");
+    expect(afterSelectText).toContain("Kunci · B");
+    expect(afterSelectText).toContain("Teks menyajikan korelasi periode waktu");
+
+    act(() => root.unmount());
+    container.remove();
+  });
 });

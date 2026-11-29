@@ -239,9 +239,12 @@ export const CAREER_ROADMAP_BLUEPRINTS: Record<string, CareerRoadmapBlueprint> =
       {
         phaseNumber: 4,
         title: "Simulasi Seleksi Terpadu BUMN",
-        subtitle: "Latihan terpadu untuk persiapan seleksi BUMN dan jalur Management Trainee.",
+        subtitle: "Latihan terstruktur Tahap 1 (TKD, AKHLAK & TWK) dan Tahap 2 (Inggris & Learning Agility).",
         modules: [
-          assMod("bumn-4-comp", "BUMN Comprehensive Selection"),
+          assMod("bumn-4-comp", "Simulasi BUMN Tahap 1", undefined, [
+            "BUMN Comprehensive Selection",
+          ]),
+          assMod("bumn-4-stage2", "Simulasi BUMN Tahap 2"),
           assMod("bumn-4-exec", "BUMN Executive Program"),
         ],
       },
@@ -383,10 +386,12 @@ export const CAREER_ROADMAP_BLUEPRINTS: Record<string, CareerRoadmapBlueprint> =
       {
         phaseNumber: 4,
         title: "Simulasi CAT Sekolah Kedinasan",
-        subtitle: "Simulasi TIU penuh dan paket SKD lengkap berbatas waktu ketat.",
+        subtitle: "Simulasi TIU penuh dan paket SKD Kedinasan 110 soal berbatas waktu ketat.",
         modules: [
           assMod("kdn-4-tiu", "Tes Intelegensia Umum (TIU)"),
-          assMod("kdn-4-skd", "Seleksi Kompetensi Dasar (SKD)"),
+          assMod("kdn-4-skd", "Simulasi SKD Kedinasan (110 Soal)", undefined, [
+            "Seleksi Kompetensi Dasar (SKD)",
+          ]),
         ],
       },
     ],

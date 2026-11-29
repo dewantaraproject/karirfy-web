@@ -87,7 +87,11 @@ export const AssessmentView: React.FC = () => {
 
   const isSkdBattery = (battery: AssessmentBattery) => {
     const key = battery.type.toLowerCase();
-    return key.includes("skd") || key.includes("seleksi kompetensi dasar");
+    return (
+      key.includes("skd") ||
+      key.includes("seleksi kompetensi dasar") ||
+      key.includes("kedinasan")
+    );
   };
 
   const getAdjustedMinutes = (battery: AssessmentBattery) => {

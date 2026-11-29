@@ -75,6 +75,103 @@ export function getSkdTopicDisplayLabel(type: string): string {
   return SKD_TOPIC_LABELS[key] ?? type;
 }
 
+export interface RunnerSubtestMeta {
+  key: string;
+  label: string;
+  topicDisplayLabel: string;
+}
+
+const ENGLISH_TYPES = new Set([
+  "reading comprehension",
+  "grammar & structure",
+  "vocabulary & usage",
+  "writing & expression",
+  "business english",
+]);
+
+const BI_BANKING_TYPES = new Set([
+  "bi essential",
+  "bi institutional framework",
+  "monetary policy",
+  "macroprudential policy",
+  "payment systems",
+  "bi strategic role",
+]);
+
+const ECON_TYPES = new Set([
+  "fundamental economics",
+  "accounting principles",
+  "corporate governance",
+  "business law",
+  "contemporary issues",
+]);
+
+export function getRunnerSubtestMeta(
+  type: string | undefined | null,
+  sessionTitle: string,
+): RunnerSubtestMeta | null {
+  const raw = (type || "").trim();
+  const key = raw.toLowerCase();
+  const titleLower = sessionTitle.toLowerCase();
+
+  // 1. TBS LPDP subtests
+  if (titleLower.includes("tbs") || titleLower.includes("lpdp") || key.startsWith("tbs ")) {
+    if (key.includes("verbal")) {
+      return { key: "Verbal", label: "Verbal", topicDisplayLabel: "TBS · Penalaran Verbal" };
+    }
+    if (key.includes("kuantitatif") || key.includes("quantitative")) {
+      return { key: "Kuantitatif", label: "Kuantitatif", topicDisplayLabel: "TBS · Penalaran Kuantitatif" };
+    }
+    if (key.includes("pemecahan") || key.includes("problem") || key.includes("case")) {
+      return { key: "Masalah", label: "Pemecahan", topicDisplayLabel: "TBS · Pemecahan Masalah" };
+    }
+  }
+
+  // 2. BUMN subtests
+  if (titleLower.includes("bumn")) {
+    if (ENGLISH_TYPES.has(key)) {
+      return { key: "Inggris", label: "Inggris", topicDisplayLabel: `BUMN Inggris · ${raw}` };
+    }
+    if (TKP_TYPES.has(key) || key === "attention to detail") {
+      return { key: "AKHLAK", label: "AKHLAK", topicDisplayLabel: "BUMN · Core Values AKHLAK & Sikap Kerja" };
+    }
+    if (TWK_TYPES.has(key)) {
+      return { key: "Wawasan", label: "Wawasan", topicDisplayLabel: "BUMN · Wawasan Kebangsaan" };
+    }
+    if (TIU_TYPES.has(key) || key === "problem solving" || key === "case reasoning") {
+      return { key: "TKD", label: "TKD", topicDisplayLabel: `BUMN TKD · ${raw}` };
+    }
+  }
+
+  // 3. PCPM BI subtests
+  if (titleLower.includes("pcpm") || titleLower.includes("bank indonesia") || BI_BANKING_TYPES.has(key)) {
+    if (BI_BANKING_TYPES.has(key)) {
+      return { key: "Kebanksentralan", label: "BI", topicDisplayLabel: `Kebanksentralan · ${raw}` };
+    }
+    if (ENGLISH_TYPES.has(key)) {
+      return { key: "Inggris", label: "Inggris", topicDisplayLabel: `PCPM Inggris · ${raw}` };
+    }
+    if (ECON_TYPES.has(key)) {
+      return { key: "Ekonomi", label: "Ekonomi", topicDisplayLabel: `Ekonomi · ${raw}` };
+    }
+    if (TIU_TYPES.has(key)) {
+      return { key: "TPD", label: "TPD", topicDisplayLabel: `PCPM TPD · ${raw}` };
+    }
+  }
+
+  // 4. CPNS / Kedinasan SKD subtests
+  const skdKey = getSkdSubtestKey(raw);
+  if (skdKey) {
+    return {
+      key: skdKey,
+      label: skdKey,
+      topicDisplayLabel: getSkdTopicDisplayLabel(raw),
+    };
+  }
+
+  return null;
+}
+
 function evaluateBinaryPointsGroup(
   label: string,
   indices: number[],

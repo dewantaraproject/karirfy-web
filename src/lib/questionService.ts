@@ -340,6 +340,19 @@ export async function fetchQuizQuestions(
         combined.push(...(await getLocalNumericalMatrixQuestions(target)));
       } else if (cat.toLowerCase().includes("attention to detail")) {
         combined.push(...(await getLocalAttentionDetailQuestions(target)));
+      } else if (
+        cat.toLowerCase() === "aljabar" ||
+        cat.toLowerCase() === "penalaran analitis & data"
+      ) {
+        const vb = await loadVisualExerciseBank();
+        const items = vb[cat] ?? [];
+        combined.push(
+          ...prioritizeUnseenQuestions(
+            items.filter((q) => !excluded.has(q.id)),
+            target,
+            seenIds,
+          ),
+        );
       } else {
         combined.push(...(await normalizeFallbackList(cat, target)));
       }
