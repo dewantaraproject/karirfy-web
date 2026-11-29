@@ -442,7 +442,7 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
     description: "Simulasi TBS Beasiswa LPDP (60 soal · 90 menit · skala 0-300).",
     batteries: [
       {
-        type: "Simulasi Resmi TBS LPDP",
+        type: "Simulasi Penuh TBS LPDP",
         title: "Simulasi Penuh TBS LPDP",
         desc: "Simulasi lengkap TBS LPDP mencakup Verbal (23), Kuantitatif (25), dan Pemecahan Masalah (12).",
         defaultQuestions: 60,
@@ -529,7 +529,7 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
         },
       },
       {
-        type: "SKD CPNS Resmi (110 Soal)",
+        type: "Simulasi Penuh SKD CPNS (110 Soal)",
         title: "Simulasi Penuh SKD CPNS (110 Soal)",
         desc: "Simulasi penuh 110 soal dalam 100 menit dengan urutan dan bobot CAT: 30 TWK, 35 TIU, dan 45 TKP.",
         defaultQuestions: 110,
@@ -564,8 +564,8 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
       },
       {
         type: "BUMN Comprehensive Selection",
-        title: "BUMN Comprehensive Test",
-        desc: "Tes seleksi terpadu TKD BUMN, Core Values, dan ketelitian.",
+        title: "Simulasi Terpadu BUMN",
+        desc: "Latihan gabungan TKD BUMN, nilai inti kerja, dan ketelitian data.",
         defaultQuestions: 45,
         defaultMinutes: 40,
         passingScore: 72,
@@ -672,7 +672,7 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
       {
         type: "PCPM - Bahasa Inggris",
         title: "PCPM Bahasa Inggris",
-        desc: "Uji kemampuan bahasa Inggris setara standar rekrutmen BI.",
+        desc: "Latihan pemahaman bacaan, tata bahasa, dan kosakata Inggris untuk persiapan seleksi PCPM BI.",
         defaultQuestions: 50,
         defaultMinutes: 45,
         passingScore: 75,
@@ -772,7 +772,7 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
       {
         type: "Graduate Aptitude Test",
         title: "Graduate Aptitude Test",
-        desc: "Tes bakat standar lulusan sarjana dan program ODP/MT.",
+        desc: "Latihan penalaran verbal, kuantitatif, logika, dan figural untuk persiapan jalur ODP/MT.",
         defaultQuestions: 40,
         defaultMinutes: 35,
         exerciseCategories: [
@@ -1077,14 +1077,14 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
   },
   {
     key: "Premium_Comprehensive",
-    label: "Premium Comprehensive",
-    shortLabel: "Master",
-    description: "Baterai ujian spektrum penuh untuk kesiapan akhir.",
+    label: "Paket Komprehensif Lanjutan",
+    shortLabel: "Komprehensif",
+    description: "Simulasi gabungan lintas domain untuk menguji ketahanan pengerjaan.",
     batteries: [
       {
         type: "Full Spectrum Assessment (SKD+)",
-        title: "Full Spectrum (SKD+)",
-        desc: "Asesmen spektrum penuh SKD plus wawasan ekonomi dan bahasa.",
+        title: "Simulasi Gabungan SKD+",
+        desc: "Latihan gabungan materi SKD ditambah ekonomi dasar dan pemahaman bacaan.",
         defaultQuestions: 60,
         defaultMinutes: 55,
         exerciseCategories: [
@@ -1101,8 +1101,8 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
       },
       {
         type: "Executive Selection Battery",
-        title: "Executive Selection Battery",
-        desc: "Baterai seleksi eksekutif lintas penalaran, ekonomi, dan SJT.",
+        title: "Simulasi Analitis & Kasus Kerja",
+        desc: "Latihan gabungan penalaran, ekonomi dasar, studi kasus, dan SJT.",
         defaultQuestions: 55,
         defaultMinutes: 50,
         exerciseCategories: [
@@ -1118,8 +1118,8 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
       },
       {
         type: "Professional Certification Test",
-        title: "Professional Certification",
-        desc: "Tes kesiapan sertifikasi profesional dan tata kelola publik.",
+        title: "Simulasi Tata Kelola & Publik",
+        desc: "Latihan penalaran umum, administrasi publik, menulis, dan kepribadian kerja.",
         defaultQuestions: 50,
         defaultMinutes: 45,
         exerciseCategories: [
@@ -1133,8 +1133,8 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
       },
       {
         type: "BUMN Executive Program",
-        title: "BUMN Executive Program",
-        desc: "Simulasi khusus jalur Management Trainee dan eksekutif BUMN.",
+        title: "Simulasi Jalur MT BUMN",
+        desc: "Latihan gabungan untuk persiapan jalur Management Trainee BUMN.",
         defaultQuestions: 50,
         defaultMinutes: 45,
         exerciseCategories: [
@@ -1149,8 +1149,8 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
       },
       {
         type: "Master Comprehensive Assessment",
-        title: "Master Comprehensive",
-        desc: "Simulasi gabungan lintas 11 domain Karirfy.",
+        title: "Simulasi Lintas 11 Domain",
+        desc: "Simulasi gabungan lintas 11 topik inti Karirfy.",
         defaultQuestions: 65,
         defaultMinutes: 60,
         exerciseCategories: [

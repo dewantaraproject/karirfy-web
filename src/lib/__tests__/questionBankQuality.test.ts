@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ASSESSMENT_CATEGORIES, EXERCISE_DOMAINS } from "../../data/curriculum";
+import { CAREER_ROADMAP_BLUEPRINTS } from "../curriculumRoadmap";
 import generatedNumerik from "../../data/questionBank/NumericalMatrix";
 import { speedAccuracyQuestions } from "../../data/questionBank/speedAccuracy";
 import { visualExerciseBank } from "../../data/questionBank/visualExercises";
@@ -233,5 +234,31 @@ describe("CPNS SKD CAT tryout fidelity without overclaims", () => {
     expect(getSkdTopicDisplayLabel("Bahasa Indonesia")).toBe("TWK · Bahasa Indonesia");
     expect(getSkdTopicDisplayLabel("Abstract Reasoning")).toBe("TIU · Penalaran Figural");
     expect(getSkdTopicDisplayLabel("Situational Judgement")).toContain("TKP");
+  });
+
+  it("keeps all Assessment and Roadmap user-facing cards free of overclaiming words", () => {
+    const forbidden = /\bResmi\b|CAT BKN|Soal Asli|setara standar|Premium Comprehensive/i;
+    for (const cat of ASSESSMENT_CATEGORIES) {
+      expect(cat.label).not.toMatch(forbidden);
+      expect(cat.shortLabel).not.toMatch(forbidden);
+      expect(cat.description).not.toMatch(forbidden);
+      for (const bat of cat.batteries) {
+        expect(bat.type).not.toMatch(forbidden);
+        expect(bat.title).not.toMatch(forbidden);
+        expect(bat.desc).not.toMatch(forbidden);
+      }
+    }
+    for (const blueprint of Object.values(CAREER_ROADMAP_BLUEPRINTS)) {
+      expect(blueprint.trackTitle).not.toMatch(forbidden);
+      expect(blueprint.trackSubtitle).not.toMatch(forbidden);
+      for (const phase of blueprint.phases) {
+        expect(phase.title).not.toMatch(forbidden);
+        expect(phase.subtitle).not.toMatch(forbidden);
+        for (const mod of phase.modules) {
+          expect(mod.title).not.toMatch(forbidden);
+          expect(mod.subtitle).not.toMatch(forbidden);
+        }
+      }
+    }
   });
 });

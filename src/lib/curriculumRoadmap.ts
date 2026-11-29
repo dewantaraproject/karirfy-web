@@ -154,7 +154,7 @@ export const CAREER_ROADMAP_BLUEPRINTS: Record<string, CareerRoadmapBlueprint> =
   CPNS: {
     trackKey: "CPNS",
     trackTitle: "Kurikulum CPNS",
-    trackSubtitle: "Jalur terstruktur TWK, TIU, TKP hingga simulasi SKD CAT BKN.",
+    trackSubtitle: "Jalur terstruktur TWK, TIU, dan TKP hingga simulasi penuh SKD 110 soal.",
     phases: [
       {
         phaseNumber: 1,
@@ -189,12 +189,14 @@ export const CAREER_ROADMAP_BLUEPRINTS: Record<string, CareerRoadmapBlueprint> =
       },
       {
         phaseNumber: 4,
-        title: "Simulasi Evaluasi CAT BKN",
-        subtitle: "Uji ketahanan skor dan manajemen waktu standar ujian penuh.",
+        title: "Simulasi Penuh SKD",
+        subtitle: "Uji ketahanan skor dan manajemen waktu pada format 110 soal.",
         modules: [
           assMod("cpns-4-twk", "Tes Wawasan Kebangsaan (TWK)"),
           assMod("cpns-4-skd", "Seleksi Kompetensi Dasar (SKD)"),
-          assMod("cpns-4-skd-resmi", "SKD CPNS Resmi (110 Soal)"),
+          assMod("cpns-4-skd-full", "Simulasi Penuh SKD CPNS (110 Soal)", undefined, [
+            "SKD CPNS Resmi (110 Soal)",
+          ]),
         ],
       },
     ],
@@ -237,7 +239,7 @@ export const CAREER_ROADMAP_BLUEPRINTS: Record<string, CareerRoadmapBlueprint> =
       {
         phaseNumber: 4,
         title: "Simulasi Seleksi Terpadu BUMN",
-        subtitle: "Uji menyeluruh setara format seleksi BUMN dan jalur Management Trainee.",
+        subtitle: "Latihan terpadu untuk persiapan seleksi BUMN dan jalur Management Trainee.",
         modules: [
           assMod("bumn-4-comp", "BUMN Comprehensive Selection"),
           assMod("bumn-4-exec", "BUMN Executive Program"),
@@ -430,7 +432,9 @@ export const CAREER_ROADMAP_BLUEPRINTS: Record<string, CareerRoadmapBlueprint> =
         subtitle: "Simulasi penuh 60 soal / 90 menit dengan proyeksi skala 0-300.",
         modules: [
           assMod("lpdp-4-tbs-q", "TBS LPDP - Penalaran Kuantitatif"),
-          assMod("lpdp-4-tbs-full", "Simulasi Resmi TBS LPDP"),
+          assMod("lpdp-4-tbs-full", "Simulasi Penuh TBS LPDP", undefined, [
+            "Simulasi Resmi TBS LPDP",
+          ]),
         ],
       },
     ],

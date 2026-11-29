@@ -292,7 +292,7 @@ export const StatisticsWorkstationView: React.FC = () => {
               <span>Simulator Nilai Akhir CPNS 2026 · 40% SKD + 60% SKB</span>
             </h2>
             <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
-              Simulasikan ambang batas formasi, bobot CAT BKN, dan nilai integrasi akhir secara langsung
+              Simulasikan ambang batas formasi, bobot SKD &amp; SKB, dan nilai integrasi akhir secara langsung
             </p>
           </div>
 

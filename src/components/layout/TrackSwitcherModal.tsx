@@ -10,7 +10,7 @@ const TRACK_OPTIONS: { id: CareerGoal; desc: string }[] = [
   { id: "BUMN", desc: "TKD Kognitif, AKHLAK Core Values & English RBB" },
   { id: "Bank Indonesia", desc: "PCPM BI, Ekonomi Moneter & Tes Logika Ketat" },
   { id: "PPPK", desc: "Manajerial, Sosial Kultural & Teknis Kompetensi" },
-  { id: "Kedinasan", desc: "Sekolah Kedinasan SKD BKN + Ketahanan Psikotes" },
+  { id: "Kedinasan", desc: "Sekolah Kedinasan SKD + Ketahanan Psikotes" },
   { id: "Beasiswa LPDP", desc: "TBS Verbal, Kuantitatif, Pemecahan Masalah & Esai" },
 ];
 

@@ -62,7 +62,7 @@ export const libraryGuides: LibraryGuide[] = [
     summary: "Atur batas detik per soal agar skor aman melampaui ambang batas tiap subtes.",
     exercise: "Quantitative Reasoning",
     sections: [
-      { title: "Tetapkan batas waktu keras per soal", text: "Pada SKD CAT BKN (110 soal dalam 100 menit), rata-rata ideal adalah sekitar 54 detik per soal. Bila satu soal hitungan belum menemukan jalur solusi dalam 45 detik, tandai ragu-ragu lalu lanjutkan." },
+      { title: "Tetapkan batas waktu keras per soal", text: "Pada simulasi SKD CPNS (110 soal dalam 100 menit), rata-rata ideal adalah sekitar 54 detik per soal. Bila satu soal hitungan belum menemukan jalur solusi dalam 45 detik, tandai ragu-ragu lalu lanjutkan." },
       { title: "Urutan pengerjaan yang hemat energi kognitif", text: "Kerjakan subtes yang paling cepat menghasilkan poin aman terlebih dahulu, baru selesaikan soal hitungan panjang dan analisis wacana di putaran kedua." },
       { title: "Cek audit waktu salah di Statistik", text: "Setelah selesai simulasi, periksa panel Audit Waktu Soal Meleset di halaman hasil untuk melacak berapa menit yang terbuang di soal salah." },
     ],

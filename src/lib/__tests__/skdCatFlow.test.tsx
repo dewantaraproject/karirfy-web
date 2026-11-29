@@ -104,7 +104,7 @@ const SkdHarness: React.FC = () => {
         data-testid="launch-skd"
         onClick={() =>
           startQuizSession({
-            category: "SKD CPNS Resmi (110 Soal)",
+            category: "Simulasi Penuh SKD CPNS (110 Soal)",
             title: "Simulasi Penuh SKD CPNS (110 Soal)",
             totalQuestions: SAMPLE_SKD_QUESTIONS.length,
             timeLimit: 100,
