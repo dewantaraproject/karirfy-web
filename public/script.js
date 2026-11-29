@@ -14,7 +14,7 @@
   const progressFill = document.getElementById("progressFill");
   const floatingNav = document.getElementById("floatingNav");
   const navLinks = Array.from(document.querySelectorAll("[data-nav]"));
-  const sections = ["showcase", "mini-cat", "jalur", "faq"];
+  const sections = ["showcase", "mini-cat", "creed", "jalur", "faq"];
 
   function onScroll() {
     const y = window.scrollY;
