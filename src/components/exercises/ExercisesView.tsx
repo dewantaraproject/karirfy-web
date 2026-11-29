@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from "react";
-import { BookOpen, Clock, Play, Search, SlidersHorizontal } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { BookOpen, Clock, Play, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import { EXERCISE_DOMAINS } from "../../data/curriculum";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { SavedQuizDraftBanner } from "../quiz/SavedQuizDraftBanner";
@@ -18,11 +19,38 @@ const DOMAIN_VARIANT_MAP: Record<ExerciseDomainKey, string> = {
 };
 
 export const ExercisesView: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const topicParam = (searchParams.get("topic") || "").trim();
   const { trends, quotaStatus, startQuizSession } = useKarirfyData();
   const [selectedDomain, setSelectedDomain] = useState<"ALL" | ExerciseDomainKey>("ALL");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(topicParam);
   const [customCount, setCustomCount] = useState<number | null>(null);
   const [untimed, setUntimed] = useState(false);
+
+  useEffect(() => {
+    if (topicParam) {
+      setSelectedDomain("ALL");
+      setSearch(topicParam);
+    }
+  }, [topicParam]);
+
+  const challengedTopic = useMemo(() => {
+    if (!topicParam) return null;
+    const q = topicParam.toLowerCase();
+    for (const dom of EXERCISE_DOMAINS) {
+      const exact = dom.topics.find(
+        (t) => t.type.toLowerCase() === q || t.title.toLowerCase() === q,
+      );
+      if (exact) return exact;
+    }
+    for (const dom of EXERCISE_DOMAINS) {
+      const partial = dom.topics.find(
+        (t) => t.type.toLowerCase().includes(q) || t.title.toLowerCase().includes(q),
+      );
+      if (partial) return partial;
+    }
+    return null;
+  }, [topicParam]);
 
   const visibleDomains = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -59,6 +87,43 @@ export const ExercisesView: React.FC = () => {
   return (
     <div className="space-y-6">
       <SavedQuizDraftBanner />
+      {challengedTopic && (
+        <div className="apple-card p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="apple-sub-box w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4 text-[var(--text-primary)]" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-[var(--text-primary)]">
+                Tantangan Topik: {challengedTopic.title}
+              </div>
+              <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
+                Tautan belajar langsung terbuka pada topik {challengedTopic.type} ({challengedTopic.defaultQuestions} soal).
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleLaunchTopic(challengedTopic)}
+              className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <Play className="w-3.5 h-3.5" />
+              <span>Mulai Latihan Topik Ini</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setSearchParams({}, { replace: true });
+              }}
+              className="inner-pseudo-glass px-3 py-2 rounded-full text-xs font-semibold text-[var(--text-tertiary)]"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      )}
       {/* Header + Monochrome Filter Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>

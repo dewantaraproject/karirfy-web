@@ -6,18 +6,52 @@
     <title>Karirfy by Dewantara Project - Persiapan Seleksi Karier untuk iPhone &amp; iPad</title>
     <meta
       name="description"
-      content="Karirfy by Dewantara Project: kurikulum 4 fase, 8 domain dan 38 topik kanonik, 47+ simulasi CAT CBT, Bank Evaluasi SRS, CV Studio 16 template ATS gratis, dan Tryout Serentak Akhir Pekan untuk iPhone dan iPad."
+      content="Karirfy by Dewantara Project: kurikulum 4 fase, 8 domain dan 39 topik kanonik (3.260+ soal), 47+ simulasi CAT CBT, Bank Evaluasi SRS, CV Studio 16 template ATS gratis, Lab Kraepelin, Interview STAR, dan Tryout Serentak Akhir Pekan untuk iPhone, iPad, dan Web Workstation."
     />
     <meta name="apple-itunes-app" content="app-id=6837918250" />
-    <meta property="og:title" content="Karirfy by Dewantara Project - Persiapan Seleksi Karier untuk iPhone &amp; iPad" />
+    <link rel="canonical" href="https://karirfy-web.dewantaraproject-id.workers.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://karirfy-web.dewantaraproject-id.workers.dev/" />
+    <meta property="og:title" content="Karirfy by Dewantara Project - Persiapan Seleksi Karier untuk iPhone, iPad &amp; Web" />
     <meta
       property="og:description"
-      content="Kurikulum 4 fase, 8 domain latihan, 47+ simulasi CAT CBT, Bank Evaluasi SRS, CV Studio ATS gratis, dan Tryout Serentak Akhir Pekan dalam antarmuka iOS dan iPadOS yang tenang dan terukur."
+      content="3.260+ soal kanonik lintas 8 domain dan 39 topik, 47+ simulasi CAT CBT, Bank Evaluasi SRS, CV Studio ATS gratis, Lab Kraepelin, dan Tryout Serentak Akhir Pekan dalam antarmuka Liquid Glass."
     />
-    <meta property="og:image" content="/assets/photos/herosection.webp" />
+    <meta property="og:image" content="https://karirfy-web.dewantaraproject-id.workers.dev/assets/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Karirfy by Dewantara Project - Persiapan Seleksi Karier iOS &amp; Web" />
+    <meta
+      name="twitter:description"
+      content="3.260+ soal kanonik, 47+ simulasi CAT CBT, Bank Evaluasi SRS, CV Studio 16 template ATS gratis, dan sinkronisasi QR iPhone/iPad ke Web Workstation."
+    />
+    <meta name="twitter:image" content="https://karirfy-web.dewantaraproject-id.workers.dev/assets/og-card.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
     <link rel="stylesheet" href="/styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Karirfy by Dewantara Project",
+        "operatingSystem": "iOS, iPadOS, Web",
+        "applicationCategory": "EducationalApplication",
+        "url": "https://karirfy-web.dewantaraproject-id.workers.dev/",
+        "downloadUrl": "https://apps.apple.com/id/app/karirfy-persiapan-karier/id6837918250",
+        "description": "Platform persiapan seleksi CPNS SKD, BUMN TKD & AKHLAK, PCPM Bank Indonesia, PPPK, Kedinasan, dan Beasiswa LPDP dengan 3.260+ soal kanonik, 47+ simulasi CAT CBT, Bank Evaluasi SRS, CV Studio ATS, dan sinkronisasi QR.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "IDR"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Dewantara Project",
+          "email": "dewantaraproject.id@gmail.com"
+        }
+      }
+    </script>
   </head>
   <body>
     <!-- Top 2px Scroll Progress Bar -->
@@ -34,6 +68,7 @@
         </a>
         <div class="floating-nav__links">
           <a href="#showcase" data-nav="showcase">Antarmuka</a>
+          <a href="#mini-cat" data-nav="mini-cat">Coba Soal</a>
           <a href="#creed" data-nav="creed">Filosofi</a>
           <a href="#jalur" data-nav="jalur">Kurikulum</a>
           <a href="#faq" data-nav="faq">FAQ</a>
@@ -87,6 +122,13 @@
         </header>
 
         <div class="hero__stage" id="heroText">
+          <div class="launch-promo-strip liquid-glass" id="launchPromoStrip" hidden>
+            <span class="launch-promo-strip__badge">PEKAN PELUNCURAN 7 HARI</span>
+            <span class="launch-promo-strip__text">
+              Akses Pro terbuka penuh gratis hingga 5 Des 2026 (<strong id="launchPromoCountdown">aktif sekarang</strong>)
+            </span>
+            <a href="/login?guest=1" class="launch-promo-strip__cta">Coba Web Gratis ↗</a>
+          </div>
           <div class="hero__badge liquid-glass">
             <span class="dot" aria-hidden="true"></span>
             <span>KARIRFY UNTUK iPHONE, iPAD &amp; WEB WORKSTATION</span>
@@ -96,9 +138,9 @@
             yang <em>tenang</em> dan <em>terukur.</em>
           </h1>
           <p class="hero__lead">
-            Kurikulum 4 fase, 8 domain latihan lintas 38 topik kanonik, 47+ simulasi CAT CBT,
-            Bank Evaluasi SRS, CV Studio 16 template ATS gratis, Tracker Lamaran, dan Tryout Serentak
-            Akhir Pekan untuk CPNS, BUMN, PCPM BI, hingga LPDP di iPhone, iPad, dan Web Dashboard.
+            Kurikulum 4 fase, 8 domain latihan lintas 39 topik kanonik (3.260+ soal), 47+ simulasi CAT CBT,
+            Bank Evaluasi SRS, CV Studio 16 template ATS gratis, Lab Kraepelin, Interview STAR, Simulator CPNS 40/60,
+            dan Tryout Serentak Akhir Pekan dengan sinkronisasi QR iPhone, iPad, dan Web Workstation.
           </p>
           <div class="hero__actions">
             <a
@@ -110,12 +152,12 @@
               <span>Unduh di App Store</span>
               <span aria-hidden="true">↗</span>
             </a>
-            <a href="/login" class="pill-btn liquid-glass">
-              <span>Buka Web Dashboard</span>
+            <a href="/login?guest=1" class="pill-btn liquid-glass">
+              <span>Buka Web Workstation</span>
               <span aria-hidden="true">↗</span>
             </a>
-            <a href="#showcase" class="pill-btn liquid-glass">
-              <span>Jelajahi Antarmuka</span>
+            <a href="#mini-cat" class="pill-btn liquid-glass">
+              <span>Coba 3 Soal Asli</span>
               <span aria-hidden="true">↓</span>
             </a>
           </div>
@@ -124,19 +166,19 @@
         <div class="hero__foot">
           <div class="hero__metrics">
             <div class="hero__metric">
-              <strong>8 Domain · 38 Topik</strong>
-              <span>Bank Soal Kanonik</span>
+              <strong>3.260+ Soal · 39 Topik</strong>
+              <span>8 Domain Kanonik</span>
             </div>
             <div class="hero__metric">
               <strong>47+ Simulasi CAT</strong>
-              <span>Kurikulum 4 Fase</span>
+              <span>Kurikulum 4 Fase &amp; SRS</span>
             </div>
             <div class="hero__metric">
-              <strong>16 Template CV · 30 Esai</strong>
-              <span>ATS Studio &amp; Artifact</span>
+              <strong>16 Template CV · QR Sync</strong>
+              <span>ATS Studio, Kraepelin &amp; STAR</span>
             </div>
           </div>
-          <span class="hero__prov">KARIRFY BY DEWANTARA PROJECT · iPHONE &amp; iPAD</span>
+          <span class="hero__prov">KARIRFY BY DEWANTARA PROJECT · iOS, iPAD &amp; WEB</span>
         </div>
       </section>
 
@@ -150,10 +192,10 @@
           <span>Sekolah Kedinasan</span><span>·</span>
           <span>LPDP</span><span>·</span>
           <span>Kurikulum 4 Fase</span><span>·</span>
-          <span>2.181+ Soal Kanonik</span><span>·</span>
-          <span>Simulasi CAT CBT</span><span>·</span>
-          <span>Bank Evaluasi Otomatis</span><span>·</span>
-          <span>30 Esai Artifact</span><span>·</span>
+          <span>3.260+ Soal Kanonik</span><span>·</span>
+          <span>47+ Simulasi CAT CBT</span><span>·</span>
+          <span>Bank Evaluasi SRS</span><span>·</span>
+          <span>Lab Kraepelin &amp; STAR</span><span>·</span>
           <span>Karirfy by Dewantara Project</span><span>·</span>
           <span>CPNS SKD</span><span>·</span>
           <span>BUMN TKD &amp; AKHLAK</span><span>·</span>
@@ -162,10 +204,10 @@
           <span>Sekolah Kedinasan</span><span>·</span>
           <span>LPDP</span><span>·</span>
           <span>Kurikulum 4 Fase</span><span>·</span>
-          <span>2.181+ Soal Kanonik</span><span>·</span>
-          <span>Simulasi CAT CBT</span><span>·</span>
-          <span>Bank Evaluasi Otomatis</span><span>·</span>
-          <span>30 Esai Artifact</span><span>·</span>
+          <span>3.260+ Soal Kanonik</span><span>·</span>
+          <span>47+ Simulasi CAT CBT</span><span>·</span>
+          <span>Bank Evaluasi SRS</span><span>·</span>
+          <span>Lab Kraepelin &amp; STAR</span><span>·</span>
           <span>Karirfy by Dewantara Project</span><span>·</span>
         </div>
       </section>
@@ -186,7 +228,7 @@
             </div>
             <p class="section-sub">
               Setiap layar di Karirfy dirancang agar Anda melihat arah belajar hari ini dengan
-              jernih—mulai dari misi harian, peta kurikulum 4 fase, hingga evaluasi kesalahan.
+              jernih, mulai dari misi harian, peta kurikulum 4 fase, hingga evaluasi kesalahan.
             </p>
           </div>
 
@@ -302,28 +344,110 @@
                   height="1558"
                   loading="lazy"
                   decoding="async"
-                  alt="Daftar 42 paket Assessment terukur di Karirfy mencakup simulasi SKD CPNS, BUMN Comprehensive Test, dan TWK Deep Dive."
+                  alt="Daftar 47+ paket Assessment terukur di Karirfy mencakup simulasi SKD CPNS, BUMN Comprehensive Test, dan TWK Deep Dive."
                 />
               </div>
               <div class="screen-feature__copy">
                 <div class="eyebrow">
                   <span class="dot"></span>
-                  <span>05 · 42 PAKET ASSESSMENT</span>
+                  <span>05 · 47+ PAKET ASSESSMENT</span>
                 </div>
                 <h3 class="screen-feature__title">
                   Uji ketahanan <em>sebelum</em> hari-H.
                 </h3>
                 <p class="screen-feature__text">
                   Mulai dari skrining awal 15 menit hingga simulasi penuh SKD CPNS, BUMN TKD
-                  Komprehensif, dan Bank Indonesia untuk mengukur akurasi serta manajemen waktu.
+                  Komprehensif, Bank Indonesia, dan TBS LPDP untuk mengukur akurasi serta manajemen waktu.
                 </p>
                 <div class="screen-feature__tags">
-                  <span class="mini-tag">42 Paket Simulasi</span>
+                  <span class="mini-tag">47+ Paket Simulasi</span>
                   <span class="mini-tag">Timer Realistis</span>
                   <span class="mini-tag">Pembahasan Skor 1–5</span>
                 </div>
               </div>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────── SECTION 02B: INTERACTIVE MINI-CAT 3 SOAL ───────────── -->
+      <section class="minicat-section" id="mini-cat">
+        <div class="container">
+          <div class="minicat-head reveal">
+            <div>
+              <div class="eyebrow">
+                <span class="dot"></span>
+                <span>(N°01B) · UJI TAJAM NALAR · TANPA LOGIN</span>
+              </div>
+              <h2 class="section-title">
+                Coba <em>3 soal asli</em><br />
+                langsung di sini.
+              </h2>
+            </div>
+            <p class="section-sub">
+              Rasakan standar penulisan soal dan pembahasan Karirfy lewat cuplikan TWK Penalaran,
+              TIU Kuantitatif, dan TKP berbobot skor 1-5 sebelum masuk ke workstation penuh.
+            </p>
+          </div>
+
+          <div class="minicat-card liquid-glass reveal" id="miniCatApp" aria-live="polite">
+            <div class="minicat-top">
+              <div class="minicat-pills">
+                <span class="minicat-pill" id="miniCatBadge">Soal 1 / 3 · TWK Penalaran</span>
+                <span class="minicat-pill minicat-pill--muted" id="miniCatWeight">Maks. 5 poin</span>
+              </div>
+              <div class="minicat-steps" id="miniCatDots" aria-hidden="true">
+                <span class="is-current"></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+
+            <div id="miniCatStage">
+              <p class="minicat-question" id="miniCatQuestion"></p>
+              <div class="minicat-options" id="miniCatOptions" role="group" aria-label="Pilihan jawaban soal"></div>
+              <div class="minicat-feedback" id="miniCatFeedback" hidden>
+                <div class="minicat-feedback__title" id="miniCatFeedbackTitle"></div>
+                <p class="minicat-feedback__text" id="miniCatFeedbackText"></p>
+              </div>
+              <div class="minicat-foot">
+                <span class="minicat-score-live" id="miniCatLiveScore">Skor berjalan: 0 / 15 poin</span>
+                <button type="button" class="pill-btn chromatic-metal" id="miniCatNextBtn" hidden>
+                  <span id="miniCatNextLabel">Soal Berikutnya</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="minicat-summary" id="miniCatSummary" hidden>
+              <div class="minicat-summary__badge">HASIL UJI KILAT MINI-CAT</div>
+              <div class="minicat-summary__score">
+                <strong id="miniCatFinalPoints">0</strong>
+                <span>/ 15 poin</span>
+              </div>
+              <p class="minicat-summary__copy" id="miniCatSummaryCopy"></p>
+              <div class="minicat-summary__actions">
+                <a
+                  href="https://apps.apple.com/id/app/karirfy-persiapan-karier/id6837918250"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="pill-btn chromatic-metal"
+                >
+                  <span>Unduh di App Store</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <a
+                  href="/login?guest=1&amp;redirect=%2Fdashboard%2Fexercises"
+                  class="pill-btn liquid-glass"
+                >
+                  <span>Lanjut Latihan di Web Workstation</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <button type="button" class="pill-btn liquid-glass" id="miniCatRetryBtn">
+                  <span>Ulangi 3 Soal</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -336,11 +460,11 @@
             <span>(MMXXVI) · FILOSOFI KARIRFY</span>
           </div>
           <blockquote class="creed-quote">
-            “Kami membangun ruang belajar yang tenang dan jujur—agar <em>konsistensi harian</em>,
+            “Kami membangun ruang belajar yang tenang dan jujur, agar <em>konsistensi harian</em>,
             <em>ketajaman nalar</em>, dan <em>kesiapan ujian</em> tumbuh tanpa kebisingan.”
           </blockquote>
           <div class="creed-tenets liquid-glass">
-            <span>2.181+ Soal Kanonik</span>
+            <span>3.260+ Soal Kanonik</span>
             <span class="creed-sep">·</span>
             <span>30 Esai Artifact</span>
             <span class="creed-sep">·</span>
@@ -365,7 +489,7 @@
             </div>
             <p class="section-sub section-sub--dark">
               Pilih jalur karier Anda dan ikuti kurikulum bertahap yang memadukan teori singkat,
-              latihan lintas 32 topik, simulasi CAT berbatas waktu, dan evaluasi kesalahan otomatis.
+              latihan lintas 39 topik, simulasi CAT berbatas waktu, dan evaluasi kesalahan otomatis.
             </p>
           </div>
 
@@ -482,17 +606,17 @@
               <div class="module-surface module-surface--dark">
                 <div class="module-surface__top">
                   <span>LATIHAN &amp; UJIAN</span>
-                  <span class="module-surface__badge">32 TOPIK</span>
+                  <span class="module-surface__badge">39 TOPIK</span>
                 </div>
                 <div class="module-surface__body">
-                  <h3 class="module-surface__title">7 Domain <em>Latihan</em></h3>
+                  <h3 class="module-surface__title">8 Domain <em>Latihan</em></h3>
                   <p class="module-surface__desc">
-                    Kognitif, Kebangsaan, Psikometri &amp; Sikap Kerja, Bahasa Inggris, Ekonomi, Kebanksentralan, hingga BUMN.
+                    Kognitif, TBS LPDP, Kebangsaan, Psikometri &amp; Sikap Kerja, Bahasa Inggris, Ekonomi, Kebanksentralan, hingga BUMN.
                   </p>
                 </div>
-                <div class="module-surface__foot">2.181+ SOAL · PEMBAHASAN LANGKAH DEMI LANGKAH</div>
+                <div class="module-surface__foot">3.260+ SOAL · PEMBAHASAN LANGKAH DEMI LANGKAH</div>
               </div>
-              <div class="museum-meta"><strong>Bank Soal Kanonik</strong><span>7 domain penuh</span></div>
+              <div class="museum-meta"><strong>Bank Soal Kanonik</strong><span>8 domain penuh</span></div>
             </article>
 
             <article class="museum-item" data-cat="evaluasi">
@@ -571,7 +695,7 @@
               <div class="faq-a" id="faq-pro" inert>
                 <div class="faq-a__body">
                   <p>
-                    Karirfy Pro membuka seluruh 8 domain latihan (38 topik kanonik untuk CPNS, BUMN, PCPM BI, PPPK, Kedinasan, dan LPDP), 47+ paket simulasi CAT CBT, pembahasan lengkap di akhir sesi, paket belajar offline, serta sinkronisasi Bank Evaluasi SRS lintas sesi. CV Studio dengan 16 template ATS dan ekspor PDF/DOCX tetap tersedia untuk semua pengguna.
+                    Karirfy Pro membuka seluruh 8 domain latihan (39 topik kanonik dan 3.260+ soal untuk CPNS, BUMN, PCPM BI, PPPK, Kedinasan, dan LPDP), 47+ paket simulasi CAT CBT, pembahasan lengkap di akhir sesi, paket belajar offline, serta sinkronisasi Bank Evaluasi SRS lintas perangkat. CV Studio dengan 16 template ATS dan ekspor PDF/DOCX tetap tersedia untuk semua pengguna.
                   </p>
                   <p>
                     Di iPhone dan iPad, paket Pro tersedia dalam pilihan Pro Bulanan, Pro Tahunan, dan Pro Selamanya (pembelian satu kali) melalui Apple App Store. Harga dan periode tagihan ditampilkan jelas pada layar penawaran sebelum Anda mengonfirmasi transaksi.
@@ -605,7 +729,7 @@
               <div class="faq-a" id="faq-privacy" inert>
                 <div class="faq-a__body">
                   <p>
-                    Karirfy hanya menyimpan data yang diperlukan untuk menjalankan pengalaman belajar Anda—seperti identitas autentikasi, target jalur ujian, riwayat latihan, Bank Evaluasi, bookmark, serta foto profil opsional apabila Anda mengunggahnya.
+                    Karirfy hanya menyimpan data yang diperlukan untuk menjalankan pengalaman belajar Anda, seperti identitas autentikasi, target jalur ujian, riwayat latihan, Bank Evaluasi, bookmark, serta foto profil opsional apabila Anda mengunggahnya.
                   </p>
                   <p>
                     Kami tidak memasang pelacak iklan pihak ketiga dan tidak menjual data pengguna. Rincian lengkap tercantum pada <a href="/privacy" class="text-link">Kebijakan Privasi</a>.
@@ -622,7 +746,7 @@
               <div class="faq-a" id="faq-delete" inert>
                 <div class="faq-a__body">
                   <p>
-                    Saat masuk ke akun Anda, buka <strong>Profil → Hapus Akun Permanen</strong> lalu konfirmasi. Tindakan ini menghapus profil serta riwayat belajar Anda dari server Karirfy secara permanen.
+                    Saat masuk ke akun Anda, buka <strong>Profil → Hapus Akun Permanen</strong> di aplikasi iOS atau <strong>Pengaturan &amp; QR Sync → Hapus Akun Permanen</strong> di Web Workstation lalu konfirmasi. Tindakan ini menghapus profil serta riwayat belajar Anda dari server Karirfy secara permanen.
                   </p>
                   <p>
                     Perlu diperhatikan bahwa menghapus akun Karirfy tidak otomatis membatalkan langganan Apple Anda; hentikan perpanjangan melalui Apple Subscriptions. Jika Anda kesulitan masuk, hubungi kami via halaman <a href="/privacy#choices" class="text-link">Retensi &amp; Penghapusan Akun</a> atau email <a href="mailto:dewantaraproject.id@gmail.com" class="text-link">dewantaraproject.id@gmail.com</a>.
@@ -692,8 +816,8 @@
             <h4>03 · Dewantara Project</h4>
             <ul>
               <li><span>Karirfy by Dewantara Project</span></li>
-              <li><span>6 Jalur · 32 Topik Kanonik</span></li>
-              <li><span>StoreKit 2 &amp; RevenueCat iOS</span></li>
+              <li><span>6 Jalur · 39 Topik · 3.260+ Soal</span></li>
+              <li><span>StoreKit 2, RevenueCat &amp; QR Web Sync</span></li>
             </ul>
           </div>
           <div>

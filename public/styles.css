@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KARIRFY WEB — Part of Dewantara Project
+   KARIRFY WEB - Part of Dewantara Project
    Chromatic Metal & Liquid Glass · Asymmetric Editorial Hero · iOS Showcase
    ========================================================================== */
 
@@ -1039,6 +1039,245 @@ em { font-style: italic; font-family: var(--font-serif); font-weight: 400; }
 .support-card p { font-size: 13.5px; color: var(--ink-dark-muted); }
 .subpage-footer { width: min(100% - 40px, 920px); margin: 0 auto; padding: 24px 0 36px; border-top: 1px solid rgba(16, 18, 22, 0.1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--ink-dark-muted); }
 .subpage-footer__links { display: flex; flex-wrap: wrap; gap: 18px; }
+
+/* ── Launch Open Week Promo Strip & Interactive Mini-CAT 3 Soal ── */
+.launch-promo-strip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.launch-promo-strip[hidden] { display: none; }
+.launch-promo-strip__badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+.launch-promo-strip__text {
+  color: rgba(243, 245, 248, 0.88);
+}
+.launch-promo-strip__text strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+.launch-promo-strip__cta {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--chrome-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.launch-promo-strip__cta:hover { color: #ffffff; }
+
+.minicat-section {
+  position: relative;
+  padding: clamp(72px, 8vw, 120px) 0;
+  background: var(--bg-dark);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.minicat-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 34px;
+}
+.minicat-card {
+  border-radius: 28px;
+  padding: clamp(22px, 3.2vw, 38px);
+}
+.minicat-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.minicat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.minicat-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+.minicat-pill--muted {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--ink-light-muted);
+}
+.minicat-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.minicat-steps span {
+  width: 26px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background 240ms var(--ease);
+}
+.minicat-steps span.is-current { background: var(--chrome-blue); }
+.minicat-steps span.is-done { background: #ffffff; }
+.minicat-question {
+  font-size: clamp(16px, 2vw, 19px);
+  line-height: 1.6;
+  color: var(--ink-light);
+  margin-bottom: 20px;
+}
+.minicat-options {
+  display: grid;
+  gap: 10px;
+}
+.minicat-opt {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(243, 245, 248, 0.9);
+  font-size: 14.5px;
+  line-height: 1.5;
+  transition: border-color 180ms var(--ease), background 180ms var(--ease), transform 180ms var(--ease);
+}
+.minicat-opt:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.minicat-opt:disabled { cursor: default; }
+.minicat-opt__key {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+.minicat-opt.is-correct {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.55);
+}
+.minicat-opt.is-correct .minicat-opt__key {
+  background: #10b981;
+  color: #06281c;
+}
+.minicat-opt.is-wrong {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+.minicat-opt.is-wrong .minicat-opt__key {
+  background: #ef4444;
+  color: #ffffff;
+}
+.minicat-opt.is-weighted-pick {
+  background: rgba(154, 183, 214, 0.18);
+  border-color: rgba(154, 183, 214, 0.6);
+}
+.minicat-feedback {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.minicat-feedback__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+.minicat-feedback__text {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(235, 240, 247, 0.8);
+}
+.minicat-foot {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.minicat-score-live {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-light-muted);
+}
+.minicat-summary {
+  text-align: left;
+  display: grid;
+  gap: 16px;
+}
+.minicat-summary[hidden] { display: none; }
+.minicat-summary__badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--chrome-blue);
+}
+.minicat-summary__score {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.minicat-summary__score strong {
+  font-family: var(--font-serif);
+  font-size: clamp(52px, 8vw, 76px);
+  line-height: 1;
+  font-weight: 400;
+  color: #ffffff;
+}
+.minicat-summary__score span {
+  font-size: 18px;
+  color: var(--ink-light-muted);
+}
+.minicat-summary__copy {
+  max-width: 640px;
+  font-size: 15px;
+  color: rgba(235, 240, 247, 0.82);
+}
+.minicat-summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
 
 /* ── Reveal Animation ── */
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity 720ms var(--ease), transform 720ms var(--ease); }

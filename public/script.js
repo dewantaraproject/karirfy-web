@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KARIRFY WEB — Hero Parallax, Floating Nav, Filter Grid & FAQ Accordion
+   KARIRFY WEB - Hero Parallax, Floating Nav, Launch Promo, Mini-CAT & FAQ
    ========================================================================== */
 
 (function () {
@@ -14,7 +14,7 @@
   const progressFill = document.getElementById("progressFill");
   const floatingNav = document.getElementById("floatingNav");
   const navLinks = Array.from(document.querySelectorAll("[data-nav]"));
-  const sections = ["showcase", "creed", "jalur", "faq"];
+  const sections = ["showcase", "mini-cat", "creed", "jalur", "faq"];
 
   function onScroll() {
     const y = window.scrollY;
@@ -71,7 +71,207 @@
     reveals.forEach((el) => el.classList.add("is-visible"));
   }
 
-  // 3. Module & Track Filter
+  // 3. Auto-Expiring Launch Open Week Promo Strip (ends 2026-12-05T23:59:59+07:00)
+  const promoStrip = document.getElementById("launchPromoStrip");
+  const promoCountdown = document.getElementById("launchPromoCountdown");
+  const LAUNCH_START_MS = Date.parse("2026-11-28T00:00:00+07:00");
+  const LAUNCH_END_MS = Date.parse("2026-12-05T23:59:59+07:00");
+
+  function syncLaunchPromoStrip() {
+    if (!promoStrip) return;
+    const now = Date.now();
+    if (!Number.isFinite(now) || now < LAUNCH_START_MS || now > LAUNCH_END_MS) {
+      promoStrip.hidden = true;
+      return;
+    }
+    promoStrip.hidden = false;
+    if (promoCountdown) {
+      const remMs = Math.max(0, LAUNCH_END_MS - now);
+      const days = Math.floor(remMs / 86_400_000);
+      const hours = Math.floor((remMs % 86_400_000) / 3_600_000);
+      promoCountdown.textContent =
+        days > 0 ? `sisa ${days} hari ${hours} jam` : `sisa ${Math.max(1, hours)} jam terakhir`;
+    }
+  }
+  syncLaunchPromoStrip();
+  window.setInterval(syncLaunchPromoStrip, 60_000);
+
+  // 4. Interactive Mini-CAT 3 Soal Asli (TWK, TIU, TKP 1-5)
+  const MINI_QUESTIONS = [
+    {
+      badge: "TWK · Penalaran Konstitusi",
+      weightLabel: "Benar = 5 poin",
+      weighted: false,
+      prompt:
+        "Sebuah pemerintah daerah menerbitkan peraturan yang membatasi akses layanan kesehatan dasar hanya bagi warga ber-KTP daerah tersebut, meski layanan didanai program jaminan nasional. Berdasarkan UUD NRI Tahun 1945, prinsip konstitusional yang paling utama dilanggar adalah:",
+      options: [
+        { id: "a", text: "Asas desentralisasi fiskal dan kemandirian pendapatan asli daerah.", score: 0 },
+        { id: "b", text: "Persamaan hak warga negara atas pelayanan kesehatan dan larangan perlakuan diskriminatif (Pasal 28H dan 28I).", score: 5 },
+        { id: "c", text: "Kewenangan pemerintah pusat dalam menentukan tarif layanan rumah sakit swasta.", score: 0 },
+        { id: "d", text: "Kewajiban setiap warga negara mengikuti sistem pertahanan semesta.", score: 0 },
+        { id: "e", text: "Prinsip kebebasan berserikat dan menyampaikan pendapat di muka umum.", score: 0 },
+      ],
+      correctId: "b",
+      discussion:
+        "Pasal 28H ayat (1) UUD 1945 menjamin hak setiap orang memperoleh pelayanan kesehatan, sedangkan Pasal 28I ayat (2) melarang perlakuan diskriminatif atas dasar apa pun. Kebijakan daerah tidak boleh bertentangan dengan jaminan hak konstitusional warga negara.",
+    },
+    {
+      badge: "TIU · Penalaran Kuantitatif",
+      weightLabel: "Benar = 5 poin",
+      weighted: false,
+      prompt:
+        "Sebuah tim verifikator beranggotakan 6 orang mampu memeriksa 540 berkas dalam 3 jam dengan kecepatan seragam. Jika 2 orang dialihkan ke loket lain, berapa lama waktu yang dibutuhkan sisa tim untuk memeriksa 480 berkas?",
+      options: [
+        { id: "a", text: "3 jam 20 menit", score: 0 },
+        { id: "b", text: "3 jam 45 menit", score: 0 },
+        { id: "c", text: "4 jam", score: 5 },
+        { id: "d", text: "4 jam 30 menit", score: 0 },
+        { id: "e", text: "5 jam", score: 0 },
+      ],
+      correctId: "c",
+      discussion:
+        "Laju 1 orang = 540 / (6 x 3) = 30 berkas/jam. Sisa tim = 6 - 2 = 4 orang, sehingga laju gabungan = 4 x 30 = 120 berkas/jam. Untuk 480 berkas dibutuhkan 480 / 120 = 4 jam.",
+    },
+    {
+      badge: "TKP · Pelayanan Publik (Skor 1-5)",
+      weightLabel: "Skala bobot 1-5 poin",
+      weighted: true,
+      prompt:
+        "Menjelang penutupan loket layanan publik pukul 15.00 WIB, seorang warga lanjut usia datang membawa dokumen yang kurang satu lembar fotokopi dan tampak kebingungan menggunakan aplikasi antrean daring. Sikap paling tepat Anda sebagai petugas adalah:",
+      options: [
+        { id: "a", text: "Meminta warga pulang dan kembali besok pagi setelah seluruh berkas lengkap.", score: 1 },
+        { id: "b", text: "Menjelaskan persyaratan yang kurang secara singkat lalu menutup loket tepat waktu.", score: 2 },
+        { id: "c", text: "Mengarahkan warga mencari tempat fotokopi di luar kantor tanpa penjelasan lanjutan.", score: 3 },
+        { id: "d", text: "Membantu mengecek kelengkapan berkas dan memberi nomor prioritas untuk kunjungan berikutnya.", score: 4 },
+        { id: "e", text: "Membantu warga mengoperasikan aplikasi dengan sabar, memverifikasi berkas yang sudah ada, serta memfasilitasi pemenuhan kekurangan sesuai prosedur layanan prioritas lansia.", score: 5 },
+      ],
+      correctId: "e",
+      discussion:
+        "Standar TKP Pelayanan Publik CAT BKN menilai empati proaktif, ramah kelompok rentan/lansia, sekaligus tetap taat prosedur. Opsi E meraih skor penuh 5 poin karena memberi solusi langsung tanpa melanggar ketentuan verifikasi.",
+    },
+  ];
+
+  const miniApp = document.getElementById("miniCatApp");
+  if (miniApp) {
+    const badgeEl = document.getElementById("miniCatBadge");
+    const weightEl = document.getElementById("miniCatWeight");
+    const dotsEl = document.getElementById("miniCatDots");
+    const stageEl = document.getElementById("miniCatStage");
+    const questionEl = document.getElementById("miniCatQuestion");
+    const optionsEl = document.getElementById("miniCatOptions");
+    const feedbackEl = document.getElementById("miniCatFeedback");
+    const feedbackTitleEl = document.getElementById("miniCatFeedbackTitle");
+    const feedbackTextEl = document.getElementById("miniCatFeedbackText");
+    const liveScoreEl = document.getElementById("miniCatLiveScore");
+    const nextBtn = document.getElementById("miniCatNextBtn");
+    const nextLabel = document.getElementById("miniCatNextLabel");
+    const summaryEl = document.getElementById("miniCatSummary");
+    const finalPointsEl = document.getElementById("miniCatFinalPoints");
+    const summaryCopyEl = document.getElementById("miniCatSummaryCopy");
+    const retryBtn = document.getElementById("miniCatRetryBtn");
+
+    let currentIdx = 0;
+    let totalPoints = 0;
+    let answered = false;
+
+    function renderMiniQuestion() {
+      const q = MINI_QUESTIONS[currentIdx];
+      answered = false;
+      stageEl.hidden = false;
+      summaryEl.hidden = true;
+      feedbackEl.hidden = true;
+      nextBtn.hidden = true;
+
+      badgeEl.textContent = `Soal ${currentIdx + 1} / ${MINI_QUESTIONS.length} · ${q.badge}`;
+      weightEl.textContent = q.weightLabel;
+      questionEl.textContent = q.prompt;
+      liveScoreEl.textContent = `Skor berjalan: ${totalPoints} / 15 poin`;
+
+      const dotSpans = Array.from(dotsEl.querySelectorAll("span"));
+      dotSpans.forEach((dot, idx) => {
+        dot.classList.toggle("is-done", idx < currentIdx);
+        dot.classList.toggle("is-current", idx === currentIdx);
+      });
+
+      optionsEl.innerHTML = "";
+      q.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "minicat-opt";
+        btn.setAttribute("data-opt-id", opt.id);
+        btn.innerHTML = `<span class="minicat-opt__key">${opt.id.toUpperCase()}</span><span>${opt.text}</span>`;
+        btn.addEventListener("click", () => handlePick(opt));
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function handlePick(picked) {
+      if (answered) return;
+      answered = true;
+      const q = MINI_QUESTIONS[currentIdx];
+      totalPoints += picked.score;
+      liveScoreEl.textContent = `Skor berjalan: ${totalPoints} / 15 poin`;
+
+      const buttons = Array.from(optionsEl.querySelectorAll("button.minicat-opt"));
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        const oid = btn.getAttribute("data-opt-id");
+        if (oid === q.correctId) {
+          btn.classList.add("is-correct");
+        } else if (oid === picked.id) {
+          btn.classList.add(q.weighted ? "is-weighted-pick" : "is-wrong");
+        }
+      });
+
+      feedbackEl.hidden = false;
+      if (q.weighted) {
+        feedbackTitleEl.textContent = `Pilihan ${picked.id.toUpperCase()} bernilai ${picked.score} dari 5 poin (Skor tertinggi: ${q.correctId.toUpperCase()}).`;
+      } else if (picked.id === q.correctId) {
+        feedbackTitleEl.textContent = "Tepat! +5 poin.";
+      } else {
+        feedbackTitleEl.textContent = `Belum tepat. Kunci jawaban: ${q.correctId.toUpperCase()} (0 poin).`;
+      }
+      feedbackTextEl.textContent = q.discussion;
+
+      nextLabel.textContent =
+        currentIdx + 1 < MINI_QUESTIONS.length ? "Soal Berikutnya" : "Lihat Skor Mini-CAT";
+      nextBtn.hidden = false;
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIdx + 1 < MINI_QUESTIONS.length) {
+        currentIdx += 1;
+        renderMiniQuestion();
+      } else {
+        stageEl.hidden = true;
+        summaryEl.hidden = false;
+        const dotSpans = Array.from(dotsEl.querySelectorAll("span"));
+        dotSpans.forEach((dot) => {
+          dot.classList.remove("is-current");
+          dot.classList.add("is-done");
+        });
+        badgeEl.textContent = "Selesai · 3 / 3 Soal";
+        weightEl.textContent = `${Math.round((totalPoints / 15) * 100)}% akurasi poin`;
+        finalPointsEl.textContent = String(totalPoints);
+        summaryCopyEl.textContent =
+          totalPoints >= 13
+            ? "Ketajaman nalar Anda sudah sangat kuat! Lanjutkan ke simulasi CAT penuh 47+ paket dan Tryout Serentak Nasional di Karirfy iOS atau Web Workstation."
+            : totalPoints >= 9
+              ? "Fondasi Anda sudah baik. Asah kecepatan dan akurasi pada 3.260+ soal lintas 39 topik beserta Bank Evaluasi SRS otomatis di Karirfy."
+              : "Awal yang bagus untuk memetakan celah belajar. Mulai dari Kurikulum 4 Fase di Karirfy agar setiap topik terstruktur dari fondasi hingga simulasi penuh.";
+      }
+    });
+
+    retryBtn.addEventListener("click", () => {
+      currentIdx = 0;
+      totalPoints = 0;
+      renderMiniQuestion();
+    });
+
+    renderMiniQuestion();
+  }
+
+  // 5. Module & Track Filter
   const filterBar = document.getElementById("galleryFilters");
   const museumItems = Array.from(document.querySelectorAll("#museumGrid .museum-item"));
   if (filterBar) {
@@ -90,7 +290,7 @@
     });
   }
 
-  // 4. FAQ Accordion
+  // 6. FAQ Accordion
   const faqList = document.getElementById("faqList");
   if (faqList) {
     faqList.addEventListener("click", (event) => {

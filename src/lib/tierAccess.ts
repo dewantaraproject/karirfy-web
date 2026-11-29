@@ -64,6 +64,18 @@ export function getLaunchOpenWeekStatus(now: Date = new Date()): LaunchOpenWeekS
   };
 }
 
+export function isPostLaunchPromoTransition(
+  premiumExpiryDate?: string | null,
+  isGuest = false,
+  now: Date = new Date(),
+): boolean {
+  if (isGuest || !premiumExpiryDate) return false;
+  const expMs = new Date(premiumExpiryDate).getTime();
+  const promoEndMs = new Date(LAUNCH_OPEN_WEEK_END_ISO).getTime();
+  if (!Number.isFinite(expMs) || !Number.isFinite(promoEndMs)) return false;
+  return Math.abs(expMs - promoEndMs) <= 60_000 && now.getTime() > promoEndMs;
+}
+
 export function getWibDateKey(dateOrIso: Date | string = new Date()): string {
   const date = typeof dateOrIso === "string" ? new Date(dateOrIso) : dateOrIso;
   const ms = Number.isNaN(date.getTime()) ? Date.now() : date.getTime();

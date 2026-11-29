@@ -12,6 +12,7 @@ import {
   Flag,
   Pencil,
   RotateCcw,
+  Share2,
   ShieldAlert,
   Timer,
   X,
@@ -52,6 +53,7 @@ export const WebQuizResults: React.FC = () => {
   const [expandedIdx, setExpandedIdx] = useState<number | null>(0);
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("all");
   const [exporting, setExporting] = useState(false);
+  const [challengeCopied, setChallengeCopied] = useState(false);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
   const [reportingQuestionId, setReportingQuestionId] = useState<string | null>(null);
@@ -152,6 +154,26 @@ export const WebQuizResults: React.FC = () => {
   const official = lastQuizResult.officialSummary;
   const passed = official ? official.passed : lastQuizResult.score >= 70;
 
+  const handleCopyChallenge = async () => {
+    const topicTarget =
+      lastQuizResult.focusTopic ||
+      lastQuizResult.questions[0]?.type ||
+      lastQuizResult.quizName;
+    const origin =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : "https://karirfy-web.dewantaraproject-id.workers.dev";
+    const challengeUrl = `${origin}/dashboard/exercises?topic=${encodeURIComponent(topicTarget)}`;
+    const blurb = `Saya baru menyelesaikan ${lastQuizResult.quizName} di Karirfy dengan skor ${lastQuizResult.score}% (${lastQuizResult.correctAnswers}/${lastQuizResult.questions.length} benar). Coba kalahkan skor ini di topik ${topicTarget}: ${challengeUrl}`;
+    try {
+      await navigator.clipboard.writeText(blurb);
+      setChallengeCopied(true);
+      window.setTimeout(() => setChallengeCopied(false), 2400);
+    } catch {
+      // ignore clipboard restrictions
+    }
+  };
+
   const handleDownloadScoreCard = async (format: "portrait" | "story") => {
     setExporting(true);
     try {
@@ -211,6 +233,15 @@ export const WebQuizResults: React.FC = () => {
               <span>Latih Ulang Soal Salah ({wrongOrEmptyQuestions.length})</span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() => void handleCopyChallenge()}
+            className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5"
+          >
+            {challengeCopied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+            <span>{challengeCopied ? "Tantangan Tersalin" : "Salin Tantangan"}</span>
+          </button>
 
           <button
             type="button"

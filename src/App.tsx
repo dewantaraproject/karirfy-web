@@ -1,5 +1,5 @@
 import React from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { KarirfyDataProvider } from "./contexts/KarirfyDataContext";
@@ -7,6 +7,7 @@ import { LoginPage } from "./components/auth/LoginPage";
 import { WebShell } from "./components/layout/WebShell";
 
 const ProtectedWorkstation: React.FC = () => {
+  const location = useLocation();
   const { authReady, user, isGuest } = useAuth();
   if (!authReady) {
     return (
@@ -18,7 +19,12 @@ const ProtectedWorkstation: React.FC = () => {
     );
   }
   if (!user && !isGuest) {
-    return <Navigate to="/login" replace />;
+    const target = `${location.pathname}${location.search}`;
+    const loginPath =
+      target && target !== "/dashboard"
+        ? `/login?redirect=${encodeURIComponent(target)}`
+        : "/login";
+    return <Navigate to={loginPath} replace />;
   }
   return <WebShell />;
 };

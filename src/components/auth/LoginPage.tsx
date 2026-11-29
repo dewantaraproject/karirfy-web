@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import {
   ArrowRight,
@@ -45,8 +45,16 @@ type FormMode = "signin" | "signup" | "otp" | "reset";
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user, isGuest, applyQrSessionTokens, enterGuestMode } = useAuth();
   const { theme, toggleTheme } = useTheme();
+
+  const redirectParam = searchParams.get("redirect") || "";
+  const safeRedirect =
+    redirectParam.startsWith("/dashboard") && !redirectParam.startsWith("//")
+      ? redirectParam
+      : "/dashboard";
+  const wantsGuest = searchParams.get("guest") === "1";
 
   const [tab, setTab] = useState<LoginTab>("qr");
   const [formMode, setFormMode] = useState<FormMode>("signin");
@@ -65,10 +73,14 @@ export const LoginPage: React.FC = () => {
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
   useEffect(() => {
-    if (user || isGuest) {
-      navigate("/dashboard", { replace: true });
+    if (!user && !isGuest && wantsGuest) {
+      enterGuestMode();
+      return;
     }
-  }, [user, isGuest, navigate]);
+    if (user || isGuest) {
+      navigate(safeRedirect, { replace: true });
+    }
+  }, [user, isGuest, wantsGuest, enterGuestMode, navigate, safeRedirect]);
 
   const regenerateQr = () => {
     const next = createWebLoginQrPayload(window.location.origin);

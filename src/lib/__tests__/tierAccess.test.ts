@@ -4,6 +4,8 @@ import {
   formatTierBadge,
   getLaunchOpenWeekStatus,
   hasEffectiveProAccess,
+  isPostLaunchPromoTransition,
+  LAUNCH_OPEN_WEEK_END_ISO,
 } from "../tierAccess";
 
 describe("Launch Open Week 7 Hari tierAccess", () => {
@@ -42,5 +44,16 @@ describe("Launch Open Week 7 Hari tierAccess", () => {
     });
     expect(quota.isPro).toBe(false);
     expect(quota.exerciseLimit).toBe(3);
+  });
+
+  it("detects post-Launch Open Week transition only for expired promo users after 5 Des 2026", () => {
+    const inside = new Date("2026-12-03T12:00:00+07:00");
+    const after = new Date("2026-12-06T08:00:00+07:00");
+
+    expect(isPostLaunchPromoTransition(LAUNCH_OPEN_WEEK_END_ISO, false, inside)).toBe(false);
+    expect(isPostLaunchPromoTransition(LAUNCH_OPEN_WEEK_END_ISO, false, after)).toBe(true);
+    expect(isPostLaunchPromoTransition(LAUNCH_OPEN_WEEK_END_ISO, true, after)).toBe(false);
+    expect(isPostLaunchPromoTransition("2027-01-15T00:00:00+07:00", false, after)).toBe(false);
+    expect(isPostLaunchPromoTransition(null, false, after)).toBe(false);
   });
 });

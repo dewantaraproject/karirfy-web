@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -12,6 +12,7 @@ import {
   Sparkles,
   Target,
   TrendingUp,
+  X,
 } from "lucide-react";
 import {
   Area,
@@ -26,7 +27,10 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
-import { getLaunchOpenWeekStatus } from "../../lib/tierAccess";
+import {
+  getLaunchOpenWeekStatus,
+  isPostLaunchPromoTransition,
+} from "../../lib/tierAccess";
 import { SavedQuizDraftBanner } from "../quiz/SavedQuizDraftBanner";
 import { formatRelativeTime, cn } from "../../lib/utils";
 import type { NavTabId } from "../layout/Sidebar";
@@ -72,6 +76,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const highlightCardClass =
     profile.careerGoal === "CPNS" || profile.careerGoal === "Kedinasan" ? "c-red" : "c-navy";
   const launchPromo = getLaunchOpenWeekStatus();
+  const [postPromoDismissed, setPostPromoDismissed] = useState(() => {
+    try {
+      return window.localStorage.getItem("karirfy_dismiss_post_launch_promo_v1") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const showPostPromoBanner =
+    !launchPromo.active &&
+    !postPromoDismissed &&
+    isPostLaunchPromoTransition(profile.premium_expiry_date, quotaStatus.isGuest);
+
+  const dismissPostPromo = () => {
+    setPostPromoDismissed(true);
+    try {
+      window.localStorage.setItem("karirfy_dismiss_post_launch_promo_v1", "1");
+    } catch {
+      // ignore storage restriction
+    }
+  };
 
   return (
     <div className="flex-1 min-h-0 flex flex-col xl:flex-row gap-3.5 overflow-hidden">
@@ -107,6 +131,41 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span>Mulai Simulasi</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
+          </div>
+        )}
+        {showPostPromoBanner && (
+          <div className="apple-card p-3.5 lg:px-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="apple-sub-box w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4 text-[var(--text-primary)]" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[var(--text-primary)]">
+                  Masa Launch Pass 7 Hari Telah Selesai
+                </div>
+                <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
+                  Seluruh progres belajar, CV ATS, dan Bank Evaluasi Anda tetap aman di Starter Gratis (3 latihan + 1 simulasi CAT/hari).
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigateTab("settings")}
+                className="apple-sub-box px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-primary)] hover:bg-[var(--glass-bg-hover)] transition-colors inline-flex items-center gap-1.5"
+              >
+                <span>Lihat Paket Pro</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Tutup pemberitahuan pasca promo"
+                onClick={dismissPostPromo}
+                className="inner-pseudo-glass w-7 h-7 rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         )}
         {/* Top Hero & 3 Monochrome KPIs */}
