@@ -7,6 +7,8 @@ import { KarirfyDataProvider, useKarirfyData } from "../../contexts/KarirfyDataC
 import { WebQuizRunner } from "../../components/quiz/WebQuizRunner";
 import { WebQuizResults } from "../../components/quiz/WebQuizResults";
 import { QuestionDiscussion } from "../../components/quiz/QuestionDiscussion";
+import { QuestionVisual } from "../../components/quiz/QuestionVisual";
+import { visualExerciseBank } from "../../data/questionBank/visualExercises";
 import { KIPRAH_STORAGE_KEYS } from "../sessionCleanup";
 import type { QuestionItem } from "../../types";
 
@@ -239,6 +241,40 @@ describe("CPNS SKD CAT runner, blank-TKP warning, results, and 5->1 TKP discussi
       el.textContent?.trim(),
     );
     expect(ptsOrder).toEqual(["5 pt", "4 pt", "3 pt", "2 pt", "1 pt"]);
+
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  it("renders all 7 Wave-2 interactive visual components cleanly across dark and light themes", () => {
+    const samples = [
+      ...visualExerciseBank["Aljabar"],
+      ...visualExerciseBank["Penalaran Analitis & Data"],
+    ];
+    const targetKinds = [
+      "number-pyramid",
+      "function-machine",
+      "step-pattern",
+      "line-trend",
+      "stacked-bars",
+      "floor-plan",
+      "matrix-heatmap",
+    ] as const;
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    for (const kind of targetKinds) {
+      const q = samples.find((item) => item.visual?.kind === kind);
+      expect(q).toBeDefined();
+      for (const theme of ["dark", "light"] as const) {
+        act(() => {
+          root.render(<QuestionVisual question={q!} theme={theme} />);
+        });
+        expect((container.textContent || "").trim().length).toBeGreaterThan(5);
+      }
+    }
 
     act(() => root.unmount());
     container.remove();

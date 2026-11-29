@@ -583,3 +583,325 @@
   color: var(--accent-ink);
   white-space: nowrap;
 }
+
+/* Wave 2 Visual Components */
+.q-pyramid-card figcaption,
+.q-machine-card figcaption,
+.q-steps-card figcaption,
+.q-line-card figcaption,
+.q-stacked-card figcaption,
+.q-floor-card figcaption,
+.q-heatmap-card figcaption {
+  text-align: left;
+  color: var(--mut);
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+/* Number Pyramid */
+.q-pyramid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.q-pyramid-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.q-pyramid-brick {
+  min-width: 68px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Function Machine */
+.q-machine-rows {
+  display: grid;
+  gap: 8px;
+}
+.q-machine-row {
+  display: grid;
+  grid-template-columns: minmax(48px, auto) auto minmax(0, 1fr) auto minmax(48px, auto);
+  align-items: center;
+  gap: 8px;
+}
+.q-machine-io {
+  min-width: 54px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.q-machine-core {
+  padding: 8px 14px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #f8fafc;
+  background: linear-gradient(145deg, #2d5a8c 0%, #162e4b 55%, #0c1a2b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.q-machine-row.is-query .q-machine-core {
+  background: linear-gradient(145deg, #981b24 0%, #68050c 55%, #360000 100%);
+}
+.q-machine-arrow {
+  font-weight: 800;
+  color: var(--text-tertiary);
+}
+
+/* Step Pattern */
+.q-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 10px;
+}
+.q-step-col {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.q-step-col.is-query {
+  border-style: dashed;
+  border-color: var(--accent);
+}
+.q-step-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 14px);
+  gap: 4px;
+  min-height: 54px;
+  align-content: end;
+  justify-content: center;
+}
+.q-step-tile {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.q-step-qmark {
+  grid-column: 1 / -1;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  text-align: center;
+  align-self: center;
+}
+.q-step-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-size: 0.72rem;
+}
+.q-step-meta strong {
+  color: var(--text-primary);
+}
+.q-step-meta span {
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Line Trend SVG */
+.q-line-legend,
+.q-stacked-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.q-line-legend span,
+.q-stacked-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.q-line-legend i,
+.q-stacked-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+.q-line-svg {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.q-line-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.q-line-axis-text {
+  fill: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 700;
+}
+.q-line-point-val {
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+/* Stacked Bars */
+.q-stacked-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 9px;
+}
+.q-stacked-list li {
+  display: grid;
+  grid-template-columns: 7.5ch minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+}
+.q-stacked-label {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.q-stacked-track {
+  display: flex;
+  height: 22px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--ctrl);
+  border: 1px solid var(--line);
+}
+.q-stacked-seg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f8fafc;
+  font-size: 0.68rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+.dark .q-stacked-seg.q-tone-pearl {
+  color: #0f172a;
+}
+.q-stacked-total {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Floor Plan */
+.q-floor-stack {
+  display: grid;
+  gap: 6px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.q-floor-row {
+  display: grid;
+  grid-template-columns: 7ch minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.8rem;
+}
+.q-floor-row.is-highlight {
+  border-color: var(--accent);
+  border-style: dashed;
+  background: var(--ctrl);
+}
+.q-floor-level {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.q-floor-occ {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.q-floor-note {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+}
+
+/* Matrix Heatmap */
+.q-heatmap-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+.q-heatmap-table th,
+.q-heatmap-table td {
+  padding: 7px 10px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+.q-heatmap-table th {
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+.q-heatmap-table th small {
+  display: block;
+  font-size: 0.66rem;
+  color: var(--text-tertiary);
+}
+.q-hm-name {
+  text-align: left !important;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.q-hm-pill {
+  display: inline-flex;
+  min-width: 34px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+.q-hm-high {
+  background: rgba(29, 58, 92, 0.22);
+  color: #1d3a5c;
+}
+.dark .q-hm-high {
+  background: rgba(96, 165, 250, 0.22);
+  color: #93c5fd;
+}
+.q-hm-mid {
+  background: rgba(100, 116, 139, 0.18);
+  color: var(--text-primary);
+}
+.q-hm-low {
+  background: rgba(185, 28, 28, 0.16);
+  color: #b91c1c;
+}
+.dark .q-hm-low {
+  background: rgba(248, 113, 113, 0.2);
+  color: #fca5a5;
+}

@@ -347,6 +347,112 @@ function appliedAlgebra(i: number): QuestionItem {
   );
 }
 
+// 7. Aljabar: Piramida Penjumlahan Simbol Visual
+function numberPyramidAlgebra(i: number): QuestionItem {
+  const c = 4 + (i % 6);
+  const m = 3 + ((i + 1) % 5);
+  const t = 5 + ((i + 2) % 6);
+  const leftMid = c + m;
+  const rightMid = m + t;
+  const topVal = leftMid + rightMid;
+  const askSum = i % 2 === 0;
+  const answer = askSum ? c + t : t;
+
+  return item(
+    ALGEBRA_TOPIC,
+    `local-algebra-pyramid-v2-${i}`,
+    askSum
+      ? "Pada piramida penjumlahan berikut, setiap balok di atas sama dengan jumlah dua balok tepat di bawahnya. Berapa nilai lingkaran biru + segitiga merah?"
+      : "Pada piramida penjumlahan berikut, setiap balok di atas sama dengan jumlah dua balok tepat di bawahnya. Berapa nilai segitiga merah?",
+    answer,
+    makeNumericDistractors(answer, [-3, -1, 2, 4]),
+    i + 2,
+    `1. Dari puncak: ${leftMid} + persegi pearl = ${topVal}, sehingga persegi pearl = ${topVal} - ${leftMid} = ${rightMid}.\n2. Dari sisi kanan bawah: ${m} + segitiga merah = ${rightMid}, sehingga segitiga merah = ${rightMid} - ${m} = ${t}.\n3. Dari sisi kiri bawah: lingkaran biru + ${m} = ${leftMid}, sehingga lingkaran biru = ${leftMid} - ${m} = ${c}.\n4. ${askSum ? `Maka lingkaran biru + segitiga merah = ${c} + ${t} = ${answer}.` : `Maka nilai segitiga merah adalah ${t}.`}`,
+    {
+      kind: "number-pyramid",
+      caption: "Piramida Penjumlahan (Balok atas = jumlah 2 balok di bawahnya)",
+      rows: [
+        [{ value: topVal }],
+        [{ value: leftMid }, { shape: "square" }],
+        [{ shape: "circle" }, { value: m }, { shape: "triangle" }],
+      ],
+    },
+    "Aljabar - Piramida Simbol",
+  );
+}
+
+// 8. Aljabar: Mesin Fungsi Linear Visual (Input -> Aturan -> Output)
+function functionMachineAlgebra(i: number): QuestionItem {
+  const a = 2 + (i % 4);
+  const b = 3 + ((i * 2) % 7);
+  const x1 = 2;
+  const x2 = 5;
+  const y1 = a * x1 + b;
+  const y2 = a * x2 + b;
+  const askOutput = i % 2 === 0;
+  const x3 = askOutput ? 8 + (i % 4) : 7 + (i % 4);
+  const y3 = a * x3 + b;
+  const answer = askOutput ? y3 : x3;
+
+  return item(
+    ALGEBRA_TOPIC,
+    `local-algebra-machine-v2-${i}`,
+    askOutput
+      ? `Mesin aljabar berikut menerapkan aturan linear yang sama (kali a lalu tambah b) pada setiap masukan. Berapa nilai keluaran (?) saat masukan = ${x3}?`
+      : `Mesin aljabar berikut menerapkan aturan linear yang sama (kali a lalu tambah b) pada setiap masukan. Berapa nilai masukan (?) agar keluarannya ${y3}?`,
+    answer,
+    makeNumericDistractors(answer, [-4, -2, 2, 5]),
+    i + 1,
+    `1. Bandingkan dua baris pertama: saat masukan naik +3 (dari ${x1} ke ${x2}), keluaran naik +${y2 - y1} (dari ${y1} ke ${y2}), sehingga pengali a = ${y2 - y1} / 3 = ${a}.\n2. Cari konstanta b dari baris pertama: ${a} x ${x1} + b = ${y1}, maka b = ${b}. Aturan mesin adalah f(x) = ${a}x + ${b}.\n3. ${askOutput ? `Untuk x = ${x3}: f(${x3}) = ${a}(${x3}) + ${b} = ${y3}.` : `Untuk f(x) = ${y3}: ${a}x + ${b} = ${y3} -> ${a}x = ${y3 - b} -> x = ${x3}.`}`,
+    {
+      kind: "function-machine",
+      caption: "Mesin Aljabar Linear (Aturan tetap untuk semua baris)",
+      machineLabel: "Aturan f(x) = ax + b",
+      rows: [
+        { input: x1, output: y1 },
+        { input: x2, output: y2 },
+        askOutput ? { input: x3, output: "?" } : { input: "?", output: y3 },
+      ],
+    },
+    "Aljabar - Mesin Fungsi Linear",
+  );
+}
+
+// 9. Aljabar: Pola Pertumbuhan Ubin Bertingkat
+function stepPatternAlgebra(i: number): QuestionItem {
+  const start = 2 + (i % 3);
+  const step = 2 + ((i + 1) % 3);
+  const targetN = 8 + (i % 5);
+  const counts = [1, 2, 3, 4].map((n) => start + (n - 1) * step);
+  const answer = start + (targetN - 1) * step;
+  const tones: ("navy" | "red" | "pearl")[] = ["navy", "red", "pearl"];
+  const tone = tones[i % 3];
+
+  return item(
+    ALGEBRA_TOPIC,
+    `local-algebra-step-v2-${i}`,
+    `Susunan ubin bertambah secara teratur pada setiap tahap seperti tampak pada gambar. Berapa banyak ubin yang diperlukan pada Tahap ${targetN}?`,
+    answer,
+    makeNumericDistractors(answer, [-step * 2, -step, step, step * 2]),
+    i + 3,
+    `1. Amati jumlah ubin Tahap 1 sampai 4: ${counts.join(", ")}. Setiap naik 1 tahap selalu bertambah +${step} ubin.\n2. Rumus suku ke-n: U(n) = ${start} + (n - 1) x ${step}.\n3. Untuk Tahap ${targetN}: U(${targetN}) = ${start} + (${targetN - 1}) x ${step} = ${start} + ${(targetN - 1) * step} = ${answer} ubin.`,
+    {
+      kind: "step-pattern",
+      caption: "Pola Pertumbuhan Susunan Ubin per Tahap",
+      unit: "ubin",
+      tone,
+      steps: [
+        { label: "Tahap 1", count: counts[0] },
+        { label: "Tahap 2", count: counts[1] },
+        { label: "Tahap 3", count: counts[2] },
+        { label: "Tahap 4", count: counts[3] },
+        { label: `Tahap ${targetN}`, count: answer, query: true },
+      ],
+    },
+    "Aljabar - Pola Bertingkat",
+  );
+}
+
 function formatSlot(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}.${String(minutes % 60).padStart(2, "0")}`;
 }
@@ -640,6 +746,183 @@ function pieProportionChart(i: number): QuestionItem {
   );
 }
 
+// 9. Penalaran Analitis & Data: Grafik Garis Tren Multi-Periode SVG
+function lineTrendData(i: number): QuestionItem {
+  const labels = ["Q1", "Q2", "Q3", "Q4"];
+  const baseB = 35 + (i % 3) * 5;
+  const peakIdx = i % 4;
+  const gaps = [10, 15, 20, 12];
+  gaps[peakIdx] = 35;
+  const seriesB = [baseB, baseB + 10, baseB + 15, baseB + 25];
+  const seriesA = seriesB.map((v, idx) => v + gaps[idx]);
+  const askMaxGap = i % 2 === 0;
+  const sumA = seriesA.reduce((acc, v) => acc + v, 0);
+  if (!askMaxGap) {
+    const rem = sumA % 4;
+    if (rem !== 0) {
+      seriesA[3] += 4 - rem;
+    }
+  }
+  const exactAvgA = seriesA.reduce((acc, v) => acc + v, 0) / 4;
+
+  return item(
+    ANALYTICAL_DATA_TOPIC,
+    `local-analytical-line-v2-${i}`,
+    askMaxGap
+      ? "Grafik garis berikut membandingkan jumlah layanan tuntas Unit A (biru) dan Unit B (merah) sepanjang empat kuartal. Pada kuartal mana selisih capaian keduanya paling besar?"
+      : "Berdasarkan grafik garis berikut, berapa rata-rata jumlah layanan tuntas Unit A (biru) per kuartal dari Q1 sampai Q4?",
+    askMaxGap ? labels[peakIdx] : `${exactAvgA} berkas`,
+    askMaxGap
+      ? labels.filter((_, idx) => idx !== peakIdx)
+      : makeNumericDistractors(exactAvgA, [-10, -5, 5, 10]).map((v) => `${v} berkas`),
+    i + 1,
+    askMaxGap
+      ? `1. Hitung selisih |Unit A - Unit B| per kuartal: ${labels.map((l, idx) => `${l} = ${seriesA[idx]} - ${seriesB[idx]} = ${seriesA[idx] - seriesB[idx]}`).join(", ")}.\n2. Selisih terbesar terjadi pada ${labels[peakIdx]} sebesar ${seriesA[peakIdx] - seriesB[peakIdx]}.`
+      : `1. Jumlahkan capaian Unit A dari Q1 sampai Q4: ${seriesA.join(" + ")} = ${exactAvgA * 4}.\n2. Bagi dengan 4 kuartal: ${exactAvgA * 4} / 4 = ${exactAvgA} berkas per kuartal.`,
+    {
+      kind: "line-trend",
+      caption: "Tren Penyelesaian Berkas per Kuartal",
+      unit: "berkas",
+      labels,
+      series: [
+        { name: "Unit A", tone: "navy", values: seriesA },
+        { name: "Unit B", tone: "red", values: seriesB },
+      ],
+    },
+    "Interpretasi Data - Grafik Garis",
+  );
+}
+
+// 10. Penalaran Analitis & Data: Grafik Batang Bertumpuk Multi-Segmen
+function stackedBarsData(i: number): QuestionItem {
+  const mult = 1 + (i % 3); // 1, 2, 3 -> row totals 100*mult or 200*mult
+  const configs = [
+    [
+      { label: "Barat", values: [40 * mult, 35 * mult, 25 * mult] },
+      { label: "Tengah", values: [55 * mult, 30 * mult, 15 * mult] },
+      { label: "Timur", values: [30 * mult, 45 * mult, 25 * mult] },
+    ],
+    [
+      { label: "Barat", values: [50 * mult, 20 * mult, 30 * mult] },
+      { label: "Tengah", values: [35 * mult, 45 * mult, 20 * mult] },
+      { label: "Timur", values: [60 * mult, 25 * mult, 15 * mult] },
+    ],
+  ];
+  const rows = configs[i % 2];
+  const segNames = ["Daring", "Loket", "Mitra"];
+  const targetRow = rows[i % 3];
+  const targetSegIdx = i % 2; // Daring or Loket
+  const rowTotal = targetRow.values.reduce((a, b) => a + b, 0);
+  const answerPct = Math.round((targetRow.values[targetSegIdx] / rowTotal) * 100);
+
+  return item(
+    ANALYTICAL_DATA_TOPIC,
+    `local-analytical-stacked-v2-${i}`,
+    `Grafik batang bertumpuk menampilkan komposisi transaksi (ribuan) pada tiga wilayah. Berapa persen porsi saluran ${segNames[targetSegIdx]} terhadap total transaksi Wilayah ${targetRow.label}?`,
+    `${answerPct}%`,
+    [15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+      .filter((p) => p !== answerPct)
+      .sort((a, b) => Math.abs(a - answerPct) - Math.abs(b - answerPct))
+      .slice(0, 4)
+      .map((p) => `${p}%`),
+    i + 2,
+    `1. Total transaksi Wilayah ${targetRow.label} = ${targetRow.values.join(" + ")} = ${rowTotal} ribu.\n2. Porsi saluran ${segNames[targetSegIdx]} di Wilayah ${targetRow.label} = ${targetRow.values[targetSegIdx]} ribu.\n3. Persentasenya = (${targetRow.values[targetSegIdx]} / ${rowTotal}) x 100% = ${answerPct}%.`,
+    {
+      kind: "stacked-bars",
+      caption: "Komposisi Saluran Transaksi per Wilayah",
+      unit: "rb",
+      segments: [
+        { name: "Daring", tone: "navy" },
+        { name: "Loket", tone: "red" },
+        { name: "Mitra", tone: "pearl" },
+      ],
+      rows,
+    },
+    "Interpretasi Data - Batang Bertumpuk",
+  );
+}
+
+// 11. Penalaran Analitis & Data: Denah Lantai Gedung 5 Tingkat
+function floorPlanLogic(i: number): QuestionItem {
+  const divisions = [
+    ["Audit", "Hukum", "Keuangan", "SDM", "TI"],
+    ["Riset", "Logistik", "Operasi", "Pemasaran", "Kepatuhan"],
+  ][i % 2];
+  const rot = i % 5;
+  const placed = Array.from({ length: 5 }, (_, k) => divisions[(k + rot) % 5]);
+  // placed[0] = Lt.5, placed[1] = Lt.4, placed[2] = Lt.3, placed[3] = Lt.2, placed[4] = Lt.1
+  const askLt3 = i % 2 === 0;
+  const answer = askLt3 ? placed[2] : placed[4];
+
+  return item(
+    ANALYTICAL_DATA_TOPIC,
+    `local-analytical-floor-v2-${i}`,
+    `Lima divisi menempati Lantai 1 sampai Lantai 5 gedung kantor (masing-masing satu lantai). Diketahui:\n- Divisi ${placed[1]} berada tepat satu lantai di bawah ${placed[0]}.\n- Divisi ${placed[2]} berada tepat satu lantai di atas ${placed[3]}.\nDivisi manakah yang menempati ${askLt3 ? "Lantai 3" : "Lantai 1"}?`,
+    answer,
+    divisions.filter((d) => d !== answer),
+    i + 1,
+    `1. Dari denah, Lantai 5 ditempati ${placed[0]} dan Lantai 2 ditempati ${placed[3]}.\n2. Karena ${placed[1]} tepat di bawah ${placed[0]}, maka Lantai 4 = ${placed[1]}.\n3. Karena ${placed[2]} tepat di atas ${placed[3]}, maka Lantai 3 = ${placed[2]}.\n4. Lantai 1 yang tersisa otomatis ditempati ${placed[4]}. Jadi penghuni ${askLt3 ? "Lantai 3" : "Lantai 1"} adalah ${answer}.`,
+    {
+      kind: "floor-plan",
+      caption: "Denah Penempatan Divisi (Lantai 5 ke Lantai 1)",
+      floors: [
+        { level: "Lt. 5", occupant: placed[0], note: "Tetap" },
+        { level: "Lt. 4", occupant: "Belum diisi" },
+        { level: "Lt. 3", occupant: askLt3 ? "?" : "Belum diisi", highlight: askLt3 },
+        { level: "Lt. 2", occupant: placed[3], note: "Tetap" },
+        { level: "Lt. 1", occupant: askLt3 ? "Belum diisi" : "?", highlight: !askLt3 },
+      ],
+    },
+    "Penalaran Analitis - Denah Gedung",
+  );
+}
+
+// 12. Penalaran Analitis & Data: Matriks Skor Berbobot Multi-Kriteria
+function matrixHeatmapData(i: number): QuestionItem {
+  const names = [
+    ["Arga", "Bening", "Cakra", "Damar"],
+    ["Elang", "Farah", "Galih", "Hana"],
+  ][i % 2];
+  const winnerIdx = i % 4;
+  // Weights: 50%, 30%, 20%
+  const baseProfiles: [number, number, number][] = [
+    [80, 70, 80], // 40 + 21 + 16 = 77
+    [70, 90, 70], // 35 + 27 + 14 = 76
+    [80, 80, 70], // 40 + 24 + 14 = 78
+    [90, 80, 80], // 45 + 24 + 16 = 85 (strict unique winner!)
+  ];
+  // Rotate so winnerIdx receives the 85-point profile
+  const candidates = names.map((name, idx) => {
+    const profileIdx = (idx - winnerIdx + 3 + 4) % 4;
+    return { name, scores: baseProfiles[profileIdx] };
+  });
+  const totals = candidates.map(
+    (c) => Math.round(c.scores[0] * 0.5 + c.scores[1] * 0.3 + c.scores[2] * 0.2),
+  );
+  const answer = names[winnerIdx];
+
+  return item(
+    ANALYTICAL_DATA_TOPIC,
+    `local-analytical-heatmap-v2-${i}`,
+    "Tabel matriks menampilkan skor empat kandidat pada tiga kriteria berbobot (Teknis 50%, Analitis 30%, Komunikasi 20%). Kandidat manakah yang memperoleh nilai akhir tertimbang tertinggi?",
+    answer,
+    names.filter((n) => n !== answer),
+    i + 2,
+    `1. Hitung nilai akhir = (0,5 x Teknis) + (0,3 x Analitis) + (0,2 x Komunikasi).\n2. Hasil per kandidat: ${candidates.map((c, idx) => `${c.name} = ${totals[idx]}`).join(", ")}.\n3. Nilai akhir tertimbang tertinggi diperoleh ${answer} dengan skor ${totals[winnerIdx]}.`,
+    {
+      kind: "matrix-heatmap",
+      caption: "Matriks Penilaian Kandidat (Skala 0-100)",
+      criteria: [
+        { name: "Teknis", weight: "Bobot 50%" },
+        { name: "Analitis", weight: "Bobot 30%" },
+        { name: "Komunikasi", weight: "Bobot 20%" },
+      ],
+      candidates,
+    },
+    "Interpretasi Data - Matriks Berbobot",
+  );
+}
+
 const algebraQuestions: QuestionItem[] = Array.from({ length: 12 }, (_, i) => [
   symbolAlgebra(i),
   symbolSubtractionAlgebra(i),
@@ -647,6 +930,9 @@ const algebraQuestions: QuestionItem[] = Array.from({ length: 12 }, (_, i) => [
   balanceScaleAlgebra(i),
   ratioBarAlgebra(i),
   appliedAlgebra(i),
+  numberPyramidAlgebra(i),
+  functionMachineAlgebra(i),
+  stepPatternAlgebra(i),
 ]).flat();
 
 const analyticalDataQuestions: QuestionItem[] = Array.from({ length: 10 }, (_, i) => [
@@ -658,6 +944,10 @@ const analyticalDataQuestions: QuestionItem[] = Array.from({ length: 10 }, (_, i
   growthTable(i),
   multiConstraintShift(i),
   pieProportionChart(i),
+  lineTrendData(i),
+  stackedBarsData(i),
+  floorPlanLogic(i),
+  matrixHeatmapData(i),
 ]).flat();
 
 export const visualExerciseBank: Record<string, QuestionItem[]> = {

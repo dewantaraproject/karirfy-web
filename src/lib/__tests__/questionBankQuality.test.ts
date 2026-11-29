@@ -11,16 +11,19 @@ import {
 import type { QuestionItem } from "../../types";
 
 describe("Expanded visual & cognitive question banks", () => {
-  it("expands Aljabar to 72 items across diverse visual formats with zero em/en dashes", () => {
+  it("expands Aljabar to 108 items across 9 diverse visual formats with zero em/en dashes", () => {
     const items = visualExerciseBank["Aljabar"];
     expect(items).toBeDefined();
-    expect(items.length).toBe(72);
+    expect(items.length).toBe(108);
 
     const visualKinds = new Set(items.map((q) => q.visual?.kind ?? "word"));
     expect(visualKinds.has("algebra")).toBe(true);
     expect(visualKinds.has("algebra-grid")).toBe(true);
     expect(visualKinds.has("balance-scale")).toBe(true);
     expect(visualKinds.has("ratio-bars")).toBe(true);
+    expect(visualKinds.has("number-pyramid")).toBe(true);
+    expect(visualKinds.has("function-machine")).toBe(true);
+    expect(visualKinds.has("step-pattern")).toBe(true);
     expect(visualKinds.has("word")).toBe(true);
 
     const ids = new Set<string>();
@@ -35,11 +38,11 @@ describe("Expanded visual & cognitive question banks", () => {
     }
   });
 
-  it("renames Analisis Visual to Penalaran Analitis & Data (80 items) while keeping alias compatibility", () => {
+  it("expands Penalaran Analitis & Data to 120 items across 12 formats while keeping Analisis Visual alias", () => {
     const renamed = visualExerciseBank["Penalaran Analitis & Data"];
     const legacy = visualExerciseBank["Analisis Visual"];
     expect(renamed).toBeDefined();
-    expect(renamed.length).toBe(80);
+    expect(renamed.length).toBe(120);
     expect(legacy).toBe(renamed);
 
     const visualKinds = new Set(renamed.map((q) => q.visual?.kind ?? "text"));
@@ -48,6 +51,10 @@ describe("Expanded visual & cognitive question banks", () => {
     expect(visualKinds.has("table")).toBe(true);
     expect(visualKinds.has("seating")).toBe(true);
     expect(visualKinds.has("pie")).toBe(true);
+    expect(visualKinds.has("line-trend")).toBe(true);
+    expect(visualKinds.has("stacked-bars")).toBe(true);
+    expect(visualKinds.has("floor-plan")).toBe(true);
+    expect(visualKinds.has("matrix-heatmap")).toBe(true);
 
     const topicTypes = EXERCISE_DOMAINS.flatMap((d) => d.topics.map((t) => t.type));
     expect(topicTypes).toContain("Penalaran Analitis & Data");

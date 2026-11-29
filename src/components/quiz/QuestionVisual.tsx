@@ -613,5 +613,293 @@ export function QuestionVisual({
     );
   }
 
+  if (visual?.kind === "number-pyramid") {
+    return (
+      <figure className="glass q-visual q-pyramid-card">
+        <figcaption>{visual.caption}</figcaption>
+        <div className="q-pyramid" role="group" aria-label={visual.caption}>
+          {visual.rows.map((row, rIdx) => (
+            <div key={rIdx} className="q-pyramid-row">
+              {row.map((cell, cIdx) => {
+                const isQ = cell.value === "?";
+                return (
+                  <div
+                    key={`${rIdx}-${cIdx}`}
+                    className={`matrix-cell q-pyramid-brick${isQ ? " qmark" : ""}`}
+                  >
+                    {cell.shape ? (
+                      <Shape shape={cell.shape} theme={theme} size="md" />
+                    ) : (
+                      <span>{cell.value}</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </figure>
+    );
+  }
+
+  if (visual?.kind === "function-machine") {
+    return (
+      <figure className="glass q-visual q-machine-card">
+        <figcaption>{visual.caption}</figcaption>
+        <div className="q-machine-rows" role="group" aria-label={visual.caption}>
+          {visual.rows.map((row, idx) => {
+            const isQuery = row.input === "?" || row.output === "?";
+            return (
+              <div key={idx} className={`q-machine-row${isQuery ? " is-query" : ""}`}>
+                <span className={`matrix-cell q-machine-io${row.input === "?" ? " qmark" : ""}`}>
+                  {row.input}
+                </span>
+                <span className="q-machine-arrow" aria-hidden="true">
+                  →
+                </span>
+                <span className="q-machine-core">{visual.machineLabel}</span>
+                <span className="q-machine-arrow" aria-hidden="true">
+                  →
+                </span>
+                <span className={`matrix-cell q-machine-io${row.output === "?" ? " qmark" : ""}`}>
+                  {row.output}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </figure>
+    );
+  }
+
+  if (visual?.kind === "step-pattern") {
+    return (
+      <figure className="glass q-visual q-steps-card">
+        <figcaption>{visual.caption}</figcaption>
+        <div className="q-steps-grid" role="group" aria-label={visual.caption}>
+          {visual.steps.map((step) => (
+            <div key={step.label} className={`q-step-col${step.query ? " is-query" : ""}`}>
+              <div className="q-step-tiles" aria-hidden="true">
+                {step.query ? (
+                  <div className="q-step-qmark">?</div>
+                ) : (
+                  Array.from({ length: Math.min(step.count, 16) }, (_, k) => (
+                    <span key={k} className={`q-step-tile q-tone-${visual.tone}`} />
+                  ))
+                )}
+              </div>
+              <div className="q-step-meta">
+                <strong>{step.label}</strong>
+                <span>{step.query ? `? ${visual.unit}` : `${step.count} ${visual.unit}`}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </figure>
+    );
+  }
+
+  if (visual?.kind === "line-trend") {
+    const allValues = visual.series.flatMap((s) => s.values);
+    const maxVal = Math.max(...allValues, 1);
+    const minVal = Math.min(...allValues, 0);
+    const padTop = 26;
+    const padBottom = 34;
+    const padLeft = 42;
+    const padRight = 24;
+    const w = 440;
+    const h = 190;
+    const chartW = w - padLeft - padRight;
+    const chartH = h - padTop - padBottom;
+    const span = Math.max(1, maxVal - Math.min(0, minVal));
+    const yBase = Math.min(0, minVal);
+    const strokeColors: Record<"navy" | "red" | "pearl", string> =
+      theme === "dark"
+        ? { navy: "#60a5fa", red: "#f87171", pearl: "#d4d8e2" }
+        : { navy: "#1d3a5c", red: "#991b1b", pearl: "#475569" };
+    const xAt = (idx: number) =>
+      visual.labels.length <= 1
+        ? padLeft + chartW / 2
+        : padLeft + (idx * chartW) / (visual.labels.length - 1);
+    const yAt = (v: number) => padTop + chartH - ((v - yBase) / span) * chartH;
+
+    return (
+      <figure className="glass q-visual q-line-card">
+        <figcaption>{visual.caption}</figcaption>
+        <div className="q-line-legend">
+          {visual.series.map((s) => (
+            <span key={s.name}>
+              <i style={{ backgroundColor: strokeColors[s.tone] }} />
+              {s.name}
+            </span>
+          ))}
+        </div>
+        <svg viewBox={`0 0 ${w} ${h}`} className="q-line-svg" role="img" aria-label={visual.caption}>
+          {[0, 0.5, 1].map((frac) => {
+            const val = Math.round(yBase + frac * span);
+            const y = yAt(val);
+            return (
+              <g key={frac}>
+                <line
+                  x1={padLeft}
+                  y1={y}
+                  x2={w - padRight}
+                  y2={y}
+                  className="q-line-grid"
+                />
+                <text x={padLeft - 8} y={y + 4} textAnchor="end" className="q-line-axis-text">
+                  {val}
+                </text>
+              </g>
+            );
+          })}
+          {visual.labels.map((lbl, idx) => (
+            <text key={lbl} x={xAt(idx)} y={h - 10} textAnchor="middle" className="q-line-axis-text">
+              {lbl}
+            </text>
+          ))}
+          {visual.series.map((s, sIdx) => {
+            const pts = s.values.map((v, idx) => `${xAt(idx).toFixed(1)},${yAt(v).toFixed(1)}`).join(" ");
+            return (
+              <g key={s.name}>
+                <polyline
+                  points={pts}
+                  fill="none"
+                  stroke={strokeColors[s.tone]}
+                  strokeWidth="2.8"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+                {s.values.map((v, idx) => {
+                  const cx = xAt(idx);
+                  const cy = yAt(v);
+                  const labelOffset = sIdx === 0 ? -9 : 14;
+                  return (
+                    <g key={idx}>
+                      <circle cx={cx} cy={cy} r="4" fill={strokeColors[s.tone]} />
+                      <text
+                        x={cx}
+                        y={Math.max(12, Math.min(h - 24, cy + labelOffset))}
+                        textAnchor="middle"
+                        className="q-line-point-val"
+                        fill={strokeColors[s.tone]}
+                      >
+                        {v}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+        </svg>
+      </figure>
+    );
+  }
+
+  if (visual?.kind === "stacked-bars") {
+    const maxTotal = Math.max(
+      1,
+      ...visual.rows.map((r) => r.values.reduce((acc, v) => acc + v, 0)),
+    );
+    return (
+      <figure className="glass q-visual q-stacked-card">
+        <figcaption>{visual.caption}</figcaption>
+        <div className="q-stacked-legend">
+          {visual.segments.map((seg) => (
+            <span key={seg.name}>
+              <i className={`q-tone-${seg.tone}`} />
+              {seg.name}
+            </span>
+          ))}
+        </div>
+        <ul className="q-stacked-list">
+          {visual.rows.map((row) => {
+            const rowTotal = row.values.reduce((a, b) => a + b, 0);
+            return (
+              <li key={row.label}>
+                <span className="q-stacked-label">{row.label}</span>
+                <div className="q-stacked-track">
+                  {row.values.map((val, idx) => {
+                    const widthPct = (val / maxTotal) * 100;
+                    const tone = visual.segments[idx]?.tone ?? "navy";
+                    return (
+                      <span
+                        key={idx}
+                        className={`q-stacked-seg q-tone-${tone}`}
+                        style={{ width: `${widthPct}%` }}
+                        title={`${visual.segments[idx]?.name ?? ""}: ${val} ${visual.unit}`}
+                      >
+                        {val}
+                      </span>
+                    );
+                  })}
+                </div>
+                <strong className="q-stacked-total">
+                  {rowTotal} {visual.unit}
+                </strong>
+              </li>
+            );
+          })}
+        </ul>
+      </figure>
+    );
+  }
+
+  if (visual?.kind === "floor-plan") {
+    return (
+      <figure className="glass q-visual q-floor-card">
+        <figcaption>{visual.caption}</figcaption>
+        <div className="q-floor-stack" role="group" aria-label={visual.caption}>
+          {visual.floors.map((fl) => (
+            <div key={fl.level} className={`q-floor-row${fl.highlight ? " is-highlight" : ""}`}>
+              <span className="q-floor-level">{fl.level}</span>
+              <strong className="q-floor-occ">{fl.occupant}</strong>
+              {fl.note && <span className="q-floor-note">{fl.note}</span>}
+            </div>
+          ))}
+        </div>
+      </figure>
+    );
+  }
+
+  if (visual?.kind === "matrix-heatmap") {
+    return (
+      <figure className="glass q-visual q-heatmap-card">
+        <figcaption>{visual.caption}</figcaption>
+        <div className="q-table-scroll">
+          <table className="q-heatmap-table">
+            <thead>
+              <tr>
+                <th>Kandidat</th>
+                {visual.criteria.map((c) => (
+                  <th key={c.name}>
+                    {c.name}
+                    <small>{c.weight}</small>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {visual.candidates.map((cand) => (
+                <tr key={cand.name}>
+                  <td className="q-hm-name">{cand.name}</td>
+                  {cand.scores.map((sc, idx) => {
+                    const tier = sc >= 85 ? "high" : sc >= 70 ? "mid" : "low";
+                    return (
+                      <td key={idx}>
+                        <span className={`q-hm-pill q-hm-${tier}`}>{sc}</span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </figure>
+    );
+  }
+
   return illustration;
 }

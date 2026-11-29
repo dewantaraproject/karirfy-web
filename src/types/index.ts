@@ -170,6 +170,49 @@ export type QuestionVisual =
       kind: "seating";
       caption: string;
       seats: { position: string; label: string; highlight?: boolean }[];
+    }
+  | {
+      kind: "number-pyramid";
+      caption: string;
+      rows: { shape?: AlgebraShape; value?: number | "?" }[][];
+    }
+  | {
+      kind: "function-machine";
+      caption: string;
+      machineLabel: string;
+      rows: { input: number | "?"; output: number | "?" }[];
+    }
+  | {
+      kind: "step-pattern";
+      caption: string;
+      unit: string;
+      tone: "navy" | "red" | "pearl";
+      steps: { label: string; count: number; query?: boolean }[];
+    }
+  | {
+      kind: "line-trend";
+      caption: string;
+      unit: string;
+      labels: string[];
+      series: { name: string; tone: "navy" | "red" | "pearl"; values: number[] }[];
+    }
+  | {
+      kind: "stacked-bars";
+      caption: string;
+      unit: string;
+      segments: { name: string; tone: "navy" | "red" | "pearl" }[];
+      rows: { label: string; values: number[] }[];
+    }
+  | {
+      kind: "floor-plan";
+      caption: string;
+      floors: { level: string; occupant: string; note?: string; highlight?: boolean }[];
+    }
+  | {
+      kind: "matrix-heatmap";
+      caption: string;
+      criteria: { name: string; weight: string }[];
+      candidates: { name: string; scores: number[] }[];
     };
 
 export interface QuestionItem {
