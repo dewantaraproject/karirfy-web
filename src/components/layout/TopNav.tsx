@@ -1,9 +1,11 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Eye,
   EyeOff,
   Moon,
   Plus,
+  QrCode,
   RefreshCw,
   Search,
   Sparkles,
@@ -36,11 +38,17 @@ export const TopNav: React.FC<TopNavProps> = ({
   onOpenTrackSwitcher,
   onQuickStartPractice,
 }) => {
-  const { profile } = useAuth();
+  const navigate = useNavigate();
+  const { profile, isGuest, signOut } = useAuth();
   const { theme, toggleTheme, isPrivacyMode, togglePrivacyMode } = useTheme();
   const { syncing, refreshAllData } = useKarirfyData();
 
-  const firstName = profile.name.split(" ")[0] || "Pembelajar";
+  const handleGuestConnect = async () => {
+    await signOut();
+    navigate("/login");
+  };
+
+  const firstName = isGuest ? "Mode Tamu" : profile.name.split(" ")[0] || "Pembelajar";
 
   return (
     <header className="floating-slab h-16 px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0">
@@ -86,6 +94,18 @@ export const TopNav: React.FC<TopNavProps> = ({
 
       {/* Right: Monochrome Controls */}
       <div className="flex items-center gap-2 shrink-0">
+        {isGuest && (
+          <button
+            type="button"
+            onClick={() => void handleGuestConnect()}
+            title="Masuk atau pindai QR dari iPhone"
+            className="inner-pseudo-glass h-9 px-3 rounded-full flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]"
+          >
+            <QrCode className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Masuk / QR</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={() => void refreshAllData()}

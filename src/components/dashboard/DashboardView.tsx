@@ -27,6 +27,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { getLaunchOpenWeekStatus } from "../../lib/tierAccess";
+import { SavedQuizDraftBanner } from "../quiz/SavedQuizDraftBanner";
 import { formatRelativeTime, cn } from "../../lib/utils";
 import type { NavTabId } from "../layout/Sidebar";
 
@@ -77,6 +78,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* CENTER HERO SLAB (Accrual 2-slab Bento Architecture) */}
       <section className="floating-slab flex-1 overflow-hidden flex flex-col">
         <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-5 lg:p-6 space-y-5">
+        <SavedQuizDraftBanner />
         {launchPromo.active && (
           <div className="apple-card p-3.5 lg:px-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">

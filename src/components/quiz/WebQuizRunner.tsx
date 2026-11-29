@@ -35,6 +35,9 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
   const { theme } = useTheme();
   const {
     activeQuiz,
+    resumedDraftSnapshot,
+    persistQuizDraftProgress,
+    pauseAndSaveQuizSession,
     closeQuizSession,
     completeQuizSession,
     savedQuestionsMap,
@@ -68,21 +71,52 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
     if (!activeQuiz) return;
     let active = true;
     setLoading(true);
-    startedAtRef.current = Date.now();
     lastSwitchRef.current = Date.now();
 
     const load = async () => {
+      if (
+        resumedDraftSnapshot &&
+        resumedDraftSnapshot.questions.length > 0 &&
+        resumedDraftSnapshot.config.category === activeQuiz.category &&
+        (resumedDraftSnapshot.config.title || "") === (activeQuiz.title || "")
+      ) {
+        const items = resumedDraftSnapshot.questions;
+        const safeAnswers = items.map((_, i) => resumedDraftSnapshot.answers[i] ?? null);
+        const safeFlags = resumedDraftSnapshot.flags.filter((f) => f >= 0 && f < items.length);
+        const safePos = Math.max(0, Math.min(resumedDraftSnapshot.position, items.length - 1));
+        const safeDurations =
+          resumedDraftSnapshot.durations.length === items.length
+            ? [...resumedDraftSnapshot.durations]
+            : items.map(() => 0);
+        const elapsedSec = Math.max(0, resumedDraftSnapshot.elapsedSeconds ?? 0);
+        startedAtRef.current = Date.now() - elapsedSec * 1000;
+        durationsRef.current = safeDurations;
+        setQuestions(items);
+        setUserAnswers(safeAnswers);
+        setFlaggedIndices(safeFlags);
+        setCurrentIndex(safePos);
+        setSecondsLeft(
+          activeQuiz.timeLimit > 0
+            ? Math.max(1, resumedDraftSnapshot.remainingSeconds ?? activeQuiz.timeLimit * 60)
+            : 0,
+        );
+        setLoading(false);
+        return;
+      }
+
+      startedAtRef.current = Date.now();
       const items = activeQuiz.customQuestions?.length
         ? activeQuiz.customQuestions
         : await fetchQuizQuestions(activeQuiz);
       if (!active) return;
-      setQuestions(items);
       const initial = items.map((q) => activeQuiz.initialAnswers?.[q.id] ?? null);
+      const initialSeconds = activeQuiz.timeLimit > 0 ? activeQuiz.timeLimit * 60 : 0;
+      durationsRef.current = items.map(() => 0);
+      setQuestions(items);
       setUserAnswers(initial);
       setFlaggedIndices([]);
-      durationsRef.current = items.map(() => 0);
       setCurrentIndex(0);
-      setSecondsLeft(activeQuiz.timeLimit > 0 ? activeQuiz.timeLimit * 60 : 0);
+      setSecondsLeft(initialSeconds);
       setLoading(false);
     };
 
@@ -90,7 +124,56 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
     return () => {
       active = false;
     };
-  }, [activeQuiz]);
+  }, [activeQuiz, resumedDraftSnapshot]);
+
+  const buildDraftSnapshot = useCallback(() => {
+    if (!activeQuiz || questions.length === 0) return null;
+    const elapsedSeconds = Math.max(0, Math.round((Date.now() - startedAtRef.current) / 1000));
+    return {
+      config: activeQuiz,
+      questions,
+      answers: userAnswers,
+      flags: flaggedIndices,
+      position: currentIndex,
+      startedAt: startedAtRef.current,
+      durations: [...durationsRef.current],
+      fromOfflinePack: Boolean(activeQuiz.fromOfflinePack),
+      remainingSeconds: activeQuiz.timeLimit > 0 ? secondsLeft : undefined,
+      elapsedSeconds,
+      updatedAt: Date.now(),
+    };
+  }, [activeQuiz, questions, userAnswers, flaggedIndices, currentIndex, secondsLeft]);
+
+  useEffect(() => {
+    if (loading || !activeQuiz || questions.length === 0) return;
+    const snap = buildDraftSnapshot();
+    if (snap) persistQuizDraftProgress(snap);
+  }, [
+    loading,
+    activeQuiz,
+    questions,
+    userAnswers,
+    flaggedIndices,
+    currentIndex,
+    persistQuizDraftProgress,
+    buildDraftSnapshot,
+  ]);
+
+  useEffect(() => {
+    if (loading || !activeQuiz || activeQuiz.timeLimit <= 0 || questions.length === 0) return;
+    if (secondsLeft > 0 && secondsLeft % 5 === 0) {
+      const snap = buildDraftSnapshot();
+      if (snap) persistQuizDraftProgress(snap);
+    }
+  }, [loading, activeQuiz, questions.length, secondsLeft, buildDraftSnapshot, persistQuizDraftProgress]);
+
+  const handleSaveAndPauseExit = () => {
+    recordDwell(currentIndex);
+    const snap = buildDraftSnapshot();
+    if (snap) persistQuizDraftProgress(snap);
+    setConfirmExit(false);
+    pauseAndSaveQuizSession();
+  };
 
   const recordDwell = useCallback((idx: number) => {
     const now = Date.now();
@@ -848,23 +931,31 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
             <h4 className="text-sm font-bold text-[var(--text-primary)]">
               Keluar dari sesi ujian?
             </h4>
-            <p className="text-xs text-[var(--text-tertiary)]">
-              Progres sesi yang belum dikumpulkan tidak akan disimpan ke riwayat nilai.
+            <p className="text-xs text-[var(--text-tertiary)] leading-relaxed">
+              Pilih <strong>Simpan Draf &amp; Keluar</strong> bila ingin melanjutkan jawaban nanti,
+              atau hapus sesi jika ingin mengulang dari awal.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmExit(false)}
-                className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)]"
+                className="inner-pseudo-glass px-3.5 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)]"
               >
                 Lanjutkan Ujian
               </button>
               <button
                 type="button"
-                onClick={closeQuizSession}
-                className="px-4 py-2 rounded-full bg-red-600 text-white text-xs font-bold"
+                onClick={handleSaveAndPauseExit}
+                className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
               >
-                Keluar
+                Simpan Draf &amp; Keluar
+              </button>
+              <button
+                type="button"
+                onClick={closeQuizSession}
+                className="px-3.5 py-2 rounded-full border border-red-500/35 bg-red-500/15 text-red-400 text-xs font-bold"
+              >
+                Hapus &amp; Akhiri
               </button>
             </div>
           </div>

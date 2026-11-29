@@ -257,9 +257,9 @@ export function analyzeCvMatch(
   const verbHits = ACTION_VERBS.filter((verb) => new RegExp(`\\b${verb}\\b`, "i").test(fullText));
   const actionVerbs = Math.min(100, Math.round((verbHits.length / 6) * 100));
 
-  // 4. Keyword match (track baseline + optional pasted formasi text)
+  // 4. Keyword match (prioritize optional pasted formasi/job text before track baseline)
   const customTerms = extractCustomKeywords(customJobText);
-  const targetPool = Array.from(new Set([...TRACK_KEYWORDS[target], ...customTerms]));
+  const targetPool = Array.from(new Set([...customTerms, ...TRACK_KEYWORDS[target]]));
   const matchedKeywords: string[] = [];
   const missingKeywords: string[] = [];
 

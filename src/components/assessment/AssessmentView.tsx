@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Award, Calendar, Clock, Play, Search, Sparkles } from "lucide-react";
 import { ASSESSMENT_CATEGORIES } from "../../data/curriculum";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
+import { SavedQuizDraftBanner } from "../quiz/SavedQuizDraftBanner";
 import {
   getWeekendTryout,
   getWeekendWindow,
@@ -92,6 +93,7 @@ export const AssessmentView: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <SavedQuizDraftBanner />
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>

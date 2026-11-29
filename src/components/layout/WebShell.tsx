@@ -1,12 +1,28 @@
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { BookOpen, CalendarClock, Clock, FileText, Home } from "lucide-react";
 import { Sidebar, type NavTabId } from "./Sidebar";
 import { TopNav } from "./TopNav";
 import { CommandPaletteModal } from "./CommandPaletteModal";
 import { TrackSwitcherModal } from "./TrackSwitcherModal";
+import { QuotaGateModal } from "./QuotaGateModal";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { ASSESSMENT_CATEGORIES, EXERCISE_DOMAINS } from "../../data/curriculum";
 import type { QuizSessionConfig } from "../../types";
+
+const VALID_NAV_TABS = new Set<NavTabId>([
+  "dashboard",
+  "roadmap",
+  "exercises",
+  "assessment",
+  "statistics",
+  "mistakes",
+  "cv-studio",
+  "star-studio",
+  "kraepelin",
+  "artifacts",
+  "settings",
+]);
 
 const DashboardView = React.lazy(() =>
   import("../dashboard/DashboardView").then((m) => ({ default: m.DashboardView })),
@@ -65,11 +81,30 @@ const LazyFallback = (
 );
 
 export const WebShell: React.FC = () => {
-  const { activeQuiz, lastQuizResult, startQuizSession } = useKarirfyData();
-  const [activeTab, setActiveTab] = useState<NavTabId>("dashboard");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { activeQuiz, lastQuizResult, startQuizSession, closeQuizSession } = useKarirfyData();
   const [commandOpen, setCommandOpen] = useState(false);
   const [trackModalOpen, setTrackModalOpen] = useState(false);
   const [quizFullscreen, setQuizFullscreen] = useState(false);
+
+  const activeTab: NavTabId = useMemo(() => {
+    const slug = location.pathname.replace(/^\/dashboard\/?/, "").split("/")[0] as NavTabId;
+    return VALID_NAV_TABS.has(slug) ? slug : "dashboard";
+  }, [location.pathname]);
+
+  const selectTab = useCallback(
+    (tab: NavTabId) => {
+      if (lastQuizResult) {
+        closeQuizSession();
+      }
+      const nextPath = tab === "dashboard" ? "/dashboard" : `/dashboard/${tab}`;
+      if (location.pathname !== nextPath) {
+        navigate(nextPath);
+      }
+    },
+    [lastQuizResult, closeQuizSession, location.pathname, navigate],
+  );
 
   useEffect(() => {
     if (!activeQuiz) {
@@ -84,10 +119,10 @@ export const WebShell: React.FC = () => {
         setCommandOpen((prev) => !prev);
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "h") {
         e.preventDefault();
-        setActiveTab("dashboard");
+        selectTab("dashboard");
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "e") {
         e.preventDefault();
-        setActiveTab("exercises");
+        selectTab("exercises");
       } else if (e.key === "Escape") {
         setCommandOpen(false);
         setTrackModalOpen(false);
@@ -95,7 +130,7 @@ export const WebShell: React.FC = () => {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [selectTab]);
 
   const launchExerciseByType = (topicType: string) => {
     for (const dom of EXERCISE_DOMAINS) {
@@ -112,7 +147,7 @@ export const WebShell: React.FC = () => {
         return;
       }
     }
-    setActiveTab("exercises");
+    selectTab("exercises");
   };
 
   const launchAssessmentByType = (batteryType: string) => {
@@ -132,7 +167,7 @@ export const WebShell: React.FC = () => {
         return;
       }
     }
-    setActiveTab("assessment");
+    selectTab("assessment");
   };
 
   const hideShellChrome = Boolean(activeQuiz && quizFullscreen);
@@ -143,7 +178,7 @@ export const WebShell: React.FC = () => {
       {!hideShellChrome && (
         <Sidebar
           activeTab={activeTab}
-          onSelectTab={setActiveTab}
+          onSelectTab={selectTab}
           onOpenTrackSwitcher={() => setTrackModalOpen(true)}
         />
       )}
@@ -153,10 +188,10 @@ export const WebShell: React.FC = () => {
         {!hideShellChrome && (
           <TopNav
             activeTab={activeTab}
-            onSelectTab={setActiveTab}
+            onSelectTab={selectTab}
             onOpenCommandPalette={() => setCommandOpen(true)}
             onOpenTrackSwitcher={() => setTrackModalOpen(true)}
-            onQuickStartPractice={() => setActiveTab("exercises")}
+            onQuickStartPractice={() => selectTab("exercises")}
           />
         )}
 
@@ -177,7 +212,7 @@ export const WebShell: React.FC = () => {
               <WebQuizResults />
             ) : activeTab === "dashboard" ? (
               <DashboardView
-                onNavigateTab={setActiveTab}
+                onNavigateTab={selectTab}
                 onLaunchExercise={launchExerciseByType}
                 onLaunchAssessment={launchAssessmentByType}
               />
@@ -225,7 +260,7 @@ export const WebShell: React.FC = () => {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => selectTab(item.id)}
                 className={`px-3 py-1.5 rounded-full flex items-center gap-1.5 text-[11px] font-semibold transition-all ${
                   isActive ? "dynamic-island-tab-active" : "text-[var(--text-tertiary)]"
                 }`}
@@ -241,7 +276,7 @@ export const WebShell: React.FC = () => {
       <CommandPaletteModal
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
-        onNavigateTab={setActiveTab}
+        onNavigateTab={selectTab}
         onLaunchExercise={launchExerciseByType}
         onLaunchAssessment={launchAssessmentByType}
       />
@@ -250,6 +285,8 @@ export const WebShell: React.FC = () => {
         open={trackModalOpen}
         onClose={() => setTrackModalOpen(false)}
       />
+
+      <QuotaGateModal />
     </div>
   );
 };

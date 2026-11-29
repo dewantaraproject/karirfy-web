@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { BookOpen, Clock, Play, Search, SlidersHorizontal } from "lucide-react";
 import { EXERCISE_DOMAINS } from "../../data/curriculum";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
+import { SavedQuizDraftBanner } from "../quiz/SavedQuizDraftBanner";
 import { cn } from "../../lib/utils";
 import type { ExerciseDomainKey, ExerciseTopic } from "../../types";
 
@@ -57,6 +58,7 @@ export const ExercisesView: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <SavedQuizDraftBanner />
       {/* Header + Monochrome Filter Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>

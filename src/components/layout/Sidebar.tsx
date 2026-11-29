@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Activity,
   Award,
@@ -12,6 +13,7 @@ import {
   Home,
   Layers,
   Mic,
+  QrCode,
   Settings,
   ShieldCheck,
   Target,
@@ -55,8 +57,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectTab,
   onOpenTrackSwitcher,
 }) => {
-  const { profile, isGuest } = useAuth();
+  const navigate = useNavigate();
+  const { profile, isGuest, signOut } = useAuth();
   const { dueMistakeCount } = useKarirfyData();
+
+  const handleGuestLogin = async () => {
+    await signOut();
+    navigate("/login");
+  };
 
   const groups: NavGroup[] = [
     {
@@ -184,6 +192,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <Settings className="w-4 h-4" />
           <span>Pengaturan &amp; QR Sync</span>
         </button>
+
+        {isGuest && (
+          <button
+            type="button"
+            onClick={() => void handleGuestLogin()}
+            className="w-full py-2 px-3 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity shadow-sm"
+          >
+            <QrCode className="w-3.5 h-3.5" />
+            <span>Masuk / Scan QR iPhone</span>
+          </button>
+        )}
 
         <button
           type="button"

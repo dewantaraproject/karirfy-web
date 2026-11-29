@@ -1,17 +1,75 @@
-import React, { useState } from "react";
-import { ArrowLeft, CheckCircle2, ChevronDown, ChevronUp, Download, ShieldAlert, Timer } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import {
+  ArrowLeft,
+  Bookmark,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  RotateCcw,
+  ShieldAlert,
+  Timer,
+} from "lucide-react";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { computeForensicTimeSink } from "../../lib/statsAnalytics";
 import { shareScoreCardPng } from "../../lib/scoreCardExport";
 import { QuestionDiscussion } from "./QuestionDiscussion";
 import { cn, formatDurationSeconds } from "../../lib/utils";
 
+type ReviewFilter = "all" | "wrong" | "flagged" | "empty" | "correct";
+
 export const WebQuizResults: React.FC = () => {
-  const { lastQuizResult, closeQuizSession } = useKarirfyData();
+  const {
+    lastQuizResult,
+    closeQuizSession,
+    startQuizSession,
+    savedQuestionsMap,
+    toggleBookmark,
+  } = useKarirfyData();
   const [expandedIdx, setExpandedIdx] = useState<number | null>(0);
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("all");
   const [exporting, setExporting] = useState(false);
 
+  const reviewEntries = useMemo(() => {
+    if (!lastQuizResult) return [];
+    return lastQuizResult.questions.map((q, idx) => {
+      const userAns = lastQuizResult.userAnswers[idx] ?? null;
+      const isCorrect = Boolean(
+        userAns && q.correct && userAns.toLowerCase() === q.correct.toLowerCase(),
+      );
+      const isEmpty = !userAns;
+      const isWrong = Boolean(userAns && !isCorrect);
+      const isFlagged = lastQuizResult.flaggedIndices.includes(idx);
+      return { q, idx, userAns, isCorrect, isEmpty, isWrong, isFlagged };
+    });
+  }, [lastQuizResult]);
+
   if (!lastQuizResult) return null;
+
+  const wrongOrEmptyQuestions = reviewEntries
+    .filter((entry) => entry.isWrong || entry.isEmpty)
+    .map((entry) => entry.q);
+
+  const filteredEntries = reviewEntries.filter((entry) => {
+    if (reviewFilter === "wrong") return entry.isWrong;
+    if (reviewFilter === "flagged") return entry.isFlagged;
+    if (reviewFilter === "empty") return entry.isEmpty;
+    if (reviewFilter === "correct") return entry.isCorrect;
+    return true;
+  });
+
+  const handleRetryWrongQuestions = () => {
+    if (wrongOrEmptyQuestions.length === 0) return;
+    startQuizSession({
+      category: lastQuizResult.quizName,
+      title: `Evaluasi Ulang · ${lastQuizResult.quizName}`,
+      totalQuestions: wrongOrEmptyQuestions.length,
+      timeLimit: Math.max(5, Math.ceil(wrongOrEmptyQuestions.length * 1.2)),
+      source: "exercise",
+      customQuestions: wrongOrEmptyQuestions,
+      isMistakeDrill: true,
+    });
+  };
 
   const forensic = computeForensicTimeSink(lastQuizResult);
   const official = lastQuizResult.officialSummary;
@@ -66,6 +124,17 @@ export const WebQuizResults: React.FC = () => {
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
+          {wrongOrEmptyQuestions.length > 0 && (
+            <button
+              type="button"
+              onClick={handleRetryWrongQuestions}
+              className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Latih Ulang Soal Salah ({wrongOrEmptyQuestions.length})</span>
+            </button>
+          )}
+
           <button
             type="button"
             disabled={exporting}
@@ -197,64 +266,126 @@ export const WebQuizResults: React.FC = () => {
           </div>
 
           {/* Pembahasan Lengkap */}
-          <div className="apple-card p-5 space-y-3">
-            <h2 className="text-sm font-bold text-[var(--text-primary)]">
-              Pembahasan &amp; Review ({lastQuizResult.questions.length} Soal)
-            </h2>
-            <div className="space-y-2.5">
-              {lastQuizResult.questions.map((q, idx) => {
-                const open = expandedIdx === idx;
-                const userAns = lastQuizResult.userAnswers[idx];
-                const isCorrect = Boolean(
-                  userAns && q.correct && userAns.toLowerCase() === q.correct.toLowerCase(),
-                );
-                return (
-                  <div key={q.id} className="apple-sub-box overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => setExpandedIdx(open ? null : idx)}
-                      className="w-full p-4 text-left flex items-center justify-between gap-3"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 text-[11px] font-bold">
-                          <span className="text-[var(--text-tertiary)]">
-                            No. {idx + 1} · {q.type}
-                          </span>
-                          <span
+          <div className="apple-card p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-sm font-bold text-[var(--text-primary)]">
+                Pembahasan &amp; Review ({filteredEntries.length} dari {lastQuizResult.questions.length} Soal)
+              </h2>
+
+              <div className="apple-segmented-track flex-wrap">
+                {(
+                  [
+                    { id: "all", label: `Semua (${reviewEntries.length})` },
+                    { id: "wrong", label: `Salah (${lastQuizResult.incorrectAnswers})` },
+                    { id: "flagged", label: `Ragu (${lastQuizResult.flaggedIndices.length})` },
+                    { id: "empty", label: `Kosong (${lastQuizResult.unanswered})` },
+                    { id: "correct", label: `Benar (${lastQuizResult.correctAnswers})` },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setReviewFilter(tab.id);
+                      setExpandedIdx(null);
+                    }}
+                    className={cn(
+                      "apple-segmented-btn",
+                      reviewFilter === tab.id && "apple-segmented-btn-active",
+                    )}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredEntries.length === 0 ? (
+              <div className="apple-sub-box p-6 text-center text-xs text-[var(--text-tertiary)]">
+                Tidak ada soal pada kategori filter ini.
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {filteredEntries.map(({ q, idx, userAns, isCorrect, isFlagged }) => {
+                  const open = expandedIdx === idx;
+                  const isBookmarked = Boolean(savedQuestionsMap[q.id]?.isBookmarked);
+                  return (
+                    <div key={`${q.id}-${idx}`} className="apple-sub-box overflow-hidden">
+                      <div className="p-4 flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedIdx(open ? null : idx)}
+                          className="flex-1 min-w-0 text-left"
+                        >
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                            <span className="text-[var(--text-tertiary)]">
+                              No. {idx + 1} · {q.type}
+                            </span>
+                            <span
+                              className={cn(
+                                "px-2 py-0.5 rounded-full text-[10px]",
+                                isCorrect
+                                  ? "bg-emerald-500/15 text-emerald-400"
+                                  : userAns
+                                    ? "bg-red-500/15 text-red-400"
+                                    : "bg-zinc-500/15 text-[var(--text-tertiary)]",
+                              )}
+                            >
+                              {isCorrect ? "Benar" : userAns ? "Salah" : "Kosong"}
+                            </span>
+                            {isFlagged && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/15 text-amber-400">
+                                Ragu
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs font-medium text-[var(--text-primary)] truncate mt-1">
+                            {q.question}
+                          </div>
+                        </button>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => toggleBookmark(q)}
+                            title={isBookmarked ? "Hapus bookmark" : "Simpan ke Bank Evaluasi"}
                             className={cn(
-                              "px-2 py-0.5 rounded-full text-[10px]",
-                              isCorrect
-                                ? "bg-emerald-500/15 text-emerald-400"
-                                : userAns
-                                  ? "bg-red-500/15 text-red-400"
-                                  : "bg-zinc-500/15 text-[var(--text-tertiary)]",
+                              "inner-pseudo-glass px-2.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1",
+                              isBookmarked
+                                ? "text-[var(--text-primary)]"
+                                : "text-[var(--text-tertiary)]",
                             )}
                           >
-                            {isCorrect ? "Benar" : userAns ? "Salah" : "Kosong"}
-                          </span>
-                        </div>
-                        <div className="text-xs font-medium text-[var(--text-primary)] truncate mt-1">
-                          {q.question}
+                            <Bookmark className="w-3 h-3" />
+                            <span className="hidden sm:inline">
+                              {isBookmarked ? "Tersimpan" : "Simpan"}
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setExpandedIdx(open ? null : idx)}
+                            className="text-[11px] font-semibold text-[var(--text-secondary)] inline-flex items-center gap-1"
+                          >
+                            <span>{open ? "Tutup" : "Bahas"}</span>
+                            {open ? (
+                              <ChevronUp className="w-3.5 h-3.5" />
+                            ) : (
+                              <ChevronDown className="w-3.5 h-3.5" />
+                            )}
+                          </button>
                         </div>
                       </div>
-                      <span className="text-[11px] font-semibold text-[var(--text-secondary)] shrink-0 inline-flex items-center gap-1">
-                        <span>{open ? "Tutup" : "Bahas"}</span>
-                        {open ? (
-                          <ChevronUp className="w-3.5 h-3.5" />
-                        ) : (
-                          <ChevronDown className="w-3.5 h-3.5" />
-                        )}
-                      </span>
-                    </button>
-                    {open && (
-                      <div className="px-4 pb-4 pt-2 border-t border-[var(--glass-border)] text-xs text-[var(--text-secondary)]">
-                        <QuestionDiscussion question={q} userAnswer={userAns} />
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                      {open && (
+                        <div className="px-4 pb-4 pt-2 border-t border-[var(--glass-border)] text-xs text-[var(--text-secondary)]">
+                          <QuestionDiscussion question={q} userAnswer={userAns} />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </div>

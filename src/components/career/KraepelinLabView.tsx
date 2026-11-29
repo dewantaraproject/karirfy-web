@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { Activity, Play, RotateCcw } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Activity, CheckCircle2, Play, RotateCcw } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
+import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import {
   evaluateKraepelinSession,
   generateKraepelinColumns,
@@ -12,6 +13,7 @@ import {
 import { cn } from "../../lib/utils";
 
 export const KraepelinLabView: React.FC = () => {
+  const { checkSessionAllowed, recordKraepelinAttempt } = useKarirfyData();
   const [presetKey, setPresetKey] = useState<KraepelinPresetKey>("sprint");
   const preset = KRAEPELIN_PRESETS[presetKey];
 
@@ -22,43 +24,67 @@ export const KraepelinLabView: React.FC = () => {
   const [answers, setAnswers] = useState<number[][]>([]);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [evaluation, setEvaluation] = useState<KraepelinEvaluation | null>(null);
+  const [savedToCloud, setSavedToCloud] = useState(false);
+  const answersRef = useRef<number[][]>([]);
+  const completedRef = useRef(false);
 
   const startSession = () => {
+    const allowed = checkSessionAllowed({
+      source: "assessment",
+      title: `Ketahanan Fokus Kraepelin · ${preset.title}`,
+      isDailySprint: presetKey === "sprint",
+    });
+    if (!allowed) return;
+
     const generated = generateKraepelinColumns(
       `web-${Date.now()}`,
       preset.columns,
       preset.digitsPerColumn,
     );
+    const initialAnswers = generated.map(() => []);
+    answersRef.current = initialAnswers;
+    completedRef.current = false;
     setColumns(generated);
-    setAnswers(generated.map(() => []));
+    setAnswers(initialAnswers);
     setColIndex(0);
     setRowIndex(0);
     setSecondsLeft(preset.secondsPerColumn);
     setEvaluation(null);
+    setSavedToCloud(false);
     setRunning(true);
   };
 
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          if (colIndex + 1 >= columns.length) {
-            setRunning(false);
-            setEvaluation(
-              evaluateKraepelinSession(columns, answers, preset.secondsPerColumn),
-            );
-            return 0;
-          }
-          setColIndex((c) => c + 1);
-          setRowIndex(0);
-          return preset.secondsPerColumn;
-        }
-        return prev - 1;
-      });
+      setSecondsLeft((prev) => Math.max(0, prev - 1));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [running, colIndex, columns, answers, preset.secondsPerColumn]);
+  }, [running]);
+
+  useEffect(() => {
+    if (!running || secondsLeft > 0) return;
+    if (colIndex + 1 >= columns.length) {
+      if (completedRef.current) return;
+      completedRef.current = true;
+      setRunning(false);
+      const result = evaluateKraepelinSession(
+        columns,
+        answersRef.current,
+        preset.secondsPerColumn,
+      );
+      setEvaluation(result);
+      void recordKraepelinAttempt(
+        result,
+        preset.title,
+        columns.length * preset.secondsPerColumn,
+      ).then(() => setSavedToCloud(true));
+      return;
+    }
+    setColIndex((c) => c + 1);
+    setRowIndex(0);
+    setSecondsLeft(preset.secondsPerColumn);
+  }, [running, secondsLeft, colIndex, columns, preset.secondsPerColumn, preset.title, recordKraepelinAttempt]);
 
   const inputDigit = (digit: number) => {
     if (!running) return;
@@ -67,6 +93,7 @@ export const KraepelinLabView: React.FC = () => {
     setAnswers((prev) => {
       const next = prev.map((arr) => [...arr]);
       next[colIndex][rowIndex] = digit;
+      answersRef.current = next;
       return next;
     });
     if (rowIndex + 1 < col.expectedSums.length) {
@@ -185,11 +212,19 @@ export const KraepelinLabView: React.FC = () => {
 
       {evaluation && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
-              <Activity className="w-4 h-4" />
-              <span>Hasil Profil Kraepelin</span>
-            </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <Activity className="w-4 h-4" />
+                <span>Hasil Profil Kraepelin</span>
+              </h2>
+              {savedToCloud && (
+                <span className="apple-sub-box px-2.5 py-0.5 rounded-full text-[10px] font-semibold text-emerald-500 inline-flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3" />
+                  <span>Tersimpan ke Riwayat &amp; Cloud</span>
+                </span>
+              )}
+            </div>
             <button
               type="button"
               onClick={startSession}

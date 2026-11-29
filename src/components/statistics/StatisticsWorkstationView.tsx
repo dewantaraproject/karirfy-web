@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { Calculator, History, Play, ShieldAlert, ShieldCheck } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -18,13 +19,51 @@ import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { toLocalISO } from "../../lib/curriculumRoadmap";
 import { buildActivityBuckets, buildPacingQuadrants } from "../../lib/statsAnalytics";
-import { cn } from "../../lib/utils";
+import {
+  calculateCpns2026FinalScore,
+  type CpnsAgencyType,
+} from "../../lib/cpns2026ScoreEstimator";
+import { cn, formatDurationSeconds, formatRelativeTime } from "../../lib/utils";
+import type { CpnsQuotaTrack } from "../../types";
 
 export const StatisticsWorkstationView: React.FC = () => {
   const { profile } = useAuth();
   const { isPrivacyMode } = useTheme();
-  const { attempts, trends, radar, trajectory } = useKarirfyData();
+  const {
+    attempts,
+    trends,
+    radar,
+    trajectory,
+    cpnsQuotaTrack,
+    setCpnsQuotaTrack,
+    startQuizSession,
+  } = useKarirfyData();
   const [windowRange, setWindowRange] = useState<"7D" | "30D">("7D");
+
+  // Interactive CPNS 2026 40% SKD + 60% SKB Simulator State
+  const [agencyType, setAgencyType] = useState<CpnsAgencyType>("pusat");
+  const [simTwk, setSimTwk] = useState(95);
+  const [simTiu, setSimTiu] = useState(115);
+  const [simTkp, setSimTkp] = useState(185);
+  const [simSkbCorrect, setSimSkbCorrect] = useState(76);
+  const [simAddWeight, setSimAddWeight] = useState(0);
+  const [simAddScore, setSimAddScore] = useState(80);
+
+  const cpnsSimResult = useMemo(
+    () =>
+      calculateCpns2026FinalScore({
+        twk: simTwk,
+        tiu: simTiu,
+        tkp: simTkp,
+        quotaTrack: cpnsQuotaTrack,
+        agencyType,
+        skbCatQuestionCount: 100,
+        skbCatCorrect: simSkbCorrect,
+        additionalSkbWeightPct: simAddWeight,
+        additionalSkbScore100: simAddScore,
+      }),
+    [simTwk, simTiu, simTkp, cpnsQuotaTrack, agencyType, simSkbCorrect, simAddWeight, simAddScore],
+  );
 
   const todayISO = toLocalISO(new Date());
   const buckets = useMemo(
@@ -232,6 +271,225 @@ export const StatisticsWorkstationView: React.FC = () => {
             })}
           </div>
         </div>
+      </div>
+
+      {/* Interactive CPNS 2026 40% SKD + 60% SKB Score Simulator */}
+      <div className="apple-card p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+              <Calculator className="w-4 h-4" />
+              <span>Simulator Nilai Akhir CPNS 2026 · 40% SKD + 60% SKB</span>
+            </h2>
+            <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
+              Simulasikan ambang batas formasi, bobot CAT BKN, dan nilai integrasi akhir secara langsung
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="apple-segmented-track">
+              {(
+                [
+                  { id: "umum" as CpnsQuotaTrack, label: "Umum" },
+                  { id: "cumlaude_diaspora" as CpnsQuotaTrack, label: "Cumlaude" },
+                  { id: "disabilitas_papua" as CpnsQuotaTrack, label: "Disabilitas/Papua" },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setCpnsQuotaTrack(item.id)}
+                  className={cn(
+                    "apple-segmented-btn",
+                    cpnsQuotaTrack === item.id && "apple-segmented-btn-active",
+                  )}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="apple-segmented-track">
+              {(
+                [
+                  { id: "pusat" as CpnsAgencyType, label: "Pusat" },
+                  { id: "daerah" as CpnsAgencyType, label: "Daerah" },
+                ] as const
+              ).map((ag) => (
+                <button
+                  key={ag.id}
+                  type="button"
+                  onClick={() => setAgencyType(ag.id)}
+                  className={cn(
+                    "apple-segmented-btn",
+                    agencyType === ag.id && "apple-segmented-btn-active",
+                  )}
+                >
+                  {ag.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {[
+              { label: "TWK (0-150)", value: simTwk, max: 150, step: 5, set: setSimTwk },
+              { label: "TIU (0-175)", value: simTiu, max: 175, step: 5, set: setSimTiu },
+              { label: "TKP (0-225)", value: simTkp, max: 225, step: 1, set: setSimTkp },
+              {
+                label: "SKB CAT Benar (0-100 soal)",
+                value: simSkbCorrect,
+                max: 100,
+                step: 1,
+                set: setSimSkbCorrect,
+              },
+              {
+                label: `Bobot SKB Tambahan (0-${agencyType === "daerah" ? 40 : 50}%)`,
+                value: simAddWeight,
+                max: agencyType === "daerah" ? 40 : 50,
+                step: 5,
+                set: setSimAddWeight,
+              },
+              {
+                label: "Skor SKB Tambahan (0-100)",
+                value: simAddScore,
+                max: 100,
+                step: 1,
+                set: setSimAddScore,
+              },
+            ].map((field) => (
+              <div key={field.label} className="apple-sub-box p-3 space-y-1.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-semibold text-[var(--text-secondary)]">{field.label}</span>
+                  <span className="font-bold amount text-[var(--text-primary)]">{field.value}</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={field.max}
+                  step={field.step}
+                  value={Math.min(field.value, field.max)}
+                  onChange={(e) => field.set(Number(e.target.value))}
+                  className="w-full accent-[var(--accent)] cursor-pointer"
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="lg:col-span-5 space-y-3">
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="apple-sub-box p-3.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Total SKD
+                </div>
+                <div className="text-xl font-bold amount text-[var(--text-primary)] mt-1">
+                  {cpnsSimResult.skd.totalSkd}
+                  <span className="text-xs font-normal text-[var(--text-tertiary)]"> / 550</span>
+                </div>
+                <div className="text-[10px] font-semibold mt-1 inline-flex items-center gap-1 text-[var(--text-secondary)]">
+                  {cpnsSimResult.skd.passedPg ? (
+                    <ShieldCheck className="w-3 h-3 text-emerald-500" />
+                  ) : (
+                    <ShieldAlert className="w-3 h-3 text-amber-400" />
+                  )}
+                  <span>{cpnsSimResult.skd.passedPg ? "Lulus Ambang PG" : "Belum PG"}</span>
+                </div>
+              </div>
+
+              <div className="apple-sub-box p-3.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Nilai Akhir Integrasi
+                </div>
+                <div className="text-2xl font-bold amount text-[var(--text-primary)] mt-1">
+                  {cpnsSimResult.finalScore100.toFixed(2)}
+                </div>
+                <div className="text-[10px] text-[var(--text-tertiary)] mt-1">
+                  SKD {cpnsSimResult.skd.weightedSkd40.toFixed(2)} + SKB{" "}
+                  {cpnsSimResult.weightedSkb60.toFixed(2)}
+                </div>
+              </div>
+            </div>
+
+            <div className="apple-sub-box p-3 text-[11px] text-[var(--text-secondary)] leading-relaxed space-y-1">
+              <p>{cpnsSimResult.skd.reason}</p>
+              {cpnsSimResult.warnings.map((w, idx) => (
+                <p key={idx} className="text-amber-500 font-medium">
+                  • {w}
+                </p>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Riwayat Sesi Terakhir */}
+      <div className="apple-card p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+            <History className="w-4 h-4" />
+            <span>Riwayat Sesi Terakhir ({attempts.length})</span>
+          </h2>
+          <span className="text-[11px] text-[var(--text-tertiary)]">
+            Sinkron otomatis lintas iOS &amp; Web
+          </span>
+        </div>
+
+        {attempts.length === 0 ? (
+          <p className="text-xs text-[var(--text-tertiary)]">
+            Belum ada sesi tersimpan. Mulai latihan atau simulasi untuk merekam riwayat skor Anda.
+          </p>
+        ) : (
+          <div className="space-y-2 max-h-[300px] slab-scroll pr-1">
+            {attempts.slice(0, 12).map((att) => (
+              <div
+                key={att.id}
+                className="apple-sub-box p-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-[var(--text-primary)] truncate">
+                      {att.subject_category}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] text-[10px] font-semibold text-[var(--text-secondary)] shrink-0">
+                      {att.attempt_type === "assessment" ? "Simulasi" : "Latihan"}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
+                    {formatRelativeTime(att.created_at)} · {att.correct_answers_count}/
+                    {att.total_questions} benar ·{" "}
+                    {formatDurationSeconds(att.time_taken_seconds || 0)}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="text-sm font-bold amount text-[var(--text-primary)]">
+                    {isPrivacyMode ? "••" : `${Math.round(att.score)}%`}
+                  </span>
+                  {att.attempt_type === "exercise" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        startQuizSession({
+                          category: att.subject_category,
+                          title: att.subject_category,
+                          totalQuestions: Math.max(5, Math.min(25, att.total_questions || 15)),
+                          timeLimit: 15,
+                          source: "exercise",
+                        })
+                      }
+                      className="inner-pseudo-glass px-3 py-1 rounded-full text-[11px] font-semibold text-[var(--text-primary)] inline-flex items-center gap-1"
+                    >
+                      <Play className="w-3 h-3" />
+                      <span>Latih Lagi</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

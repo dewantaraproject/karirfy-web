@@ -74,8 +74,36 @@ import {
   computeStudyStreakAndHabits,
   summarizeMistakeBank,
 } from "../lib/statsAnalytics";
-import { computeDailyQuotaStatus, type DailyQuotaStatus } from "../lib/tierAccess";
+import {
+  canStartMeteredSession,
+  computeDailyQuotaStatus,
+  type DailyQuotaStatus,
+  type QuotaLockReason,
+} from "../lib/tierAccess";
 import { markQuestionsAsSeen } from "../lib/questionService";
+import {
+  deleteQuizDraft,
+  readQuizDraft,
+  writeQuizDraft,
+  type QuizDraft,
+} from "../lib/quizDraft";
+import type { KraepelinEvaluation } from "../lib/kraepelinEngine";
+
+export interface QuotaPromptState {
+  reason: QuotaLockReason;
+  targetTitle?: string;
+}
+
+export interface SessionQuotaCheckParams {
+  source: "exercise" | "assessment";
+  title?: string;
+  isDailySprint?: boolean;
+  isMistakeDrill?: boolean;
+  isDiagnostic?: boolean;
+  isWeekendTryout?: boolean;
+}
+
+const ACTIVE_QUIZ_SESSION_FLAG = "karirfy_active_quiz_session";
 
 function addDaysIso(days: number): string {
   const d = new Date();
@@ -132,9 +160,23 @@ interface KarirfyDataContextValue {
   dueMistakeCount: number;
   activeQuiz: QuizSessionConfig | null;
   lastQuizResult: QuizResultPayload | null;
+  savedQuizDraft: QuizDraft | null;
+  resumedDraftSnapshot: QuizDraft | null;
+  quotaPrompt: QuotaPromptState | null;
+  dismissQuotaPrompt: () => void;
+  checkSessionAllowed: (params: SessionQuotaCheckParams) => boolean;
   startQuizSession: (config: QuizSessionConfig) => void;
+  resumeSavedQuizDraft: () => void;
+  discardSavedQuizDraft: () => void;
+  persistQuizDraftProgress: (draft: QuizDraft) => void;
+  pauseAndSaveQuizSession: () => void;
   closeQuizSession: () => void;
   completeQuizSession: (result: QuizResultPayload) => Promise<void>;
+  recordKraepelinAttempt: (
+    evaluation: KraepelinEvaluation,
+    presetTitle: string,
+    durationSec: number,
+  ) => Promise<void>;
   markArtifactRead: (id: number | string) => Promise<void>;
   toggleBookmark: (q: QuestionItem) => void;
   updateQuestionNote: (id: string, note: string) => void;
@@ -200,6 +242,69 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const [activeQuiz, setActiveQuiz] = useState<QuizSessionConfig | null>(null);
   const [lastQuizResult, setLastQuizResult] = useState<QuizResultPayload | null>(null);
+  const [savedQuizDraft, setSavedQuizDraft] = useState<QuizDraft | null>(null);
+  const [resumedDraftSnapshot, setResumedDraftSnapshot] = useState<QuizDraft | null>(null);
+  const [quotaPrompt, setQuotaPrompt] = useState<QuotaPromptState | null>(null);
+
+  const draftOwner = userId ?? "guest";
+
+  useEffect(() => {
+    let active = true;
+    void readQuizDraft(draftOwner).then((draft) => {
+      if (!active) return;
+      setSavedQuizDraft(draft ?? null);
+      if (draft && draft.questions.length > 0) {
+        try {
+          if (sessionStorage.getItem(ACTIVE_QUIZ_SESSION_FLAG) === "1") {
+            setResumedDraftSnapshot(draft);
+            setLastQuizResult(null);
+            setActiveQuiz(draft.config);
+          }
+        } catch {
+          // ignore sessionStorage restriction
+        }
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [draftOwner]);
+
+  const quotaStatus = useMemo(
+    () =>
+      computeDailyQuotaStatus({
+        rawTier: profile.tier,
+        isPremium: profile.is_premium,
+        premiumExpiryDate: profile.premium_expiry_date,
+        isGuest,
+        attempts,
+      }),
+    [profile.tier, profile.is_premium, profile.premium_expiry_date, isGuest, attempts],
+  );
+
+  const dismissQuotaPrompt = useCallback(() => {
+    setQuotaPrompt(null);
+  }, []);
+
+  const checkSessionAllowed = useCallback(
+    (params: SessionQuotaCheckParams): boolean => {
+      const check = canStartMeteredSession(quotaStatus, params.source, {
+        isDailySprint: params.isDailySprint,
+        isMistakeDrill: params.isMistakeDrill,
+        isDiagnostic: params.isDiagnostic,
+        isWeekendTryout: params.isWeekendTryout,
+      });
+      if (!check.allowed && check.reason) {
+        setQuotaPrompt({
+          reason: check.reason,
+          targetTitle: params.title,
+        });
+        return false;
+      }
+      return true;
+    },
+    [quotaStatus],
+  );
 
   const setCpnsQuotaTrack = useCallback((track: CpnsQuotaTrack) => {
     setCpnsQuotaTrackState(track);
@@ -316,20 +421,97 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
   }, [userId]);
 
-  const startQuizSession = useCallback((config: QuizSessionConfig) => {
+  const startQuizSession = useCallback(
+    (config: QuizSessionConfig) => {
+      const allowed = checkSessionAllowed({
+        source: config.source,
+        title: config.title || config.category,
+        isDailySprint: config.isDailySprint,
+        isMistakeDrill: config.isMistakeDrill,
+        isWeekendTryout: Boolean(config.weekendEventId),
+      });
+      if (!allowed) return;
+      setResumedDraftSnapshot(null);
+      setLastQuizResult(null);
+      setActiveQuiz(config);
+      try {
+        sessionStorage.setItem(ACTIVE_QUIZ_SESSION_FLAG, "1");
+      } catch {
+        // ignore
+      }
+    },
+    [checkSessionAllowed],
+  );
+
+  const resumeSavedQuizDraft = useCallback(() => {
+    if (!savedQuizDraft || !savedQuizDraft.questions.length) return;
+    setResumedDraftSnapshot(savedQuizDraft);
     setLastQuizResult(null);
-    setActiveQuiz(config);
+    setActiveQuiz(savedQuizDraft.config);
+    try {
+      sessionStorage.setItem(ACTIVE_QUIZ_SESSION_FLAG, "1");
+    } catch {
+      // ignore
+    }
+  }, [savedQuizDraft]);
+
+  const discardSavedQuizDraft = useCallback(() => {
+    setSavedQuizDraft(null);
+    setResumedDraftSnapshot(null);
+    try {
+      sessionStorage.removeItem(ACTIVE_QUIZ_SESSION_FLAG);
+    } catch {
+      // ignore
+    }
+    void deleteQuizDraft(draftOwner);
+  }, [draftOwner]);
+
+  const persistQuizDraftProgress = useCallback(
+    (draft: QuizDraft) => {
+      setSavedQuizDraft(draft);
+      void writeQuizDraft(draftOwner, draft, () => true);
+    },
+    [draftOwner],
+  );
+
+  const pauseAndSaveQuizSession = useCallback(() => {
+    try {
+      sessionStorage.removeItem(ACTIVE_QUIZ_SESSION_FLAG);
+    } catch {
+      // ignore
+    }
+    setResumedDraftSnapshot(null);
+    setActiveQuiz(null);
   }, []);
 
   const closeQuizSession = useCallback(() => {
+    const wasActive = Boolean(activeQuiz);
     setActiveQuiz(null);
     setLastQuizResult(null);
-  }, []);
+    setResumedDraftSnapshot(null);
+    try {
+      sessionStorage.removeItem(ACTIVE_QUIZ_SESSION_FLAG);
+    } catch {
+      // ignore
+    }
+    if (wasActive) {
+      setSavedQuizDraft(null);
+      void deleteQuizDraft(draftOwner);
+    }
+  }, [activeQuiz, draftOwner]);
 
   const completeQuizSession = useCallback(
     async (result: QuizResultPayload) => {
       setActiveQuiz(null);
       setLastQuizResult(result);
+      setSavedQuizDraft(null);
+      setResumedDraftSnapshot(null);
+      try {
+        sessionStorage.removeItem(ACTIVE_QUIZ_SESSION_FLAG);
+      } catch {
+        // ignore
+      }
+      void deleteQuizDraft(draftOwner);
 
       const attemptId = newOfflineAttemptId();
       const attemptRecord: AttemptRecord = {
@@ -426,7 +608,54 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         scheduleStudyVaultPush(userId, 600);
       }
     },
-    [userId, todayISO],
+    [userId, todayISO, draftOwner],
+  );
+
+  const recordKraepelinAttempt = useCallback(
+    async (evaluation: KraepelinEvaluation, presetTitle: string, durationSec: number) => {
+      const attemptId = newOfflineAttemptId();
+      const attemptRecord: AttemptRecord = {
+        id: attemptId,
+        user_id: userId ?? "guest",
+        created_at: new Date().toISOString(),
+        attempt_type: "assessment",
+        subject_category: `Ketahanan Fokus Kraepelin · ${presetTitle}`,
+        score: evaluation.compositeScore,
+        total_questions: Math.max(1, evaluation.totalAnswered),
+        correct_answers_count: evaluation.totalCorrect,
+        time_taken_seconds: Math.max(1, Math.round(durationSec)),
+      };
+
+      setAttempts((prev) => {
+        const next = [attemptRecord, ...prev];
+        if (!userId) {
+          try {
+            localStorage.setItem(
+              KIPRAH_STORAGE_KEYS.guestAttempts,
+              JSON.stringify(next.slice(0, 80)),
+            );
+          } catch {
+            // ignore
+          }
+        }
+        return next;
+      });
+
+      if (userId) {
+        const queued = {
+          localAttemptId: attemptId,
+          userId,
+          attempt: attemptRecord,
+          answers: [],
+        };
+        const uploaded = await uploadOfflineAttempt(queued);
+        if (!uploaded) {
+          await enqueueOfflineAttempt(queued);
+        }
+        scheduleStudyVaultPush(userId, 600);
+      }
+    },
+    [userId],
   );
 
   const markArtifactReadHandler = useCallback(
@@ -517,18 +746,6 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
     });
   }, []);
 
-  const quotaStatus = useMemo(
-    () =>
-      computeDailyQuotaStatus({
-        rawTier: profile.tier,
-        isPremium: profile.is_premium,
-        premiumExpiryDate: profile.premium_expiry_date,
-        isGuest,
-        attempts,
-      }),
-    [profile.tier, profile.is_premium, profile.premium_expiry_date, isGuest, attempts],
-  );
-
   const roadmap = useMemo(
     () =>
       evaluateCurriculumRoadmap({
@@ -613,9 +830,19 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         dueMistakeCount,
         activeQuiz,
         lastQuizResult,
+        savedQuizDraft,
+        resumedDraftSnapshot,
+        quotaPrompt,
+        dismissQuotaPrompt,
+        checkSessionAllowed,
         startQuizSession,
+        resumeSavedQuizDraft,
+        discardSavedQuizDraft,
+        persistQuizDraftProgress,
+        pauseAndSaveQuizSession,
         closeQuizSession,
         completeQuizSession,
+        recordKraepelinAttempt,
         markArtifactRead: markArtifactReadHandler,
         toggleBookmark,
         updateQuestionNote,
