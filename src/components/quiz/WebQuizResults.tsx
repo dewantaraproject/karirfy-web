@@ -456,7 +456,7 @@ export const WebQuizResults: React.FC = () => {
               <div className="space-y-1">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] inline-flex items-center gap-1.5">
                   <Award className="w-3.5 h-3.5 text-[var(--text-primary)]" />
-                  <span>Tryout Serentak Nasional · {lastQuizResult.weekendTrack || "Resmi"}</span>
+                  <span>Tryout Akhir Pekan · {lastQuizResult.weekendTrack || "Umum"}</span>
                 </div>
                 <p className="text-xs font-semibold text-[var(--text-primary)]">
                   {weekendPercentile
@@ -465,13 +465,13 @@ export const WebQuizResults: React.FC = () => {
                         lastQuizResult.weekendTrack || "CPNS",
                       )
                     : lastQuizResult.weekendSubmissionStatus === "submitted"
-                      ? "Jawaban Anda tercatat resmi di server. Persentil nasional dirilis Senin pukul 00.00 WIB."
-                      : "Sesi selesai. Hasil peringkat nasional diproses di server."}
+                      ? "Jawaban Anda tersimpan di server. Perbandingan skor peserta dirilis Senin pukul 00.00 WIB."
+                      : "Sesi selesai. Peringkat peserta sedang diproses di server."}
                 </p>
               </div>
               {weekendPercentile?.avg_score != null && (
                 <span className="apple-sub-box px-3 py-1.5 rounded-full text-xs font-bold amount text-[var(--text-primary)]">
-                  Rata-rata Nasional: {weekendPercentile.avg_score}%
+                  Rata-rata Peserta: {weekendPercentile.avg_score}%
                 </span>
               )}
             </div>
@@ -505,7 +505,7 @@ export const WebQuizResults: React.FC = () => {
             <div className="lg:col-span-5 apple-card p-5 space-y-3">
               <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
                 <Timer className="w-4 h-4" />
-                <span>Forensic Time-Sink</span>
+                <span>Waktu pada Soal Keliru</span>
               </h2>
               {forensic ? (
                 <div className="apple-sub-box p-4 space-y-2 text-xs">

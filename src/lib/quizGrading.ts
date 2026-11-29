@@ -189,7 +189,7 @@ export function computeOfficialScoreSummary(
         ? "Passing Grade SKD (Cum Laude / Diaspora)"
         : quotaTrack === "disabilitas_papua"
           ? "Passing Grade SKD (Disabilitas / Papua)"
-          : "Standar Passing Grade SKD CAT BKN";
+          : "Acuan Passing Grade SKD CPNS";
 
       const isFullScale = questions.length >= 100;
       const thresholdText = quotaTrack === "cumlaude_diaspora"
@@ -201,7 +201,7 @@ export function computeOfficialScoreSummary(
             ? "Ambang Disabilitas & Papua 2026: Kumulatif >= 286/550 · TIU >= 60/175."
             : "Ambang proporsional Disabilitas/Papua setara Kumulatif >= 286/550 · TIU >= 60/175.")
           : (isFullScale
-            ? "Ambang batas resmi: TWK >= 65/150 · TIU >= 80/175 · TKP >= 166/225."
+            ? "Acuan ambang batas: TWK >= 65/150 · TIU >= 80/175 · TKP >= 166/225."
             : "Ambang batas proporsional setara TWK 65/150 · TIU 80/175 · TKP 166/225.");
 
       return {
@@ -260,7 +260,7 @@ export function computeOfficialScoreSummary(
     const afirmasiMin = Math.round(maxPoints * (120 / 300));
 
     return {
-      examLabel: "Proyeksi Skor TBS LPDP (Skala 0–300)",
+      examLabel: "Proyeksi Skor TBS LPDP (Skala 0-300)",
       totalPoints,
       maxPoints,
       passed: totalPoints >= regulerMin,

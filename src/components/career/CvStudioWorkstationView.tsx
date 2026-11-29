@@ -107,7 +107,7 @@ export const CvStudioWorkstationView: React.FC = () => {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-[var(--text-primary)]">
-            Studio CV ATS Gratis · 16 Template Resmi
+            Studio CV ATS Gratis · 16 Template Siap Pakai
           </h1>
           <p className="text-xs text-[var(--text-tertiary)] mt-1">
             Edit CV bersebelahan dengan pratinjau kertas A4 dan unduh file PDF / DOCX bersih.

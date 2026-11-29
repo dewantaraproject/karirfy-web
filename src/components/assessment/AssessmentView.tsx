@@ -57,7 +57,7 @@ export const AssessmentView: React.FC = () => {
     if (quotaStatus.isGuest) {
       checkSessionAllowed({
         source: "assessment",
-        title: `Tryout Serentak Nasional (${weekendTrack})`,
+        title: `Tryout Akhir Pekan (${weekendTrack})`,
       });
       return;
     }
@@ -109,10 +109,10 @@ export const AssessmentView: React.FC = () => {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-[var(--text-primary)]">
-            Simulasi CAT CBT &amp; Tryout Serentak
+            Simulasi CAT CBT &amp; Tryout Akhir Pekan
           </h1>
           <p className="text-xs text-[var(--text-tertiary)] mt-1">
-            Paket assessment berstandar ujian nasional. Kuota harian:{" "}
+            Paket simulasi berbatas waktu untuk CPNS, BUMN, PCPM BI, dan LPDP. Kuota harian:{" "}
             {quotaStatus.isPro
               ? "Tanpa Batas (Pro)"
               : quotaStatus.isGuest
@@ -142,11 +142,11 @@ export const AssessmentView: React.FC = () => {
               <span>Tryout Serentak Akhir Pekan · {weekendWindow.weekKey}</span>
             </div>
             <h2 className="text-lg font-bold mt-2">
-              {weekendEvent?.title ?? `Tryout Nasional Jalur ${weekendTrack}`}
+              {weekendEvent?.title ?? `Tryout Akhir Pekan Jalur ${weekendTrack}`}
             </h2>
             <p className="text-xs text-white/80 mt-1">
               {weekendWindow.status === "active"
-                ? "Sesi serentak sedang berlangsung! Kerjakan untuk melihat peringkat persentil nasional."
+                ? "Sesi akhir pekan sedang berlangsung. Kerjakan untuk melihat perbandingan skor Anda dengan peserta lain."
                 : "Dibuka setiap Sabtu pukul 00.00 WIB hingga Minggu 23.59 WIB."}
             </p>
           </div>

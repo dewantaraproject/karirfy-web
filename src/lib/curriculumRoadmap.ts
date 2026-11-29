@@ -237,7 +237,7 @@ export const CAREER_ROADMAP_BLUEPRINTS: Record<string, CareerRoadmapBlueprint> =
       {
         phaseNumber: 4,
         title: "Simulasi Seleksi Terpadu BUMN",
-        subtitle: "Uji komprehensif setara asesmen resmi BUMN dan jalur Management Trainee.",
+        subtitle: "Uji menyeluruh setara format seleksi BUMN dan jalur Management Trainee.",
         modules: [
           assMod("bumn-4-comp", "BUMN Comprehensive Selection"),
           assMod("bumn-4-exec", "BUMN Executive Program"),
@@ -335,7 +335,7 @@ export const CAREER_ROADMAP_BLUEPRINTS: Record<string, CareerRoadmapBlueprint> =
       {
         phaseNumber: 4,
         title: "Simulasi Kompetensi PPPK",
-        subtitle: "Uji kesiapan menyeluruh tata kelola publik dan standar CAT nasional.",
+        subtitle: "Uji kesiapan tata kelola publik dan format ujian CAT.",
         modules: [
           assMod("pppk-4-cert", "Professional Certification Test"),
           assMod("pppk-4-skd", "Seleksi Kompetensi Dasar (SKD)"),
@@ -392,7 +392,7 @@ export const CAREER_ROADMAP_BLUEPRINTS: Record<string, CareerRoadmapBlueprint> =
   "Beasiswa LPDP": {
     trackKey: "Beasiswa LPDP",
     trackTitle: "Kurikulum Beasiswa LPDP",
-    trackSubtitle: "Strategi resmi Tes Bakat Skolastik (TBS) LPDP dan penguasaan wacana akademik.",
+    trackSubtitle: "Latihan Tes Bakat Skolastik (TBS) LPDP dan penguasaan wacana akademik.",
     phases: [
       {
         phaseNumber: 1,
@@ -426,8 +426,8 @@ export const CAREER_ROADMAP_BLUEPRINTS: Record<string, CareerRoadmapBlueprint> =
       },
       {
         phaseNumber: 4,
-        title: "Simulasi Resmi TBS LPDP",
-        subtitle: "Simulasi penuh 60 soal / 90 menit dengan proyeksi skala 0–300.",
+        title: "Simulasi Penuh TBS LPDP",
+        subtitle: "Simulasi penuh 60 soal / 90 menit dengan proyeksi skala 0-300.",
         modules: [
           assMod("lpdp-4-tbs-q", "TBS LPDP - Penalaran Kuantitatif"),
           assMod("lpdp-4-tbs-full", "Simulasi Resmi TBS LPDP"),

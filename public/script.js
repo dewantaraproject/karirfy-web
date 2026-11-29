@@ -96,7 +96,7 @@
   syncLaunchPromoStrip();
   window.setInterval(syncLaunchPromoStrip, 60_000);
 
-  // 4. Interactive Mini-CAT 3 Soal Asli (TWK, TIU, TKP 1-5)
+  // 4. Interactive Mini-CAT 3 Contoh Soal (TWK, TIU, TKP 1-5)
   const MINI_QUESTIONS = [
     {
       badge: "TWK · Penalaran Konstitusi",
@@ -147,7 +147,7 @@
       ],
       correctId: "e",
       discussion:
-        "Standar TKP Pelayanan Publik CAT BKN menilai empati proaktif, ramah kelompok rentan/lansia, sekaligus tetap taat prosedur. Opsi E meraih skor penuh 5 poin karena memberi solusi langsung tanpa melanggar ketentuan verifikasi.",
+        "Penilaian TKP Pelayanan Publik mengutamakan sikap proaktif dan ramah kepada kelompok rentan atau lansia sambil tetap mengikuti prosedur. Opsi E meraih skor penuh 5 poin karena memberi bantuan langsung tanpa melanggar ketentuan verifikasi.",
     },
   ];
 
@@ -255,10 +255,10 @@
         finalPointsEl.textContent = String(totalPoints);
         summaryCopyEl.textContent =
           totalPoints >= 13
-            ? "Ketajaman nalar Anda sudah sangat kuat! Lanjutkan ke simulasi CAT penuh 47+ paket dan Tryout Serentak Nasional di Karirfy iOS atau Web Workstation."
+            ? "Hasil latihan singkat Anda sangat baik. Lanjutkan ke 47+ paket simulasi CAT dan Tryout Akhir Pekan di aplikasi Karirfy iOS atau Web Workstation."
             : totalPoints >= 9
-              ? "Fondasi Anda sudah baik. Asah kecepatan dan akurasi pada 3.260+ soal lintas 39 topik beserta Bank Evaluasi SRS otomatis di Karirfy."
-              : "Awal yang bagus untuk memetakan celah belajar. Mulai dari Kurikulum 4 Fase di Karirfy agar setiap topik terstruktur dari fondasi hingga simulasi penuh.";
+              ? "Dasar pemahaman Anda sudah cukup kuat. Anda dapat melatih kecepatan dan ketepatan pada 3.260+ soal lintas 39 topik beserta Bank Evaluasi SRS di Karirfy."
+              : "Hasil ini bisa jadi patokan awal untuk melihat topik yang perlu dipelajari lebih dulu. Mulai dari Kurikulum 4 Fase di Karirfy agar urutan belajarnya lebih jelas.";
       }
     });
 

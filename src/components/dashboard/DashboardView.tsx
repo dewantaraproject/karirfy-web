@@ -223,7 +223,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wider">
                 <ShieldCheck className="w-3 h-3" />
-                <span>Kalibrasi Ambang Batas Resmi · {profile.careerGoal}</span>
+                <span>Acuan Ambang Batas · {profile.careerGoal}</span>
               </div>
               <h2 className="text-lg font-bold mt-2">{trackReadiness.trackLabel}</h2>
               <p className="text-xs text-white/80 mt-0.5 max-w-2xl">{trackReadiness.note}</p>
@@ -299,7 +299,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                  Lintasan Skor Terkini
+                  Tren Skor Terakhir
                 </h3>
                 <p className="text-[11px] text-[var(--text-tertiary)]">
                   Perkembangan akurasi lintas simulasi dan latihan

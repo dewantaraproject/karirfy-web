@@ -5,9 +5,9 @@ import type { ArtifactItem } from "../types";
 export const DEFAULT_ARTIFACTS: ArtifactItem[] = [
   {
     id: 1,
-    title: "Animal Farm dan Cermin Kekuasaan yang Tak Pernah Usai",
+    title: "Animal Farm dan Pola Kekuasaan yang Berulang",
     summary:
-      "Esai ini mengulas alegori politik George Orwell dalam Animal Farm sebagai siklus kekuasaan yang berulang dari revolusi ke tirani, serta relevansinya di era digital dan populisme kontemporer.",
+      "Alegori politik George Orwell tentang revolusi yang berubah menjadi tirani, serta cara propaganda membelokkan bahasa politik hingga hari ini.",
     categories: ["Indie"],
     readTime: 14,
     depth: "reflektif",
@@ -15,19 +15,19 @@ export const DEFAULT_ARTIFACTS: ArtifactItem[] = [
       {
         type: "heading",
         level: 2,
-        text: "Siklus Kekuasaan dari Revolusi Menuju Tirani",
+        text: "Siklus Kekuasaan dari Revolusi ke Tirani",
       },
       {
         type: "paragraph",
-        text: "Alegori George Orwell memperlihatkan bagaimana bahasa, propaganda, dan ketakutan kolektif dapat membelokkan cita-cita kesetaraan menjadi dominasi baru.",
+        text: "Alegori George Orwell memperlihatkan cara bahasa, propaganda, dan ketakutan bersama membelokkan cita-cita kesetaraan menjadi dominasi baru.",
       },
     ],
   },
   {
     id: 2,
-    title: "Bayesian Reasoning: Memperbarui Keyakinan",
+    title: "Penalaran Bayesian: Memperbarui Keyakinan dengan Bukti",
     summary:
-      "Esai ini mengupas Penalaran Bayesian sebagai kerangka berpikir rasional untuk merevisi keyakinan di tengah ketidakpastian berdasarkan bukti baru secara sistematis.",
+      "Cara berpikir rasional untuk merevisi dugaan awal saat data atau bukti baru muncul di tengah ketidakpastian.",
     categories: ["Cognitive Tools", "Mindset"],
     readTime: 9,
     depth: "analitis",
@@ -35,19 +35,19 @@ export const DEFAULT_ARTIFACTS: ArtifactItem[] = [
       {
         type: "heading",
         level: 2,
-        text: "Dari Keyakinan Awal Menuju Pembaruan Objektif",
+        text: "Dari Dugaan Awal ke Pembaruan Berbasis Bukti",
       },
       {
         type: "paragraph",
-        text: "Penalaran Bayesian mengajak kita memisahkan seberapa yakin kita di awal (prior) dan seberapa kuat bukti empiris baru (likelihood) mengubah kesimpulan (posterior).",
+        text: "Penalaran Bayesian memisahkan tingkat keyakinan awal (prior) dari bobot bukti baru (likelihood) sebelum menarik kesimpulan akhir (posterior).",
       },
     ],
   },
   {
     id: 3,
-    title: "Behavioral Economics: Batas Rasionalitas Manusia",
+    title: "Ekonomi Perilaku dan Batas Rasionalitas Manusia",
     summary:
-      "Eksplorasi tentang bagaimana bias psikologis membentuk perilaku ekonomi nyata, menantang asumsi rasionalitas sempurna, dan memandu desain kebijakan publik.",
+      "Pengaruh bias psikologis terhadap keputusan ekonomi sehari-hari, kritik terhadap asumsi rasionalitas sempurna, dan penerapannya dalam kebijakan publik.",
     categories: ["Ekonomi", "Psikologi"],
     readTime: 10,
     depth: "reflektif",
@@ -55,19 +55,19 @@ export const DEFAULT_ARTIFACTS: ArtifactItem[] = [
       {
         type: "heading",
         level: 2,
-        text: "Heuristik, Bias, dan Desain Pilihan Kebijakan",
+        text: "Heuristik, Bias, dan Pilihan Kebijakan",
       },
       {
         type: "paragraph",
-        text: "Keputusan manusia di dunia nyata sering dipengaruhi pembingkaian (framing), keengganan merugi (loss aversion), serta keterbatasan perhatian kognitif.",
+        text: "Keputusan manusia kerap dipengaruhi cara informasi dibingkai (framing), keengganan merugi (loss aversion), serta keterbatasan perhatian saat menilai risiko.",
       },
     ],
   },
   {
     id: 4,
-    title: "Bijak Kelola Keuangan: Dari Survival ke Sustainability",
+    title: "Mengelola Keuangan Pribadi agar Berkelanjutan",
     summary:
-      "Membingkai ulang manajemen keuangan pribadi, beralih dari mentalitas bertahan hidup yang reaktif menuju ekosistem finansial yang berkelanjutan.",
+      "Langkah beralih dari pengelolaan uang yang sekadar menutup kebutuhan harian ke perencanaan arus kas dan dana darurat jangka panjang.",
     categories: ["Fundamental", "Mindset", "Ekonomi"],
     readTime: 8,
     depth: "analitis",
@@ -75,19 +75,19 @@ export const DEFAULT_ARTIFACTS: ArtifactItem[] = [
       {
         type: "heading",
         level: 2,
-        text: "Arsitektur Keuangan Pribadi Jangka Panjang",
+        text: "Menata Keuangan Pribadi untuk Jangka Panjang",
       },
       {
         type: "paragraph",
-        text: "Ketahanan finansial tidak hanya soal menambah pemasukan, melainkan merancang arus kas, dana darurat, dan proteksi risiko agar keputusan hidup tetap merdeka.",
+        text: "Ketahanan keuangan bergantung pada pengaturan arus kas, dana darurat, dan perlindungan risiko agar keputusan karier maupun hidup tetap leluasa.",
       },
     ],
   },
   {
     id: 5,
-    title: "Cognitive Load Management: Mengatur Beban Mental dalam Ujian",
+    title: "Manajemen Beban Kognitif saat Menghadapi Ujian",
     summary:
-      "Panduan ilmiah untuk memahami dan mengelola beban kognitif agar performa berpikir tetap tajam di bawah tekanan waktu dan kompleksitas soal.",
+      "Cara menjaga fokus dan kapasitas memori kerja ketika mengerjakan soal panjang di bawah batas waktu.",
     categories: ["Strategi Tes", "Cognitive Tools"],
     readTime: 9,
     depth: "analitis",
@@ -99,7 +99,7 @@ export const DEFAULT_ARTIFACTS: ArtifactItem[] = [
       },
       {
         type: "paragraph",
-        text: "Dengan memecah informasi rumit menjadi potongan terstruktur dan menghindari pengulangan pembacaan soal tanpa fokus, kapasitas memori kerja dapat dihemat.",
+        text: "Memecah informasi rumit menjadi poin singkat dan menghindari pembacaan berulang tanpa arah membantu menjaga fokus hingga soal terakhir.",
       },
     ],
   },

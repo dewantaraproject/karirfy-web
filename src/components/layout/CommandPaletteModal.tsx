@@ -31,8 +31,8 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     const views: { label: string; sub: string; tab: NavTabId }[] = [
       { label: "Ringkasan Workstation", sub: "Bento Dashboard", tab: "dashboard" },
       { label: "Rencana & Kalkulator CPNS 2026", sub: "Kurikulum 4 Fase + 40/60 SKD SKB", tab: "roadmap" },
-      { label: "Exercices 38 Topik", sub: "Latihan per domain", tab: "exercises" },
-      { label: "Simulasi CAT CBT & Tryout Akhir Pekan", sub: "47+ Paket Resmi", tab: "assessment" },
+      { label: "Latihan 39 Topik", sub: "Latihan per domain", tab: "exercises" },
+      { label: "Simulasi CAT CBT & Tryout Akhir Pekan", sub: "47+ Paket Simulasi", tab: "assessment" },
       { label: "Analitik Kesiapan & Pacing", sub: "Radar & Tren Skor", tab: "statistics" },
       { label: "Bank Evaluasi SRS", sub: "Ulangi soal salah & bookmark", tab: "mistakes" },
       { label: "Studio CV ATS Gratis", sub: "16 Template ekspor PDF & DOCX", tab: "cv-studio" },
@@ -153,7 +153,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           {results.matchedTopics.length > 0 && (
             <div>
               <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                Topik Exercices
+                Topik Latihan
               </div>
               <div className="space-y-1">
                 {results.matchedTopics.map(({ domain, topic }) => (

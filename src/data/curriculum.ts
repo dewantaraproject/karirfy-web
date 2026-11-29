@@ -291,7 +291,7 @@ export const EXERCISE_DOMAINS: ExerciseDomain[] = [
       {
         type: "BI Essential",
         title: "BI Essential",
-        desc: "Pengetahuan esensial kebanksentralan dan mandat BI.",
+        desc: "Pengetahuan dasar kebanksentralan dan mandat BI.",
         level: "Dasar",
         defaultQuestions: 15,
         defaultMinutes: 12,
@@ -331,7 +331,7 @@ export const EXERCISE_DOMAINS: ExerciseDomain[] = [
       {
         type: "BI Strategic Role",
         title: "BI Strategic Role",
-        desc: "Peran strategis bank sentral dalam transformasi ekonomi.",
+        desc: "Peran bank sentral dalam kebijakan dan perekonomian Indonesia.",
         level: "Lanjut",
         defaultQuestions: 15,
         defaultMinutes: 15,
@@ -439,11 +439,11 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
     key: "LPDP_Scholastic",
     label: "Tes Bakat Skolastik LPDP",
     shortLabel: "TBS LPDP",
-    description: "Simulasi resmi TBS Beasiswa LPDP (60 soal · 90 menit · skala 0–300).",
+    description: "Simulasi TBS Beasiswa LPDP (60 soal · 90 menit · skala 0-300).",
     batteries: [
       {
         type: "Simulasi Resmi TBS LPDP",
-        title: "Simulasi Resmi TBS LPDP",
+        title: "Simulasi Penuh TBS LPDP",
         desc: "Simulasi lengkap TBS LPDP mencakup Verbal (23), Kuantitatif (25), dan Pemecahan Masalah (12).",
         defaultQuestions: 60,
         defaultMinutes: 90,
@@ -492,7 +492,7 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
     key: "Government_BUMN",
     label: "Govt & BUMN",
     shortLabel: "CPNS & BUMN",
-    description: "Simulasi standar CAT BKN (TWK, TIU, TKP) dan seleksi BUMN.",
+    description: "Simulasi CAT (TWK, TIU, TKP) dan seleksi BUMN.",
     batteries: [
       {
         type: "Seleksi Kompetensi Dasar (SKD)",
@@ -515,8 +515,8 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
       },
       {
         type: "SKD CPNS Resmi (110 Soal)",
-        title: "SKD CPNS Resmi 110 Soal",
-        desc: "Simulasi standar CAT BKN 2026: 30 TWK (termasuk Bahasa Indonesia) + 35 TIU + 45 TKP dalam 100 menit.",
+        title: "Simulasi Penuh SKD CPNS (110 Soal)",
+        desc: "Simulasi 110 soal mengikuti format SKD 2026: 30 TWK (termasuk Bahasa Indonesia) + 35 TIU + 45 TKP dalam 100 menit.",
         defaultQuestions: 110,
         defaultMinutes: 100,
         passingScore: 68,
@@ -836,7 +836,7 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
       {
         type: "TOEFL-Style Practice",
         title: "TOEFL-Style Practice",
-        desc: "Latihan komprehensif berformat tes TOEFL.",
+        desc: "Latihan lengkap berformat tes TOEFL.",
         defaultQuestions: 45,
         defaultMinutes: 40,
         exerciseCategories: [
@@ -869,7 +869,7 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
       {
         type: "Business & Economics Comprehensive",
         title: "Business & Economics Comp",
-        desc: "Komprehensif ilmu ekonomi, akuntansi, tata kelola, dan hukum bisnis.",
+        desc: "Latihan ilmu ekonomi, akuntansi, tata kelola, dan hukum bisnis.",
         defaultQuestions: 40,
         defaultMinutes: 35,
         exerciseCategories: [
@@ -1130,7 +1130,7 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
       {
         type: "Master Comprehensive Assessment",
         title: "Master Comprehensive",
-        desc: "Asesmen komprehensif tertinggi lintas 11 domain Karirfy.",
+        desc: "Simulasi gabungan lintas 11 domain Karirfy.",
         defaultQuestions: 65,
         defaultMinutes: 60,
         exerciseCategories: [

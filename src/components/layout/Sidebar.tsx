@@ -78,7 +78,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       label: "Latihan & Ujian",
       items: [
-        { id: "exercises", label: "Exercices (39 Topik)", icon: BookOpen },
+        { id: "exercises", label: "Latihan (39 Topik)", icon: BookOpen },
         { id: "assessment", label: "Simulasi CAT CBT", icon: Clock },
         {
           id: "mistakes",

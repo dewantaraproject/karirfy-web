@@ -118,7 +118,9 @@ const TBS_SECTIONS = [
 ];
 
 export function getSimulationSection(config: QuizSessionConfig, startedAt: number, now: number) {
-  if (config.sessionMode !== "simulation" || config.category !== "Simulasi Resmi TBS LPDP") return undefined;
+  const isTbsFullSim =
+    config.category === "Simulasi Resmi TBS LPDP" || config.category === "Simulasi Penuh TBS LPDP";
+  if (config.sessionMode !== "simulation" || !isTbsFullSim) return undefined;
   const elapsed = Math.max(0, now - startedAt);
   const section = TBS_SECTIONS.find(({ endsAtMinute }) => elapsed < endsAtMinute * 60_000) ?? TBS_SECTIONS[2];
   return { ...section, deadline: startedAt + section.endsAtMinute * 60_000 };

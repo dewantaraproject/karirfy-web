@@ -160,14 +160,14 @@ export function buildContributionEssayOutline(
       id: "problem",
       heading: "1. Masalah Nyata & Urgensi",
       prompt: `Rumuskan satu tantangan konkret di sektor ${track} yang pernah Anda temui langsung beserta datanya.`,
-      draft: `Berangkat dari latar belakang sebagai ${headline}, isu krusial yang perlu dibenahi adalah kesenjangan eksekusi layanan berbasis bukti dan tata kelola data yang terfragmentasi.`,
+      draft: `Berangkat dari pengalaman sebagai ${headline}, masalah utama yang sering saya temui adalah pencatatan data layanan yang masih terpisah antarunit sehingga pengambilan keputusan kerap lambat.`,
     },
     {
       id: "track-record",
       heading: "2. Bukti Rekam Jejak dari CV",
       prompt: "Hubungkan komitmen Anda dengan bukti nyata yang sudah pernah Anda kerjakan.",
       draft: expSummary
-        ? `Melalui pengalaman di ${expSummary}${achievements ? ` serta capaian (${achievements})` : ""}, saya telah membuktikan kapasitas eksekusi dan kolaborasi lintas tim dengan hasil terukur.`
+        ? `Dari pengalaman di ${expSummary}${achievements ? ` serta capaian (${achievements})` : ""}, saya terbiasa menangani pekerjaan lapangan dan berkoordinasi lintas unit hingga target selesai.`
         : "Isi bagian Pengalaman dan Proyek di Galeri CV agar daftar rekam jejak Anda otomatis dirangkai di paragraf ini.",
     },
     {

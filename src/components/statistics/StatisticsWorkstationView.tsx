@@ -93,7 +93,7 @@ export const StatisticsWorkstationView: React.FC = () => {
             Analitik Kesiapan, Pacing &amp; Radar Kompetensi
           </h1>
           <p className="text-xs text-[var(--text-tertiary)] mt-1">
-            Grafik monokrom presisi untuk memantau tren skor dan kecepatan menjawab per topik
+            Pantau perkembangan skor dan kecepatan menjawab per topik.
           </p>
         </div>
 

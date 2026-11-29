@@ -88,7 +88,7 @@ const LazyOverlayFallback = (
   <div className="spatial-popup-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">
     <div className="spatial-popup-outer rounded-[24px] px-7 py-5">
       <p className="text-xs font-semibold text-[var(--text-primary)] animate-pulse">
-        Memuat ruang kerja fokus...
+        Memuat halaman latihan...
       </p>
     </div>
   </div>
@@ -267,7 +267,7 @@ export const WebShell: React.FC = () => {
           {[
             { id: "dashboard" as const, label: "Beranda", icon: Home },
             { id: "roadmap" as const, label: "Rencana", icon: CalendarClock },
-            { id: "exercises" as const, label: "Exercices", icon: BookOpen },
+            { id: "exercises" as const, label: "Latihan", icon: BookOpen },
             { id: "assessment" as const, label: "CAT CBT", icon: Clock },
             { id: "cv-studio" as const, label: "CV ATS", icon: FileText },
           ].map((item) => {

@@ -362,7 +362,7 @@ export const WebQuizRunner: React.FC = () => {
             Menyiapkan bank soal {sessionTitle}...
           </p>
           <p className="text-xs text-[var(--text-tertiary)] mt-1">
-            Sinkronisasi butir soal CAT CBT &amp; prioritas soal baru
+            Mengambil paket soal latihan...
           </p>
         </div>
       </SpatialPopupSheet>

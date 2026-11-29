@@ -85,7 +85,7 @@ export const TopNav: React.FC<TopNavProps> = ({
       >
         <span className="flex items-center gap-2 truncate">
           <Search className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">Cari 38 topik, 47 simulasi CAT, atau Artifact...</span>
+          <span className="truncate">Cari 39 topik, 47 simulasi CAT, atau Artifact...</span>
         </span>
         <kbd className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--glass-fill-strong)] text-[var(--text-secondary)] border border-[var(--glass-border)] shrink-0">
           ⌘K

@@ -10,7 +10,7 @@ export interface Cpns2026RawQuestion {
 }
 
 /**
- * Bank soal lokal terkurasi CPNS 2026 (KepmenPANRB No. 674 Tahun 2026):
+ * Bank soal lokal CPNS 2026 (KepmenPANRB No. 674 Tahun 2026):
  * - TWK ke-5: Bahasa Indonesia (22 soal kebahasaan, kalimat efektif, evaluasi & refleksi informasi)
  * - TIU Verbal & Figural 2026: Penalaran Induktif (6 soal) & Penalaran Matriks (4 soal)
  */

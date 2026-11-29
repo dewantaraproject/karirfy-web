@@ -139,7 +139,7 @@ export const SettingsView: React.FC = () => {
           Pengaturan Akun, Tampilan &amp; Continuity
         </h1>
         <p className="text-xs text-[var(--text-tertiary)] mt-1">
-          Sinkronisasi iOS/iPadOS via QR Code, preferensi tema monochrome Liquid Glass, dan profil
+          Sinkronisasi iOS/iPadOS via QR Code, tema tampilan, dan profil belajar.
         </p>
       </div>
 
@@ -369,7 +369,7 @@ export const SettingsView: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3 apple-sub-box p-3.5">
           <div className="flex items-center gap-2.5 text-xs">
             {theme === "dark" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-            <span>Tema Saat Ini: {theme === "dark" ? "Obsidian Gelap (#0e0e10)" : "Porcelain Terang (#e9ebf0)"}</span>
+            <span>Tema Tampilan: {theme === "dark" ? "Gelap" : "Terang"}</span>
           </div>
           <button
             type="button"
@@ -523,7 +523,7 @@ export const SettingsView: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-[var(--glass-border)]">
                   {[
-                    ["Exercices Harian", "3 sesi / hari", "Tanpa Batas"],
+                    ["Latihan Harian", "3 sesi / hari", "Tanpa Batas"],
                     ["Simulasi CAT CBT", "1 sesi / hari", "Tanpa Batas"],
                     ["CV Studio 16 Template ATS", "Gratis Penuh", "Gratis Penuh"],
                     ["Kalkulator CPNS 2026 (40/60)", "Tersedia", "Tersedia + Export"],

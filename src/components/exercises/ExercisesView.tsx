@@ -128,7 +128,7 @@ export const ExercisesView: React.FC = () => {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-[var(--text-primary)]">
-            Exercices Terstruktur · {EXERCISE_DOMAINS.length} Domain ·{" "}
+            Latihan Soal · {EXERCISE_DOMAINS.length} Domain ·{" "}
             {EXERCISE_DOMAINS.reduce((sum, d) => sum + d.topics.length, 0)} Topik
           </h1>
           <p className="text-xs text-[var(--text-tertiary)] mt-1">
