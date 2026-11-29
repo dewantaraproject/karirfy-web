@@ -16,6 +16,16 @@ export function QuestionDiscussion({ question, userAnswer }: { question: Questio
   const points = chosen && weighted ? scores[chosen.id.toLowerCase()] : undefined;
   const bestOptions = weighted ? question.options.filter(({ id }) => scores[id.toLowerCase()] === bestScore) : [];
   const best = weighted ? bestOptions : key ? [key] : [];
+  const rankedOptions = weighted
+    ? question.options
+        .map((option, idx) => ({
+          option,
+          label: optionLabel(idx),
+          pts: Number(scores[option.id.toLowerCase()] ?? 0),
+          isChosen: areAnswersEqual(option.id, userAnswer),
+        }))
+        .sort((a, b) => b.pts - a.pts)
+    : [];
 
   return (
     <section className="expl question-discussion" aria-label="Pembahasan">
@@ -23,7 +33,26 @@ export function QuestionDiscussion({ question, userAnswer }: { question: Questio
         <h3>Pembahasan</h3>
         {best.length > 0 && <span>{weighted ? "Poin tertinggi" : "Kunci"} · {best.map((option) => optionLabel(question.options.indexOf(option))).join(", ")}</span>}
       </div>
-      {typeof points === "number" && <p className="mut">Pilihanmu mendapat {points} dari {bestScore} poin.</p>}
+      {typeof points === "number" && (
+        <p className="mut">
+          Pilihan Anda mendapat <strong>{points} dari {bestScore} poin</strong>.
+        </p>
+      )}
+      {weighted && rankedOptions.length > 0 && (
+        <div className="q-tkp-rank" aria-label="Peringkat bobot opsi">
+          <div className="q-tkp-rank-title">Urutan Bobot Opsi (Skala 5 ke 1)</div>
+          <ul>
+            {rankedOptions.map((row) => (
+              <li key={row.option.id} className={row.isChosen ? "is-chosen" : undefined}>
+                <span className={`q-tkp-pts q-tkp-pts-${row.pts}`}>{row.pts} pt</span>
+                <span className="q-tkp-opt-letter">{row.label}</span>
+                <span className="q-tkp-opt-text">{row.option.text}</span>
+                {row.isChosen && <span className="q-tkp-chosen-tag">Pilihanmu</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {sourceLabels.length > 0 && <p className="mut">
         Padanan huruf pembahasan ke opsi soal · {sourceLabels.map(([original, label]) => `${original} → ${label}`).join(" · ")}
       </p>}

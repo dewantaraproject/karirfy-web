@@ -13,9 +13,16 @@ import { cn } from "../../lib/utils";
 import type {
   AssessmentBattery,
   AssessmentCategoryKey,
+  CpnsQuotaTrack,
   WeekendTrack,
   WeekendTryoutEvent,
 } from "../../types";
+
+const CPNS_TRACK_OPTIONS: { id: CpnsQuotaTrack; label: string; hint: string }[] = [
+  { id: "umum", label: "Umum", hint: "TWK 65 · TIU 80 · TKP 166" },
+  { id: "cumlaude_diaspora", label: "Cum Laude / Diaspora", hint: "Total 311 · TIU 85" },
+  { id: "disabilitas_papua", label: "Disabilitas / Papua", hint: "Total 286 · TIU 60" },
+];
 
 const CATEGORY_VARIANT_MAP: Record<AssessmentCategoryKey, string> = {
   Government_BUMN: "c-red",
@@ -31,9 +38,16 @@ const CATEGORY_VARIANT_MAP: Record<AssessmentCategoryKey, string> = {
 };
 
 export const AssessmentView: React.FC = () => {
-  const { quotaStatus, cpnsQuotaTrack, startQuizSession, checkSessionAllowed } = useKarirfyData();
+  const {
+    quotaStatus,
+    cpnsQuotaTrack,
+    setCpnsQuotaTrack,
+    startQuizSession,
+    checkSessionAllowed,
+  } = useKarirfyData();
   const [selectedCat, setSelectedCat] = useState<"ALL" | AssessmentCategoryKey>("ALL");
   const [search, setSearch] = useState("");
+  const [cpnsSensoryNetra, setCpnsSensoryNetra] = useState(false);
   const [weekendTrack, setWeekendTrack] = useState<WeekendTrack>("CPNS");
   const [weekendEvent, setWeekendEvent] = useState<WeekendTryoutEvent | null>(null);
   const [weekendLoading, setWeekendLoading] = useState(false);
@@ -71,16 +85,30 @@ export const AssessmentView: React.FC = () => {
     }
   };
 
+  const isSkdBattery = (battery: AssessmentBattery) => {
+    const key = battery.type.toLowerCase();
+    return key.includes("skd") || key.includes("seleksi kompetensi dasar");
+  };
+
+  const getAdjustedMinutes = (battery: AssessmentBattery) => {
+    if (!cpnsSensoryNetra || !isSkdBattery(battery)) return battery.defaultMinutes;
+    return battery.defaultQuestions >= 100
+      ? battery.defaultMinutes + 30
+      : Math.round(battery.defaultMinutes * 1.3);
+  };
+
   const handleLaunchBattery = (battery: AssessmentBattery) => {
+    const skd = isSkdBattery(battery);
     startQuizSession({
       category: battery.type,
       title: battery.title,
       totalQuestions: battery.defaultQuestions,
-      timeLimit: battery.defaultMinutes,
+      timeLimit: getAdjustedMinutes(battery),
       source: "assessment",
       assessmentCategories: battery.exerciseCategories,
       categoryQuotas: battery.categoryQuotas,
       cpnsQuotaTrack,
+      cpnsSensoryNetra: skd ? cpnsSensoryNetra : undefined,
     });
   };
 
@@ -229,12 +257,54 @@ export const AssessmentView: React.FC = () => {
           const isMilk = cardVariant === "c-milk";
           return (
             <section key={cat.key} className="space-y-3">
-              <div>
-                <h2 className="text-sm font-bold text-[var(--text-primary)]">{cat.label}</h2>
-                <p className="text-[11px] text-[var(--text-tertiary)]">{cat.description}</p>
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-bold text-[var(--text-primary)]">{cat.label}</h2>
+                  <p className="text-[11px] text-[var(--text-tertiary)]">{cat.description}</p>
+                </div>
+
+                {cat.key === "Government_BUMN" && (
+                  <div className="apple-sub-box px-3 py-2 flex flex-wrap items-center gap-2.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                      Jalur SKD
+                    </span>
+                    <div className="apple-segmented-track">
+                      {CPNS_TRACK_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setCpnsQuotaTrack(opt.id)}
+                          title={opt.hint}
+                          className={cn(
+                            "apple-segmented-btn text-[11px]",
+                            cpnsQuotaTrack === opt.id && "apple-segmented-btn-active",
+                          )}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setCpnsSensoryNetra((prev) => !prev)}
+                      aria-pressed={cpnsSensoryNetra}
+                      className={cn(
+                        "px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors",
+                        cpnsSensoryNetra
+                          ? "bg-[var(--accent)] text-[var(--accent-ink)] border-transparent"
+                          : "border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+                      )}
+                      title="Tambahan waktu 30 menit pada simulasi penuh 110 soal bagi peserta disabilitas sensorik netra"
+                    >
+                      Akomodasi Netra (+30 mnt)
+                    </button>
+                  </div>
+                )}
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
-                {cat.batteries.map((bat) => (
+                {cat.batteries.map((bat) => {
+                  const displayMinutes = getAdjustedMinutes(bat);
+                  return (
                   <article
                     key={bat.type}
                     className={cn(cardVariant, "p-5 flex flex-col justify-between gap-4")}
@@ -263,7 +333,7 @@ export const AssessmentView: React.FC = () => {
                         <span>{bat.defaultQuestions} soal</span>
                         <span className="inline-flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5" />
-                          {bat.defaultMinutes} menit
+                          {displayMinutes} menit
                         </span>
                       </div>
                       <button
@@ -281,7 +351,8 @@ export const AssessmentView: React.FC = () => {
                       </button>
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             </section>
           );

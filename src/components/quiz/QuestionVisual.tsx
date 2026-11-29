@@ -1,110 +1,617 @@
-import { useMemo } from "react";
-import type { QuestionItem, QuestionVisual as VisualData, ThemeMode } from "../../types";
+import { useId, useMemo } from "react";
+import type { AlgebraShape, QuestionItem, QuestionVisual as VisualData, ThemeMode } from "../../types";
 import { themeQuestionSvg } from "../../lib/questionSvg";
 import { QuestionMatrix } from "./QuestionMatrix";
 import "../../styles/questionVisual.css";
 
-const shapeLabels = { circle: "lingkaran", triangle: "segitiga", square: "persegi" };
+const shapeLabels: Record<AlgebraShape, string> = {
+  circle: "lingkaran biru",
+  triangle: "segitiga merah",
+  square: "persegi pearl",
+};
 
-function Shape({ shape }: { shape: keyof typeof shapeLabels }) {
-  return <svg viewBox="0 0 20 20" className={`q-shape q-shape-${shape}`} aria-hidden="true">
-    {shape === "circle" ? <circle cx="10" cy="10" r="7" /> : shape === "triangle"
-      ? <path d="M10 2.5l8 14H2z" /> : <rect x="3" y="3" width="14" height="14" rx="2" />}
-  </svg>;
+function Shape({
+  shape,
+  theme,
+  size = "md",
+}: {
+  shape: AlgebraShape;
+  theme: ThemeMode;
+  size?: "sm" | "md" | "lg";
+}) {
+  const uid = useId().replace(/:/g, "");
+  const gradId = `karirfy-shape-${shape}-${uid}`;
+
+  // Maps directly to Karirfy's 3 signature content card gradients:
+  // circle -> .c-navy (Royal Navy Blue)
+  // triangle -> .c-red (Deep Crimson Red)
+  // square -> .c-pearl (Graphite / Platinum Pearl, calibrated per theme)
+  const palette =
+    shape === "circle"
+      ? {
+          stops:
+            theme === "dark"
+              ? ["#4e8ad4", "#1d3a5c", "#0e223b"]
+              : ["#386da8", "#1d3a5c", "#0c1a2b"],
+          stroke: theme === "dark" ? "#9dc5f8" : "#13273f",
+        }
+      : shape === "triangle"
+        ? {
+            stops:
+              theme === "dark"
+                ? ["#d63a45", "#8a111a", "#4b0000"]
+                : ["#b21f2a", "#68050c", "#360000"],
+            stroke: theme === "dark" ? "#f8a0a6" : "#4b0000",
+          }
+        : {
+            stops:
+              theme === "dark"
+                ? ["#e5e9f2", "#9ca4b4", "#525866"]
+                : ["#525866", "#26282e", "#0e0f12"],
+            stroke: theme === "dark" ? "#ffffff" : "#17181c",
+          };
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={`q-shape q-shape-${shape} q-shape-${size}`}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={gradId} x1="12%" y1="8%" x2="88%" y2="92%">
+          <stop offset="0%" stopColor={palette.stops[0]} />
+          <stop offset="52%" stopColor={palette.stops[1]} />
+          <stop offset="100%" stopColor={palette.stops[2]} />
+        </linearGradient>
+      </defs>
+      {shape === "circle" ? (
+        <>
+          <circle cx="12" cy="12" r="8.5" fill={`url(#${gradId})`} stroke={palette.stroke} strokeWidth="1.4" />
+          <ellipse cx="9.6" cy="8.4" rx="2.8" ry="1.4" fill="rgba(255,255,255,0.28)" transform="rotate(-24 9.6 8.4)" />
+        </>
+      ) : shape === "triangle" ? (
+        <>
+          <path
+            d="M12 3.2 L20.8 19.6 Q21.2 20.4 20.3 20.4 L3.7 20.4 Q2.8 20.4 3.2 19.6 Z"
+            fill={`url(#${gradId})`}
+            stroke={palette.stroke}
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path d="M12 6.4 L14.4 11.2 L10.2 11.2 Z" fill="rgba(255,255,255,0.18)" />
+        </>
+      ) : (
+        <>
+          <rect
+            x="3.6"
+            y="3.6"
+            width="16.8"
+            height="16.8"
+            rx="4.2"
+            fill={`url(#${gradId})`}
+            stroke={palette.stroke}
+            strokeWidth="1.4"
+          />
+          <rect x="6" y="5.6" width="12" height="2.4" rx="1.2" fill="rgba(255,255,255,0.24)" />
+        </>
+      )}
+    </svg>
+  );
 }
 
 type ScheduleData = Extract<VisualData, { kind: "schedule" }>;
 
-function ScheduleTable({ schedule, options, selected, onSelect, start = 0, end = schedule.slots.length }: {
-  schedule: ScheduleData; options: QuestionItem["options"]; selected?: string | null;
-  onSelect?: (id: string) => void; start?: number; end?: number;
+function ScheduleTable({
+  schedule,
+  options,
+  selected,
+  onSelect,
+  start = 0,
+  end = schedule.slots.length,
+}: {
+  schedule: ScheduleData;
+  options: QuestionItem["options"];
+  selected?: string | null;
+  onSelect?: (id: string) => void;
+  start?: number;
+  end?: number;
 }) {
   const slots = schedule.slots.slice(start, end);
-  return <table className="q-data-table q-schedule" aria-label={`Jadwal ${slots[0]} hingga ${slots[slots.length - 1]}`}>
-    <thead><tr><th scope="col">Nama</th>{slots.map((slot) => {
-      const option = options.find(({ text }) => text === slot);
-      return <th key={slot} scope="col">
-        {onSelect && option ? <button type="button" className="q-slot" aria-pressed={option.id === selected}
-          aria-label={`Pilih pukul ${slot}`} onClick={() => onSelect(option.id)}>{slot}</button> : slot}
-      </th>;
-    })}</tr></thead>
-    <tbody>{schedule.rows.map(({ label, free }) => <tr key={label}><th scope="row">{label}</th>
-      {free.slice(start, end).map((available, i) => <td key={slots[i]} aria-label={available ? "Tersedia" : "Sibuk"}>
-        <span className={`quiz-status-dot quiz-status-glass${available ? " is-green" : ""}`} aria-hidden="true" />
-      </td>)}
-    </tr>)}</tbody>
-  </table>;
+  return (
+    <table className="q-data-table q-schedule" aria-label={`Jadwal ${slots[0]} hingga ${slots[slots.length - 1]}`}>
+      <thead>
+        <tr>
+          <th scope="col">Nama</th>
+          {slots.map((slot) => {
+            const option = options.find(({ text }) => text === slot);
+            return (
+              <th key={slot} scope="col">
+                {onSelect && option ? (
+                  <button
+                    type="button"
+                    className="q-slot"
+                    aria-pressed={option.id === selected}
+                    aria-label={`Pilih pukul ${slot}`}
+                    onClick={() => onSelect(option.id)}
+                  >
+                    {slot}
+                  </button>
+                ) : (
+                  slot
+                )}
+              </th>
+            );
+          })}
+        </tr>
+      </thead>
+      <tbody>
+        {schedule.rows.map(({ label, free }) => (
+          <tr key={label}>
+            <th scope="row">{label}</th>
+            {free.slice(start, end).map((available, i) => (
+              <td key={slots[i]} aria-label={available ? "Tersedia" : "Sibuk"}>
+                <span className={`quiz-status-dot quiz-status-glass${available ? " is-green" : ""}`} aria-hidden="true" />
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
-export function QuestionVisual({ question, theme, selected, onSelect }: {
-  question: QuestionItem; theme: ThemeMode; selected?: string | null; onSelect?: (id: string) => void;
+function renderSignedEquationTerms(
+  terms: number[],
+  symbols: AlgebraShape[],
+  theme: ThemeMode,
+) {
+  const parts: React.ReactNode[] = [];
+  let hasPrior = false;
+  terms.forEach((rawCount, idx) => {
+    if (!rawCount) return;
+    const isNeg = rawCount < 0;
+    const count = Math.abs(rawCount);
+    if (hasPrior) {
+      parts.push(
+        <span key={`op-${idx}`} className="q-alg-op">
+          {isNeg ? "−" : "+"}
+        </span>,
+      );
+    } else if (isNeg) {
+      parts.push(
+        <span key={`op-${idx}`} className="q-alg-op">
+          −
+        </span>,
+      );
+    }
+    for (let j = 0; j < count; j += 1) {
+      if (j > 0) {
+        parts.push(
+          <span key={`in-${idx}-${j}`} className="q-alg-op q-alg-op-soft">
+            {isNeg ? "−" : "+"}
+          </span>,
+        );
+      }
+      parts.push(<Shape key={`sh-${idx}-${j}`} shape={symbols[idx]} theme={theme} />);
+    }
+    hasPrior = true;
+  });
+  return parts;
+}
+
+function describeSignedTerms(terms: number[], symbols: AlgebraShape[]): string {
+  const segments: string[] = [];
+  terms.forEach((rawCount, idx) => {
+    if (!rawCount) return;
+    const abs = Math.abs(rawCount);
+    const piece = `${abs} ${shapeLabels[symbols[idx]]}`;
+    if (segments.length === 0) {
+      segments.push(rawCount < 0 ? `minus ${piece}` : piece);
+    } else {
+      segments.push(rawCount < 0 ? `dikurangi ${piece}` : `ditambah ${piece}`);
+    }
+  });
+  return segments.join(" ");
+}
+
+export function QuestionVisual({
+  question,
+  theme,
+  selected,
+  onSelect,
+}: {
+  question: QuestionItem;
+  theme: ThemeMode;
+  selected?: string | null;
+  onSelect?: (id: string) => void;
 }) {
   const source = question.imageUrl;
-  const image = useMemo(() => source ? themeQuestionSvg(source, theme) : undefined, [source, theme]);
+  const image = useMemo(() => (source ? themeQuestionSvg(source, theme) : undefined), [source, theme]);
   const visual = question.visual;
-  const illustration = image ? <div className="glass q-visual q-illustration"><img src={image} alt="Ilustrasi soal" loading="lazy" /></div> : null;
-  if (question.matrixData) return <>{illustration}<QuestionMatrix rows={question.matrixData} /></>;
+  const illustration = image ? (
+    <div className="glass q-visual q-illustration">
+      <img src={image} alt="Ilustrasi soal" loading="lazy" />
+    </div>
+  ) : null;
+
+  if (question.matrixData) {
+    return (
+      <>
+        {illustration}
+        <QuestionMatrix rows={question.matrixData} />
+      </>
+    );
+  }
+
   if (question.digitSymbolData && question.id.startsWith("digsym-v2-")) {
     const { symbolMap, testSequence } = question.digitSymbolData;
-    return <div className="glass q-visual q-symbols">
-      <span>Kunci simbol</span>
-      <ul aria-label="Kunci simbol">{Object.entries(symbolMap).map(([symbol, value]) =>
-        <li key={symbol} className="matrix-cell">{symbol} = {String(value)}</li>)}</ul>
-      <span>Urutan soal</span>
-      <ol aria-label="Urutan soal">{testSequence.map((symbol, index) =>
-        <li key={index} className="matrix-cell">{symbol}</li>)}</ol>
-    </div>;
+    return (
+      <div className="glass q-visual q-symbols">
+        <span>Kunci simbol</span>
+        <ul aria-label="Kunci simbol">
+          {Object.entries(symbolMap).map(([symbol, value]) => (
+            <li key={symbol} className="matrix-cell">
+              {symbol} = {String(value)}
+            </li>
+          ))}
+        </ul>
+        <span>Urutan soal</span>
+        <ol aria-label="Urutan soal">
+          {testSequence.map((symbol, index) => (
+            <li key={index} className="matrix-cell">
+              {symbol}
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
   }
+
   if (visual?.kind === "algebra") {
-    return <div className="glass q-visual q-algebra" role="group" aria-label="Persamaan aljabar visual">
-      {[...visual.equations, { terms: visual.query, result: "?" }].map(({ terms, result }, row) => {
-        const description = terms.map((term, i) => term ? `${term} ${shapeLabels[visual.symbols[i]]}` : "").filter(Boolean).join(" + ");
-        return <div key={row} className={`matrix-cell q-equation${result === "?" ? " qmark" : ""}`}
-          role="img" aria-label={`${description} sama dengan ${result === "?" ? "nilai yang dicari" : result}`}>
-          <span className="q-terms" aria-hidden="true">
-            {terms.flatMap((count, i) => Array.from({ length: count }, (_, j) => <Shape key={`${i}-${j}`} shape={visual.symbols[i]} />))}
-          </span>
-          <span aria-hidden="true">=</span><strong aria-hidden="true">{result}</strong>
-        </div>;
-      })}
-    </div>;
+    return (
+      <div className="glass q-visual q-algebra" role="group" aria-label="Persamaan aljabar visual">
+        {[...visual.equations, { terms: visual.query, result: "?" as const }].map(
+          ({ terms, result }, row) => {
+            const description = describeSignedTerms(terms, visual.symbols);
+            return (
+              <div
+                key={row}
+                className={`matrix-cell q-equation${result === "?" ? " qmark" : ""}`}
+                role="img"
+                aria-label={`${description} sama dengan ${result === "?" ? "nilai yang dicari" : result}`}
+              >
+                <span className="q-terms" aria-hidden="true">
+                  {renderSignedEquationTerms(terms, visual.symbols, theme)}
+                </span>
+                <span className="q-alg-eq" aria-hidden="true">
+                  =
+                </span>
+                <strong aria-hidden="true">{result}</strong>
+              </div>
+            );
+          },
+        )}
+      </div>
+    );
   }
+
+  if (visual?.kind === "algebra-grid") {
+    return (
+      <div className="glass q-visual q-algebra-grid-wrap" role="group" aria-label="Grid penjumlahan aljabar simbol">
+        <div className="q-algebra-grid">
+          {visual.cells.map((rowShapes, rIdx) => (
+            <div key={`row-${rIdx}`} className="q-algebra-grid-row">
+              {rowShapes.map((sh, cIdx) => (
+                <div key={`c-${rIdx}-${cIdx}`} className="matrix-cell q-grid-shape-cell">
+                  <Shape shape={sh} theme={theme} size="lg" />
+                </div>
+              ))}
+              <div
+                className={`matrix-cell q-grid-sum-cell${visual.rowSums[rIdx] === "?" ? " qmark" : ""}`}
+                aria-label={`Jumlah baris ${rIdx + 1}: ${visual.rowSums[rIdx]}`}
+              >
+                {visual.rowSums[rIdx]}
+              </div>
+            </div>
+          ))}
+          <div className="q-algebra-grid-row q-algebra-grid-foot">
+            {visual.colSums.map((sum, cIdx) => (
+              <div
+                key={`cs-${cIdx}`}
+                className={`matrix-cell q-grid-sum-cell${sum === "?" ? " qmark" : ""}`}
+                aria-label={`Jumlah kolom ${cIdx + 1}: ${sum}`}
+              >
+                {sum}
+              </div>
+            ))}
+            <div className="q-grid-corner" aria-hidden="true">
+              Σ
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (visual?.kind === "balance-scale") {
+    return (
+      <div className="glass q-visual q-scales" role="group" aria-label="Timbangan aljabar seimbang">
+        <div className="q-scales-grid">
+          {visual.scales.map((sc, idx) => (
+            <div key={idx} className="q-scale-card">
+              <div className="q-scale-label">Timbangan {idx + 1} (Seimbang)</div>
+              <div className="q-scale-pans">
+                <div className="q-scale-pan">
+                  {sc.left.map((item, j) =>
+                    item.shape ? (
+                      <Shape key={j} shape={item.shape} theme={theme} size="md" />
+                    ) : (
+                      <span key={j} className="q-weight-pill">
+                        {item.weight}
+                      </span>
+                    ),
+                  )}
+                </div>
+                <span className="q-scale-eq" aria-hidden="true">
+                  =
+                </span>
+                <div className="q-scale-pan">
+                  {sc.right.map((item, j) =>
+                    item.shape ? (
+                      <Shape key={j} shape={item.shape} theme={theme} size="md" />
+                    ) : (
+                      <span key={j} className="q-weight-pill">
+                        {item.weight}
+                      </span>
+                    ),
+                  )}
+                </div>
+              </div>
+              <div className="q-scale-beam" aria-hidden="true">
+                <span className="q-scale-bar" />
+                <span className="q-scale-fulcrum" />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="matrix-cell q-equation qmark">
+          <span className="q-terms">
+            {visual.query.map((sh, i) => (
+              <span key={i} className="inline-flex items-center gap-1.5">
+                {i > 0 && <span className="q-alg-op">+</span>}
+                <Shape shape={sh} theme={theme} size="md" />
+              </span>
+            ))}
+          </span>
+          <span className="q-alg-eq">=</span>
+          <strong>?</strong>
+        </div>
+      </div>
+    );
+  }
+
+  if (visual?.kind === "ratio-bars") {
+    const maxSeg = Math.max(...visual.rows.map((r) => r.segments), 1);
+    return (
+      <figure className="glass q-visual q-ratio-bars">
+        <figcaption>{visual.caption}</figcaption>
+        <ul>
+          {visual.rows.map((row) => (
+            <li key={row.label}>
+              <span className="q-ratio-label">{row.label}</span>
+              <div
+                className="q-ratio-segments"
+                style={{ gridTemplateColumns: `repeat(${maxSeg}, minmax(0, 1fr))` }}
+                aria-label={`${row.label}: ${row.segments} bagian`}
+              >
+                {Array.from({ length: row.segments }).map((_, idx) => (
+                  <span key={idx} className={`q-ratio-unit q-tone-${row.tone}`} />
+                ))}
+              </div>
+              {row.note && <strong className="q-ratio-note">{row.note}</strong>}
+            </li>
+          ))}
+        </ul>
+      </figure>
+    );
+  }
+
   if (visual?.kind === "schedule") {
     const middle = Math.ceil(visual.slots.length / 2);
     const table = { schedule: visual, options: question.options, selected, onSelect };
-    return <section className="glass q-visual q-schedule-card" aria-label="Jadwal ketersediaan tim">
-      <p className="q-schedule-legend">
-        <span><i className="quiz-status-dot quiz-status-glass is-green" aria-hidden="true" />Tersedia</span>
-        <span><i className="quiz-status-dot quiz-status-glass" aria-hidden="true" />Sibuk</span>
-        {onSelect && <span className="q-schedule-hint">Ketuk jam</span>}
-      </p>
-      <div className="q-schedule-frame">
-        <div className="q-schedule-wide"><ScheduleTable {...table} /></div>
-        <div className="q-schedule-compact">
-          <ScheduleTable {...table} end={middle} />
-          <ScheduleTable {...table} start={middle} />
+    return (
+      <section className="glass q-visual q-schedule-card" aria-label="Jadwal ketersediaan tim">
+        <p className="q-schedule-legend">
+          <span>
+            <i className="quiz-status-dot quiz-status-glass is-green" aria-hidden="true" />
+            Tersedia
+          </span>
+          <span>
+            <i className="quiz-status-dot quiz-status-glass" aria-hidden="true" />
+            Sibuk
+          </span>
+          {onSelect && <span className="q-schedule-hint">Ketuk jam</span>}
+        </p>
+        <div className="q-schedule-frame">
+          <div className="q-schedule-wide">
+            <ScheduleTable {...table} />
+          </div>
+          <div className="q-schedule-compact">
+            <ScheduleTable {...table} end={middle} />
+            <ScheduleTable {...table} start={middle} />
+          </div>
         </div>
-      </div>
-    </section>;
+      </section>
+    );
   }
+
   if (visual?.kind === "table") {
-    return <div className="glass q-visual q-visual-scroll" role="region" tabIndex={0} aria-label={visual.caption}>
-      <table className="q-data-table">
-        <caption>{visual.caption}</caption>
-        <thead><tr>{visual.headings.map((heading) => <th key={heading} scope="col">{heading}</th>)}</tr></thead>
-        <tbody>{visual.rows.map(([header, ...data]) => <tr key={header}><th scope="row">{header}</th>
-          {data.map((value, i) => <td className="matrix-cell" key={i}>{value}</td>)}</tr>)}</tbody>
-      </table>
-    </div>;
+    return (
+      <div className="glass q-visual q-visual-scroll" role="region" tabIndex={0} aria-label={visual.caption}>
+        <table className="q-data-table">
+          <caption>{visual.caption}</caption>
+          <thead>
+            <tr>
+              {visual.headings.map((heading) => (
+                <th key={heading} scope="col">
+                  {heading}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {visual.rows.map(([header, ...data]) => (
+              <tr key={String(header)}>
+                <th scope="row">{header}</th>
+                {data.map((value, i) => (
+                  <td className="matrix-cell" key={i}>
+                    {value}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
   }
+
   if (visual?.kind === "bars") {
     const largest = Math.max(...visual.entries.map(({ value }) => value), 1);
-    return <figure className="glass q-visual q-bars">
-      <figcaption>{visual.caption} · {visual.unit}</figcaption>
-      <ul>{visual.entries.map(({ label, value }) => <li key={label}>
-        <span>{label}</span><div className="q-bar-track" aria-hidden="true"><i style={{ width: `${value / largest * 100}%` }} /></div><strong>{value}</strong>
-      </li>)}</ul>
-    </figure>;
+    return (
+      <figure className="glass q-visual q-bars">
+        <figcaption>
+          {visual.caption} · {visual.unit}
+        </figcaption>
+        <ul>
+          {visual.entries.map(({ label, value }) => (
+            <li key={label}>
+              <span>{label}</span>
+              <div className="q-bar-track" aria-hidden="true">
+                <i style={{ width: `${(value / largest) * 100}%` }} />
+              </div>
+              <strong>{value}</strong>
+            </li>
+          ))}
+        </ul>
+      </figure>
+    );
   }
+
+  if (visual?.kind === "pie") {
+    const total = visual.entries.reduce((sum, e) => sum + e.value, 0) || 1;
+    const tones: ("navy" | "red" | "pearl" | "slate")[] = ["navy", "red", "pearl", "slate"];
+    const fillColors = {
+      navy: theme === "dark" ? "#3b76bd" : "#1d3a5c",
+      red: theme === "dark" ? "#c9313d" : "#780b13",
+      pearl: theme === "dark" ? "#c2c9d6" : "#3a3f4a",
+      slate: theme === "dark" ? "#6d7890" : "#8b95a8",
+    };
+    const radius = 44;
+    const circumference = 2 * Math.PI * radius;
+    let accPct = 0;
+
+    return (
+      <figure className="glass q-visual q-pie-card">
+        <figcaption>
+          {visual.caption} · {visual.unit}
+        </figcaption>
+        <div className="q-pie-layout">
+          <svg viewBox="0 0 120 120" className="q-pie-svg" role="img" aria-label={visual.caption}>
+            <g transform="rotate(-90 60 60)">
+              {visual.entries.map((entry, idx) => {
+                const frac = entry.value / total;
+                const dash = frac * circumference;
+                const offset = -accPct * circumference;
+                accPct += frac;
+                const tone = entry.tone ?? tones[idx % tones.length];
+                return (
+                  <circle
+                    key={entry.label}
+                    cx="60"
+                    cy="60"
+                    r={radius}
+                    fill="none"
+                    stroke={fillColors[tone]}
+                    strokeWidth="22"
+                    strokeDasharray={`${dash} ${circumference}`}
+                    strokeDashoffset={offset}
+                  />
+                );
+              })}
+            </g>
+            <text x="60" y="57" textAnchor="middle" className="q-pie-center-val">
+              {total}
+            </text>
+            <text x="60" y="70" textAnchor="middle" className="q-pie-center-sub">
+              {visual.unit}
+            </text>
+          </svg>
+          <ul className="q-pie-legend">
+            {visual.entries.map((entry, idx) => {
+              const tone = entry.tone ?? tones[idx % tones.length];
+              return (
+                <li key={entry.label}>
+                  <span className="q-pie-dot" style={{ backgroundColor: fillColors[tone] }} />
+                  <span className="q-pie-name">{entry.label}</span>
+                  <strong>
+                    {entry.value} {visual.unit}
+                  </strong>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </figure>
+    );
+  }
+
+  if (visual?.kind === "seating") {
+    const count = visual.seats.length;
+    const cx = 140;
+    const cy = 105;
+    const tableR = 46;
+    const seatR = 78;
+    return (
+      <figure className="glass q-visual q-seating-card">
+        <figcaption>{visual.caption}</figcaption>
+        <svg viewBox="0 0 280 210" className="q-seating-svg" role="img" aria-label={visual.caption}>
+          <circle
+            cx={cx}
+            cy={cy}
+            r={tableR}
+            className="q-seating-table"
+          />
+          <text x={cx} y={cy + 4} textAnchor="middle" className="q-seating-table-label">
+            MEJA
+          </text>
+          {visual.seats.map((seat, idx) => {
+            const angle = (-Math.PI / 2) + (idx * 2 * Math.PI) / count;
+            const sx = cx + Math.cos(angle) * seatR;
+            const sy = cy + Math.sin(angle) * seatR;
+            return (
+              <g key={seat.position}>
+                <rect
+                  x={sx - 28}
+                  y={sy - 16}
+                  width={56}
+                  height={32}
+                  rx={10}
+                  className={seat.highlight ? "q-seat-box is-highlight" : "q-seat-box"}
+                />
+                <text x={sx} y={sy - 2} textAnchor="middle" className="q-seat-pos">
+                  {seat.position}
+                </text>
+                <text x={sx} y={sy + 11} textAnchor="middle" className="q-seat-name">
+                  {seat.label}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </figure>
+    );
+  }
+
   return illustration;
 }

@@ -31,6 +31,7 @@ const TIU_TYPES = new Set([
   "numerical matrix",
   "aljabar",
   "analisis visual",
+  "penalaran analitis & data",
   "tiu",
 ]);
 
@@ -40,6 +41,39 @@ const TKP_TYPES = new Set([
   "situational judgement",
   "tkp",
 ]);
+
+export type SkdSubtestKey = "TWK" | "TIU" | "TKP";
+
+export function getSkdSubtestKey(type: string | undefined | null): SkdSubtestKey | null {
+  const key = (type || "").trim().toLowerCase();
+  if (TWK_TYPES.has(key)) return "TWK";
+  if (TIU_TYPES.has(key)) return "TIU";
+  if (TKP_TYPES.has(key)) return "TKP";
+  return null;
+}
+
+const SKD_TOPIC_LABELS: Record<string, string> = {
+  "national foundation": "TWK · Pancasila & Pilar Negara",
+  "government & public administration": "TWK · UUD 1945 & Bela Negara",
+  "indonesian history": "TWK · Sejarah & Nasionalisme",
+  "bahasa indonesia": "TWK · Bahasa Indonesia",
+  "verbal reasoning": "TIU · Kemampuan Verbal",
+  "quantitative reasoning": "TIU · Kemampuan Numerik",
+  "logical reasoning": "TIU · Penalaran Logis",
+  "abstract reasoning": "TIU · Penalaran Figural",
+  "numerical matrix": "TIU · Matriks Numerik",
+  aljabar: "TIU · Aljabar Visual",
+  "penalaran analitis & data": "TIU · Penalaran Analitis",
+  "analisis visual": "TIU · Penalaran Analitis",
+  "work personality": "TKP · Pelayanan & Profesionalisme",
+  "behavioral competencies": "TKP · Jejaring Kerja & TIK",
+  "situational judgement": "TKP · Sosial Budaya & Anti Radikalisme",
+};
+
+export function getSkdTopicDisplayLabel(type: string): string {
+  const key = (type || "").trim().toLowerCase();
+  return SKD_TOPIC_LABELS[key] ?? type;
+}
 
 function evaluateBinaryPointsGroup(
   label: string,

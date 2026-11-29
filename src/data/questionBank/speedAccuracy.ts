@@ -171,8 +171,98 @@ function buildPairCountQuestion(index: number): QuestionItem {
   };
 }
 
-export const speedAccuracyQuestions: QuestionItem[] = Array.from({ length: 40 }, (_, index) => {
-  if (index < 14) return buildCodeVerificationQuestion(index);
-  if (index < 28) return buildMissingCharQuestion(index);
-  return buildPairCountQuestion(index);
+function buildLedgerAuditQuestion(index: number): QuestionItem {
+  const items = [
+    ["Kertas A4", "Tinta Printer", "Map Arsip", "Pulpen Gel", "Binder Klip"],
+    ["Kabel LAN", "Adaptor USB", "Mouse Optik", "Flashdisk", "Baterai AA"],
+  ][index % 2];
+  const badRow = index % 5;
+  const rows: (string | number)[][] = items.map((name, r) => {
+    const qty = 3 + ((index + r * 2) % 7);
+    const price = (12 + ((index + r * 3) % 8)) * 5;
+    const realTotal = qty * price;
+    const shownTotal = r === badRow ? realTotal + (index % 2 === 0 ? 15 : -10) : realTotal;
+    return [name, qty, `${price} rb`, `${shownTotal} rb`];
+  });
+
+  const answer = items[badRow];
+  const orderedTexts = shuffleQuestionValues([...items], random);
+  const { options } = toOptions(orderedTexts);
+  const correctOpt = options.find((opt) => opt.text === answer)!;
+  const targetRow = rows[badRow];
+  const expectedTotal = Number(targetRow[1]) * parseInt(String(targetRow[2]), 10);
+
+  return {
+    id: `spd-acc-ledger-${String(index + 1).padStart(2, "0")}`,
+    type: "Attention to Detail",
+    category: "Ketelitian - Audit Tabel",
+    question_format: "multiple_choice",
+    question: "Periksa perkalian Jumlah x Harga Satuan pada tabel nota berikut. Baris barang manakah yang mencatat total salah?",
+    options,
+    correct: correctOpt.id,
+    discussion: `Pada baris ${answer}: ${targetRow[1]} x ${targetRow[2]} seharusnya ${expectedTotal} rb, namun pada tabel tercatat ${targetRow[3]}. Seluruh baris lainnya sudah tepat.`,
+    visual: {
+      kind: "table",
+      caption: "Nota Pengadaan Barang (dalam ribu rupiah)",
+      headings: ["Barang", "Jumlah", "Harga", "Total"],
+      rows,
+    },
+  };
+}
+
+function buildGridCodeCountQuestion(index: number): QuestionItem {
+  const target = ["K7", "M4", "P9", "R3", "T8", "B6"][index % 6];
+  const decoys = ["K1", "K9", "M7", "P4", "R8", "T3", "B8", "N7", "H4"];
+  const targetCount = 3 + (index % 4);
+  const cells: string[] = [];
+  for (let k = 0; k < targetCount; k += 1) cells.push(target);
+  while (cells.length < 16) {
+    cells.push(decoys[Math.floor(random() * decoys.length)]);
+  }
+  const shuffled = shuffleQuestionValues(cells, random);
+  const verified = shuffled.filter((c) => c === target).length;
+  const rows: (string | number)[][] = [0, 1, 2, 3].map((r) => [
+    `B${r + 1}`,
+    shuffled[r * 4],
+    shuffled[r * 4 + 1],
+    shuffled[r * 4 + 2],
+    shuffled[r * 4 + 3],
+  ]);
+
+  const counts = new Set<number>([verified]);
+  for (const d of [-2, -1, 1, 2, 3]) {
+    if (counts.size >= 5) break;
+    if (verified + d >= 1) counts.add(verified + d);
+  }
+  const orderedTexts = shuffleQuestionValues(
+    Array.from(counts).map((n) => `${n} sel`),
+    random,
+  );
+  const { options } = toOptions(orderedTexts);
+  const correctOpt = options.find((opt) => opt.text === `${verified} sel`)!;
+
+  return {
+    id: `spd-acc-grid-${String(index + 1).padStart(2, "0")}`,
+    type: "Attention to Detail",
+    category: "Ketelitian - Matriks Kode",
+    question_format: "multiple_choice",
+    question: `Hitung berapa kali kode tepat '${target}' muncul pada tabel 4x4 berikut:`,
+    options,
+    correct: correctOpt.id,
+    discussion: `Pindai baris B1 sampai B4 dari kiri ke kanan: kode '${target}' muncul tepat pada ${verified} sel.`,
+    visual: {
+      kind: "table",
+      caption: `Tabel Pencarian Kode (${target})`,
+      headings: ["Baris", "K1", "K2", "K3", "K4"],
+      rows,
+    },
+  };
+}
+
+export const speedAccuracyQuestions: QuestionItem[] = Array.from({ length: 60 }, (_, index) => {
+  if (index < 12) return buildCodeVerificationQuestion(index);
+  if (index < 24) return buildMissingCharQuestion(index);
+  if (index < 36) return buildPairCountQuestion(index);
+  if (index < 48) return buildLedgerAuditQuestion(index - 36);
+  return buildGridCodeCountQuestion(index - 48);
 });

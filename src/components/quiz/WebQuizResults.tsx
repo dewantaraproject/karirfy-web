@@ -85,9 +85,17 @@ export const WebQuizResults: React.FC = () => {
     return lastQuizResult.questions.map((q, idx) => {
       const userAns = lastQuizResult.userAnswers[idx] ?? null;
       const hasScores = Boolean(q.scores && Object.keys(q.scores).length > 0);
+      const earnedPoints = hasScores
+        ? userAns
+          ? Number(q.scores?.[userAns.toLowerCase()] ?? 0)
+          : 0
+        : null;
+      const maxOptionPoints = hasScores
+        ? Math.max(5, ...Object.values(q.scores!).map(Number))
+        : null;
       const isCorrect = userAns
         ? hasScores
-          ? (q.scores?.[userAns.toLowerCase()] || 0) >= 4
+          ? (earnedPoints ?? 0) >= 4
           : areAnswersEqual(userAns, q.correct)
         : false;
       const isEmpty = !userAns;
@@ -98,7 +106,20 @@ export const WebQuizResults: React.FC = () => {
         : NaN;
       const durationSec = Number.isFinite(rawDur) && rawDur > 0 ? Math.round(rawDur) : null;
       const isSlow = durationSec !== null && durationSec > targetSec;
-      return { q, idx, userAns, isCorrect, isEmpty, isWrong, isFlagged, durationSec, isSlow };
+      return {
+        q,
+        idx,
+        userAns,
+        hasScores,
+        earnedPoints,
+        maxOptionPoints,
+        isCorrect,
+        isEmpty,
+        isWrong,
+        isFlagged,
+        durationSec,
+        isSlow,
+      };
     });
   }, [lastQuizResult]);
 
@@ -431,21 +452,105 @@ export const WebQuizResults: React.FC = () => {
             </div>
 
             {official?.subtests?.length ? (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-                {official.subtests.map((sub) => (
-                  <div
-                    key={sub.label}
-                    className="rounded-2xl bg-black/25 border border-white/15 p-3.5"
-                  >
-                    <div className="text-[11px] font-semibold text-white/80">{sub.label}</div>
-                    <div className="text-lg font-bold amount text-white mt-0.5">
-                      {sub.points} / {sub.maxPoints}
-                    </div>
-                    <div className="text-[10px] text-white/75">
-                      PG {sub.passingPoints} · {sub.passed ? "Lulus" : "Belum"}
-                    </div>
+              <div className="space-y-3 mt-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {official.subtests.map((sub) => {
+                    const pct =
+                      sub.maxPoints > 0
+                        ? Math.min(100, Math.round((sub.points / sub.maxPoints) * 100))
+                        : 0;
+                    const pgPct =
+                      sub.maxPoints > 0 && sub.passingPoints > 0
+                        ? Math.min(100, Math.round((sub.passingPoints / sub.maxPoints) * 100))
+                        : 0;
+                    const deltaLabel =
+                      sub.passingPoints > 0
+                        ? `${sub.delta >= 0 ? "+" : ""}${sub.delta}`
+                        : null;
+                    return (
+                      <div
+                        key={sub.label}
+                        className="rounded-2xl bg-black/25 border border-white/15 p-3.5 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold text-white/85">
+                            {sub.label} ({sub.questionCount} soal)
+                          </span>
+                          <span
+                            className={cn(
+                              "px-2 py-0.5 rounded-full text-[10px] font-bold",
+                              sub.passed
+                                ? "bg-emerald-400/20 text-emerald-200"
+                                : "bg-amber-400/20 text-amber-200",
+                            )}
+                          >
+                            {sub.passed ? "Memenuhi" : "Belum"}
+                          </span>
+                        </div>
+
+                        <div className="flex items-baseline justify-between gap-2">
+                          <div className="text-lg font-bold amount text-white">
+                            {sub.points}
+                            <span className="text-xs font-medium text-white/65">
+                              {" "}
+                              / {sub.maxPoints}
+                            </span>
+                          </div>
+                          {deltaLabel && (
+                            <span
+                              className={cn(
+                                "text-[11px] font-bold amount",
+                                sub.delta >= 0 ? "text-emerald-300" : "text-amber-300",
+                              )}
+                            >
+                              {deltaLabel} dari PG {sub.passingPoints}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="relative h-1.5 rounded-full bg-white/15 overflow-hidden">
+                          <div
+                            className={cn(
+                              "h-full rounded-full transition-all",
+                              sub.passed ? "bg-emerald-300" : "bg-amber-300",
+                            )}
+                            style={{ width: `${pct}%` }}
+                          />
+                          {pgPct > 0 && (
+                            <div
+                              className="absolute top-0 bottom-0 w-0.5 bg-white/85"
+                              style={{ left: `${pgPct}%` }}
+                              title={`Ambang PG ${sub.passingPoints}`}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {(official.scaleNote || official.tierBenchmarks?.length) && (
+                  <div className="rounded-2xl bg-black/20 border border-white/10 px-3.5 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2 text-[11px] text-white/80">
+                    {official.scaleNote && <span>{official.scaleNote}</span>}
+                    {official.tierBenchmarks?.length ? (
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                        {official.tierBenchmarks.map((tier) => (
+                          <span
+                            key={tier.label}
+                            className={cn(
+                              "px-2.5 py-0.5 rounded-full text-[10px] font-bold border",
+                              tier.reached
+                                ? "bg-emerald-400/20 border-emerald-300/35 text-emerald-100"
+                                : "bg-white/5 border-white/15 text-white/65",
+                            )}
+                          >
+                            {tier.label}: {tier.reached ? "Memenuhi" : `Min ${tier.minPoints}`}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
-                ))}
+                )}
               </div>
             ) : null}
           </div>
@@ -589,7 +694,19 @@ export const WebQuizResults: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-2.5">
-                {filteredEntries.map(({ q, idx, userAns, isCorrect, isFlagged, durationSec, isSlow }) => {
+                {filteredEntries.map(
+                  ({
+                    q,
+                    idx,
+                    userAns,
+                    hasScores,
+                    earnedPoints,
+                    maxOptionPoints,
+                    isCorrect,
+                    isFlagged,
+                    durationSec,
+                    isSlow,
+                  }) => {
                   const open = expandedIdx === idx;
                   const savedEntry = savedQuestionsMap[q.id];
                   const isBookmarked = Boolean(savedEntry?.isBookmarked);
@@ -608,15 +725,25 @@ export const WebQuizResults: React.FC = () => {
                             </span>
                             <span
                               className={cn(
-                                "px-2 py-0.5 rounded-full text-[10px]",
+                                "px-2 py-0.5 rounded-full text-[10px] amount",
                                 isCorrect
-                                  ? "bg-emerald-500/15 text-emerald-400"
+                                  ? "bg-emerald-500/15 text-emerald-500 dark:text-emerald-400"
                                   : userAns
-                                    ? "bg-red-500/15 text-red-400"
+                                    ? hasScores && (earnedPoints ?? 0) >= 3
+                                      ? "bg-amber-500/15 text-amber-500 dark:text-amber-300"
+                                      : "bg-red-500/15 text-red-500 dark:text-red-400"
                                     : "bg-zinc-500/15 text-[var(--text-tertiary)]",
                               )}
                             >
-                              {isCorrect ? "Benar" : userAns ? "Salah" : "Kosong"}
+                              {hasScores
+                                ? userAns
+                                  ? `${earnedPoints}/${maxOptionPoints} pt`
+                                  : "Kosong (0 pt)"
+                                : isCorrect
+                                  ? "Benar"
+                                  : userAns
+                                    ? "Salah"
+                                    : "Kosong"}
                             </span>
                             {isFlagged && (
                               <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/15 text-amber-400">

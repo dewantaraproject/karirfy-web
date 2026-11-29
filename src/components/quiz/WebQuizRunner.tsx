@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   Bookmark,
   Check,
   CheckCircle2,
@@ -16,7 +17,12 @@ import {
 import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { fetchQuizQuestions } from "../../lib/questionService";
-import { evaluateQuizSession } from "../../lib/quizGrading";
+import {
+  evaluateQuizSession,
+  getSkdSubtestKey,
+  getSkdTopicDisplayLabel,
+  type SkdSubtestKey,
+} from "../../lib/quizGrading";
 import { optionLabel } from "../../lib/questionOptions";
 import { rankedSelections, saveWeekendAnswers } from "../../lib/weekendTryoutService";
 import { SpatialPopupSheet } from "../layout/SpatialPopupSheet";
@@ -47,6 +53,7 @@ export const WebQuizRunner: React.FC = () => {
   const [fontSize, setFontSize] = useState<QuizFontSize>("md");
   const [confirmExit, setConfirmExit] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [mapSubtestFilter, setMapSubtestFilter] = useState<"ALL" | SkdSubtestKey>("ALL");
   const [drawerOpen, setDrawerOpen] = useState<boolean>(() =>
     typeof window !== "undefined" ? window.innerWidth >= 1024 : true,
   );
@@ -107,6 +114,7 @@ export const WebQuizRunner: React.FC = () => {
         setUserAnswers(initial);
         setFlaggedIndices([]);
         setCurrentIndex(0);
+        setMapSubtestFilter("ALL");
         setSecondsLeft(initialSeconds);
         setLoading(false);
       } catch {
@@ -328,6 +336,32 @@ export const WebQuizRunner: React.FC = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [loading, questions, currentIndex, confirmExit, confirmSubmit, selectOption, jumpTo]);
 
+  const skdSections = useMemo(() => {
+    const groups: Record<SkdSubtestKey, number[]> = { TWK: [], TIU: [], TKP: [] };
+    questions.forEach((q, idx) => {
+      const key = getSkdSubtestKey(q.type);
+      if (key) groups[key].push(idx);
+    });
+    return (["TWK", "TIU", "TKP"] as SkdSubtestKey[])
+      .filter((key) => groups[key].length > 0)
+      .map((key) => ({
+        key,
+        indices: groups[key],
+        answered: groups[key].filter((i) => Boolean(userAnswers[i])).length,
+      }));
+  }, [questions, userAnswers]);
+
+  const isSkdSession = skdSections.length >= 2;
+
+  const unansweredTkpCount = useMemo(() => {
+    return questions.reduce((count, q, idx) => {
+      const isTkp =
+        getSkdSubtestKey(q.type) === "TKP" ||
+        Boolean(q.scores && Object.keys(q.scores).length > 0);
+      return isTkp && !userAnswers[idx] ? count + 1 : count;
+    }, 0);
+  }, [questions, userAnswers]);
+
   if (!activeQuiz) return null;
 
   const sessionTitle = activeQuiz.title || activeQuiz.category;
@@ -434,6 +468,23 @@ export const WebQuizRunner: React.FC = () => {
     setFontSize((prev) => (prev === "sm" ? "md" : prev === "md" ? "lg" : "sm"));
   };
 
+  const currentQuestionSubtest = getSkdSubtestKey(currentQuestion.type);
+  const currentQuestionWeighted = Boolean(
+    currentQuestion.scores && Object.keys(currentQuestion.scores).length > 0,
+  );
+  const showSkdFormatting =
+    isSkdSession ||
+    (activeQuiz.source === "assessment" &&
+      (sessionTitle.toLowerCase().includes("skd") ||
+        sessionTitle.toLowerCase().includes("twk") ||
+        sessionTitle.toLowerCase().includes("tiu") ||
+        sessionTitle.toLowerCase().includes("tkp")));
+
+  const visibleMapIndices =
+    isSkdSession && mapSubtestFilter !== "ALL"
+      ? skdSections.find((s) => s.key === mapSubtestFilter)?.indices ?? questions.map((_, i) => i)
+      : questions.map((_, i) => i);
+
   const renderQuestionMapPanel = (onAfterJump?: () => void) => (
     <>
       <div className="shrink-0 p-4 pb-3 border-b border-[var(--glass-border)]">
@@ -445,6 +496,38 @@ export const WebQuizRunner: React.FC = () => {
             {answeredCount}/{questions.length}
           </span>
         </div>
+
+        {isSkdSession && (
+          <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
+            <button
+              type="button"
+              onClick={() => setMapSubtestFilter("ALL")}
+              className={cn(
+                "px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors",
+                mapSubtestFilter === "ALL"
+                  ? "bg-[var(--accent)] text-[var(--accent-ink)] border-transparent"
+                  : "border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+              )}
+            >
+              Semua
+            </button>
+            {skdSections.map((sec) => (
+              <button
+                key={sec.key}
+                type="button"
+                onClick={() => setMapSubtestFilter(sec.key)}
+                className={cn(
+                  "px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors amount",
+                  mapSubtestFilter === sec.key
+                    ? "bg-[var(--accent)] text-[var(--accent-ink)] border-transparent"
+                    : "border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+                )}
+              >
+                {sec.key} {sec.answered}/{sec.indices.length}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-3 mt-2.5 text-[10px] text-[var(--text-tertiary)]">
           <span className="inline-flex items-center gap-1">
@@ -461,7 +544,7 @@ export const WebQuizRunner: React.FC = () => {
 
       <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-4">
         <div className="grid grid-cols-5 gap-2">
-          {questions.map((_, idx) => {
+          {visibleMapIndices.map((idx) => {
             const isCurrent = idx === currentIndex;
             const isAns = Boolean(userAnswers[idx]);
             const isFlg = flaggedIndices.includes(idx);
@@ -545,6 +628,32 @@ export const WebQuizRunner: React.FC = () => {
                 <div className="text-[10px] text-[var(--text-tertiary)]">Kosong</div>
               </div>
             </div>
+
+            {isSkdSession && (
+              <div className="grid grid-cols-3 gap-2 text-center">
+                {skdSections.map((sec) => (
+                  <div key={sec.key} className="apple-sub-box px-2.5 py-2">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                      {sec.key}
+                    </div>
+                    <div className="text-xs font-bold amount text-[var(--text-primary)] mt-0.5">
+                      {sec.answered}/{sec.indices.length}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {unansweredTkpCount > 0 && (
+              <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 flex items-start gap-2.5 text-xs text-amber-700 dark:text-amber-300">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>
+                  Masih ada <strong>{unansweredTkpCount} soal TKP</strong> yang belum dijawab. Pada
+                  TKP, setiap jawaban tetap bernilai 1 sampai 5 poin, sedangkan jawaban kosong
+                  bernilai 0.
+                </span>
+              </div>
+            )}
 
             <div className="flex justify-end gap-2 pt-1">
               <button
@@ -734,15 +843,26 @@ export const WebQuizRunner: React.FC = () => {
               )}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="px-3 py-1 rounded-full apple-sub-box text-xs font-bold text-[var(--text-primary)]">
-                    {currentQuestion.type}
+                    {showSkdFormatting
+                      ? getSkdTopicDisplayLabel(currentQuestion.type)
+                      : currentQuestion.type}
                   </span>
-                  {currentQuestion.category && currentQuestion.category !== currentQuestion.type && (
-                    <span className="text-xs font-medium text-[var(--text-tertiary)]">
-                      {currentQuestion.category}
+                  {showSkdFormatting && currentQuestionSubtest && (
+                    <span className="px-2.5 py-0.5 rounded-full border border-[var(--glass-border)] text-[11px] font-semibold text-[var(--text-secondary)]">
+                      {currentQuestionSubtest === "TKP" || currentQuestionWeighted
+                        ? "Skala 1-5 · Kosong 0"
+                        : "Benar +5 · Salah 0"}
                     </span>
                   )}
+                  {!showSkdFormatting &&
+                    currentQuestion.category &&
+                    currentQuestion.category !== currentQuestion.type && (
+                      <span className="text-xs font-medium text-[var(--text-tertiary)]">
+                        {currentQuestion.category}
+                      </span>
+                    )}
                 </div>
                 {isFlagged && (
                   <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-500 dark:text-amber-300 text-[11px] font-semibold">

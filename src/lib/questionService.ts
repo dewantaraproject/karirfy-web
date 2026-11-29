@@ -250,11 +250,23 @@ export async function fetchQuizQuestions(
   const catLower = cleanCategory.toLowerCase();
   const seenIds = loadSeenQuestionIds();
   const excluded = new Set([...(config.excludeQuestionIds ?? []), ...(options?.excludeQuestionIds ?? [])]);
-  if (config.source === "exercise" && (catLower === "aljabar" || catLower === "analisis visual")) {
+  if (
+    config.source === "exercise" &&
+    (catLower === "aljabar" ||
+      catLower === "analisis visual" ||
+      catLower === "penalaran analitis & data")
+  ) {
     const visualExerciseBank = await loadVisualExerciseBank();
-    const builtInTopic = Object.entries(visualExerciseBank).find(([type]) => type.toLowerCase() === catLower)?.[1];
+    const resolvedKey = catLower === "analisis visual" ? "penalaran analitis & data" : catLower;
+    const builtInTopic = Object.entries(visualExerciseBank).find(
+      ([type]) => type.toLowerCase() === resolvedKey,
+    )?.[1];
     if (builtInTopic) {
-      return prioritizeUnseenQuestions(builtInTopic.filter(({ id }) => !excluded.has(id)), config.totalQuestions, seenIds);
+      return prioritizeUnseenQuestions(
+        builtInTopic.filter(({ id }) => !excluded.has(id)),
+        config.totalQuestions,
+        seenIds,
+      );
     }
   }
 
@@ -267,17 +279,21 @@ export async function fetchQuizQuestions(
     const perCat = Math.floor(config.totalQuestions / categories.length);
     let remainder = config.totalQuestions % categories.length;
 
-    const pool = config.sessionMode || config.studySession?.kind === "diagnostic" || config.benchmarkIds
-      ? (await Promise.all(categories
-      .filter((type) => config.categoryQuotas?.[type] !== 0)
-      .map((type) => loadQuestionPool(
-        () => supabase.from("questions").select(QUESTION_SELECT).eq("type", type).limit(200), [type], 5500, options,
-      )))).flat()
-      : await loadQuestionPool(
-      () => supabase.from("questions").select(QUESTION_SELECT)
-        .in("type", categories).limit(Math.max(500, config.totalQuestions * 4)),
-      categories, 5500, options,
-    );
+    const pool =
+      config.sessionMode ||
+      config.studySession?.kind === "diagnostic" ||
+      config.benchmarkIds ||
+      Boolean(config.categoryQuotas)
+        ? (await Promise.all(categories
+        .filter((type) => config.categoryQuotas?.[type] !== 0)
+        .map((type) => loadQuestionPool(
+          () => supabase.from("questions").select(QUESTION_SELECT).eq("type", type).limit(200), [type], 5500, options,
+        )))).flat()
+        : await loadQuestionPool(
+        () => supabase.from("questions").select(QUESTION_SELECT)
+          .in("type", categories).limit(Math.max(500, config.totalQuestions * 4)),
+        categories, 5500, options,
+      );
 
     const difficulty = config.studySession?.kind === "diagnostic" ? await loadItemDifficulty(pool) : undefined;
     const combined: QuestionItem[] = [];
@@ -346,6 +362,12 @@ export async function fetchQuizQuestions(
     if (catLower.includes("attention to detail")) {
       const { speedAccuracyQuestions } = await loadLocalFallbackBanks();
       enrichedPool = deduplicateQuestionContent([...pool, ...speedAccuracyQuestions]);
+    } else if (catLower.includes("numerical matrix")) {
+      const { generatedNumerik } = await loadLocalFallbackBanks();
+      enrichedPool = deduplicateQuestionContent([
+        ...pool,
+        ...generatedNumerik.map((q) => normalizeSupabaseQuestionRow(q)),
+      ]);
     }
     const picked = prioritizeUnseenQuestions(
       enrichedPool.filter((q) => !excluded.has(q.id)),

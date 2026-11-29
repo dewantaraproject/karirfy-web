@@ -128,11 +128,49 @@ export interface QuestionOption {
   text: string;
 }
 
+export type AlgebraShape = "circle" | "triangle" | "square";
+
 export type QuestionVisual =
-  | { kind: "algebra"; symbols: ("circle" | "triangle" | "square")[]; equations: { terms: number[]; result: number }[]; query: number[] }
+  | {
+      kind: "algebra";
+      symbols: AlgebraShape[];
+      equations: { terms: number[]; result: number }[];
+      query: number[];
+    }
+  | {
+      kind: "algebra-grid";
+      symbols: AlgebraShape[];
+      cells: AlgebraShape[][];
+      rowSums: (number | "?")[];
+      colSums: (number | "?")[];
+    }
+  | {
+      kind: "balance-scale";
+      scales: {
+        left: { shape?: AlgebraShape; weight?: number }[];
+        right: { shape?: AlgebraShape; weight?: number }[];
+      }[];
+      query: AlgebraShape[];
+    }
+  | {
+      kind: "ratio-bars";
+      caption: string;
+      rows: { label: string; segments: number; tone: "navy" | "red" | "pearl"; note?: string }[];
+    }
   | { kind: "schedule"; slots: string[]; rows: { label: string; free: boolean[] }[] }
   | { kind: "table"; caption: string; headings: string[]; rows: (string | number)[][] }
-  | { kind: "bars"; caption: string; unit: string; entries: { label: string; value: number }[] };
+  | { kind: "bars"; caption: string; unit: string; entries: { label: string; value: number }[] }
+  | {
+      kind: "pie";
+      caption: string;
+      unit: string;
+      entries: { label: string; value: number; tone?: "navy" | "red" | "pearl" | "slate" }[];
+    }
+  | {
+      kind: "seating";
+      caption: string;
+      seats: { position: string; label: string; highlight?: boolean }[];
+    };
 
 export interface QuestionItem {
   id: string;

@@ -137,6 +137,7 @@ export const TOPIC_DIFFICULTY_WEIGHT: Record<string, number> = {
   "abstract reasoning": 1.15,
   "logical reasoning": 1.12,
   "analisis visual": 1.12,
+  "penalaran analitis & data": 1.12,
   aljabar: 1.1,
   "bi essential": 1.09,
   "payment systems": 1.09,
@@ -377,7 +378,7 @@ const RADAR_AXIS_DEFS: Array<{ id: string; label: string; defaultTopic: string; 
     id: "logic",
     label: "Logika",
     defaultTopic: "Logical Reasoning",
-    topics: new Set(["logical reasoning", "abstract reasoning", "analisis visual", "tbs pemecahan masalah", "problem solving", "case reasoning"]),
+    topics: new Set(["logical reasoning", "abstract reasoning", "analisis visual", "penalaran analitis & data", "tbs pemecahan masalah", "problem solving", "case reasoning"]),
   },
   {
     id: "civic",
@@ -591,7 +592,7 @@ export function buildTrackPassingReadiness(
 
   // CPNS & Kedinasan (SKD CAT BKN - KepmenPANRB 674/2026)
   const twkAcc = avgGroupAccuracy(trends, ["national foundation", "government & public administration", "indonesian history", "bahasa indonesia"]);
-  const tiuAcc = avgGroupAccuracy(trends, ["verbal reasoning", "quantitative reasoning", "logical reasoning", "abstract reasoning", "numerical matrix", "aljabar", "analisis visual"]);
+  const tiuAcc = avgGroupAccuracy(trends, ["verbal reasoning", "quantitative reasoning", "logical reasoning", "abstract reasoning", "numerical matrix", "aljabar", "analisis visual", "penalaran analitis & data"]);
   const tkpAcc = avgGroupAccuracy(trends, ["work personality", "behavioral competencies", "situational judgement"]);
 
   const projectedTotalScore =
