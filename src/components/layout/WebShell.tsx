@@ -84,13 +84,22 @@ const LazyFallback = (
   </div>
 );
 
+const LazyOverlayFallback = (
+  <div className="spatial-popup-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="spatial-popup-outer rounded-[24px] px-7 py-5">
+      <p className="text-xs font-semibold text-[var(--text-primary)] animate-pulse">
+        Memuat ruang kerja fokus...
+      </p>
+    </div>
+  </div>
+);
+
 export const WebShell: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { activeQuiz, lastQuizResult, startQuizSession, closeQuizSession } = useKarirfyData();
   const [commandOpen, setCommandOpen] = useState(false);
   const [trackModalOpen, setTrackModalOpen] = useState(false);
-  const [quizFullscreen, setQuizFullscreen] = useState(false);
 
   const activeTab: NavTabId = useMemo(() => {
     const slug = location.pathname.replace(/^\/dashboard\/?/, "").split("/")[0] as NavTabId;
@@ -111,13 +120,8 @@ export const WebShell: React.FC = () => {
   );
 
   useEffect(() => {
-    if (!activeQuiz) {
-      setQuizFullscreen(false);
-    }
-  }, [activeQuiz]);
-
-  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (activeQuiz) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setCommandOpen((prev) => !prev);
@@ -134,7 +138,7 @@ export const WebShell: React.FC = () => {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectTab]);
+  }, [activeQuiz, selectTab]);
 
   const launchExerciseByType = (topicType: string) => {
     for (const dom of EXERCISE_DOMAINS) {
@@ -174,54 +178,40 @@ export const WebShell: React.FC = () => {
     selectTab("assessment");
   };
 
-  const hideShellChrome = Boolean(activeQuiz && quizFullscreen);
+  const hasSpatialOverlay = Boolean(activeQuiz || lastQuizResult);
 
   return (
     <div className="spatial-canvas h-screen w-full p-3 lg:p-4 flex gap-3.5 overflow-hidden">
-      {/* Left Floating Monochrome Sidebar */}
-      {!hideShellChrome && (
-        <Sidebar
-          activeTab={activeTab}
-          onSelectTab={selectTab}
-          onOpenTrackSwitcher={() => setTrackModalOpen(true)}
-        />
-      )}
+      {/* Left Floating Monochrome Sidebar (Always rendered behind blurred Spatial Pop-up) */}
+      <Sidebar
+        activeTab={activeTab}
+        onSelectTab={selectTab}
+        onOpenTrackSwitcher={() => setTrackModalOpen(true)}
+      />
 
       {/* Right Workspace Column */}
-      <div className="flex-1 flex flex-col gap-3.5 min-w-0 h-full overflow-hidden">
-        {!hideShellChrome && (
-          <TopNav
-            activeTab={activeTab}
-            onSelectTab={selectTab}
-            onOpenCommandPalette={() => setCommandOpen(true)}
-            onOpenTrackSwitcher={() => setTrackModalOpen(true)}
-            onQuickStartPractice={() => selectTab("exercises")}
-          />
-        )}
+      <div
+        className="flex-1 flex flex-col gap-3.5 min-w-0 h-full overflow-hidden"
+        aria-hidden={hasSpatialOverlay || undefined}
+      >
+        <TopNav
+          activeTab={activeTab}
+          onSelectTab={selectTab}
+          onOpenCommandPalette={() => setCommandOpen(true)}
+          onOpenTrackSwitcher={() => setTrackModalOpen(true)}
+          onQuickStartPractice={() => selectTab("exercises")}
+        />
 
-        <main
-          className={
-            hideShellChrome
-              ? "flex-1 min-h-0 flex gap-3.5 overflow-hidden"
-              : "flex-1 min-h-0 flex gap-3.5 overflow-hidden pb-14 lg:pb-0"
-          }
-        >
+        <main className="flex-1 min-h-0 flex gap-3.5 overflow-hidden pb-14 lg:pb-0">
           <WorkstationErrorBoundary
-            resetKey={`${location.pathname}:${Boolean(activeQuiz)}:${Boolean(lastQuizResult)}`}
+            resetKey={location.pathname}
             onResetToHome={() => {
               closeQuizSession();
               selectTab("dashboard");
             }}
           >
             <Suspense fallback={LazyFallback}>
-              {activeQuiz ? (
-                <WebQuizRunner
-                  isFullscreen={quizFullscreen}
-                  onToggleFullscreen={() => setQuizFullscreen((prev) => !prev)}
-                />
-              ) : lastQuizResult ? (
-                <WebQuizResults />
-              ) : activeTab === "dashboard" ? (
+              {activeTab === "dashboard" ? (
                 <DashboardView
                   onNavigateTab={selectTab}
                   onLaunchExercise={launchExerciseByType}
@@ -253,8 +243,23 @@ export const WebShell: React.FC = () => {
         </main>
       </div>
 
+      {/* Wide Opsi B Spatial Split-Sheet Overlay for Quiz Runner & Results */}
+      {hasSpatialOverlay && (
+        <WorkstationErrorBoundary
+          resetKey={`overlay:${Boolean(activeQuiz)}:${Boolean(lastQuizResult)}`}
+          onResetToHome={() => {
+            closeQuizSession();
+            selectTab("dashboard");
+          }}
+        >
+          <Suspense fallback={LazyOverlayFallback}>
+            {activeQuiz ? <WebQuizRunner /> : lastQuizResult ? <WebQuizResults /> : null}
+          </Suspense>
+        </WorkstationErrorBoundary>
+      )}
+
       {/* Mobile Floating Dock Navigation (Accrual style) */}
-      {!hideShellChrome && (
+      {!hasSpatialOverlay && (
         <nav
           aria-label="Navigasi Mobile"
           className="lg:hidden fixed bottom-3 left-3 right-3 z-40 floating-dock px-3 py-2 flex items-center justify-around"

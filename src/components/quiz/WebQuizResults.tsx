@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
+import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { areAnswersEqual } from "../../lib/quizGrading";
 import { computeForensicTimeSink, computeSessionStamina } from "../../lib/statsAnalytics";
@@ -27,7 +28,9 @@ import {
   getWeekendPercentile,
 } from "../../lib/weekendTryoutService";
 import { supabase, withTimeout } from "../../lib/supabase";
+import { SpatialPopupSheet } from "../layout/SpatialPopupSheet";
 import { QuestionDiscussion } from "./QuestionDiscussion";
+import { QuestionVisual } from "./QuestionVisual";
 import { cn, formatDurationSeconds } from "../../lib/utils";
 import type { WeekendPercentile } from "../../types";
 
@@ -42,6 +45,7 @@ const REPORT_REASONS = {
 
 export const WebQuizResults: React.FC = () => {
   const { user } = useAuth();
+  const { theme } = useTheme();
   const {
     lastQuizResult,
     closeQuizSession,
@@ -97,6 +101,18 @@ export const WebQuizResults: React.FC = () => {
       return { q, idx, userAns, isCorrect, isEmpty, isWrong, isFlagged, durationSec, isSlow };
     });
   }, [lastQuizResult]);
+
+  useEffect(() => {
+    if (!lastQuizResult) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (reportingQuestionId) setReportingQuestionId(null);
+        else closeQuizSession();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lastQuizResult, reportingQuestionId, closeQuizSession]);
 
   if (!lastQuizResult) return null;
 
@@ -210,64 +226,178 @@ export const WebQuizResults: React.FC = () => {
   };
 
   return (
-    <div className="floating-slab flex-1 overflow-hidden flex flex-col">
-      {/* Pinned Top Results Bar */}
-      <header className="shrink-0 px-5 lg:px-7 py-3.5 border-b border-[var(--glass-border)] flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={closeQuizSession}
-          className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Kembali ke Workstation</span>
-        </button>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {wrongOrEmptyQuestions.length > 0 && (
+    <SpatialPopupSheet
+      ariaLabel={`Hasil ${lastQuizResult.quizName}`}
+      header={
+        <>
+          <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={handleRetryWrongQuestions}
-              className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5"
+              onClick={closeQuizSession}
+              className="spatial-popup-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Latih Ulang Soal Salah ({wrongOrEmptyQuestions.length})</span>
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Kembali</span>
             </button>
-          )}
+            <h2 className="text-sm sm:text-[15px] font-bold text-[var(--text-primary)] truncate">
+              Hasil · {lastQuizResult.quizName}
+            </h2>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => void handleCopyChallenge()}
-            className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5"
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {wrongOrEmptyQuestions.length > 0 && (
+              <button
+                type="button"
+                onClick={handleRetryWrongQuestions}
+                className="spatial-popup-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">
+                  Latih Ulang ({wrongOrEmptyQuestions.length})
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => void handleCopyChallenge()}
+              className="spatial-popup-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              {challengeCopied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+              <span className="hidden lg:inline">
+                {challengeCopied ? "Tersalin" : "Tantangan"}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              disabled={exporting}
+              onClick={() => void handleDownloadScoreCard("story")}
+              className="spatial-popup-btn px-3 py-1.5 rounded-full text-xs font-semibold hidden sm:inline-flex items-center gap-1.5"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline">{exporting ? "Merender..." : "Story 9:16"}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={exporting}
+              onClick={() => void handleDownloadScoreCard("portrait")}
+              className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 hover:opacity-90"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{exporting ? "Merender..." : "Kartu Skor"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={closeQuizSession}
+              aria-label="Tutup hasil"
+              className="spatial-popup-btn w-8 h-8 rounded-full flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </>
+      }
+      overlayChildren={
+        reportingQuestionId ? (
+          <div
+            className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
+            onClick={() => setReportingQuestionId(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="web-report-question-title"
           >
-            {challengeCopied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
-            <span>{challengeCopied ? "Tantangan Tersalin" : "Salin Tantangan"}</span>
-          </button>
+            <div
+              className="relative max-w-md w-full p-6 space-y-4 rounded-[28px] bg-white/95 dark:bg-[#16161a]/95 backdrop-blur-2xl border border-[var(--glass-border)] shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="dynamic-island-specular-rim" />
+              <div className="flex items-center justify-between">
+                <h3 id="web-report-question-title" className="text-base font-bold text-[var(--text-primary)]">
+                  Laporkan Soal Bermasalah
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setReportingQuestionId(null)}
+                  className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
 
-          <button
-            type="button"
-            disabled={exporting}
-            onClick={() => void handleDownloadScoreCard("story")}
-            className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>{exporting ? "Merender..." : "Story IG 9:16"}</span>
-          </button>
-
-          <button
-            type="button"
-            disabled={exporting}
-            onClick={() => void handleDownloadScoreCard("portrait")}
-            className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>{exporting ? "Merender..." : "Unduh Kartu Skor"}</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Scrollable Results Content */}
-      <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-5 lg:p-7">
-        <div className="max-w-5xl mx-auto space-y-5">
+              {!user ? (
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Masuk dengan akun Karirfy terlebih dahulu untuk mengirim laporan perbaikan soal ke tim editorial.
+                </p>
+              ) : reportStatus === "sent" ? (
+                <div className="space-y-3">
+                  <p className="text-xs text-emerald-500 font-semibold">
+                    Laporan berhasil dikirim ke antrean audit soal. Terima kasih atas masukan Anda.
+                  </p>
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setReportingQuestionId(null)}
+                      className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
+                    >
+                      Selesai
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    {(Object.entries(REPORT_REASONS) as [keyof typeof REPORT_REASONS, string][]).map(
+                      ([val, label]) => (
+                        <label
+                          key={val}
+                          className="apple-sub-box p-3 flex items-center gap-2.5 text-xs text-[var(--text-primary)] cursor-pointer"
+                        >
+                          <input
+                            type="radio"
+                            name="web-report-reason"
+                            checked={reportReason === val}
+                            onChange={() => setReportReason(val)}
+                          />
+                          <span>{label}</span>
+                        </label>
+                      ),
+                    )}
+                  </div>
+                  {reportStatus === "error" && (
+                    <p className="text-xs text-red-400">
+                      Laporan belum terkirim. Pastikan soal berasal dari bank online dan koneksi stabil.
+                    </p>
+                  )}
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setReportingQuestionId(null)}
+                      className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)]"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      disabled={reportStatus === "saving"}
+                      onClick={() => void handleSubmitReport()}
+                      className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
+                    >
+                      {reportStatus === "saving" ? "Mengirim..." : "Kirim Laporan"}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : null
+      }
+    >
+      {/* Scrollable Wide Results Content */}
+      <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-5 sm:p-7 lg:p-8">
+        <div className="max-w-6xl mx-auto space-y-5">
           {/* Hero Summary Card (Karirfy Semantic Content Card) */}
           <div className={cn(passed ? "c-navy" : "c-red", "p-6")}>
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -558,7 +688,10 @@ export const WebQuizResults: React.FC = () => {
                         </div>
                       </div>
                       {open && (
-                        <div className="px-4 pb-4 pt-2 border-t border-[var(--glass-border)] text-xs text-[var(--text-secondary)] space-y-3">
+                        <div className="px-4 pb-4 pt-3 border-t border-[var(--glass-border)] text-xs text-[var(--text-secondary)] space-y-3">
+                          {(q.imageUrl || q.matrixData || q.visual) && (
+                            <QuestionVisual question={q} theme={theme} />
+                          )}
                           <QuestionDiscussion question={q} userAnswer={userAns} />
 
                           {/* Inline Evaluation Note */}
@@ -622,100 +755,6 @@ export const WebQuizResults: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* Monochrome Question Report Modal */}
-      {reportingQuestionId && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
-          onClick={() => setReportingQuestionId(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="web-report-question-title"
-        >
-          <div
-            className="relative max-w-md w-full p-6 space-y-4 rounded-[28px] bg-white/95 dark:bg-[#16161a]/95 backdrop-blur-2xl border border-[var(--glass-border)] shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="dynamic-island-specular-rim" />
-            <div className="flex items-center justify-between">
-              <h3 id="web-report-question-title" className="text-base font-bold text-[var(--text-primary)]">
-                Laporkan Soal Bermasalah
-              </h3>
-              <button
-                type="button"
-                onClick={() => setReportingQuestionId(null)}
-                className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {!user ? (
-              <p className="text-xs text-[var(--text-secondary)]">
-                Masuk dengan akun Karirfy terlebih dahulu untuk mengirim laporan perbaikan soal ke tim editorial.
-              </p>
-            ) : reportStatus === "sent" ? (
-              <div className="space-y-3">
-                <p className="text-xs text-emerald-500 font-semibold">
-                  Laporan berhasil dikirim ke antrean audit soal. Terima kasih atas masukan Anda.
-                </p>
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setReportingQuestionId(null)}
-                    className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
-                  >
-                    Selesai
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="space-y-2">
-                  {(Object.entries(REPORT_REASONS) as [keyof typeof REPORT_REASONS, string][]).map(
-                    ([val, label]) => (
-                      <label
-                        key={val}
-                        className="apple-sub-box p-3 flex items-center gap-2.5 text-xs text-[var(--text-primary)] cursor-pointer"
-                      >
-                        <input
-                          type="radio"
-                          name="web-report-reason"
-                          checked={reportReason === val}
-                          onChange={() => setReportReason(val)}
-                        />
-                        <span>{label}</span>
-                      </label>
-                    ),
-                  )}
-                </div>
-                {reportStatus === "error" && (
-                  <p className="text-xs text-red-400">
-                    Laporan belum terkirim. Pastikan soal berasal dari bank online dan koneksi stabil.
-                  </p>
-                )}
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setReportingQuestionId(null)}
-                    className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)]"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="button"
-                    disabled={reportStatus === "saving"}
-                    onClick={() => void handleSubmitReport()}
-                    className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
-                  >
-                    {reportStatus === "saving" ? "Mengirim..." : "Kirim Laporan"}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+    </SpatialPopupSheet>
   );
 };

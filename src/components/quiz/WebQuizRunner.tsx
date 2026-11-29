@@ -7,9 +7,8 @@ import {
   ChevronRight,
   Clock,
   Flag,
-  LayoutGrid,
-  Maximize2,
-  Minimize2,
+  PanelRightClose,
+  PanelRightOpen,
   Send,
   Type,
   X,
@@ -20,19 +19,12 @@ import { fetchQuizQuestions } from "../../lib/questionService";
 import { evaluateQuizSession } from "../../lib/quizGrading";
 import { optionLabel } from "../../lib/questionOptions";
 import { rankedSelections, saveWeekendAnswers } from "../../lib/weekendTryoutService";
+import { SpatialPopupSheet } from "../layout/SpatialPopupSheet";
 import { QuestionVisual } from "./QuestionVisual";
 import { cn, formatDurationSeconds } from "../../lib/utils";
 import type { QuestionItem, QuizFontSize } from "../../types";
 
-interface WebQuizRunnerProps {
-  isFullscreen?: boolean;
-  onToggleFullscreen?: () => void;
-}
-
-export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
-  isFullscreen = false,
-  onToggleFullscreen,
-}) => {
+export const WebQuizRunner: React.FC = () => {
   const { theme } = useTheme();
   const {
     activeQuiz,
@@ -55,13 +47,9 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
   const [fontSize, setFontSize] = useState<QuizFontSize>("md");
   const [confirmExit, setConfirmExit] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
-  const [mapPopoverOpen, setMapPopoverOpen] = useState(false);
-
-  useEffect(() => {
-    if (!isFullscreen) {
-      setMapPopoverOpen(false);
-    }
-  }, [isFullscreen, activeQuiz]);
+  const [drawerOpen, setDrawerOpen] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true,
+  );
 
   const startedAtRef = useRef<number>(Date.now());
   const durationsRef = useRef<number[]>([]);
@@ -180,6 +168,13 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
     }
   }, [loading, activeQuiz, questions.length, secondsLeft, buildDraftSnapshot, persistQuizDraftProgress]);
 
+  const recordDwell = useCallback((idx: number) => {
+    const now = Date.now();
+    const deltaSec = Math.max(0, Math.round((now - lastSwitchRef.current) / 1000));
+    durationsRef.current[idx] = (durationsRef.current[idx] || 0) + deltaSec;
+    lastSwitchRef.current = now;
+  }, []);
+
   const handleSaveAndPauseExit = () => {
     recordDwell(currentIndex);
     const snap = buildDraftSnapshot();
@@ -187,13 +182,6 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
     setConfirmExit(false);
     pauseAndSaveQuizSession();
   };
-
-  const recordDwell = useCallback((idx: number) => {
-    const now = Date.now();
-    const deltaSec = Math.max(0, Math.round((now - lastSwitchRef.current) / 1000));
-    durationsRef.current[idx] = (durationsRef.current[idx] || 0) + deltaSec;
-    lastSwitchRef.current = now;
-  }, []);
 
   const submitQuiz = useCallback(async () => {
     if (!activeQuiz || questions.length === 0) return;
@@ -292,23 +280,26 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (loading || !questions.length || confirmExit || confirmSubmit) return;
+      if (loading || !questions.length) return;
+      if (confirmExit || confirmSubmit) {
+        if (e.key === "Escape") {
+          setConfirmExit(false);
+          setConfirmSubmit(false);
+        }
+        return;
+      }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
 
       const key = e.key.toUpperCase();
       if (e.key === "Escape") {
-        if (mapPopoverOpen) {
-          setMapPopoverOpen(false);
-        } else if (isFullscreen && onToggleFullscreen) {
-          onToggleFullscreen();
-        }
+        setConfirmExit(true);
         return;
       }
-      if (key === "F" && onToggleFullscreen) {
+      if (key === "F") {
         e.preventDefault();
-        onToggleFullscreen();
+        setDrawerOpen((prev) => !prev);
         return;
       }
 
@@ -335,59 +326,92 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [
-    loading,
-    questions,
-    currentIndex,
-    confirmExit,
-    confirmSubmit,
-    mapPopoverOpen,
-    isFullscreen,
-    onToggleFullscreen,
-    selectOption,
-    jumpTo,
-  ]);
+  }, [loading, questions, currentIndex, confirmExit, confirmSubmit, selectOption, jumpTo]);
 
   if (!activeQuiz) return null;
 
+  const sessionTitle = activeQuiz.title || activeQuiz.category;
+
   if (loading) {
     return (
-      <div className="floating-slab flex-1 flex flex-col items-center justify-center p-10">
-        <p className="text-sm font-bold text-[var(--text-primary)]">
-          Menyiapkan bank soal {activeQuiz.title || activeQuiz.category}...
-        </p>
-        <p className="text-xs text-[var(--text-tertiary)] mt-1">
-          Sinkronisasi butir soal CAT CBT &amp; prioritas soal baru
-        </p>
-      </div>
+      <SpatialPopupSheet
+        ariaLabel={`Memuat ${sessionTitle}`}
+        header={
+          <>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="spatial-popup-btn px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0">
+                {activeQuiz.source === "assessment" ? "Simulasi CAT" : "Latihan"}
+              </span>
+              <h2 className="text-sm font-bold text-[var(--text-primary)] truncate">
+                {sessionTitle}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={closeQuizSession}
+              aria-label="Batalkan sesi"
+              className="spatial-popup-btn w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </>
+        }
+      >
+        <div className="flex-1 flex flex-col items-center justify-center p-10 text-center">
+          <p className="text-sm font-bold text-[var(--text-primary)]">
+            Menyiapkan bank soal {sessionTitle}...
+          </p>
+          <p className="text-xs text-[var(--text-tertiary)] mt-1">
+            Sinkronisasi butir soal CAT CBT &amp; prioritas soal baru
+          </p>
+        </div>
+      </SpatialPopupSheet>
     );
   }
 
   const currentQuestion = questions[currentIndex];
   if (!currentQuestion) {
     return (
-      <div className="floating-slab flex-1 flex flex-col items-center justify-center p-10 text-center gap-3">
-        <p className="text-sm font-bold text-[var(--text-primary)]">
-          Soal tidak dapat dimuat saat ini.
-        </p>
-        <p className="text-xs text-[var(--text-tertiary)] max-w-sm">
-          Periksa koneksi internet Anda atau coba kembali membuka topik latihan lain.
-        </p>
-        <button
-          type="button"
-          onClick={closeQuizSession}
-          className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
-        >
-          Kembali ke Workstation
-        </button>
-      </div>
+      <SpatialPopupSheet
+        ariaLabel={sessionTitle}
+        header={
+          <>
+            <h2 className="text-sm font-bold text-[var(--text-primary)] truncate">
+              {sessionTitle}
+            </h2>
+            <button
+              type="button"
+              onClick={closeQuizSession}
+              aria-label="Tutup"
+              className="spatial-popup-btn w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </>
+        }
+      >
+        <div className="flex-1 flex flex-col items-center justify-center p-10 text-center gap-3">
+          <p className="text-sm font-bold text-[var(--text-primary)]">
+            Soal tidak dapat dimuat saat ini.
+          </p>
+          <p className="text-xs text-[var(--text-tertiary)] max-w-sm">
+            Periksa koneksi internet Anda atau coba kembali membuka topik latihan lain.
+          </p>
+          <button
+            type="button"
+            onClick={closeQuizSession}
+            className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
+          >
+            Kembali ke Workstation
+          </button>
+        </div>
+      </SpatialPopupSheet>
     );
   }
+
   const currentAnswer = userAnswers[currentIndex] ?? null;
   const isFlagged = flaggedIndices.includes(currentIndex);
-  const isBookmarked = Boolean(
-    currentQuestion && savedQuestionsMap[currentQuestion.id]?.isBookmarked,
-  );
+  const isBookmarked = Boolean(savedQuestionsMap[currentQuestion.id]?.isBookmarked);
   const answeredCount = userAnswers.filter(Boolean).length;
   const unansweredCount = Math.max(0, questions.length - answeredCount);
   const progressPct = questions.length ? Math.round((answeredCount / questions.length) * 100) : 0;
@@ -396,516 +420,95 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
     fontSize === "sm"
       ? "text-[14.5px] leading-[1.72]"
       : fontSize === "lg"
-        ? "text-[18px] leading-[1.82]"
+        ? "text-[18.5px] leading-[1.82]"
         : "text-[16px] leading-[1.78]";
 
   const optionFontClass =
     fontSize === "sm"
       ? "text-[13px] leading-relaxed"
       : fontSize === "lg"
-        ? "text-[15.5px] leading-relaxed"
-        : "text-[14px] leading-relaxed";
+        ? "text-[16px] leading-relaxed"
+        : "text-[14.5px] leading-relaxed";
 
   const cycleFontSize = () => {
     setFontSize((prev) => (prev === "sm" ? "md" : prev === "md" ? "lg" : "sm"));
   };
 
-  return (
-    <div
-      className={cn(
-        "flex-1 min-h-0 flex gap-3.5 overflow-hidden",
-        isFullscreen ? "flex-col" : "flex-col lg:flex-row",
-      )}
-    >
-      {/* FULLSCREEN FOCUS TOP NAVBAR (Container 1 of 2 in fullscreen mode) */}
-      {isFullscreen && (
-        <header className="floating-slab relative z-30 h-16 px-4 lg:px-6 flex items-center justify-between gap-3 shrink-0">
-          <div className="min-w-0 flex items-center gap-3">
-            <div className="min-w-0">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] truncate">
-                {activeQuiz.source === "assessment" ? "Simulasi CAT CBT" : "Mode Latihan"} · Soal{" "}
-                {currentIndex + 1}/{questions.length}
-              </div>
-              <h2 className="text-sm lg:text-base font-bold text-[var(--text-primary)] truncate">
-                {activeQuiz.title || activeQuiz.category}
-              </h2>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {activeQuiz.timeLimit > 0 && (
-              <div
-                className={cn(
-                  "px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-bold amount border",
-                  secondsLeft <= 120
-                    ? "bg-amber-500/15 border-amber-500/40 text-amber-400"
-                    : "apple-sub-box text-[var(--text-primary)]",
-                )}
-              >
-                <Clock className="w-3.5 h-3.5" />
-                <span>{formatDurationSeconds(secondsLeft)}</span>
-              </div>
-            )}
-
-            {/* Compact Peta Soal Dropdown Popover */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setMapPopoverOpen((prev) => !prev)}
-                aria-expanded={mapPopoverOpen}
-                aria-label="Buka Peta Navigasi Soal"
-                className={cn(
-                  "inner-pseudo-glass px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5",
-                  mapPopoverOpen
-                    ? "text-[var(--text-primary)] border-[var(--line-strong)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
-                )}
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">Peta</span>
-                <span className="amount text-[11px]">
-                  {answeredCount}/{questions.length}
-                </span>
-              </button>
-
-              {mapPopoverOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-30"
-                    onClick={() => setMapPopoverOpen(false)}
-                    aria-hidden="true"
-                  />
-                  <div className="absolute right-0 top-[calc(100%+10px)] z-40 w-[296px] p-4 space-y-3 rounded-[24px] bg-white/95 dark:bg-[#16161a]/95 backdrop-blur-2xl border border-[var(--glass-border)] shadow-2xl">
-                    <div className="dynamic-island-specular-rim" />
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                        Peta Navigasi Soal
-                      </span>
-                      <span className="text-xs font-bold amount text-[var(--text-primary)]">
-                        {answeredCount}/{questions.length}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-3 text-[10px] text-[var(--text-tertiary)]">
-                      <span className="inline-flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full bg-[var(--text-primary)]" /> Terjawab
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full bg-amber-400" /> Ragu (
-                        {flaggedIndices.length})
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full border border-[var(--glass-border)]" />{" "}
-                        Kosong
-                      </span>
-                    </div>
-
-                    <div className="max-h-[260px] slab-scroll scroll-gpu-layer pr-1">
-                      <div className="grid grid-cols-5 gap-2">
-                        {questions.map((_, idx) => {
-                          const isCurrent = idx === currentIndex;
-                          const isAns = Boolean(userAnswers[idx]);
-                          const isFlg = flaggedIndices.includes(idx);
-                          return (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => {
-                                jumpTo(idx);
-                                setMapPopoverOpen(false);
-                              }}
-                              className={cn(
-                                "h-9 rounded-xl text-xs font-bold transition-transform border relative",
-                                isCurrent
-                                  ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 border-transparent shadow-sm ring-2 ring-zinc-900/20 dark:ring-white/30"
-                                  : isFlg
-                                    ? "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/45"
-                                    : isAns
-                                      ? "bg-zinc-200 text-zinc-950 border-zinc-400/50 dark:bg-white/20 dark:text-white dark:border-white/25"
-                                      : "bg-black/[0.04] text-zinc-500 border-black/[0.08] dark:bg-white/[0.04] dark:text-zinc-400 dark:border-white/[0.08] hover:text-zinc-900 dark:hover:text-white",
-                              )}
-                            >
-                              {idx + 1}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={cycleFontSize}
-              title="Ubah ukuran teks soal"
-              className="inner-pseudo-glass px-3 py-1.5 rounded-full text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1"
-            >
-              <Type className="w-3.5 h-3.5" />
-              <span className="uppercase">{fontSize}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => currentQuestion && toggleBookmark(currentQuestion)}
-              title={isBookmarked ? "Hapus dari tersimpan" : "Simpan soal"}
-              className={cn(
-                "inner-pseudo-glass px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1",
-                isBookmarked ? "text-[var(--text-primary)]" : "text-[var(--text-tertiary)]",
-              )}
-            >
-              <Bookmark className="w-3.5 h-3.5" />
-              <span className="hidden xl:inline">{isBookmarked ? "Tersimpan" : "Simpan"}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleFlag}
-              title="Tandai ragu-ragu"
-              className={cn(
-                "inner-pseudo-glass px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1",
-                isFlagged
-                  ? "text-amber-400 border-amber-500/40"
-                  : "text-[var(--text-tertiary)]",
-              )}
-            >
-              <Flag className="w-3.5 h-3.5" />
-              <span className="hidden xl:inline">Ragu</span>
-            </button>
-
-            {onToggleFullscreen && (
-              <button
-                type="button"
-                onClick={onToggleFullscreen}
-                title="Keluar Layar Penuh (Pintasan: F / Esc)"
-                aria-label="Keluar Layar Penuh"
-                className="inner-pseudo-glass px-3 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5"
-              >
-                <Minimize2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Keluar Penuh</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setConfirmSubmit(true)}
-              className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1.5 hover:opacity-90"
-            >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Selesaikan</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setConfirmExit(true)}
-              className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
-              aria-label="Keluar Sesi"
-              title="Keluar Sesi"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </header>
-      )}
-
-      {/* QUESTION & ANSWER SLAB (Container 2 of 2 in fullscreen mode; Left slab in normal mode) */}
-      <section className="floating-slab relative z-10 flex-1 min-w-0 overflow-hidden flex flex-col">
-        {/* Top 2px Hairline Progress */}
-        <div className="h-[2px] w-full bg-[var(--glass-border)] shrink-0">
-          <div
-            className="h-full bg-[var(--accent)] transition-all duration-300"
-            style={{ width: `${progressPct}%` }}
-          />
+  const renderQuestionMapPanel = (onAfterJump?: () => void) => (
+    <>
+      <div className="shrink-0 p-4 pb-3 border-b border-[var(--glass-border)]">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+            Peta Navigasi Soal
+          </h3>
+          <span className="text-xs font-bold amount text-[var(--text-primary)]">
+            {answeredCount}/{questions.length}
+          </span>
         </div>
 
-        {/* Pinned Runner Header (Only shown in normal mode; moved to top navbar in fullscreen mode) */}
-        {!isFullscreen && (
-          <header className="shrink-0 px-5 lg:px-7 py-3.5 border-b border-[var(--glass-border)] flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] truncate">
-                {activeQuiz.source === "assessment" ? "Simulasi CAT CBT" : "Mode Latihan"} ·{" "}
-                {currentQuestion?.type || activeQuiz.category}
-              </div>
-              <h2 className="text-sm lg:text-base font-bold text-[var(--text-primary)] truncate">
-                {activeQuiz.title || activeQuiz.category}
-              </h2>
-            </div>
+        <div className="flex flex-wrap items-center gap-3 mt-2.5 text-[10px] text-[var(--text-tertiary)]">
+          <span className="inline-flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-[var(--text-primary)]" /> Terjawab
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-amber-400" /> Ragu ({flaggedIndices.length})
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full border border-[var(--glass-border)]" /> Kosong
+          </span>
+        </div>
+      </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              {activeQuiz.timeLimit > 0 && (
-                <div
-                  className={cn(
-                    "px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-bold amount border",
-                    secondsLeft <= 120
-                      ? "bg-amber-500/15 border-amber-500/40 text-amber-400"
-                      : "apple-sub-box text-[var(--text-primary)]",
-                  )}
-                >
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>{formatDurationSeconds(secondsLeft)}</span>
-                </div>
-              )}
-
+      <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-4">
+        <div className="grid grid-cols-5 gap-2">
+          {questions.map((_, idx) => {
+            const isCurrent = idx === currentIndex;
+            const isAns = Boolean(userAnswers[idx]);
+            const isFlg = flaggedIndices.includes(idx);
+            return (
               <button
+                key={idx}
                 type="button"
-                onClick={cycleFontSize}
-                title="Ubah ukuran teks soal"
-                className="inner-pseudo-glass px-3 py-1.5 rounded-full text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1"
-              >
-                <Type className="w-3.5 h-3.5" />
-                <span className="uppercase">{fontSize}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => currentQuestion && toggleBookmark(currentQuestion)}
+                onClick={() => {
+                  jumpTo(idx);
+                  onAfterJump?.();
+                }}
                 className={cn(
-                  "inner-pseudo-glass px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1",
-                  isBookmarked ? "text-[var(--text-primary)]" : "text-[var(--text-tertiary)]",
+                  "h-9 rounded-xl text-xs font-bold transition-colors border relative",
+                  isCurrent
+                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 border-transparent shadow-sm ring-2 ring-zinc-900/20 dark:ring-white/30"
+                    : isFlg
+                      ? "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/45"
+                      : isAns
+                        ? "bg-zinc-200 text-zinc-950 border-zinc-400/50 dark:bg-white/20 dark:text-white dark:border-white/25"
+                        : "bg-black/[0.04] text-zinc-500 border-black/[0.08] dark:bg-white/[0.04] dark:text-zinc-400 dark:border-white/[0.08] hover:text-zinc-900 dark:hover:text-white",
                 )}
               >
-                <Bookmark className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{isBookmarked ? "Tersimpan" : "Simpan"}</span>
+                {idx + 1}
               </button>
+            );
+          })}
+        </div>
+      </div>
 
-              <button
-                type="button"
-                onClick={toggleFlag}
-                className={cn(
-                  "inner-pseudo-glass px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1",
-                  isFlagged
-                    ? "text-amber-400 border-amber-500/40"
-                    : "text-[var(--text-tertiary)]",
-                )}
-              >
-                <Flag className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Ragu</span>
-              </button>
-
-              {onToggleFullscreen && (
-                <button
-                  type="button"
-                  onClick={onToggleFullscreen}
-                  title="Mode Layar Penuh (Pintasan: F)"
-                  aria-label="Aktifkan Layar Penuh"
-                  className="inner-pseudo-glass px-3 py-1.5 rounded-full text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5"
-                >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                  <span className="hidden xl:inline">Layar Penuh</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setConfirmExit(true)}
-                className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
-                aria-label="Keluar Sesi"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </header>
-        )}
-
-        {/* Scrollable Centered Question Reading Canvas */}
-        <div
-          ref={readingScrollRef}
-          className={cn(
-            "flex-1 min-h-0 slab-scroll scroll-gpu-layer",
-            isFullscreen ? "px-5 lg:px-10 py-6 lg:py-8" : "px-5 lg:px-8 py-6",
-          )}
+      <div className="shrink-0 p-4 border-t border-[var(--glass-border)]">
+        <button
+          type="button"
+          onClick={() => setConfirmSubmit(true)}
+          className="w-full py-2.5 px-4 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center justify-center gap-2 hover:opacity-90"
         >
-          {currentQuestion && (
-            <div
-              className={cn(
-                "mx-auto space-y-5",
-                isFullscreen ? "max-w-3xl lg:max-w-[820px]" : "max-w-3xl",
-              )}
-            >
-              {/* Metadata Badge Bar */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-full apple-sub-box text-xs font-bold text-[var(--text-primary)]">
-                    Soal {currentIndex + 1} / {questions.length}
-                  </span>
-                  <span className="text-[11px] font-semibold text-[var(--text-tertiary)]">
-                    {currentQuestion.type}
-                  </span>
-                </div>
-                {isFlagged && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[11px] font-semibold">
-                    Ditandai Ragu-ragu
-                  </span>
-                )}
-              </div>
+          <CheckCircle2 className="w-4 h-4" />
+          <span>Selesaikan &amp; Nilai</span>
+        </button>
+      </div>
+    </>
+  );
 
-              {/* Optional Visual / Matrix / Diagram */}
-              <QuestionVisual
-                question={currentQuestion}
-                theme={theme}
-                selected={currentAnswer}
-                onSelect={selectOption}
-              />
-
-              {/* Question Stem */}
-              <div
-                className={cn(
-                  "font-medium text-[var(--text-primary)] whitespace-pre-line",
-                  stemFontClass,
-                )}
-              >
-                {currentQuestion.question}
-              </div>
-
-              {/* Options List */}
-              <div className="space-y-2.5 pt-2">
-                {currentQuestion.options.map((opt, idx) => {
-                  const selected = currentAnswer === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => selectOption(opt.id)}
-                      className={cn(
-                        "w-full p-4 rounded-2xl text-left flex items-start justify-between gap-3 border transition-all",
-                        selected
-                          ? "bg-[var(--accent)] text-[var(--accent-ink)] border-transparent shadow-md"
-                          : "apple-card hover:opacity-95 text-[var(--text-primary)]",
-                      )}
-                    >
-                      <div className="flex items-start gap-3.5 min-w-0">
-                        <span
-                          className={cn(
-                            "w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 mt-0.5",
-                            selected
-                              ? "bg-[var(--accent-ink)] text-[var(--accent)]"
-                              : "apple-sub-box text-[var(--text-secondary)]",
-                          )}
-                        >
-                          {optionLabel(idx)}
-                        </span>
-                        <span className={cn("pt-0.5", optionFontClass)}>{opt.text}</span>
-                      </div>
-                      {selected && <Check className="w-4 h-4 shrink-0 mt-1" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Pinned Footer Controls */}
-        <footer className="shrink-0 px-5 lg:px-7 py-3.5 border-t border-[var(--glass-border)] flex items-center justify-between gap-3">
-          <button
-            type="button"
-            disabled={currentIndex === 0}
-            onClick={() => jumpTo(currentIndex - 1)}
-            className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1 disabled:opacity-40"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            <span>Sebelumnya</span>
-          </button>
-
-          <div className="text-[11px] text-[var(--text-tertiary)] hidden sm:block">
-            Pintasan: A-E memilih · Panah Kiri/Kanan navigasi · F layar penuh
-          </div>
-
-          {currentIndex < questions.length - 1 ? (
-            <button
-              type="button"
-              onClick={() => jumpTo(currentIndex + 1)}
-              className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1"
-            >
-              <span>Berikutnya</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmSubmit(true)}
-              className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1.5"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>Kumpulkan Jawaban</span>
-            </button>
-          )}
-        </footer>
-      </section>
-
-      {/* RIGHT NAVIGATOR SLAB (Hidden in Fullscreen Focus Mode so only 2 containers remain) */}
-      {!isFullscreen && (
-        <aside className="floating-slab w-full lg:w-[304px] shrink-0 overflow-hidden flex flex-col">
-          <div className="shrink-0 p-5 pb-3 border-b border-[var(--glass-border)]">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                Peta Navigasi Soal
-              </h3>
-              <span className="text-xs font-bold amount text-[var(--text-primary)]">
-                {answeredCount}/{questions.length}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-3 mt-2.5 text-[10px] text-[var(--text-tertiary)]">
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[var(--text-primary)]" /> Terjawab
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-amber-400" /> Ragu ({flaggedIndices.length})
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full border border-[var(--glass-border)]" /> Kosong
-              </span>
-            </div>
-          </div>
-
-          <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-5">
-            <div className="grid grid-cols-5 gap-2">
-              {questions.map((_, idx) => {
-                const isCurrent = idx === currentIndex;
-                const isAns = Boolean(userAnswers[idx]);
-                const isFlg = flaggedIndices.includes(idx);
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => jumpTo(idx)}
-                    className={cn(
-                      "h-9 rounded-xl text-xs font-bold transition-transform border relative",
-                      isCurrent
-                        ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 border-transparent shadow-sm ring-2 ring-zinc-900/20 dark:ring-white/30"
-                        : isFlg
-                          ? "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/45"
-                          : isAns
-                            ? "bg-zinc-200 text-zinc-950 border-zinc-400/50 dark:bg-white/20 dark:text-white dark:border-white/25"
-                            : "bg-black/[0.04] text-zinc-500 border-black/[0.08] dark:bg-white/[0.04] dark:text-zinc-400 dark:border-white/[0.08] hover:text-zinc-900 dark:hover:text-white",
-                    )}
-                  >
-                    {idx + 1}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="shrink-0 p-4 border-t border-[var(--glass-border)]">
-            <button
-              type="button"
-              onClick={() => setConfirmSubmit(true)}
-              className="w-full py-2.5 px-4 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center justify-center gap-2 hover:opacity-90"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Selesaikan &amp; Nilai</span>
-            </button>
-          </div>
-        </aside>
-      )}
-
-      {/* Confirm Submit Modal */}
+  const overlays = (
+    <>
       {confirmSubmit && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
           onClick={() => setConfirmSubmit(false)}
         >
           <div
@@ -963,10 +566,9 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
         </div>
       )}
 
-      {/* Confirm Exit Modal */}
       {confirmExit && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
           onClick={() => setConfirmExit(false)}
         >
           <div
@@ -1007,6 +609,271 @@ export const WebQuizRunner: React.FC<WebQuizRunnerProps> = ({
           </div>
         </div>
       )}
-    </div>
+    </>
+  );
+
+  return (
+    <SpatialPopupSheet
+      ariaLabel={sessionTitle}
+      progressPct={progressPct}
+      overlayChildren={overlays}
+      header={
+        <>
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <span className="spatial-popup-btn px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold amount shrink-0 whitespace-nowrap">
+              <span className="hidden sm:inline">Soal </span>
+              {currentIndex + 1}/{questions.length}
+            </span>
+            <div className="hidden sm:flex min-w-0 items-center gap-2">
+              <h2 className="text-sm sm:text-[15px] font-bold text-[var(--text-primary)] truncate">
+                {sessionTitle}
+              </h2>
+              <span className="hidden xl:inline text-xs font-medium text-[var(--text-tertiary)] shrink-0">
+                · {activeQuiz.source === "assessment" ? "Simulasi CAT CBT" : "Mode Latihan"}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {activeQuiz.timeLimit > 0 && (
+              <div
+                className={cn(
+                  "px-2 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-bold amount border whitespace-nowrap",
+                  secondsLeft <= 120
+                    ? "bg-amber-500/15 border-amber-500/45 text-amber-500 dark:text-amber-300"
+                    : "spatial-popup-btn",
+                )}
+              >
+                <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <span>{formatDurationSeconds(secondsLeft)}</span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={cycleFontSize}
+              title="Ubah ukuran teks soal"
+              aria-label={`Ukuran teks ${fontSize.toUpperCase()}`}
+              className="spatial-popup-btn w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1"
+            >
+              <Type className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline uppercase">{fontSize}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toggleBookmark(currentQuestion)}
+              title={isBookmarked ? "Hapus dari tersimpan" : "Simpan soal"}
+              aria-label={isBookmarked ? "Hapus dari tersimpan" : "Simpan soal"}
+              className={cn(
+                "spatial-popup-btn w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1",
+                !isBookmarked && "text-[var(--text-secondary)]",
+              )}
+            >
+              <Bookmark className={cn("w-3.5 h-3.5", isBookmarked && "fill-current")} />
+              <span className="hidden md:inline">{isBookmarked ? "Tersimpan" : "Simpan"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleFlag}
+              title="Tandai ragu-ragu"
+              aria-label="Tandai ragu-ragu"
+              className={cn(
+                "spatial-popup-btn w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1",
+                isFlagged
+                  ? "border-amber-500/50 text-amber-500 dark:text-amber-300"
+                  : "text-[var(--text-secondary)]",
+              )}
+            >
+              <Flag className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Ragu</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDrawerOpen((prev) => !prev)}
+              aria-expanded={drawerOpen}
+              aria-label={drawerOpen ? "Tutup Panel Peta" : "Buka Peta Soal"}
+              title={drawerOpen ? "Tutup Panel Peta (Pintasan: F)" : "Buka Peta Soal (Pintasan: F)"}
+              className="spatial-popup-btn w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5"
+            >
+              {drawerOpen ? (
+                <PanelRightClose className="w-3.5 h-3.5" />
+              ) : (
+                <PanelRightOpen className="w-3.5 h-3.5" />
+              )}
+              <span className="hidden sm:inline">{drawerOpen ? "Tutup Panel" : "Buka Peta"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setConfirmExit(true)}
+              aria-label="Keluar Sesi"
+              title="Keluar Sesi (Esc)"
+              className="spatial-popup-btn w-8 h-8 rounded-full flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </>
+      }
+    >
+      {/* Recessed Split Body inside the Wide Pop-up */}
+      <div className="relative flex-1 min-h-0 flex overflow-hidden">
+        {/* Left / Main Spacious Exam Canvas */}
+        <section className="flex-1 min-w-0 flex flex-col overflow-hidden">
+          <div
+            ref={readingScrollRef}
+            className="flex-1 min-h-0 slab-scroll scroll-gpu-layer px-5 sm:px-8 lg:px-10 py-6 lg:py-8"
+          >
+            <div
+              className={cn(
+                "mx-auto space-y-5 transition-[max-width] duration-200",
+                drawerOpen ? "max-w-4xl" : "max-w-5xl",
+              )}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-2">
+                  <span className="px-3 py-1 rounded-full apple-sub-box text-xs font-bold text-[var(--text-primary)]">
+                    {currentQuestion.type}
+                  </span>
+                  {currentQuestion.category && currentQuestion.category !== currentQuestion.type && (
+                    <span className="text-xs font-medium text-[var(--text-tertiary)]">
+                      {currentQuestion.category}
+                    </span>
+                  )}
+                </div>
+                {isFlagged && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-500 dark:text-amber-300 text-[11px] font-semibold">
+                    Ditandai Ragu-ragu
+                  </span>
+                )}
+              </div>
+
+              <QuestionVisual
+                question={currentQuestion}
+                theme={theme}
+                selected={currentAnswer}
+                onSelect={selectOption}
+              />
+
+              <div
+                className={cn(
+                  "font-medium text-[var(--text-primary)] whitespace-pre-line",
+                  stemFontClass,
+                )}
+              >
+                {currentQuestion.question}
+              </div>
+
+              <div className="space-y-2.5 pt-1">
+                {currentQuestion.options.map((opt, idx) => {
+                  const selected = currentAnswer === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => selectOption(opt.id)}
+                      className={cn(
+                        "w-full p-3.5 sm:p-4 rounded-2xl text-left flex items-start justify-between gap-3 border transition-all cursor-pointer",
+                        selected
+                          ? "bg-[var(--accent)] text-[var(--accent-ink)] border-transparent shadow-md"
+                          : "spatial-popup-opt text-[var(--text-primary)]",
+                      )}
+                    >
+                      <div className="flex items-start gap-3.5 min-w-0">
+                        <span
+                          className={cn(
+                            "w-7 h-7 rounded-xl text-xs font-bold flex items-center justify-center shrink-0 mt-0.5",
+                            selected
+                              ? "bg-[var(--accent-ink)] text-[var(--accent)]"
+                              : "apple-sub-box text-[var(--text-secondary)]",
+                          )}
+                        >
+                          {optionLabel(idx)}
+                        </span>
+                        <span className={cn("pt-0.5", optionFontClass)}>{opt.text}</span>
+                      </div>
+                      {selected && <Check className="w-4 h-4 shrink-0 mt-1" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <footer className="shrink-0 px-5 sm:px-8 py-3 border-t border-[var(--glass-border)] flex items-center justify-between gap-3">
+            <button
+              type="button"
+              disabled={currentIndex === 0}
+              onClick={() => jumpTo(currentIndex - 1)}
+              className="spatial-popup-btn px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1 disabled:opacity-40"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>Sebelumnya</span>
+            </button>
+
+            <div className="text-[11px] text-[var(--text-tertiary)] hidden md:block">
+              Pintasan: A-E memilih · Panah Kiri/Kanan navigasi · F buka/tutup panel
+            </div>
+
+            <div className="flex items-center gap-2">
+              {!drawerOpen && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmSubmit(true)}
+                  className="spatial-popup-btn px-3.5 py-2 rounded-full text-xs font-semibold hidden sm:inline-flex items-center gap-1.5"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Selesaikan</span>
+                </button>
+              )}
+
+              {currentIndex < questions.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={() => jumpTo(currentIndex + 1)}
+                  className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1 hover:opacity-90"
+                >
+                  <span>Berikutnya</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmSubmit(true)}
+                  className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1.5 hover:opacity-90"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Kumpulkan Jawaban</span>
+                </button>
+              )}
+            </div>
+          </footer>
+        </section>
+
+        {/* Right Collapsible Peta Soal Drawer (Desktop Inline) */}
+        {drawerOpen && (
+          <aside className="hidden lg:flex w-[276px] xl:w-[304px] shrink-0 border-l border-[var(--glass-border)] flex-col overflow-hidden">
+            {renderQuestionMapPanel()}
+          </aside>
+        )}
+
+        {/* Right Slide-Over Peta Soal Drawer (Mobile & Tablet < lg) */}
+        {drawerOpen && (
+          <div className="lg:hidden absolute inset-0 z-20 flex justify-end">
+            <div
+              className="flex-1 bg-black/45 backdrop-blur-[2px]"
+              onClick={() => setDrawerOpen(false)}
+              aria-hidden="true"
+            />
+            <aside className="w-[280px] max-w-[85%] h-full bg-[var(--bg-card)] border-l border-[var(--glass-border)] flex flex-col overflow-hidden shadow-2xl">
+              {renderQuestionMapPanel(() => setDrawerOpen(false))}
+            </aside>
+          </div>
+        )}
+      </div>
+    </SpatialPopupSheet>
   );
 };

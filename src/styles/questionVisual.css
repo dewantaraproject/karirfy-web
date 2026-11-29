@@ -58,4 +58,5 @@
 .q-bars strong { text-align: right; font-variant-numeric: tabular-nums; }
 .q-bar-track { border: 1px solid var(--line-strong); border-radius: 5px; height: 13px; }
 .q-bar-track i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #497dc1, #70afc1); }
+.q-illustration { max-width: 700px; }
 .q-illustration img { display: block; width: 100%; height: auto; border-radius: 12px; }

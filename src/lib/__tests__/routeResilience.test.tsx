@@ -6,11 +6,15 @@ import { AuthProvider } from "../../contexts/AuthContext";
 import { KarirfyDataProvider } from "../../contexts/KarirfyDataContext";
 import { StatisticsWorkstationView } from "../../components/statistics/StatisticsWorkstationView";
 import { DashboardView } from "../../components/dashboard/DashboardView";
+import { ArtifactsLibraryView } from "../../components/artifacts/ArtifactsLibraryView";
+import { SpatialPopupSheet } from "../../components/layout/SpatialPopupSheet";
 import {
   isChunkLoadError,
   WorkstationErrorBoundary,
 } from "../../components/layout/WorkstationErrorBoundary";
 import { KIPRAH_STORAGE_KEYS } from "../sessionCleanup";
+import { FALLBACK_QUESTIONS } from "../../data/questionBank/fallbackQuestions";
+import { themeQuestionSvg } from "../questionSvg";
 import type { AttemptRecord, CareerGoal } from "../../types";
 
 beforeAll(() => {
@@ -204,5 +208,79 @@ describe("Route resilience and single-session statistics regression", () => {
     expect(isChunkLoadError(new TypeError("Failed to fetch dynamically imported module"))).toBe(true);
     expect(isChunkLoadError(new Error("Expected a JavaScript module script MIME type"))).toBe(true);
     expect(isChunkLoadError(new Error("Cannot read properties of null"))).toBe(false);
+  });
+
+  it("portals SpatialPopupSheet directly to document.body with wide near-full-viewport container", () => {
+    const host = document.createElement("div");
+    host.id = "transformed-parent";
+    document.body.appendChild(host);
+    const root = createRoot(host);
+
+    act(() => {
+      root.render(
+        <SpatialPopupSheet
+          ariaLabel="Tes Ruang Fokus"
+          progressPct={40}
+          header={<span>Header Tes</span>}
+        >
+          <div>Konten Fokus</div>
+        </SpatialPopupSheet>,
+      );
+    });
+
+    expect(host.innerHTML).toBe("");
+    const dialog = document.body.querySelector('[role="dialog"][aria-label="Tes Ruang Fokus"]');
+    expect(dialog).not.toBeNull();
+    expect(dialog?.textContent).toContain("Header Tes");
+    expect(dialog?.textContent).toContain("Konten Fokus");
+    expect(dialog?.querySelector(".spatial-popup-outer")?.className).toContain("max-w-[1760px]");
+    expect(dialog?.querySelector(".spatial-popup-well")).not.toBeNull();
+
+    act(() => root.unmount());
+    host.remove();
+  });
+
+  it("opens ArtifactsLibraryView reader inside Wide Opsi B SpatialPopupSheet with collapsible Daftar Bagian", () => {
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+    const mounted = mountWithProviders(<ArtifactsLibraryView />);
+    const firstCard = mounted.container.querySelector("article");
+    expect(firstCard).not.toBeNull();
+
+    act(() => {
+      firstCard?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+
+    const dialog = document.body.querySelector('[role="dialog"]');
+    expect(dialog).not.toBeNull();
+    expect(dialog?.textContent).toContain("Daftar Bagian");
+    expect(dialog?.textContent).toContain("Ringkasan Utama");
+
+    const toggleBtn = Array.from(dialog?.querySelectorAll("button") ?? []).find((btn) =>
+      (btn.textContent || "").includes("Tutup Panel"),
+    );
+    expect(toggleBtn).toBeDefined();
+
+    act(() => {
+      toggleBtn?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(dialog?.textContent).toContain("Daftar Isi");
+
+    mounted.unmount();
+  });
+
+  it("ensures every local Abstract Reasoning question includes a valid themed SVG graphic", () => {
+    const absQuestions = FALLBACK_QUESTIONS.filter((q) => q.type === "Abstract Reasoning");
+    expect(absQuestions.length).toBeGreaterThanOrEqual(5);
+
+    for (const q of absQuestions) {
+      expect(q.imageUrl, `Missing SVG on ${q.id}`).toMatch(/^data:image\/svg\+xml;charset=utf-8,/);
+      expect(q.question).not.toMatch(/Baris 1:/i);
+
+      const darkSvg = themeQuestionSvg(q.imageUrl!, "dark");
+      const lightSvg = themeQuestionSvg(q.imageUrl!, "light");
+      expect(decodeURIComponent(darkSvg)).toContain("<svg");
+      expect(decodeURIComponent(darkSvg)).toContain("#edf2fc");
+      expect(decodeURIComponent(lightSvg)).toContain("<svg");
+    }
   });
 });
