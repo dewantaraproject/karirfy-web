@@ -62,39 +62,39 @@ export const TopNav: React.FC<TopNavProps> = ({
   const firstName = isGuest ? "Mode Tamu" : profile.name.split(" ")[0] || "Pembelajar";
 
   return (
-    <header className="floating-slab h-16 px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0">
+    <header className="floating-slab h-16 px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2.5 sm:gap-4 shrink-0 overflow-hidden">
       {/* Left: Mobile Menu + Dynamic Greeting & Active Target Track */}
-      <div className="min-w-0 flex items-center gap-2.5 sm:gap-3">
+      <div className="flex-1 md:flex-none min-w-0 overflow-hidden flex items-center gap-2 sm:gap-3">
         {onOpenMobileMenu && (
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Buka semua menu modul"
             title="Semua Modul & Pengaturan"
-            className="lg:hidden inner-pseudo-glass w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-primary)] shrink-0"
+            className="lg:hidden inner-pseudo-glass w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-primary)] shrink-0"
           >
             <Menu className="w-4 h-4" />
           </button>
         )}
-        <div className="hidden sm:block lg:hidden">
+        <div className="hidden sm:block lg:hidden shrink-0">
           <img
             src="/assets/karirfy-logo.png"
             alt="Karirfy"
             className="w-8 h-8 rounded-xl object-cover border border-[var(--glass-border)]"
           />
         </div>
-        <div className="min-w-0">
-          <div className="text-sm font-bold text-[var(--text-primary)] truncate">
+        <div className="min-w-0 flex-1 overflow-hidden">
+          <div className="text-[13px] sm:text-sm font-bold text-[var(--text-primary)] truncate">
             {getGreeting()}, {isPrivacyMode ? "••••••" : firstName}
           </div>
           <button
             type="button"
             onClick={onOpenTrackSwitcher}
-            className="text-[11px] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 truncate"
+            className="max-w-full text-[11px] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1 truncate"
           >
-            <span>Jalur {profile.careerGoal}</span>
-            <span>·</span>
-            <span>Target {profile.target_accuracy}%</span>
+            <span className="truncate">Jalur {profile.careerGoal}</span>
+            <span className="shrink-0">·</span>
+            <span className="shrink-0">Target {profile.target_accuracy}%</span>
           </button>
         </div>
       </div>
@@ -123,7 +123,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           onClick={onOpenCommandPalette}
           title="Cari topik, simulasi, atau Artifact"
           aria-label="Cari topik atau simulasi"
-          className="md:hidden inner-pseudo-glass w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-secondary)]"
+          className="md:hidden inner-pseudo-glass w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-secondary)]"
         >
           <Search className="w-4 h-4" />
         </button>
@@ -132,10 +132,10 @@ export const TopNav: React.FC<TopNavProps> = ({
             type="button"
             onClick={() => void handleGuestConnect()}
             title="Masuk atau pindai QR dari iPhone"
-            className="inner-pseudo-glass h-9 px-3 rounded-full flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]"
+            className="hidden sm:flex inner-pseudo-glass h-9 px-3 rounded-full items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]"
           >
             <QrCode className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Masuk / QR</span>
+            <span>Masuk / QR</span>
           </button>
         )}
 
@@ -144,7 +144,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           onClick={() => void handleSyncAll()}
           title="Sinkronkan Cloud"
           aria-label="Sinkronkan Cloud"
-          className="inner-pseudo-glass w-9 h-9 rounded-full flex items-center justify-center text-[var(--text-secondary)]"
+          className="hidden sm:flex inner-pseudo-glass w-9 h-9 rounded-full items-center justify-center text-[var(--text-secondary)]"
         >
           <RefreshCw className={cn("w-4 h-4", syncing && "animate-spin")} />
         </button>
@@ -154,7 +154,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           onClick={togglePrivacyMode}
           title={isPrivacyMode ? "Tampilkan Skor" : "Sembunyikan Skor"}
           aria-label={isPrivacyMode ? "Tampilkan Skor" : "Sembunyikan Skor"}
-          className="inner-pseudo-glass w-9 h-9 rounded-full flex items-center justify-center text-[var(--text-secondary)]"
+          className="hidden sm:flex inner-pseudo-glass w-9 h-9 rounded-full items-center justify-center text-[var(--text-secondary)]"
         >
           {isPrivacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
         </button>
@@ -164,7 +164,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           onClick={toggleTheme}
           title={theme === "dark" ? "Aktifkan Mode Terang" : "Aktifkan Mode Gelap"}
           aria-label="Ganti Tema"
-          className="inner-pseudo-glass w-9 h-9 rounded-full flex items-center justify-center text-[var(--text-secondary)]"
+          className="inner-pseudo-glass w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-[var(--text-secondary)]"
         >
           {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
@@ -172,7 +172,8 @@ export const TopNav: React.FC<TopNavProps> = ({
         <button
           type="button"
           onClick={onQuickStartPractice}
-          className="h-9 px-3.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1.5 hover:opacity-90 transition-opacity shadow-sm"
+          aria-label="Mulai Sesi Latihan"
+          className="h-10 sm:h-9 px-3 sm:px-3.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1.5 hover:opacity-90 transition-opacity shadow-sm"
         >
           <Plus className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Mulai Sesi</span>
