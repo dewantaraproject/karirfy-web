@@ -1,14 +1,16 @@
 import type { QuestionItem } from "../../types";
+import { CPNS_TWK_INTEGRITAS_EXPANSION } from "./cpnsTwkIntegritasExpansion";
 
 /**
- * Bank soal terverifikasi TWK Integritas & Anti-Korupsi ASN (20 soal HOTS).
+ * Bank soal terverifikasi TWK Integritas & Anti-Korupsi ASN (75 soal HOTS).
  * Dasar hukum terverifikasi:
- * - UU No. 31 Tahun 1999 jo. UU No. 20 Tahun 2001 (Tipikor: Pasal 2, 3, 4, 8, 12, 12B, 12C)
+ * - UU No. 31 Tahun 1999 jo. UU No. 20 Tahun 2001 (Tipikor: Pasal 2, 3, 4, 7, 8, 9, 12, 12B, 12C, 21)
  * - UU No. 20 Tahun 2023 tentang Aparatur Sipil Negara (Asas Netralitas & BerAKHLAK)
+ * - PP No. 94 Tahun 2021 tentang Disiplin PNS & Perpres No. 54 Tahun 2018 (Stranas PK)
  * - 9 Nilai Integritas KPK (Jujur, Disiplin, Tanggung Jawab, Adil, Berani, Peduli, Kerja Keras, Mandiri, Sederhana)
- * - Peraturan KPK tentang Pelaporan Gratifikasi & Pengendalian Benturan Kepentingan
+ * - Peraturan KPK tentang Pelaporan Gratifikasi, LHKPN & Pengendalian Benturan Kepentingan
  */
-export const CPNS_TWK_INTEGRITAS_QUESTIONS: QuestionItem[] = [
+const CPNS_TWK_INTEGRITAS_BASE: QuestionItem[] = [
   {
     id: "cpns26_twk_int_01",
     type: "TWK Integritas",
@@ -689,4 +691,9 @@ export const CPNS_TWK_INTEGRITAS_QUESTIONS: QuestionItem[] = [
     discussion:
       "1. Loyalitas ASN dalam nilai BerAKHLAK adalah loyalitas kepada Pancasila, UUD NRI 1945, NKRI, dan pemerintahan yang sah berdasarkan peraturan perundang-undangan, bukan ketaatan buta terhadap perintah yang melanggar hukum.\n2. Menolak secara profesional dengan landasan regulasi dan dokumentasi tertulis melindungi keuangan negara sekaligus memberikan perlindungan hukum bagi pegawai bila terjadi audit di kemudian hari.",
   },
+];
+
+export const CPNS_TWK_INTEGRITAS_QUESTIONS: QuestionItem[] = [
+  ...CPNS_TWK_INTEGRITAS_BASE,
+  ...CPNS_TWK_INTEGRITAS_EXPANSION,
 ];

@@ -1,7 +1,8 @@
 import type { QuestionItem } from "../../types";
+import { CPNS_TKP_ANTIRADIKALISME_EXPANSION } from "./cpnsTkpAntiRadikalismeExpansion";
 
 /**
- * Bank soal terverifikasi TKP Anti-Radikalisme (20 soal berbobot skala 1-5).
+ * Bank soal terverifikasi TKP Anti-Radikalisme (75 soal berbobot skala 1-5).
  * Rubrik pembobotan konsisten:
  * 5 = Proaktif, edukatif/dialogis, konstitusional, berpegang pada Pancasila & prosedur resmi instansi.
  * 4 = Tepat secara aturan/eskalasi resmi, namun kurang langkah dialog atau pencegahan aktif.
@@ -9,7 +10,7 @@ import type { QuestionItem } from "../../types";
  * 2 = Reaktif, emosional, atau memperkeruh suasana secara terbuka.
  * 1 = Mendukung, menyebarkan, atau membiarkan perilaku intoleran/radikal melanggar kode etik ASN.
  */
-export const CPNS_TKP_ANTIRADIKALISME_QUESTIONS: QuestionItem[] = [
+const CPNS_TKP_ANTIRADIKALISME_BASE: QuestionItem[] = [
   {
     id: "cpns26_tkp_rad_01",
     type: "TKP Anti-Radikalisme",
@@ -730,4 +731,9 @@ export const CPNS_TKP_ANTIRADIKALISME_QUESTIONS: QuestionItem[] = [
     discussion:
       "Poin 5 (E): Membumikan Pancasila secara kontekstual melalui studi kasus kerja nyata, dialog inklusif, dan praktik pengabdian masyarakat agar benar-benar membentuk ketahanan ideologi pegawai. Poin 4 (D): Ada upaya literasi tetapi pasif dan minim interaksi. Poin 3 (C): Formalistis dan kurang membekas. Poin 2 (B): Sekadar simbol administratif. Poin 1 (A): Mengabaikan pentingnya pembinaan kebangsaan berkelanjutan.",
   },
+];
+
+export const CPNS_TKP_ANTIRADIKALISME_QUESTIONS: QuestionItem[] = [
+  ...CPNS_TKP_ANTIRADIKALISME_BASE,
+  ...CPNS_TKP_ANTIRADIKALISME_EXPANSION,
 ];

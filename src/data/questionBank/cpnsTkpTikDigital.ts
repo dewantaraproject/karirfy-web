@@ -1,7 +1,8 @@
 import type { QuestionItem } from "../../types";
+import { CPNS_TKP_TIK_DIGITAL_EXPANSION } from "./cpnsTkpTikDigitalExpansion";
 
 /**
- * Bank soal terverifikasi TKP TIK & Layanan Digital ASN (20 soal berbobot skala 1-5).
+ * Bank soal terverifikasi TKP TIK & Layanan Digital ASN (75 soal berbobot skala 1-5).
  * Rubrik pembobotan konsisten:
  * 5 = Adaptif pada teknologi/SPBE, patuh keamanan data (UU PDP), inklusif membantu tim/warga, menjaga kontinuitas layanan.
  * 4 = Patuh aturan/teknologi untuk diri sendiri, namun kurang kolaboratif atau minim mitigasi bagi pengguna lain.
@@ -9,7 +10,7 @@ import type { QuestionItem } from "../../types";
  * 2 = Menghindari sistem digital, bertindak ceroboh, atau menimbulkan risiko data/layanan.
  * 1 = Menolak transformasi digital, membocorkan data pribadi/dinas, atau menelantarkan pemohon.
  */
-export const CPNS_TKP_TIK_DIGITAL_QUESTIONS: QuestionItem[] = [
+const CPNS_TKP_TIK_DIGITAL_BASE: QuestionItem[] = [
   {
     id: "cpns26_tkp_tik_01",
     type: "TKP TIK & Layanan Digital",
@@ -730,4 +731,9 @@ export const CPNS_TKP_TIK_DIGITAL_QUESTIONS: QuestionItem[] = [
     discussion:
       "Poin 5 (E): Menjadikan keluhan warga sebagai bahan perbaikan produk berbasis data (user-centered digital government), mengusulkan solusi teknis konkret bagi pengguna ponsel spesifikasi rendah, dan mengevaluasi dampaknya. Poin 4 (C): Menyampaikan isu ke forum namun belum didukung bukti data teknis. Poin 3 (D): Responsif di permukaan tanpa perbaikan akar masalah. Poin 2 (B): Menyalahkan masyarakat. Poin 1 (A): Memanipulasi ulasan melanggar integritas pelayanan publik.",
   },
+];
+
+export const CPNS_TKP_TIK_DIGITAL_QUESTIONS: QuestionItem[] = [
+  ...CPNS_TKP_TIK_DIGITAL_BASE,
+  ...CPNS_TKP_TIK_DIGITAL_EXPANSION,
 ];

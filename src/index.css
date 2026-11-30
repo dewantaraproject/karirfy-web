@@ -901,7 +901,8 @@ body,
 
 .question-discussion ol {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 20px;
+  list-style: decimal;
   display: grid;
   gap: 6px;
   font-size: 13px;

@@ -59,12 +59,12 @@ describe("Exam-first 9-domain curriculum architecture", () => {
   });
 });
 
-describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (370 items)", () => {
+describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (475 items)", () => {
   it("enforces universal structural, zero-dash, zero-overclaim, and explanation quality gates", () => {
-    expect(ALL_CPNS_2026_VERIFIED_QUESTIONS.length).toBe(370);
-    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TWK Integritas"].length).toBe(40);
-    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TKP Anti-Radikalisme"].length).toBe(40);
-    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TKP TIK & Layanan Digital"].length).toBe(40);
+    expect(ALL_CPNS_2026_VERIFIED_QUESTIONS.length).toBe(475);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TWK Integritas"].length).toBe(75);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TKP Anti-Radikalisme"].length).toBe(75);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TKP TIK & Layanan Digital"].length).toBe(75);
     expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["Core Values AKHLAK"].length).toBe(100);
     expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TIU Perbandingan Kuantitatif"].length).toBe(75);
     expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TIU Figural Spasial"].length).toBe(75);
