@@ -1,4 +1,5 @@
 import type { FiguralCubeCell, FiguralOddPanel, QuestionItem } from "../../types";
+import { buildFiguralSpatialExpansion } from "./tiuFiguralSpatialExpansion";
 
 type Vec3 = [number, number, number];
 
@@ -188,10 +189,10 @@ function buildCubeNonAdjacentQuestion(cfg: {
 }
 
 /**
- * Bank soal terverifikasi TIU Figural: Ketidaksamaan (12 soal) & Jaring Kubus 3D (12 soal).
- * Seluruh 24 soal terverifikasi deterministik via geometri 2D & simulator 3D solveCubeNetOpposites.
+ * Bank soal terverifikasi TIU Figural: Ketidaksamaan (38 soal) & Jaring Kubus 3D (37 soal).
+ * Seluruh 75 soal terverifikasi deterministik via geometri 2D & simulator 3D solveCubeNetOpposites.
  */
-export const TIU_FIGURAL_SPATIAL_QUESTIONS: QuestionItem[] = [
+const TIU_FIGURAL_SPATIAL_CORE: QuestionItem[] = [
   // === BAGIAN A: KETIDAKSAMAAN 5 GAMBAR (ODD ONE OUT - 12 SOAL) ===
   {
     id: "cpns26_fig_odd_01",
@@ -678,5 +679,15 @@ export const TIU_FIGURAL_SPATIAL_QUESTIONS: QuestionItem[] = [
     correctIndex: 0,
     explanationRule:
       "Jadikan 3 sebagai alas: 2 di kiri berhadapan dengan 4 di kanan, 6 (di bawah 2) melipat ke dinding depan berhadapan dengan 1 (di atas 4) di dinding belakang, dan 5 melipat menjadi tutup atas yang berhadapan dengan alas 3.",
+  }),
+];
+
+export const TIU_FIGURAL_SPATIAL_QUESTIONS: QuestionItem[] = [
+  ...TIU_FIGURAL_SPATIAL_CORE,
+  ...buildFiguralSpatialExpansion({
+    makeOddPanels,
+    makeOddOptions,
+    buildCubeOppositeQuestion,
+    buildCubeNonAdjacentQuestion,
   }),
 ];

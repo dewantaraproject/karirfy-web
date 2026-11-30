@@ -1,12 +1,14 @@
 import type { QuestionItem } from "../../types";
+import { BUMN_AKHLAK_EXPANSION_PART1 } from "./bumnAkhlakExpansionPart1";
+import { BUMN_AKHLAK_EXPANSION_PART2 } from "./bumnAkhlakExpansionPart2";
 
 /**
- * Bank soal terverifikasi Core Values AKHLAK BUMN (15 soal berbobot skala 1-5).
+ * Bank soal terverifikasi Core Values AKHLAK BUMN (100 soal berbobot skala 1-5).
  * Mengacu pada 6 pilar SE Menteri BUMN No. SE-7/MBU/07/2020:
  * Amanah, Kompeten, Harmonis, Loyal, Adaptif, Kolaboratif.
  * Dipisahkan secara tegas dari TKP CPNS agar konteks operasional, bisnis, dan layanan BUMN otentik.
  */
-export const BUMN_AKHLAK_QUESTIONS: QuestionItem[] = [
+const BUMN_AKHLAK_CORE_QUESTIONS: QuestionItem[] = [
   {
     id: "bumn26_akhlak_01",
     type: "Core Values AKHLAK",
@@ -277,4 +279,10 @@ export const BUMN_AKHLAK_QUESTIONS: QuestionItem[] = [
     discussion:
       "Poin 5 (E): Mengamankan tenggat layanan terlebih dahulu, menjaga keamanan psikologis junior (Harmonis), dan membangun sistem pencegahan + coaching personal (Kompeten & Kolaboratif). Poin 4 (D): Menyelamatkan tenggat, tetapi tidak memberi pembelajaran bagi junior. Poin 3 (C): Tidak mendukung keberhasilan tim. Poin 2 (B): Mematikan ruang belajar pegawai baru. Poin 1 (A): Mempermalukan di depan umum merusak budaya kerja sehat.",
   },
+];
+
+export const BUMN_AKHLAK_QUESTIONS: QuestionItem[] = [
+  ...BUMN_AKHLAK_CORE_QUESTIONS,
+  ...BUMN_AKHLAK_EXPANSION_PART1,
+  ...BUMN_AKHLAK_EXPANSION_PART2,
 ];

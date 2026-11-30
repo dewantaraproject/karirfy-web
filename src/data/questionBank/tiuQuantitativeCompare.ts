@@ -1,11 +1,15 @@
 import type { QuestionItem } from "../../types";
+import {
+  TIU_QUANTITATIVE_COMPARE_EXPANSION,
+  TIU_QUANT_EXPANSION_TRUTH_CHECKS,
+} from "./tiuQuantitativeCompareExpansion";
 
 /**
- * Bank soal terverifikasi TIU Perbandingan Kuantitatif (X vs Y) & Soal Cerita Produktivitas (25 soal).
- * Setiap soal diverifikasi secara matematis melalui TIU_QUANT_VERIFIERS pada unit test Vitest
+ * Bank soal terverifikasi TIU Perbandingan Kuantitatif (X vs Y) & Soal Cerita Produktivitas (75 soal).
+ * Setiap soal diverifikasi secara matematis melalui TIU_QUANT_TRUTH_CHECKS pada unit test Vitest
  * sehingga kebenaran hitungan, opsi, dan kunci jawaban dijamin 100% eksak.
  */
-export const TIU_QUANTITATIVE_COMPARE_QUESTIONS: QuestionItem[] = [
+const TIU_QUANTITATIVE_COMPARE_CORE: QuestionItem[] = [
   {
     id: "cpns26_tiu_qk_01",
     type: "TIU Perbandingan Kuantitatif",
@@ -563,4 +567,10 @@ export const TIU_QUANT_TRUTH_CHECKS: Record<string, () => string> = {
     const perms = 6 * 5 * 4;
     return perms === 120 ? "d" : "invalid";
   },
+  ...TIU_QUANT_EXPANSION_TRUTH_CHECKS,
 };
+
+export const TIU_QUANTITATIVE_COMPARE_QUESTIONS: QuestionItem[] = [
+  ...TIU_QUANTITATIVE_COMPARE_CORE,
+  ...TIU_QUANTITATIVE_COMPARE_EXPANSION,
+];

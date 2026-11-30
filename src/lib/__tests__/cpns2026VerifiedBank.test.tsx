@@ -59,15 +59,15 @@ describe("Exam-first 9-domain curriculum architecture", () => {
   });
 });
 
-describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (184 items)", () => {
+describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (370 items)", () => {
   it("enforces universal structural, zero-dash, zero-overclaim, and explanation quality gates", () => {
-    expect(ALL_CPNS_2026_VERIFIED_QUESTIONS.length).toBe(184);
+    expect(ALL_CPNS_2026_VERIFIED_QUESTIONS.length).toBe(370);
     expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TWK Integritas"].length).toBe(40);
     expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TKP Anti-Radikalisme"].length).toBe(40);
     expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TKP TIK & Layanan Digital"].length).toBe(40);
-    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["Core Values AKHLAK"].length).toBe(15);
-    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TIU Perbandingan Kuantitatif"].length).toBe(25);
-    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TIU Figural Spasial"].length).toBe(24);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["Core Values AKHLAK"].length).toBe(100);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TIU Perbandingan Kuantitatif"].length).toBe(75);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TIU Figural Spasial"].length).toBe(75);
 
     const seenIds = new Set<string>();
     const seenQuestions = new Set<string>();
@@ -119,15 +119,15 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (184 items)", () => {
     }
   });
 
-  it("geometrically verifies all 12 Figural Odd-One-Out items and 3D-folds all 12 Cube Nets", () => {
+  it("geometrically verifies all 38 Figural Odd-One-Out items and 3D-folds all 37 Cube Nets", () => {
     const oddItems = TIU_FIGURAL_SPATIAL_QUESTIONS.filter(
       (q) => q.visual?.kind === "figural-odd-one",
     );
     const cubeItems = TIU_FIGURAL_SPATIAL_QUESTIONS.filter(
       (q) => q.visual?.kind === "figural-cube-net",
     );
-    expect(oddItems.length).toBe(12);
-    expect(cubeItems.length).toBe(12);
+    expect(oddItems.length).toBe(38);
+    expect(cubeItems.length).toBe(37);
 
     // 1. Verify each Odd-One-Out has exactly 1 unique outlier matching q.correct
     for (const q of oddItems) {
@@ -245,9 +245,9 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (184 items)", () => {
     host2.remove();
   });
 
-  it("defines 3 disjoint 110-question SKD CPNS Tryout packages with zero overlap across verified banks", () => {
+  it("defines 5 disjoint 110-question SKD CPNS Tryout packages with zero overlap across verified banks", () => {
     const govt = ASSESSMENT_CATEGORIES.find((c) => c.key === "Government_BUMN");
-    const packages = [1, 2, 3].map((idx) =>
+    const packages = [1, 2, 3, 4, 5].map((idx) =>
       govt?.batteries.find((b) => b.tryoutPackageIndex === idx),
     );
     expect(packages.every(Boolean)).toBe(true);
@@ -271,7 +271,7 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (184 items)", () => {
       expect({ twk, tiu, tkp }).toEqual({ twk: 30, tiu: 35, tkp: 45 });
     }
 
-    // Verify 0 overlap across Paket 1, 2, 3 on every expanded verified CPNS 2026 bank
+    // Verify 0 overlap across Paket 1..5 on every expanded verified CPNS 2026 bank (550 unique questions!)
     const quotas = packages[0]!.categoryQuotas!;
     for (const type of [
       "TWK Integritas",
@@ -282,12 +282,11 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (184 items)", () => {
     ]) {
       const bank = CPNS_2026_VERIFIED_BANK_BY_TYPE[type];
       const quota = quotas[type];
-      expect(bank.length).toBeGreaterThanOrEqual(quota * 3);
-      const p1 = pickTryoutPackageSlice(bank, quota, 1).map((q) => q.id);
-      const p2 = pickTryoutPackageSlice(bank, quota, 2).map((q) => q.id);
-      const p3 = pickTryoutPackageSlice(bank, quota, 3).map((q) => q.id);
-      const combined = new Set([...p1, ...p2, ...p3]);
-      expect(combined.size, `Overlap found across Paket 1-3 for ${type}`).toBe(quota * 3);
+      expect(bank.length).toBeGreaterThanOrEqual(quota * 5);
+      const allPicked = [1, 2, 3, 4, 5].flatMap((idx) =>
+        pickTryoutPackageSlice(bank, quota, idx).map((q) => q.id),
+      );
+      expect(new Set(allPicked).size, `Overlap found across Paket 1-5 for ${type}`).toBe(quota * 5);
     }
   });
 });
