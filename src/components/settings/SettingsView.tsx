@@ -571,8 +571,8 @@ export const SettingsView: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-[var(--glass-border)]">
                   {[
-                    ["Latihan Harian", "3 sesi / hari", "Tanpa Batas"],
-                    ["Simulasi CAT CBT", "1 sesi / hari", "Tanpa Batas"],
+                    ["Latihan Harian", "5 sesi / hari", "Tanpa Batas"],
+                    ["Simulasi CAT CBT", "3 sesi / hari", "Tanpa Batas"],
                     ["CV Studio 16 Template ATS", "Gratis Penuh", "Gratis Penuh"],
                     ["Kalkulator CPNS 2026 (40/60)", "Tersedia", "Tersedia + Export"],
                     ["Bank Evaluasi SRS & Offline", "Standar", "Sinkronisasi Penuh"],

@@ -220,7 +220,7 @@ export const ExercisesView: React.FC = () => {
             Kartu latihan berwarna mengikuti domain kompetensi Karirfy. Kuota hari ini:{" "}
             {quotaStatus.isPro
               ? "Tanpa Batas (Pro)"
-              : `${quotaStatus.exerciseRemaining ?? 0}/${quotaStatus.exerciseLimit ?? 3} tersisa`}
+              : `${quotaStatus.exerciseRemaining ?? 0}/${quotaStatus.exerciseLimit ?? 5} tersisa`}
           </p>
         </div>
 

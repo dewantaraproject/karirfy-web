@@ -9,37 +9,64 @@ import { computeSessionStamina } from "../statsAnalytics";
 import type { AttemptRecord, QuizResultPayload } from "../../types";
 
 describe("Workstation upgrades logic", () => {
-  it("gates guest assessments and post-promo starter quotas while exempting mistake drills", () => {
+  it("allows 5 exercises and 3 assessments/day for guest and post-promo starter while exempting mistake drills", () => {
     const postPromoDate = new Date("2026-12-10T10:00:00+07:00");
-    const guestQuota = computeDailyQuotaStatus({
+    const makeAttempt = (id: string, attempt_type: "exercise" | "assessment"): AttemptRecord => ({
+      id,
+      user_id: "u1",
+      created_at: "2026-12-10T08:00:00+07:00",
+      attempt_type,
+      subject_category: attempt_type === "assessment" ? "SKD CPNS" : "Verbal Reasoning",
+      score: 78,
+      total_questions: attempt_type === "assessment" ? 110 : 15,
+      correct_answers_count: attempt_type === "assessment" ? 86 : 12,
+      time_taken_seconds: 600,
+    });
+
+    const freshGuestQuota = computeDailyQuotaStatus({
       rawTier: "Starter",
       isPremium: false,
       isGuest: true,
       attempts: [],
       now: postPromoDate,
     });
+    expect(freshGuestQuota.exerciseLimit).toBe(5);
+    expect(freshGuestQuota.assessmentLimit).toBe(3);
+    expect(canStartMeteredSession(freshGuestQuota, "assessment")).toEqual({ allowed: true });
+    expect(canStartMeteredSession(freshGuestQuota, "exercise")).toEqual({ allowed: true });
 
-    expect(canStartMeteredSession(guestQuota, "assessment")).toEqual({
+    const exhaustedGuestQuota = computeDailyQuotaStatus({
+      rawTier: "Starter",
+      isPremium: false,
+      isGuest: true,
+      attempts: [
+        makeAttempt("ge1", "exercise"),
+        makeAttempt("ge2", "exercise"),
+        makeAttempt("ge3", "exercise"),
+        makeAttempt("ge4", "exercise"),
+        makeAttempt("ge5", "exercise"),
+        makeAttempt("ga1", "assessment"),
+        makeAttempt("ga2", "assessment"),
+        makeAttempt("ga3", "assessment"),
+      ],
+      now: postPromoDate,
+    });
+    expect(canStartMeteredSession(exhaustedGuestQuota, "exercise")).toEqual({
+      allowed: false,
+      reason: "guest_exercise_limit",
+    });
+    expect(canStartMeteredSession(exhaustedGuestQuota, "assessment")).toEqual({
       allowed: false,
       reason: "guest_assessment",
     });
-    expect(canStartMeteredSession(guestQuota, "exercise")).toEqual({ allowed: true });
     expect(
-      canStartMeteredSession(guestQuota, "exercise", { isMistakeDrill: true }),
+      canStartMeteredSession(exhaustedGuestQuota, "exercise", { isMistakeDrill: true }),
     ).toEqual({ allowed: true });
 
     const starterAttempts: AttemptRecord[] = [
-      {
-        id: "a1",
-        user_id: "u1",
-        created_at: "2026-12-10T08:00:00+07:00",
-        attempt_type: "assessment",
-        subject_category: "SKD CPNS",
-        score: 78,
-        total_questions: 110,
-        correct_answers_count: 86,
-        time_taken_seconds: 3600,
-      },
+      makeAttempt("a1", "assessment"),
+      makeAttempt("a2", "assessment"),
+      makeAttempt("a3", "assessment"),
     ];
     const starterQuota = computeDailyQuotaStatus({
       rawTier: "Starter",

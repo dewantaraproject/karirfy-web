@@ -152,7 +152,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   Pekan Peluncuran 7 Hari: Masuk Akun untuk Pro Gratis s/d 5 Des 2026
                 </div>
                 <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
-                  Mode Tamu dibatasi 1 latihan/hari tanpa sinkronisasi cloud. Daftar atau pindai QR iPhone untuk membuka seluruh Simulasi CAT tanpa batas.
+                  Mode Tamu mendapat 5 latihan + 3 simulasi CAT/hari tanpa sinkronisasi cloud. Daftar atau pindai QR iPhone untuk akses Pro gratis tanpa batas.
                 </p>
               </div>
             </div>
@@ -177,7 +177,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   Masa Launch Pass 7 Hari Telah Selesai
                 </div>
                 <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
-                  Seluruh progres belajar, CV ATS, dan Bank Evaluasi Anda tetap aman di Starter Gratis (3 latihan + 1 simulasi CAT/hari).
+                  Seluruh progres belajar, CV ATS, dan Bank Evaluasi Anda tetap aman di Starter Gratis (5 latihan + 3 simulasi CAT/hari).
                 </p>
               </div>
             </div>

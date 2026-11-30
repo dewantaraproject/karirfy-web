@@ -43,7 +43,8 @@ describe("Launch Open Week 7 Hari tierAccess", () => {
       now: after,
     });
     expect(quota.isPro).toBe(false);
-    expect(quota.exerciseLimit).toBe(3);
+    expect(quota.exerciseLimit).toBe(5);
+    expect(quota.assessmentLimit).toBe(3);
   });
 
   it("detects post-Launch Open Week transition only for expired promo users after 5 Des 2026", () => {

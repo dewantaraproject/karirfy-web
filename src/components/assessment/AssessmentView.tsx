@@ -165,9 +165,7 @@ export const AssessmentView: React.FC = () => {
             Paket simulasi berbatas waktu untuk CPNS, BUMN, PCPM BI, dan LPDP. Kuota harian:{" "}
             {quotaStatus.isPro
               ? "Tanpa Batas (Pro)"
-              : quotaStatus.isGuest
-                ? "Mode Tamu (Masuk untuk akses penuh)"
-                : `${quotaStatus.assessmentRemaining ?? 0}/${quotaStatus.assessmentLimit ?? 1} tersisa hari ini`}
+              : `${quotaStatus.assessmentRemaining ?? 0}/${quotaStatus.assessmentLimit ?? 3} tersisa hari ini${quotaStatus.isGuest ? " (Mode Tamu)" : ""}`}
           </p>
         </div>
 

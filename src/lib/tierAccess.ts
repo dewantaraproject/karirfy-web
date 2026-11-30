@@ -1,9 +1,9 @@
 import type { AttemptRecord } from "../types";
 
-export const STARTER_DAILY_EXERCISE_LIMIT = 3;
-export const STARTER_DAILY_ASSESSMENT_LIMIT = 1;
-export const GUEST_DAILY_EXERCISE_LIMIT = 1;
-export const GUEST_DAILY_ASSESSMENT_LIMIT = 0;
+export const STARTER_DAILY_EXERCISE_LIMIT = 5;
+export const STARTER_DAILY_ASSESSMENT_LIMIT = 3;
+export const GUEST_DAILY_EXERCISE_LIMIT = 5;
+export const GUEST_DAILY_ASSESSMENT_LIMIT = 3;
 
 export const LAUNCH_OPEN_WEEK_START_ISO = "2026-11-28T00:00:00+07:00";
 export const LAUNCH_OPEN_WEEK_END_ISO = "2026-12-05T23:59:59+07:00";
@@ -240,11 +240,11 @@ export function canStartMeteredSession(
   }
 
   if (source === "assessment") {
-    if (quota.isGuest) {
-      return { allowed: false, reason: "guest_assessment" };
-    }
     if (quota.assessmentRemaining !== null && quota.assessmentRemaining <= 0) {
-      return { allowed: false, reason: "starter_assessment_limit" };
+      return {
+        allowed: false,
+        reason: quota.isGuest ? "guest_assessment" : "starter_assessment_limit",
+      };
     }
     return { allowed: true };
   }
@@ -277,13 +277,13 @@ export function formatTierBadge(
   isGuest = false,
   now: Date = new Date(),
 ): string {
-  if (isGuest) return "Mode Tamu · 1 Latihan/Hari";
+  if (isGuest) return "Mode Tamu · 5+3/Hari";
   const effective = resolveEffectiveTier(rawTier, isPremium, premiumExpiryDate);
   const lower = effective.toLowerCase();
   if (lower === "pro" || lower === "raja") return "Pro · Akses Penuh";
   if ((lower === "starter" || lower === "pejuang") && getLaunchOpenWeekStatus(now).active) {
     return "Launch Pass · Pro Gratis 7 Hari";
   }
-  if (lower === "starter" || lower === "pejuang") return "Starter Gratis · 3+1/Hari";
+  if (lower === "starter" || lower === "pejuang") return "Starter Gratis · 5+3/Hari";
   return `${effective} Aktif`;
 }

@@ -41,19 +41,19 @@ export const QuotaGateModal: React.FC = () => {
 
   const headline =
     quotaPrompt.reason === "guest_assessment"
-      ? "Masuk Akun untuk Simulasi CAT CBT"
+      ? "Kuota Simulasi Mode Tamu Tercapai (3/3)"
       : quotaPrompt.reason === "guest_exercise_limit"
-        ? "Kuota Latihan Mode Tamu Tercapai (1/1)"
+        ? "Kuota Latihan Mode Tamu Tercapai (5/5)"
         : quotaPrompt.reason === "starter_assessment_limit"
-          ? "Kuota Simulasi CAT Harian Tercapai (1/1)"
+          ? "Kuota Simulasi CAT Harian Tercapai (3/3)"
           : quotaPrompt.reason === "weekend_review"
             ? "Pembahasan Tryout Akhir Pekan"
             : quotaPrompt.reason === "offline_pack"
               ? "Paket Soal Offline Karirfy Pro"
-              : "Kuota Latihan Harian Tercapai (3/3)";
+              : "Kuota Latihan Harian Tercapai (5/5)";
 
   const description = isGuestLock
-    ? `Sesi ${quotaPrompt.targetTitle || "ini"} membutuhkan akun Karirfy agar progres, skor CAT, dan Bank Evaluasi tersimpan aman di cloud. Data latihan sementara di Mode Tamu tidak digabungkan saat masuk akun.`
+    ? `Kuota harian Mode Tamu untuk ${quotaPrompt.targetTitle || "sesi ini"} terisi kembali otomatis pukul 00.00 WIB. Masuk akun Karirfy untuk sinkronisasi cloud lintas perangkat, Bank Evaluasi SRS tersimpan, Tryout Akhir Pekan, atau aktifkan Karirfy Pro untuk akses tanpa batas.`
     : quotaPrompt.reason === "weekend_review"
       ? "Masuk dengan akun Pro untuk membuka pembahasan lengkap dan arsip peringkat Tryout Akhir Pekan lintas perangkat."
       : quotaPrompt.reason === "offline_pack"
