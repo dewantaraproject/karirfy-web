@@ -1,4 +1,4 @@
-import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Activity,
@@ -125,11 +125,18 @@ export const WebShell: React.FC = () => {
   const [commandOpen, setCommandOpen] = useState(false);
   const [trackModalOpen, setTrackModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const tabScrollRef = useRef<HTMLDivElement>(null);
 
   const activeTab: NavTabId = useMemo(() => {
     const slug = location.pathname.replace(/^\/dashboard\/?/, "").split("/")[0] as NavTabId;
     return VALID_NAV_TABS.has(slug) ? slug : "dashboard";
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (tabScrollRef.current) {
+      tabScrollRef.current.scrollTop = 0;
+    }
+  }, [activeTab]);
 
   const selectTab = useCallback(
     (tab: NavTabId) => {
@@ -324,7 +331,10 @@ export const WebShell: React.FC = () => {
                 />
               ) : (
                 <div className="floating-slab flex-1 min-h-0 min-w-0 h-full overflow-hidden flex flex-col">
-                  <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden slab-scroll p-4 sm:p-5 lg:p-6">
+                  <div
+                    ref={tabScrollRef}
+                    className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden slab-scroll p-4 sm:p-5 lg:p-6"
+                  >
                     {activeTab === "roadmap" && (
                       <PreparationWorkstationView
                         onLaunchExercise={launchExerciseByType}
