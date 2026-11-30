@@ -15,10 +15,10 @@ const TRACK_OPTIONS: { id: CareerGoal; desc: string }[] = [
   { id: "Beasiswa LPDP", desc: "TBS Verbal, Kuantitatif, Pemecahan Masalah & Esai" },
 ];
 
-const CPNS_QUOTA_OPTIONS: { id: CpnsQuotaTrack; label: string }[] = [
-  { id: "umum", label: "Formasi Umum (TWK 65 / TIU 80 / TKP 166)" },
-  { id: "cumlaude_diaspora", label: "Cumlaude / Diaspora (TIU 85 / Total 311)" },
-  { id: "disabilitas_papua", label: "Disabilitas / Putra-Putri Papua (TIU 60 / Total 286)" },
+const CPNS_QUOTA_OPTIONS: { id: CpnsQuotaTrack; title: string; sub: string }[] = [
+  { id: "umum", title: "Umum", sub: "65 / 80 / 166" },
+  { id: "cumlaude_diaspora", title: "Cumlaude", sub: "TIU 85 · 311" },
+  { id: "disabilitas_papua", title: "Disabilitas / Papua", sub: "TIU 60 · 286" },
 ];
 
 interface TrackSwitcherModalProps {
@@ -72,21 +72,21 @@ export const TrackSwitcherModal: React.FC<TrackSwitcherModalProps> = ({ open, on
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="dynamic-island-shell relative w-full max-w-lg p-6 shadow-2xl"
+        className="dynamic-island-shell relative w-full max-w-[540px] p-4 sm:p-5 space-y-3.5 shadow-2xl focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="dynamic-island-specular-rim" />
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full apple-sub-box flex items-center justify-center">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl apple-sub-box flex items-center justify-center shrink-0">
               <Compass className="w-4 h-4 text-[var(--text-primary)]" />
             </div>
-            <div>
-              <h3 id="track-switcher-title" className="text-sm font-bold text-[var(--text-primary)]">
+            <div className="min-w-0">
+              <h3 id="track-switcher-title" className="text-sm font-bold text-[var(--text-primary)] truncate">
                 Jalur Seleksi &amp; Target Kesiapan
               </h3>
-              <p className="text-[11px] text-[var(--text-tertiary)]">
-                Menyesuaikan peta kurikulum 4 fase dan kalkulator ambang batas
+              <p className="text-[11px] text-[var(--text-tertiary)] truncate">
+                Menyesuaikan kurikulum 4 fase dan kalkulator ambang batas
               </p>
             </div>
           </div>
@@ -94,13 +94,13 @@ export const TrackSwitcherModal: React.FC<TrackSwitcherModalProps> = ({ open, on
             type="button"
             onClick={onClose}
             aria-label="Tutup pengaturan jalur seleksi"
-            className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+            className="inner-pseudo-glass w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div className="space-y-2 max-h-[42vh] overflow-y-auto pr-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[38vh] overflow-y-auto pr-0.5">
           {TRACK_OPTIONS.map((t) => {
             const active = selectedGoal === t.id;
             return (
@@ -110,28 +110,28 @@ export const TrackSwitcherModal: React.FC<TrackSwitcherModalProps> = ({ open, on
                 aria-pressed={active}
                 onClick={() => setSelectedGoal(t.id)}
                 className={cn(
-                  "w-full p-3 rounded-2xl text-left flex items-center justify-between border transition-all",
+                  "w-full p-2.5 rounded-xl text-left flex items-start justify-between gap-2 border transition-all",
                   active
                     ? "nav-active-item border-[var(--glass-border)]"
                     : "apple-sub-box hover:opacity-90",
                 )}
               >
-                <div>
-                  <div className="text-xs font-bold">{t.id}</div>
-                  <div className="text-[11px] opacity-75 mt-0.5">{t.desc}</div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold leading-snug">{t.id}</div>
+                  <div className="text-[10.5px] opacity-75 mt-0.5 leading-snug">{t.desc}</div>
                 </div>
-                {active && <Check className="w-4 h-4 shrink-0" />}
+                {active && <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />}
               </button>
             );
           })}
         </div>
 
         {selectedGoal === "CPNS" && (
-          <div className="mt-4">
-            <div className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] mb-1.5">
+          <div>
+            <div className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] mb-1.5">
               Jalur Formasi CPNS 2026
             </div>
-            <div className="space-y-1.5">
+            <div className="grid grid-cols-3 gap-1.5">
               {CPNS_QUOTA_OPTIONS.map((q) => (
                 <button
                   key={q.id}
@@ -139,21 +139,21 @@ export const TrackSwitcherModal: React.FC<TrackSwitcherModalProps> = ({ open, on
                   aria-pressed={selectedQuotaTrack === q.id}
                   onClick={() => setSelectedQuotaTrack(q.id)}
                   className={cn(
-                    "w-full px-3 py-2 rounded-xl text-left text-xs border transition-all flex items-center justify-between",
+                    "px-2.5 py-2 rounded-xl text-left border transition-all min-w-0",
                     selectedQuotaTrack === q.id
                       ? "bg-[var(--accent)] text-[var(--accent-ink)] font-semibold border-transparent"
                       : "apple-sub-box text-[var(--text-secondary)]",
                   )}
                 >
-                  <span>{q.label}</span>
-                  {selectedQuotaTrack === q.id && <Check className="w-3.5 h-3.5" />}
+                  <div className="text-[11px] font-bold truncate">{q.title}</div>
+                  <div className="text-[10px] opacity-80 truncate mt-0.5 amount">{q.sub}</div>
                 </button>
               ))}
             </div>
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-3 mt-4">
+        <div className="grid grid-cols-2 gap-2.5">
           <div>
             <label
               htmlFor="track-target-accuracy"
@@ -188,20 +188,20 @@ export const TrackSwitcherModal: React.FC<TrackSwitcherModalProps> = ({ open, on
           </div>
         </div>
 
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="flex items-center justify-end gap-2 flex-nowrap pt-0.5">
           <button
             type="button"
             onClick={onClose}
-            className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-secondary)]"
+            className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-secondary)] whitespace-nowrap shrink-0"
           >
             Batal
           </button>
           <button
             type="button"
             onClick={() => void handleSave()}
-            className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold hover:opacity-90"
+            className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold whitespace-nowrap shrink-0 hover:opacity-90"
           >
-            Simpan Pengaturan
+            Simpan
           </button>
         </div>
       </div>

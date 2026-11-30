@@ -79,7 +79,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="relative max-w-md w-full p-6 space-y-4 rounded-[28px] bg-white/95 dark:bg-[#16161a]/95 backdrop-blur-2xl border border-[var(--glass-border)] shadow-2xl focus:outline-none"
+        className="dynamic-island-shell relative max-w-[440px] w-full p-4 sm:p-5 space-y-3.5 focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="dynamic-island-specular-rim" />
@@ -87,11 +87,11 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
           <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
               <Flag className="w-3 h-3" />
-              <span>{question.type}</span>
+              <span className="truncate">{question.type}</span>
             </div>
             <h3
               id="question-report-modal-title"
-              className="text-base font-bold text-[var(--text-primary)] mt-0.5"
+              className="text-sm font-bold text-[var(--text-primary)] mt-0.5"
             >
               Laporkan Soal Bermasalah
             </h3>
@@ -100,29 +100,29 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog laporan soal"
-            className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="inner-pseudo-glass w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {!signedIn ? (
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
               Pelaporan soal memerlukan akun Karirfy agar antrean audit tetap bersih dari spam dan tim editorial dapat menindaklanjuti masukan Anda.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="flex items-center justify-end gap-2 flex-nowrap pt-0.5">
               <button
                 type="button"
                 onClick={onClose}
-                className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)]"
+                className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
               >
                 Tutup
               </button>
               <button
                 type="button"
                 onClick={handleGoToLogin}
-                className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5"
+                className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-90"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Masuk Akun</span>
@@ -130,50 +130,55 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
             </div>
           </div>
         ) : status === "sent" ? (
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             <div
               role="status"
-              className="apple-sub-box p-4 flex items-start gap-2.5 text-xs text-emerald-700 dark:text-emerald-400"
+              className="apple-sub-box p-3 flex items-start gap-2.5 text-xs text-emerald-700 dark:text-emerald-400"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
               <span>
                 Laporan berhasil dikirim ke antrean audit soal. Terima kasih sudah membantu menjaga akurasi bank soal Karirfy.
               </span>
             </div>
-            <div className="flex justify-end">
+            <div className="flex items-center justify-end flex-nowrap pt-0.5">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
+                className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold whitespace-nowrap shrink-0"
               >
                 Selesai
               </button>
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-3.5">
-            <fieldset className="space-y-2">
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <fieldset>
               <legend className="text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Apa yang perlu diperiksa?
               </legend>
-              {(
-                Object.entries(QUESTION_REPORT_REASONS) as [QuestionReportReason, string][]
-              ).map(([value, label]) => (
-                <label
-                  key={value}
-                  className="apple-sub-box p-3 flex items-center gap-2.5 text-xs text-[var(--text-primary)] cursor-pointer"
-                >
-                  <input
-                    type="radio"
-                    name="question-report-reason"
-                    value={value}
-                    checked={reason === value}
-                    disabled={status === "saving"}
-                    onChange={() => setReason(value)}
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {(
+                  Object.entries(QUESTION_REPORT_REASONS) as [QuestionReportReason, string][]
+                ).map(([value, label]) => (
+                  <label
+                    key={value}
+                    className={`apple-sub-box px-3 py-2 flex items-center gap-2 text-xs text-[var(--text-primary)] cursor-pointer transition-colors ${
+                      reason === value ? "ring-1 ring-[var(--accent)]/40" : ""
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="question-report-reason"
+                      value={value}
+                      checked={reason === value}
+                      disabled={status === "saving"}
+                      onChange={() => setReason(value)}
+                      className="shrink-0"
+                    />
+                    <span className="leading-snug">{label}</span>
+                  </label>
+                ))}
+              </div>
             </fieldset>
 
             <div className="space-y-1.5">
@@ -190,13 +195,13 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
               </div>
               <textarea
                 id="question-report-note"
-                rows={3}
+                rows={2}
                 maxLength={MAX_REPORT_NOTE_LENGTH}
                 value={note}
                 disabled={status === "saving"}
                 onChange={(e) => setNote(e.target.value.slice(0, MAX_REPORT_NOTE_LENGTH))}
                 placeholder="Contoh: hasil hitungan seharusnya 48, atau opsi B dan D sama"
-                className="w-full rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] border border-[var(--glass-border)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none resize-none"
+                className="w-full rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-[var(--glass-border)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none resize-none"
               />
             </div>
 
@@ -206,19 +211,19 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
               </p>
             )}
 
-            <div className="flex justify-end gap-2 pt-1">
+            <div className="flex items-center justify-end gap-2 flex-nowrap pt-0.5">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={status === "saving"}
-                className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)]"
+                className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={status === "saving"}
-                className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold disabled:opacity-50"
+                className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold whitespace-nowrap shrink-0 hover:opacity-90 disabled:opacity-50"
               >
                 {status === "saving" ? "Mengirim..." : "Kirim Laporan"}
               </button>

@@ -225,7 +225,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="dynamic-island-specular-rim" />
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--glass-border)]">
+        <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--glass-border)]">
           <Search className="w-4 h-4 text-[var(--text-tertiary)] shrink-0" />
           <input
             ref={inputRef}
@@ -245,7 +245,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+            className="inner-pseudo-glass w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
             aria-label="Tutup Spotlight"
           >
             <X className="w-3.5 h-3.5" />
@@ -315,9 +315,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           )}
         </div>
 
-        <div className="px-4 py-2 border-t border-[var(--glass-border)] flex items-center justify-between text-[10px] text-[var(--text-tertiary)]">
+        <div className="px-4 py-2 border-t border-[var(--glass-border)] flex items-center justify-between gap-2 whitespace-nowrap text-[10px] text-[var(--text-tertiary)]">
           <span>↑↓ Pilih · Enter Buka · Esc Tutup</span>
-          <span>{flatCount} hasil</span>
+          <span className="shrink-0">{flatCount} hasil</span>
         </div>
       </div>
     </div>

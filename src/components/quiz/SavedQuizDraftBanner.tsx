@@ -43,11 +43,11 @@ export const SavedQuizDraftBanner: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-2 shrink-0 flex-nowrap">
         <button
           type="button"
           onClick={discardSavedQuizDraft}
-          className="inner-pseudo-glass px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-tertiary)] hover:text-red-600 dark:hover:text-red-400 inline-flex items-center gap-1"
+          className="inner-pseudo-glass px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-tertiary)] hover:text-red-600 dark:hover:text-red-400 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
         >
           <Trash2 className="w-3.5 h-3.5" />
           <span>Hapus Draf</span>
@@ -55,7 +55,7 @@ export const SavedQuizDraftBanner: React.FC = () => {
         <button
           type="button"
           onClick={resumeSavedQuizDraft}
-          className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold inline-flex items-center gap-1.5 hover:opacity-90"
+          className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-90"
         >
           <Play className="w-3.5 h-3.5" />
           <span>Lanjutkan Sesi</span>

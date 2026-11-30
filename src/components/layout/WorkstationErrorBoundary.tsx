@@ -100,23 +100,23 @@ export class WorkstationErrorBoundary extends React.Component<
 
     return (
       <div className="floating-slab flex-1 flex items-center justify-center p-6 lg:p-10">
-        <div className="apple-card max-w-md w-full p-6 text-center space-y-4">
-          <div className="w-11 h-11 rounded-2xl apple-sub-box mx-auto flex items-center justify-center text-amber-500">
-            <AlertTriangle className="w-5 h-5" />
+        <div className="apple-card max-w-[440px] w-full p-5 text-center space-y-3.5">
+          <div className="w-10 h-10 rounded-xl apple-sub-box mx-auto flex items-center justify-center text-amber-500">
+            <AlertTriangle className="w-4 h-4" />
           </div>
-          <div className="space-y-1.5">
-            <h2 className="text-base font-bold text-[var(--text-primary)]">
+          <div className="space-y-1">
+            <h2 className="text-sm font-bold text-[var(--text-primary)]">
               Modul gagal dimuat sementara
             </h2>
             <p className="text-xs text-[var(--text-tertiary)] leading-relaxed">
               Muat ulang halaman untuk mengambil pembaruan terbaru atau kembali ke Ringkasan.
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <div className="flex items-center justify-center gap-2 flex-nowrap pt-0.5">
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5"
+              className="px-3 sm:px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] sm:text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Muat Ulang Halaman</span>
@@ -128,7 +128,7 @@ export class WorkstationErrorBoundary extends React.Component<
                   this.setState({ hasError: false, errorMessage: "" });
                   this.props.onResetToHome?.();
                 }}
-                className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5"
+                className="inner-pseudo-glass px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Home className="w-3.5 h-3.5" />
                 <span>Kembali ke Ringkasan</span>

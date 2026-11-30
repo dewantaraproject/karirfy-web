@@ -266,16 +266,16 @@ export const WebQuizResults: React.FC = () => {
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-end gap-2.5">
+            <div className="flex items-center justify-end gap-2 flex-nowrap">
               {needsRetry && (
                 <button
                   type="button"
                   disabled={weekendActionBusy}
                   onClick={() => void handleRetryWeekendSubmit()}
-                  className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>{weekendActionBusy ? "Mengirim..." : "Kirim Ulang ke Server"}</span>
+                  <span>{weekendActionBusy ? "Mengirim..." : "Kirim Ulang"}</span>
                 </button>
               )}
 
@@ -284,19 +284,19 @@ export const WebQuizResults: React.FC = () => {
                   type="button"
                   disabled={weekendActionBusy}
                   onClick={() => void handleOpenWeekendReview()}
-                  className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{weekendActionBusy ? "Memuat..." : "Buka Hasil & Pembahasan"}</span>
+                  <span>{weekendActionBusy ? "Memuat..." : "Buka Hasil"}</span>
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={closeQuizSession}
-                className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)]"
+                className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
               >
-                Kembali ke Simulasi
+                Kembali
               </button>
             </div>
           </div>

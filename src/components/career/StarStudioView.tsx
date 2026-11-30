@@ -247,23 +247,23 @@ export const StarStudioView: React.FC = () => {
       </div>
 
       {confirmOverwrite && (
-        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-700 dark:text-amber-300">
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-amber-700 dark:text-amber-300">
           <span>
             Kolom STAR untuk pertanyaan ini sudah terisi. Timpa dengan cerita{" "}
             <strong>{confirmOverwrite.sourceTitle}</strong> dari Studio CV ATS?
           </span>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center justify-end gap-2 shrink-0 flex-nowrap">
             <button
               type="button"
               onClick={() => setConfirmOverwrite(null)}
-              className="inner-pseudo-glass px-3 py-1 rounded-full text-[11px] font-semibold text-[var(--text-primary)]"
+              className="inner-pseudo-glass px-3 py-1 rounded-full text-[11px] font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
             >
               Batal
             </button>
             <button
               type="button"
               onClick={() => applyCvStory(confirmOverwrite)}
-              className="px-3 py-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold"
+              className="px-3 py-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold whitespace-nowrap shrink-0"
             >
               Ya, Timpa
             </button>

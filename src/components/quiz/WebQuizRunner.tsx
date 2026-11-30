@@ -32,6 +32,7 @@ import {
 import { optionLabel } from "../../lib/questionOptions";
 import { rankedSelections, saveWeekendAnswers } from "../../lib/weekendTryoutService";
 import { SpatialPopupSheet } from "../layout/SpatialPopupSheet";
+import { useModalDialog } from "../../hooks/useModalDialog";
 import { QuestionDiscussion } from "./QuestionDiscussion";
 import { QuestionReportModal } from "./QuestionReportModal";
 import { QuestionVisual } from "./QuestionVisual";
@@ -62,6 +63,14 @@ export const WebQuizRunner: React.FC = () => {
   const [confirmExit, setConfirmExit] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [reportingQuestion, setReportingQuestion] = useState<QuestionItem | null>(null);
+  const confirmSubmitRef = useModalDialog({
+    open: confirmSubmit,
+    onClose: () => setConfirmSubmit(false),
+  });
+  const confirmExitRef = useModalDialog({
+    open: confirmExit,
+    onClose: () => setConfirmExit(false),
+  });
   const [mapSubtestFilter, setMapSubtestFilter] = useState<string>("ALL");
   const [mapStatusFilter, setMapStatusFilter] = useState<"ALL" | "UNANSWERED" | "FLAGGED">("ALL");
   const [eliminatedMap, setEliminatedMap] = useState<Record<string, string[]>>({});
@@ -829,34 +838,36 @@ export const WebQuizRunner: React.FC = () => {
           aria-labelledby="quiz-confirm-submit-title"
         >
           <div
-            className="dynamic-island-shell relative max-w-md w-full p-6 space-y-4"
+            ref={confirmSubmitRef}
+            tabIndex={-1}
+            className="dynamic-island-shell relative max-w-[440px] w-full p-4 sm:p-5 space-y-3.5 focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="dynamic-island-specular-rim" />
             <div>
-              <h4 id="quiz-confirm-submit-title" className="text-base font-bold text-[var(--text-primary)]">
+              <h4 id="quiz-confirm-submit-title" className="text-sm font-bold text-[var(--text-primary)]">
                 Kumpulkan Sesi Sekarang?
               </h4>
               <p className="text-xs text-[var(--text-tertiary)] mt-1">
-                Periksa kembali ringkasan jawaban sebelum skor dihitung.
+                Periksa ringkasan jawaban sebelum skor dihitung.
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="apple-sub-box p-3">
-                <div className="text-lg font-bold amount text-[var(--text-primary)]">
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="apple-sub-box px-2.5 py-2">
+                <div className="text-base font-bold amount text-[var(--text-primary)]">
                   {answeredCount}
                 </div>
                 <div className="text-[10px] text-[var(--text-tertiary)]">Terjawab</div>
               </div>
-              <div className="apple-sub-box p-3">
-                <div className="text-lg font-bold amount text-amber-700 dark:text-amber-300">
+              <div className="apple-sub-box px-2.5 py-2">
+                <div className="text-base font-bold amount text-amber-700 dark:text-amber-300">
                   {flaggedIndices.length}
                 </div>
                 <div className="text-[10px] text-[var(--text-tertiary)]">Ragu-ragu</div>
               </div>
-              <div className="apple-sub-box p-3">
-                <div className="text-lg font-bold amount text-[var(--text-tertiary)]">
+              <div className="apple-sub-box px-2.5 py-2">
+                <div className="text-base font-bold amount text-[var(--text-tertiary)]">
                   {unansweredCount}
                 </div>
                 <div className="text-[10px] text-[var(--text-tertiary)]">Kosong</div>
@@ -866,25 +877,28 @@ export const WebQuizRunner: React.FC = () => {
             {hasMultiSubtests && (
               <div
                 className={cn(
-                  "grid gap-2 text-center",
+                  "grid gap-1.5",
                   examSections.length >= 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3",
                 )}
               >
                 {examSections.map((sec) => (
-                  <div key={sec.key} className="apple-sub-box px-2.5 py-2">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  <div
+                    key={sec.key}
+                    className="apple-sub-box px-2.5 py-1.5 flex items-center justify-between gap-1"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] truncate">
                       {sec.label}
-                    </div>
-                    <div className="text-xs font-bold amount text-[var(--text-primary)] mt-0.5">
+                    </span>
+                    <span className="text-[11px] font-bold amount text-[var(--text-primary)] shrink-0">
                       {sec.answered}/{sec.indices.length}
-                    </div>
+                    </span>
                   </div>
                 ))}
               </div>
             )}
 
             {unansweredTkpCount > 0 && (
-              <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 flex items-start gap-2.5 text-xs text-amber-700 dark:text-amber-300">
+              <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 flex items-start gap-2 text-xs text-amber-700 dark:text-amber-300">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
                   Masih ada <strong>{unansweredTkpCount} soal TKP</strong> yang belum dijawab. Pada
@@ -894,11 +908,11 @@ export const WebQuizRunner: React.FC = () => {
               </div>
             )}
 
-            <div className="flex justify-end gap-2 pt-1">
+            <div className="flex items-center justify-end gap-2 flex-nowrap pt-0.5">
               <button
                 type="button"
                 onClick={() => setConfirmSubmit(false)}
-                className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)]"
+                className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
               >
                 Periksa Lagi
               </button>
@@ -906,7 +920,7 @@ export const WebQuizRunner: React.FC = () => {
                 type="button"
                 disabled={submitting}
                 onClick={() => void submitQuiz()}
-                className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold disabled:opacity-50"
+                className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold whitespace-nowrap shrink-0 hover:opacity-90 disabled:opacity-50"
               >
                 {submitting
                   ? "Mengirim..."
@@ -928,39 +942,44 @@ export const WebQuizRunner: React.FC = () => {
           aria-labelledby="quiz-confirm-exit-title"
         >
           <div
-            className="dynamic-island-shell relative max-w-sm w-full p-6 space-y-4"
+            ref={confirmExitRef}
+            tabIndex={-1}
+            className="dynamic-island-shell relative max-w-[440px] w-full p-4 sm:p-5 space-y-3.5 focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="dynamic-island-specular-rim" />
-            <h4 id="quiz-confirm-exit-title" className="text-sm font-bold text-[var(--text-primary)]">
-              Keluar dari sesi ujian?
-            </h4>
-            <p className="text-xs text-[var(--text-tertiary)] leading-relaxed">
-              Pilih <strong>Simpan Draf &amp; Keluar</strong> bila ingin melanjutkan jawaban nanti,
-              atau hapus sesi jika ingin mengulang dari awal.
-            </p>
-            <div className="flex flex-wrap justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmExit(false)}
-                className="inner-pseudo-glass px-3.5 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)]"
-              >
-                Lanjutkan Ujian
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveAndPauseExit}
-                className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
-              >
-                Simpan Draf &amp; Keluar
-              </button>
+            <div>
+              <h4 id="quiz-confirm-exit-title" className="text-sm font-bold text-[var(--text-primary)]">
+                Keluar dari sesi ujian?
+              </h4>
+              <p className="text-xs text-[var(--text-tertiary)] leading-relaxed mt-1">
+                Simpan draf untuk lanjut nanti, atau hapus sesi untuk mengulang dari awal.
+              </p>
+            </div>
+            <div className="flex items-center justify-between gap-2 flex-nowrap pt-0.5">
               <button
                 type="button"
                 onClick={closeQuizSession}
-                className="px-3.5 py-2 rounded-full border border-red-500/35 bg-red-500/15 text-red-600 dark:text-red-400 text-xs font-bold"
+                className="px-3 py-1.5 rounded-full border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-semibold whitespace-nowrap shrink-0 hover:bg-red-500/15 transition-colors"
               >
-                Hapus &amp; Akhiri
+                Hapus Sesi
               </button>
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-nowrap">
+                <button
+                  type="button"
+                  onClick={() => setConfirmExit(false)}
+                  className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
+                >
+                  Lanjutkan
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveAndPauseExit}
+                  className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
+                >
+                  Simpan Draf
+                </button>
+              </div>
             </div>
           </div>
         </div>
