@@ -125,12 +125,23 @@ export function prioritizeUnseenQuestions(
     }
   });
   const deduped = Array.from(uniqueMap.values());
-  const unseen = shuffleArray(deduped.filter((q) => !seenIds.has(q.id)));
+  const unseenVerified = shuffleArray(
+    deduped.filter((q) => !seenIds.has(q.id) && Boolean(q.verifiedAt)),
+  );
+  const unseenUnverified = shuffleArray(
+    deduped.filter((q) => !seenIds.has(q.id) && !q.verifiedAt),
+  );
+  const unseen = [...unseenVerified, ...unseenUnverified];
   if (unseen.length >= count) {
     return unseen.slice(0, count);
   }
-  const seen = shuffleArray(deduped.filter((q) => seenIds.has(q.id)));
-  return [...unseen, ...seen].slice(0, count);
+  const seenVerified = shuffleArray(
+    deduped.filter((q) => seenIds.has(q.id) && Boolean(q.verifiedAt)),
+  );
+  const seenUnverified = shuffleArray(
+    deduped.filter((q) => seenIds.has(q.id) && !q.verifiedAt),
+  );
+  return [...unseen, ...seenVerified, ...seenUnverified].slice(0, count);
 }
 
 export function shuffleArray<T>(array: T[]): T[] {
@@ -265,19 +276,6 @@ export async function fetchQuizQuestions(
   const catLower = cleanCategory.toLowerCase();
   const seenIds = loadSeenQuestionIds();
   const excluded = new Set([...(config.excludeQuestionIds ?? []), ...(options?.excludeQuestionIds ?? [])]);
-  if (config.source === "exercise" && VERIFIED_LOCAL_TOPIC_KEYS.has(catLower)) {
-    const verifiedBank = await loadCpnsVerifiedBank();
-    const builtInTopic = Object.entries(verifiedBank).find(
-      ([type]) => type.toLowerCase() === catLower,
-    )?.[1];
-    if (builtInTopic) {
-      return prioritizeUnseenQuestions(
-        builtInTopic.filter(({ id }) => !excluded.has(id)),
-        config.totalQuestions,
-        seenIds,
-      );
-    }
-  }
   if (
     config.source === "exercise" &&
     (catLower === "aljabar" ||
@@ -447,7 +445,7 @@ async function localTopicQuestions(category: string, count: number): Promise<Que
   if (VERIFIED_LOCAL_TOPIC_KEYS.has(catLower)) {
     const verifiedBank = await loadCpnsVerifiedBank();
     const match = Object.entries(verifiedBank).find(([type]) => type.toLowerCase() === catLower)?.[1];
-    return match ? [...match] : [];
+    return match ? match.map((q) => ({ ...q, verifiedAt: q.verifiedAt ?? "local-verified" })) : [];
   }
   if (catLower.includes("numerical matrix") || catLower === "numerik") {
     const generatedNumerik = await loadNumericalMatrixBank();

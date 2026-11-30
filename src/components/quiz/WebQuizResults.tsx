@@ -30,21 +30,14 @@ import {
   rankedSelections,
   saveWeekendAnswers,
 } from "../../lib/weekendTryoutService";
-import { supabase, withTimeout } from "../../lib/supabase";
 import { SpatialPopupSheet } from "../layout/SpatialPopupSheet";
 import { QuestionDiscussion } from "./QuestionDiscussion";
+import { QuestionReportModal } from "./QuestionReportModal";
 import { QuestionVisual } from "./QuestionVisual";
 import { cn, formatDurationSeconds } from "../../lib/utils";
-import type { WeekendPercentile } from "../../types";
+import type { QuestionItem, WeekendPercentile } from "../../types";
 
 type ReviewFilter = "all" | "wrong" | "flagged" | "slow" | "empty" | "correct";
-
-const REPORT_REASONS = {
-  answer: "Kunci jawaban keliru",
-  explanation: "Pembahasan kurang jelas",
-  display: "Gambar atau diagram bermasalah",
-  wording: "Teks soal atau opsi ambigu",
-} as const;
 
 export const WebQuizResults: React.FC = () => {
   const { user } = useAuth();
@@ -64,9 +57,7 @@ export const WebQuizResults: React.FC = () => {
   const [challengeCopied, setChallengeCopied] = useState(false);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
-  const [reportingQuestionId, setReportingQuestionId] = useState<string | null>(null);
-  const [reportReason, setReportReason] = useState<keyof typeof REPORT_REASONS>("answer");
-  const [reportStatus, setReportStatus] = useState<"idle" | "saving" | "sent" | "error">("idle");
+  const [reportingQuestion, setReportingQuestion] = useState<QuestionItem | null>(null);
   const [weekendPercentile, setWeekendPercentile] = useState<WeekendPercentile | null>(null);
   const [weekendActionBusy, setWeekendActionBusy] = useState(false);
   const [weekendNotice, setWeekendNotice] = useState<string | null>(null);
@@ -124,13 +115,13 @@ export const WebQuizResults: React.FC = () => {
     if (!lastQuizResult) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        if (reportingQuestionId) setReportingQuestionId(null);
-        else closeQuizSession();
+        if (reportingQuestion) return;
+        closeQuizSession();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [lastQuizResult, reportingQuestionId, closeQuizSession]);
+  }, [lastQuizResult, reportingQuestion, closeQuizSession]);
 
   if (!lastQuizResult) return null;
 
@@ -333,24 +324,6 @@ export const WebQuizResults: React.FC = () => {
     return true;
   });
 
-  const handleSubmitReport = async () => {
-    if (!reportingQuestionId || reportStatus === "saving") return;
-    setReportStatus("saving");
-    try {
-      const { data, error } = await withTimeout(
-        supabase.rpc("report_karirfy_question", {
-          p_question_id: reportingQuestionId,
-          p_reason: reportReason,
-          p_event_id: lastQuizResult.weekendEventId ?? null,
-        }),
-        6000,
-      );
-      setReportStatus(!error && data === true ? "sent" : "error");
-    } catch {
-      setReportStatus("error");
-    }
-  };
-
   const handleRetryWrongQuestions = () => {
     if (wrongOrEmptyQuestions.length === 0) return;
     startQuizSession({
@@ -499,98 +472,11 @@ export const WebQuizResults: React.FC = () => {
         </>
       }
       overlayChildren={
-        reportingQuestionId ? (
-          <div
-            className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
-            onClick={() => setReportingQuestionId(null)}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="web-report-question-title"
-          >
-            <div
-              className="relative max-w-md w-full p-6 space-y-4 rounded-[28px] bg-white/95 dark:bg-[#16161a]/95 backdrop-blur-2xl border border-[var(--glass-border)] shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="dynamic-island-specular-rim" />
-              <div className="flex items-center justify-between">
-                <h3 id="web-report-question-title" className="text-base font-bold text-[var(--text-primary)]">
-                  Laporkan Soal Bermasalah
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setReportingQuestionId(null)}
-                  className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {!user ? (
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Masuk dengan akun Karirfy terlebih dahulu untuk mengirim laporan perbaikan soal ke tim editorial.
-                </p>
-              ) : reportStatus === "sent" ? (
-                <div className="space-y-3">
-                  <p className="text-xs text-emerald-500 font-semibold">
-                    Laporan berhasil dikirim ke antrean audit soal. Terima kasih atas masukan Anda.
-                  </p>
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => setReportingQuestionId(null)}
-                      className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
-                    >
-                      Selesai
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <div className="space-y-2">
-                    {(Object.entries(REPORT_REASONS) as [keyof typeof REPORT_REASONS, string][]).map(
-                      ([val, label]) => (
-                        <label
-                          key={val}
-                          className="apple-sub-box p-3 flex items-center gap-2.5 text-xs text-[var(--text-primary)] cursor-pointer"
-                        >
-                          <input
-                            type="radio"
-                            name="web-report-reason"
-                            checked={reportReason === val}
-                            onChange={() => setReportReason(val)}
-                          />
-                          <span>{label}</span>
-                        </label>
-                      ),
-                    )}
-                  </div>
-                  {reportStatus === "error" && (
-                    <p className="text-xs text-red-600 dark:text-red-400">
-                      Laporan belum terkirim. Pastikan soal berasal dari bank online dan koneksi stabil.
-                    </p>
-                  )}
-                  <div className="flex justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setReportingQuestionId(null)}
-                      className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)]"
-                    >
-                      Batal
-                    </button>
-                    <button
-                      type="button"
-                      disabled={reportStatus === "saving"}
-                      onClick={() => void handleSubmitReport()}
-                      className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
-                    >
-                      {reportStatus === "saving" ? "Mengirim..." : "Kirim Laporan"}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        ) : null
+        <QuestionReportModal
+          question={reportingQuestion}
+          eventId={lastQuizResult.weekendEventId ?? null}
+          onClose={() => setReportingQuestion(null)}
+        />
       }
     >
       {/* Scrollable Wide Results Content */}
@@ -983,11 +869,7 @@ export const WebQuizResults: React.FC = () => {
 
                           <button
                             type="button"
-                            onClick={() => {
-                              setReportingQuestionId(q.id);
-                              setReportReason("answer");
-                              setReportStatus("idle");
-                            }}
+                            onClick={() => setReportingQuestion(q)}
                             title="Laporkan soal bermasalah"
                             className="inner-pseudo-glass px-2.5 py-1 rounded-full text-[11px] font-semibold text-[var(--text-tertiary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1"
                           >

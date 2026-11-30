@@ -33,6 +33,7 @@ import { optionLabel } from "../../lib/questionOptions";
 import { rankedSelections, saveWeekendAnswers } from "../../lib/weekendTryoutService";
 import { SpatialPopupSheet } from "../layout/SpatialPopupSheet";
 import { QuestionDiscussion } from "./QuestionDiscussion";
+import { QuestionReportModal } from "./QuestionReportModal";
 import { QuestionVisual } from "./QuestionVisual";
 import { cn, formatDurationSeconds } from "../../lib/utils";
 import type { QuestionItem, QuizFontSize } from "../../types";
@@ -60,6 +61,7 @@ export const WebQuizRunner: React.FC = () => {
   const [fontSize, setFontSize] = useState<QuizFontSize>("md");
   const [confirmExit, setConfirmExit] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [reportingQuestion, setReportingQuestion] = useState<QuestionItem | null>(null);
   const [mapSubtestFilter, setMapSubtestFilter] = useState<string>("ALL");
   const [mapStatusFilter, setMapStatusFilter] = useState<"ALL" | "UNANSWERED" | "FLAGGED">("ALL");
   const [eliminatedMap, setEliminatedMap] = useState<Record<string, string[]>>({});
@@ -440,6 +442,7 @@ export const WebQuizRunner: React.FC = () => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (loading || !questions.length) return;
+      if (reportingQuestion) return;
       if (confirmExit || confirmSubmit) {
         if (e.key === "Escape") {
           setConfirmExit(false);
@@ -490,7 +493,7 @@ export const WebQuizRunner: React.FC = () => {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [loading, questions, currentIndex, confirmExit, confirmSubmit, selectOption, jumpTo]);
+  }, [loading, questions, currentIndex, confirmExit, confirmSubmit, reportingQuestion, selectOption, jumpTo]);
 
   const resolvedSessionTitle = activeQuiz ? activeQuiz.title || activeQuiz.category : "";
 
@@ -962,6 +965,11 @@ export const WebQuizRunner: React.FC = () => {
           </div>
         </div>
       )}
+      <QuestionReportModal
+        question={reportingQuestion}
+        eventId={activeQuiz.weekendEventId ?? null}
+        onClose={() => setReportingQuestion(null)}
+      />
     </>
   );
 
@@ -1334,8 +1342,18 @@ export const WebQuizRunner: React.FC = () => {
               </div>
 
               {showInstantDiscussion && (
-                <div className="pt-2">
+                <div className="pt-2 space-y-2.5">
                   <QuestionDiscussion question={currentQuestion} userAnswer={currentAnswer} />
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setReportingQuestion(currentQuestion)}
+                      className="inner-pseudo-glass px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-tertiary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5"
+                    >
+                      <Flag className="w-3 h-3" />
+                      <span>Laporkan Soal</span>
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

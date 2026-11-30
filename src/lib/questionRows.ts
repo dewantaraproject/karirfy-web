@@ -103,11 +103,13 @@ export function normalizeSupabaseQuestionRow(raw: any): QuestionItem {
     category: raw?.category ? String(raw.category) : undefined,
     question_format: raw?.question_format ? String(raw.question_format) : undefined,
     scores: scoresMap,
+    verifiedAt: raw?.verifiedAt ?? raw?.verified_at ?? null,
     matrixData: Array.isArray(raw?.matrixData) ? raw.matrixData : undefined,
+    visual: raw?.visual && typeof raw.visual === "object" ? raw.visual : undefined,
     digitSymbolData: raw?.digitSymbolData ?? undefined,
   });
   return rawCorrect ? applyReviewedQuestion(item) : item;
 }
 
 export const QUESTION_SELECT =
-  "id, category, type, question:questions, options, correct:correct_answer_legacy, question_format, discussion, imageUrl:image_url, explanationUrl:explanation_url";
+  "id, category, type, question:questions, options, correct:correct_answer_legacy, question_format, discussion, imageUrl:image_url, explanationUrl:explanation_url, verifiedAt:verified_at, visual";

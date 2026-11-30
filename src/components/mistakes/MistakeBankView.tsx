@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from "react";
-import { Bookmark, Check, Clock, Play, Search, StickyNote, Trash2, X } from "lucide-react";
+import { Bookmark, Check, Clock, Flag, Play, Search, StickyNote, Trash2, X } from "lucide-react";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { toLocalISO } from "../../lib/curriculumRoadmap";
 import { getDueMistakes } from "../../lib/mistakeBankService";
 import { cn } from "../../lib/utils";
-import type { MistakeFailureReason, SavedQuestionEntry } from "../../types";
+import { QuestionReportModal } from "../quiz/QuestionReportModal";
+import type { MistakeFailureReason, QuestionItem, SavedQuestionEntry } from "../../types";
 
 type MistakeFilter = "due" | "all" | "bookmarked";
 
@@ -33,6 +34,7 @@ export const MistakeBankView: React.FC = () => {
   const [search, setSearch] = useState("");
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
+  const [reportingQuestion, setReportingQuestion] = useState<QuestionItem | null>(null);
   const todayISO = useMemo(() => toLocalISO(new Date()), []);
 
   const allEntries = useMemo(
@@ -275,6 +277,14 @@ export const MistakeBankView: React.FC = () => {
                       <StickyNote className="w-3 h-3" />
                       <span>Catatan</span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setReportingQuestion(entry.question)}
+                      className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold inline-flex items-center gap-1"
+                    >
+                      <Flag className="w-3 h-3" />
+                      <span>Laporkan</span>
+                    </button>
                     {filter === "bookmarked" ? (
                       <button
                         type="button"
@@ -309,6 +319,11 @@ export const MistakeBankView: React.FC = () => {
           })}
         </div>
       )}
+
+      <QuestionReportModal
+        question={reportingQuestion}
+        onClose={() => setReportingQuestion(null)}
+      />
     </div>
   );
 };

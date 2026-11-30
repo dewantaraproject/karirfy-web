@@ -262,6 +262,7 @@ export interface QuestionItem {
   category?: string;
   question_format?: string;
   scores?: Record<string, number>;
+  verifiedAt?: string | null;
   matrixData?: (number | string)[][];
   visual?: QuestionVisual;
   digitSymbolData?: {
