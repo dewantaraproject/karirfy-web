@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Eye,
   EyeOff,
+  Menu,
   Moon,
   Plus,
   QrCode,
@@ -14,6 +15,10 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
+import {
+  TOTAL_ASSESSMENT_BATTERIES,
+  TOTAL_EXERCISE_TOPICS,
+} from "../../data/curriculum";
 import { cn } from "../../lib/utils";
 import type { NavTabId } from "./Sidebar";
 
@@ -23,6 +28,7 @@ interface TopNavProps {
   onOpenTrackSwitcher: () => void;
   onQuickStartPractice: () => void;
   onSelectTab: (tab: NavTabId) => void;
+  onOpenMobileMenu?: () => void;
 }
 
 function getGreeting(): string {
@@ -37,11 +43,16 @@ export const TopNav: React.FC<TopNavProps> = ({
   onOpenCommandPalette,
   onOpenTrackSwitcher,
   onQuickStartPractice,
+  onOpenMobileMenu,
 }) => {
   const navigate = useNavigate();
-  const { profile, isGuest, signOut } = useAuth();
+  const { profile, isGuest, signOut, refreshProfile } = useAuth();
   const { theme, toggleTheme, isPrivacyMode, togglePrivacyMode } = useTheme();
   const { syncing, refreshAllData } = useKarirfyData();
+
+  const handleSyncAll = async () => {
+    await Promise.all([refreshProfile(), refreshAllData()]);
+  };
 
   const handleGuestConnect = async () => {
     await signOut();
@@ -52,9 +63,20 @@ export const TopNav: React.FC<TopNavProps> = ({
 
   return (
     <header className="floating-slab h-16 px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0">
-      {/* Left: Dynamic Greeting & Active Target Track */}
-      <div className="min-w-0 flex items-center gap-3">
-        <div className="lg:hidden">
+      {/* Left: Mobile Menu + Dynamic Greeting & Active Target Track */}
+      <div className="min-w-0 flex items-center gap-2.5 sm:gap-3">
+        {onOpenMobileMenu && (
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            aria-label="Buka semua menu modul"
+            title="Semua Modul & Pengaturan"
+            className="lg:hidden inner-pseudo-glass w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-primary)] shrink-0"
+          >
+            <Menu className="w-4 h-4" />
+          </button>
+        )}
+        <div className="hidden sm:block lg:hidden">
           <img
             src="/assets/karirfy-logo.png"
             alt="Karirfy"
@@ -85,7 +107,9 @@ export const TopNav: React.FC<TopNavProps> = ({
       >
         <span className="flex items-center gap-2 truncate">
           <Search className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">Cari 39 topik, 47 simulasi CAT, atau Artifact...</span>
+          <span className="truncate">
+            Cari {TOTAL_EXERCISE_TOPICS} topik, {TOTAL_ASSESSMENT_BATTERIES} simulasi CAT, atau Artifact...
+          </span>
         </span>
         <kbd className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--glass-fill-strong)] text-[var(--text-secondary)] border border-[var(--glass-border)] shrink-0">
           ⌘K
@@ -93,7 +117,16 @@ export const TopNav: React.FC<TopNavProps> = ({
       </button>
 
       {/* Right: Monochrome Controls */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={onOpenCommandPalette}
+          title="Cari topik, simulasi, atau Artifact"
+          aria-label="Cari topik atau simulasi"
+          className="md:hidden inner-pseudo-glass w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-secondary)]"
+        >
+          <Search className="w-4 h-4" />
+        </button>
         {isGuest && (
           <button
             type="button"
@@ -108,7 +141,7 @@ export const TopNav: React.FC<TopNavProps> = ({
 
         <button
           type="button"
-          onClick={() => void refreshAllData()}
+          onClick={() => void handleSyncAll()}
           title="Sinkronkan Cloud"
           aria-label="Sinkronkan Cloud"
           className="inner-pseudo-glass w-9 h-9 rounded-full flex items-center justify-center text-[var(--text-secondary)]"

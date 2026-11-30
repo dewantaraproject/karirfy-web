@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Activity, CheckCircle2, Play, RotateCcw } from "lucide-react";
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Activity, CheckCircle2, Play, RotateCcw, Square } from "lucide-react";
+import { Bar, BarChart, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import {
   evaluateKraepelinSession,
@@ -13,6 +14,7 @@ import {
 import { cn } from "../../lib/utils";
 
 export const KraepelinLabView: React.FC = () => {
+  const { userId } = useAuth();
   const { checkSessionAllowed, recordKraepelinAttempt } = useKarirfyData();
   const [presetKey, setPresetKey] = useState<KraepelinPresetKey>("sprint");
   const preset = KRAEPELIN_PRESETS[presetKey];
@@ -21,12 +23,21 @@ export const KraepelinLabView: React.FC = () => {
   const [columns, setColumns] = useState<KraepelinColumn[]>([]);
   const [colIndex, setColIndex] = useState(0);
   const [rowIndex, setRowIndex] = useState(0);
-  const [answers, setAnswers] = useState<number[][]>([]);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [evaluation, setEvaluation] = useState<KraepelinEvaluation | null>(null);
-  const [savedToCloud, setSavedToCloud] = useState(false);
+  const [savedNotice, setSavedNotice] = useState<"none" | "cloud" | "local">("none");
+
+  const runningRef = useRef(false);
+  const columnsRef = useRef<KraepelinColumn[]>([]);
+  const colIndexRef = useRef(0);
+  const rowIndexRef = useRef(0);
   const answersRef = useRef<number[][]>([]);
   const completedRef = useRef(false);
+
+  runningRef.current = running;
+  columnsRef.current = columns;
+  colIndexRef.current = colIndex;
+  rowIndexRef.current = rowIndex;
 
   const startSession = () => {
     const allowed = checkSessionAllowed({
@@ -43,15 +54,36 @@ export const KraepelinLabView: React.FC = () => {
     );
     const initialAnswers = generated.map(() => []);
     answersRef.current = initialAnswers;
+    columnsRef.current = generated;
+    colIndexRef.current = 0;
+    rowIndexRef.current = 0;
     completedRef.current = false;
     setColumns(generated);
-    setAnswers(initialAnswers);
     setColIndex(0);
     setRowIndex(0);
     setSecondsLeft(preset.secondsPerColumn);
     setEvaluation(null);
-    setSavedToCloud(false);
+    setSavedNotice("none");
     setRunning(true);
+  };
+
+  const stopAndResetSession = () => {
+    completedRef.current = true;
+    runningRef.current = false;
+    setRunning(false);
+    setColumns([]);
+    setColIndex(0);
+    setRowIndex(0);
+    setSecondsLeft(0);
+    setEvaluation(null);
+    setSavedNotice("none");
+  };
+
+  const handleSelectPreset = (key: KraepelinPresetKey) => {
+    if (running) return;
+    setPresetKey(key);
+    setEvaluation(null);
+    setSavedNotice("none");
   };
 
   useEffect(() => {
@@ -78,32 +110,54 @@ export const KraepelinLabView: React.FC = () => {
         result,
         preset.title,
         columns.length * preset.secondsPerColumn,
-      ).then(() => setSavedToCloud(true));
+      ).then(() => setSavedNotice(userId ? "cloud" : "local"));
       return;
     }
-    setColIndex((c) => c + 1);
+    const nextCol = colIndex + 1;
+    colIndexRef.current = nextCol;
+    rowIndexRef.current = 0;
+    setColIndex(nextCol);
     setRowIndex(0);
     setSecondsLeft(preset.secondsPerColumn);
-  }, [running, secondsLeft, colIndex, columns, preset.secondsPerColumn, preset.title, recordKraepelinAttempt]);
+  }, [
+    running,
+    secondsLeft,
+    colIndex,
+    columns,
+    preset.secondsPerColumn,
+    preset.title,
+    recordKraepelinAttempt,
+    userId,
+  ]);
 
-  const inputDigit = (digit: number) => {
-    if (!running) return;
-    const col = columns[colIndex];
-    if (!col || rowIndex >= col.expectedSums.length) return;
-    setAnswers((prev) => {
-      const next = prev.map((arr) => [...arr]);
-      next[colIndex][rowIndex] = digit;
-      answersRef.current = next;
-      return next;
-    });
-    if (rowIndex + 1 < col.expectedSums.length) {
-      setRowIndex((r) => r + 1);
-    }
-  };
+  const inputDigit = useCallback((digit: number) => {
+    if (!runningRef.current) return;
+    const cIdx = colIndexRef.current;
+    const rIdx = rowIndexRef.current;
+    const col = columnsRef.current[cIdx];
+    if (!col || rIdx >= col.expectedSums.length) return;
+    const colAnswers = answersRef.current[cIdx] ? [...answersRef.current[cIdx]] : [];
+    colAnswers[rIdx] = digit;
+    answersRef.current[cIdx] = colAnswers;
+    const nextRow = rIdx + 1;
+    rowIndexRef.current = nextRow;
+    setRowIndex(nextRow);
+  }, []);
 
+  // Stable keydown listener using refs (ignores key-repeat, modifiers, inputs, and open dialogs)
   useEffect(() => {
-    if (!running) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (!runningRef.current || e.repeat) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      ) {
+        return;
+      }
+      if (document.querySelector('[role="dialog"]')) return;
       if (e.key >= "0" && e.key <= "9") {
         e.preventDefault();
         inputDigit(Number(e.key));
@@ -111,9 +165,10 @@ export const KraepelinLabView: React.FC = () => {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [running, colIndex, rowIndex, columns]);
+  }, [inputDigit]);
 
   const currentCol = columns[colIndex];
+  const columnCompleted = Boolean(currentCol && rowIndex >= currentCol.expectedSums.length);
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -133,7 +188,7 @@ export const KraepelinLabView: React.FC = () => {
               key={key}
               type="button"
               disabled={running}
-              onClick={() => setPresetKey(key)}
+              onClick={() => handleSelectPreset(key)}
               className={cn(
                 "apple-segmented-btn",
                 presetKey === key && "apple-segmented-btn-active",
@@ -165,25 +220,61 @@ export const KraepelinLabView: React.FC = () => {
       {running && currentCol && (
         <div className="apple-card p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div className="md:col-span-6 space-y-4">
-            <div className="flex items-center justify-between text-xs text-[var(--text-tertiary)]">
+            <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-tertiary)]">
               <span>
                 Lajur {colIndex + 1} / {columns.length}
               </span>
-              <span className="font-bold amount text-[var(--text-primary)]">{secondsLeft} detik</span>
+              <div className="flex items-center gap-2">
+                <span className="font-bold amount text-[var(--text-primary)]">
+                  {secondsLeft} detik
+                </span>
+                <button
+                  type="button"
+                  onClick={stopAndResetSession}
+                  className="inner-pseudo-glass px-2.5 py-1 rounded-full text-[11px] font-semibold text-red-600 dark:text-red-400 inline-flex items-center gap-1"
+                >
+                  <Square className="w-3 h-3" />
+                  <span>Hentikan</span>
+                </button>
+              </div>
             </div>
 
-            <div className="apple-sub-box p-6 flex flex-col items-center justify-center gap-3">
-              <div className="text-4xl font-bold amount text-[var(--text-primary)]">
-                {currentCol.digits[rowIndex]}
+            {columnCompleted ? (
+              <div className="apple-sub-box p-6 text-center space-y-2">
+                <div className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                  Lajur {colIndex + 1} Tuntas!
+                </div>
+                <p className="text-xs text-[var(--text-tertiary)]">
+                  Menunggu perpindahan otomatis ke lajur berikutnya dalam {secondsLeft} detik...
+                </p>
               </div>
-              <div className="text-xs font-bold text-[var(--text-tertiary)]">+</div>
-              <div className="text-4xl font-bold amount text-[var(--text-primary)]">
-                {currentCol.digits[rowIndex + 1]}
+            ) : (
+              <div className="apple-sub-box p-5 flex flex-col items-center justify-center gap-2">
+                {/* Active pair highlighted + upcoming 2 digits strip */}
+                <div className="text-4xl font-bold amount text-[var(--text-primary)]">
+                  {currentCol.digits[rowIndex]}
+                </div>
+                <div className="text-xs font-bold text-[var(--text-tertiary)]">+</div>
+                <div className="text-4xl font-bold amount text-[var(--text-primary)]">
+                  {currentCol.digits[rowIndex + 1]}
+                </div>
+                <div className="flex flex-col items-center gap-1 pt-2 border-t border-[var(--glass-border)] w-24 opacity-55">
+                  {currentCol.digits[rowIndex + 2] !== undefined && (
+                    <span className="text-lg font-semibold amount text-[var(--text-secondary)]">
+                      {currentCol.digits[rowIndex + 2]}
+                    </span>
+                  )}
+                  {currentCol.digits[rowIndex + 3] !== undefined && (
+                    <span className="text-sm font-medium amount text-[var(--text-tertiary)]">
+                      {currentCol.digits[rowIndex + 3]}
+                    </span>
+                  )}
+                </div>
+                <div className="text-[11px] text-[var(--text-tertiary)] mt-1">
+                  Pasangan ke-{rowIndex + 1} dari {currentCol.expectedSums.length}
+                </div>
               </div>
-              <div className="text-[11px] text-[var(--text-tertiary)] mt-2">
-                Pasangan ke-{rowIndex + 1} dari {currentCol.expectedSums.length}
-              </div>
-            </div>
+            )}
           </div>
 
           <div className="md:col-span-6 space-y-3">
@@ -192,16 +283,18 @@ export const KraepelinLabView: React.FC = () => {
                 <button
                   key={num}
                   type="button"
+                  disabled={columnCompleted}
                   onClick={() => inputDigit(num)}
-                  className="inner-pseudo-glass py-3.5 rounded-2xl text-lg font-bold amount text-[var(--text-primary)]"
+                  className="touch-manipulation inner-pseudo-glass min-h-[52px] py-3.5 rounded-2xl text-lg font-bold amount text-[var(--text-primary)] disabled:opacity-40"
                 >
                   {num}
                 </button>
               ))}
               <button
                 type="button"
+                disabled={columnCompleted}
                 onClick={() => inputDigit(0)}
-                className="col-span-3 inner-pseudo-glass py-3.5 rounded-2xl text-lg font-bold amount text-[var(--text-primary)]"
+                className="touch-manipulation col-span-3 inner-pseudo-glass min-h-[52px] py-3.5 rounded-2xl text-lg font-bold amount text-[var(--text-primary)] disabled:opacity-40"
               >
                 0
               </button>
@@ -218,10 +311,14 @@ export const KraepelinLabView: React.FC = () => {
                 <Activity className="w-4 h-4" />
                 <span>Hasil Profil Kraepelin</span>
               </h2>
-              {savedToCloud && (
-                <span className="apple-sub-box px-2.5 py-0.5 rounded-full text-[10px] font-semibold text-emerald-500 inline-flex items-center gap-1">
+              {savedNotice !== "none" && (
+                <span className="apple-sub-box px-2.5 py-0.5 rounded-full text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" />
-                  <span>Tersimpan ke Riwayat &amp; Cloud</span>
+                  <span>
+                    {savedNotice === "cloud"
+                      ? "Tersimpan ke Riwayat & Cloud"
+                      : "Tersimpan Lokal (Mode Tamu)"}
+                  </span>
                 </span>
               )}
             </div>
@@ -252,12 +349,12 @@ export const KraepelinLabView: React.FC = () => {
             ))}
           </div>
 
-          <div className="apple-card p-5">
+          <div className="apple-card p-5 min-w-0">
             <div className="text-xs font-bold text-[var(--text-primary)] mb-3">
               Kurva Kecepatan &amp; Ketelitian per Lajur
             </div>
-            <div className="h-[220px]">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-[230px] w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={200}>
                 <BarChart data={evaluation.columnStats}>
                   <XAxis
                     dataKey="columnIndex"
@@ -266,19 +363,39 @@ export const KraepelinLabView: React.FC = () => {
                     axisLine={false}
                     tickLine={false}
                   />
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fontSize: 10, fill: "var(--text-tertiary)" }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={28}
+                  />
                   <Tooltip
+                    labelFormatter={(v) => `Lajur ${Number(v) + 1}`}
                     contentStyle={{
                       backgroundColor: "var(--bg-elevated)",
                       border: "1px solid var(--glass-border)",
                       borderRadius: "14px",
                       fontSize: "12px",
+                      color: "var(--text-primary)",
                     }}
+                    itemStyle={{ color: "var(--text-primary)" }}
+                    labelStyle={{ color: "var(--text-secondary)" }}
                   />
+                  <Legend wrapperStyle={{ fontSize: "11px" }} />
                   <Bar
                     dataKey="answered"
+                    name="Dijawab"
+                    fill="var(--chart-bar-mid)"
+                    radius={[6, 6, 0, 0]}
+                    barSize={14}
+                  />
+                  <Bar
+                    dataKey="correct"
+                    name="Benar"
                     fill="var(--chart-bar-high)"
                     radius={[6, 6, 0, 0]}
-                    barSize={16}
+                    barSize={14}
                   />
                 </BarChart>
               </ResponsiveContainer>

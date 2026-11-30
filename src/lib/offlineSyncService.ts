@@ -31,8 +31,11 @@ export function setOfflineAttemptOwner(userId: string | null, clear = false): Pr
   const previous = currentSession;
   if (!clear && previous.userId === userId) return previous.ready;
   previous.controller.abort();
+  const isDistinctUserSwitch = Boolean(
+    previous.userId && userId && previous.userId !== userId,
+  );
   const ready = previous.ready.then(async () => {
-    if (clear || previous.userId) {
+    if (clear || isDistinctUserSwitch) {
       await offlineTransaction(["pending_attempts", "meta"], "readwrite", (store) => Promise.all([
         store("pending_attempts").clear(), store("meta").delete(PROFILE_KEY), store("meta").delete(QUIZ_DRAFT_KEY),
       ]));
@@ -86,9 +89,22 @@ export async function getPendingOfflineAttempts(userId: string): Promise<Pending
   return session.controller.signal.aborted ? [] : rows.filter((row) => row.userId === userId);
 }
 
-export async function uploadOfflineAttempt(entry: PendingOfflineAttempt): Promise<boolean> {
+export type OfflineUploadOutcome = "ok" | "retry" | "drop";
+
+const PERMANENT_DB_ERROR_CODES = new Set(["42501", "23503", "22P02", "23514"]);
+
+function isPermanentUploadError(error: { code?: string; status?: number } | null | undefined): boolean {
+  if (!error) return false;
+  if (error.code && PERMANENT_DB_ERROR_CODES.has(error.code)) return true;
+  if (typeof error.status === "number" && error.status >= 400 && error.status < 500 && error.status !== 401 && error.status !== 408 && error.status !== 429) {
+    return true;
+  }
+  return false;
+}
+
+export async function uploadOfflineAttemptStatus(entry: PendingOfflineAttempt): Promise<OfflineUploadOutcome> {
   const session = sessionFor(entry.userId);
-  if (!session || (typeof navigator !== "undefined" && navigator.onLine === false)) return false;
+  if (!session || (typeof navigator !== "undefined" && navigator.onLine === false)) return "retry";
   const transaction = new AbortController();
   const signal = session.controller.signal;
   const abort = () => transaction.abort();
@@ -98,19 +114,20 @@ export async function uploadOfflineAttempt(entry: PendingOfflineAttempt): Promis
     const { error } = await supabase.from("user_attempts")
       .upsert(entry.attempt, { onConflict: "id", ignoreDuplicates: true })
       .abortSignal(transaction.signal);
-    if (error || transaction.signal.aborted) return false;
-    if (entry.answers.length === 0) return true;
+    if (transaction.signal.aborted) return "retry";
+    if (error) return isPermanentUploadError(error) ? "drop" : "retry";
+    if (entry.answers.length === 0) return "ok";
 
     const saved = await supabase.from("user_attempt_answers").select("question_id")
       .eq("attempt_id", entry.localAttemptId).abortSignal(transaction.signal);
-    if (saved.error || transaction.signal.aborted) return false;
+    if (saved.error || transaction.signal.aborted) return "retry";
     const known = new Set((saved.data ?? []).map(({ question_id }) => String(question_id)));
     const remaining = entry.answers.filter(({ question_id }) => {
       if (known.has(question_id)) return false;
       known.add(question_id);
       return true;
     }).map((answer) => ({ ...answer, attempt_id: entry.localAttemptId }));
-    if (remaining.length === 0) return true;
+    if (remaining.length === 0) return "ok";
 
     const insert = (answers: typeof remaining) => supabase.from("user_attempt_answers")
       .insert(answers).abortSignal(transaction.signal);
@@ -119,18 +136,26 @@ export async function uploadOfflineAttempt(entry: PendingOfflineAttempt): Promis
       // Built-in sample questions may have no row in the online bank.
       const existing = await supabase.from("questions").select("id")
         .in("id", remaining.map(({ question_id }) => question_id)).abortSignal(transaction.signal);
-      if (existing.error || transaction.signal.aborted) return false;
+      if (existing.error || transaction.signal.aborted) return "retry";
       const ids = new Set((existing.data ?? []).map(({ id }) => String(id)));
       const valid = remaining.filter(({ question_id }) => ids.has(question_id));
-      return valid.length === 0 || !(await insert(valid)).error;
+      if (valid.length === 0) return "ok";
+      const validRes = await insert(valid);
+      if (validRes.error) return isPermanentUploadError(validRes.error) ? "ok" : "retry";
+      return "ok";
     }
-    return !inserted.error && !transaction.signal.aborted;
+    if (inserted.error) return isPermanentUploadError(inserted.error) ? "ok" : "retry";
+    return transaction.signal.aborted ? "retry" : "ok";
   } catch {
-    return false;
+    return "retry";
   } finally {
     clearTimeout(timer);
     signal.removeEventListener("abort", abort);
   }
+}
+
+export async function uploadOfflineAttempt(entry: PendingOfflineAttempt): Promise<boolean> {
+  return (await uploadOfflineAttemptStatus(entry)) === "ok";
 }
 
 export function flushPendingOfflineAttempts(userId: string): Promise<AttemptRecord[]> {
@@ -144,11 +169,13 @@ export function flushPendingOfflineAttempts(userId: string): Promise<AttemptReco
       session.queuedDuringFlush = false;
       for (const entry of await getPendingOfflineAttempts(userId)) {
         if (session.controller.signal.aborted) break;
-        if (!await uploadOfflineAttempt(entry) || session.controller.signal.aborted) continue;
+        const outcome = await uploadOfflineAttemptStatus(entry);
+        if (session.controller.signal.aborted) break;
+        if (outcome === "retry") continue;
         await offlineTransaction(["pending_attempts"], "readwrite", (store) => {
           if (!session.controller.signal.aborted) return store("pending_attempts").delete(entry.localAttemptId);
         });
-        synced.push(entry.attempt);
+        if (outcome === "ok") synced.push(entry.attempt);
       }
     } while (session.queuedDuringFlush && !session.controller.signal.aborted);
     return synced;

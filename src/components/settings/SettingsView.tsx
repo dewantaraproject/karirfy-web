@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Award,
@@ -23,6 +23,7 @@ import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { KARIRFY_APP_STORE_URL, supabase, withTimeout } from "../../lib/supabase";
 import { formatTierBadge } from "../../lib/tierAccess";
 import { prepareCvPhoto } from "../../lib/cvFiles";
+import { useModalDialog } from "../../hooks/useModalDialog";
 import { cn } from "../../lib/utils";
 import type { CareerGoal } from "../../types";
 
@@ -39,7 +40,7 @@ const DAILY_MINUTES_OPTIONS = [15, 30, 45, 60, 90] as const;
 
 export const SettingsView: React.FC = () => {
   const navigate = useNavigate();
-  const { profile, user, isGuest, updateProfilePatch, signOut, deleteAccount } = useAuth();
+  const { profile, user, isGuest, refreshProfile, updateProfilePatch, signOut, deleteAccount } = useAuth();
   const { theme, toggleTheme, isPrivacyMode, togglePrivacyMode } = useTheme();
   const { lastSyncedAt, refreshAllData, examPlan, updateExamPlan } = useKarirfyData();
 
@@ -47,7 +48,15 @@ export const SettingsView: React.FC = () => {
   const [institution, setInstitution] = useState(profile.institution || "");
   const [major, setMajor] = useState(profile.major || "");
   const [saving, setSaving] = useState(false);
-  const [savedNotice, setSavedNotice] = useState(false);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [syncingAll, setSyncingAll] = useState(false);
+
+  useEffect(() => {
+    setName(profile.name);
+    setInstitution(profile.institution || "");
+    setMajor(profile.major || "");
+  }, [profile.id, profile.name, profile.institution, profile.major]);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [avatarNotice, setAvatarNotice] = useState<string | null>(null);
   const [showProModal, setShowProModal] = useState(false);
@@ -56,6 +65,14 @@ export const SettingsView: React.FC = () => {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
+  const deleteDialogRef = useModalDialog({
+    open: showDeleteModal,
+    onClose: deleting ? undefined : () => setShowDeleteModal(false),
+  });
+  const proDialogRef = useModalDialog({
+    open: showProModal,
+    onClose: () => setShowProModal(false),
+  });
 
   const tierLabel = formatTierBadge(
     profile.tier,
@@ -67,12 +84,27 @@ export const SettingsView: React.FC = () => {
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setSaveError(null);
+    setSavedNotice(null);
     try {
       await updateProfilePatch({ name, institution, major });
-      setSavedNotice(true);
-      window.setTimeout(() => setSavedNotice(false), 2500);
+      setSavedNotice("Perubahan profil berhasil disimpan.");
+      window.setTimeout(() => setSavedNotice(null), 2500);
+    } catch (err) {
+      setSaveError(
+        err instanceof Error ? err.message : "Gagal menyimpan perubahan profil. Coba lagi.",
+      );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSyncNow = async () => {
+    setSyncingAll(true);
+    try {
+      await Promise.all([refreshProfile(), refreshAllData()]);
+    } finally {
+      setSyncingAll(false);
     }
   };
 
@@ -160,10 +192,11 @@ export const SettingsView: React.FC = () => {
           </p>
           <button
             type="button"
-            onClick={() => void refreshAllData()}
-            className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)]"
+            disabled={syncingAll}
+            onClick={() => void handleSyncNow()}
+            className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] disabled:opacity-50"
           >
-            Sinkronkan Ulang Sekarang
+            {syncingAll ? "Menyinkronkan..." : "Sinkronkan Ulang Sekarang"}
           </button>
         </div>
 
@@ -224,7 +257,7 @@ export const SettingsView: React.FC = () => {
           </div>
         </div>
         {avatarNotice && (
-          <p className="text-xs font-semibold text-emerald-500">{avatarNotice}</p>
+          <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">{avatarNotice}</p>
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -265,10 +298,16 @@ export const SettingsView: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-2">
-          <span className="text-xs text-emerald-400 font-semibold">
-            {savedNotice ? "Perubahan profil berhasil disimpan." : ""}
-          </span>
+        <div className="flex items-center justify-between pt-2 gap-3">
+          {saveError ? (
+            <span role="alert" className="text-xs text-red-600 dark:text-red-400 font-semibold">
+              {saveError}
+            </span>
+          ) : (
+            <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
+              {savedNotice || ""}
+            </span>
+          )}
           <button
             type="submit"
             disabled={saving}
@@ -297,7 +336,7 @@ export const SettingsView: React.FC = () => {
               className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)] bg-transparent"
             >
               {CAREER_GOALS.map((goal) => (
-                <option key={goal} value={goal} className="bg-zinc-900 text-white">
+                <option key={goal} value={goal}>
                   {goal}
                 </option>
               ))}
@@ -403,7 +442,7 @@ export const SettingsView: React.FC = () => {
                 setDeleteError(null);
                 setShowDeleteModal(true);
               }}
-              className="px-4 py-2 rounded-full border border-red-500/25 text-red-400 hover:bg-red-500/10 text-xs font-semibold inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-full border border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-500/10 text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Hapus Akun Permanen</span>
@@ -415,7 +454,7 @@ export const SettingsView: React.FC = () => {
           <button
             type="button"
             onClick={() => void signOut()}
-            className="px-4 py-2 rounded-full border border-red-500/30 bg-red-500/10 text-red-400 text-xs font-bold inline-flex items-center gap-1.5"
+            className="px-4 py-2 rounded-full border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-bold inline-flex items-center gap-1.5"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Keluar dari Sesi Web</span>
@@ -433,18 +472,21 @@ export const SettingsView: React.FC = () => {
           aria-labelledby="delete-account-title"
         >
           <div
+            ref={deleteDialogRef}
+            tabIndex={-1}
             className="relative max-w-md w-full p-6 space-y-4 rounded-[28px] bg-white/95 dark:bg-[#16161a]/95 backdrop-blur-2xl border border-[var(--glass-border)] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="dynamic-island-specular-rim" />
             <div className="flex items-center justify-between">
-              <h3 id="delete-account-title" className="text-base font-bold text-red-400">
+              <h3 id="delete-account-title" className="text-base font-bold text-red-600 dark:text-red-400">
                 Hapus Akun Secara Permanen
               </h3>
               <button
                 type="button"
                 disabled={deleting}
                 onClick={() => setShowDeleteModal(false)}
+                aria-label="Tutup dialog hapus akun"
                 className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
@@ -462,7 +504,7 @@ export const SettingsView: React.FC = () => {
               placeholder="Ketik HAPUS"
               className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)]"
             />
-            {deleteError && <p className="text-xs text-red-400">{deleteError}</p>}
+            {deleteError && <p className="text-xs text-red-600 dark:text-red-400">{deleteError}</p>}
             <div className="flex justify-end gap-2">
               <button
                 type="button"
@@ -490,8 +532,13 @@ export const SettingsView: React.FC = () => {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
           onClick={() => setShowProModal(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pro-compare-title"
         >
           <div
+            ref={proDialogRef}
+            tabIndex={-1}
             className="dynamic-island-shell relative w-full max-w-xl p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
@@ -499,13 +546,14 @@ export const SettingsView: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[var(--text-primary)]" />
-                <h3 className="text-base font-bold text-[var(--text-primary)]">
+                <h3 id="pro-compare-title" className="text-base font-bold text-[var(--text-primary)]">
                   Perbandingan Karirfy Starter vs Pro
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowProModal(false)}
+                aria-label="Tutup perbandingan paket"
                 className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center"
               >
                 <X className="w-4 h-4" />

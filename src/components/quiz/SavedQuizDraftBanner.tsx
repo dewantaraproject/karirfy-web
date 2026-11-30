@@ -47,7 +47,7 @@ export const SavedQuizDraftBanner: React.FC = () => {
         <button
           type="button"
           onClick={discardSavedQuizDraft}
-          className="inner-pseudo-glass px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-tertiary)] hover:text-red-400 inline-flex items-center gap-1"
+          className="inner-pseudo-glass px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-tertiary)] hover:text-red-600 dark:hover:text-red-400 inline-flex items-center gap-1"
         >
           <Trash2 className="w-3.5 h-3.5" />
           <span>Hapus Draf</span>

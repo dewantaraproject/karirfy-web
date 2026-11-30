@@ -4,6 +4,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import type {
@@ -49,6 +50,7 @@ import {
 } from "../lib/offlineSyncService";
 import {
   pullStudyVault,
+  pushStudyVault,
   scheduleStudyVaultPush,
   VAULT_DIRTY_EVENT,
 } from "../lib/studyVaultSyncService";
@@ -80,7 +82,8 @@ import {
   type DailyQuotaStatus,
   type QuotaLockReason,
 } from "../lib/tierAccess";
-import { markQuestionsAsSeen } from "../lib/questionService";
+import { gradeQuestionAnswer } from "../lib/examTaxonomy";
+import { markQuestionsAsSeen } from "../lib/seenQuestions";
 import {
   deleteQuizDraft,
   readQuizDraft,
@@ -166,10 +169,11 @@ interface KarirfyDataContextValue {
   dismissQuotaPrompt: () => void;
   checkSessionAllowed: (params: SessionQuotaCheckParams) => boolean;
   startQuizSession: (config: QuizSessionConfig) => void;
+  openQuizResult: (result: QuizResultPayload) => void;
   resumeSavedQuizDraft: () => void;
   discardSavedQuizDraft: () => void;
   persistQuizDraftProgress: (draft: QuizDraft) => void;
-  pauseAndSaveQuizSession: () => void;
+  pauseAndSaveQuizSession: (draft?: QuizDraft | null) => void;
   closeQuizSession: () => void;
   completeQuizSession: (result: QuizResultPayload) => Promise<void>;
   recordKraepelinAttempt: (
@@ -251,6 +255,19 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [quotaPrompt, setQuotaPrompt] = useState<QuotaPromptState | null>(null);
 
   const draftOwner = userId ?? "guest";
+  const refreshSeqRef = useRef(0);
+  const readArtifactIdsRef = useRef<string[]>(readArtifactIds);
+  const savedQuestionsMapRef = useRef<Record<string, SavedQuestionEntry>>(savedQuestionsMap);
+  const activeSessionIdRef = useRef<string | null>(null);
+  const draftRevisionRef = useRef(0);
+
+  useEffect(() => {
+    readArtifactIdsRef.current = readArtifactIds;
+  }, [readArtifactIds]);
+
+  useEffect(() => {
+    savedQuestionsMapRef.current = savedQuestionsMap;
+  }, [savedQuestionsMap]);
 
   useEffect(() => {
     let active = true;
@@ -260,6 +277,8 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       if (draft && draft.questions.length > 0) {
         try {
           if (sessionStorage.getItem(ACTIVE_QUIZ_SESSION_FLAG) === "1") {
+            activeSessionIdRef.current = draft.sessionId || `session-${Date.now()}`;
+            draftRevisionRef.current = draft.revision ?? 0;
             setResumedDraftSnapshot(draft);
             setLastQuizResult(null);
             setActiveQuiz(draft.config);
@@ -320,11 +339,13 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, []);
 
   const refreshAllData = useCallback(async () => {
+    const seq = ++refreshSeqRef.current;
     if (!userId) {
       const artBundle = await fetchArtifactsCatalog(undefined).catch(() => ({
         artifacts: DEFAULT_ARTIFACTS,
-        readIds: readArtifactIds,
+        readIds: readArtifactIdsRef.current,
       }));
+      if (seq !== refreshSeqRef.current) return;
       setArtifacts(artBundle.artifacts);
       setLastSyncedAt(new Date().toISOString());
       return;
@@ -346,10 +367,20 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         ).catch(() => ({ data: [] as AttemptRecord[] })),
         fetchArtifactsCatalog(userId).catch(() => ({
           artifacts: DEFAULT_ARTIFACTS,
-          readIds: readArtifactIds,
+          readIds: readArtifactIdsRef.current,
         })),
         getPendingOfflineAttempts(userId).catch(() => []),
+        pullStudyVault(userId, {
+          onPreparationMerged: (next) => {
+            if (seq === refreshSeqRef.current) setPreparation(next);
+          },
+          onSavedQuestionsMerged: (next) => {
+            if (seq === refreshSeqRef.current) setSavedQuestionsMap(next);
+          },
+        }),
       ]);
+
+      if (seq !== refreshSeqRef.current) return;
 
       setAttempts((prev) =>
         mergeAttempts(
@@ -362,18 +393,28 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setReadArtifactIds(artBundle.readIds);
 
       await flushPendingOfflineAttempts(userId);
-      await pullStudyVault(userId, {
-        onPreparationMerged: (next) => setPreparation(next),
-        onSavedQuestionsMerged: (next) => setSavedQuestionsMap(next),
-      });
+      if (seq !== refreshSeqRef.current) return;
       setLastSyncedAt(new Date().toISOString());
     } finally {
-      setSyncing(false);
+      if (seq === refreshSeqRef.current) {
+        setSyncing(false);
+      }
     }
-  }, [userId, readArtifactIds]);
+  }, [userId]);
 
   useEffect(() => {
     void refreshAllData();
+  }, [refreshAllData]);
+
+  // Auto-flush pending offline attempts & Study Vault when browser regains connectivity
+  useEffect(() => {
+    if (!userId || typeof window === "undefined") return;
+    const onOnline = () => {
+      void flushPendingOfflineAttempts(userId);
+      void pushStudyVault(userId);
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
   }, [userId]);
 
   // Real-time bidirectional sync with Karirfy Mobile via Supabase Realtime
@@ -432,9 +473,12 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         title: config.title || config.category,
         isDailySprint: config.isDailySprint,
         isMistakeDrill: config.isMistakeDrill,
+        isDiagnostic: config.studySession?.kind === "diagnostic",
         isWeekendTryout: Boolean(config.weekendEventId),
       });
       if (!allowed) return;
+      activeSessionIdRef.current = `session-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      draftRevisionRef.current = 0;
       setResumedDraftSnapshot(null);
       setLastQuizResult(null);
       setActiveQuiz(config);
@@ -447,8 +491,18 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [checkSessionAllowed],
   );
 
+  const openQuizResult = useCallback((result: QuizResultPayload) => {
+    activeSessionIdRef.current = null;
+    setActiveQuiz(null);
+    setResumedDraftSnapshot(null);
+    setLastQuizResult(result);
+  }, []);
+
   const resumeSavedQuizDraft = useCallback(() => {
     if (!savedQuizDraft || !savedQuizDraft.questions.length) return;
+    activeSessionIdRef.current =
+      savedQuizDraft.sessionId || `session-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    draftRevisionRef.current = savedQuizDraft.revision ?? 0;
     setResumedDraftSnapshot(savedQuizDraft);
     setLastQuizResult(null);
     setActiveQuiz(savedQuizDraft.config);
@@ -460,6 +514,7 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [savedQuizDraft]);
 
   const discardSavedQuizDraft = useCallback(() => {
+    activeSessionIdRef.current = null;
     setSavedQuizDraft(null);
     setResumedDraftSnapshot(null);
     try {
@@ -472,24 +527,53 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const persistQuizDraftProgress = useCallback(
     (draft: QuizDraft) => {
-      setSavedQuizDraft(draft);
-      void writeQuizDraft(draftOwner, draft, () => true);
+      const sid = activeSessionIdRef.current;
+      if (!sid) return;
+      const nextRev = ++draftRevisionRef.current;
+      const stamped: QuizDraft = {
+        ...draft,
+        sessionId: sid,
+        revision: nextRev,
+        updatedAt: Date.now(),
+      };
+      void writeQuizDraft(
+        draftOwner,
+        stamped,
+        () => activeSessionIdRef.current === sid && draftRevisionRef.current === nextRev,
+      );
     },
     [draftOwner],
   );
 
-  const pauseAndSaveQuizSession = useCallback(() => {
-    try {
-      sessionStorage.removeItem(ACTIVE_QUIZ_SESSION_FLAG);
-    } catch {
-      // ignore
-    }
-    setResumedDraftSnapshot(null);
-    setActiveQuiz(null);
-  }, []);
+  const pauseAndSaveQuizSession = useCallback(
+    (draft?: QuizDraft | null) => {
+      if (draft) {
+        const sid = activeSessionIdRef.current ?? `session-${Date.now()}`;
+        const nextRev = ++draftRevisionRef.current;
+        const stamped: QuizDraft = {
+          ...draft,
+          sessionId: sid,
+          revision: nextRev,
+          updatedAt: Date.now(),
+        };
+        setSavedQuizDraft(stamped);
+        void writeQuizDraft(draftOwner, stamped, () => draftRevisionRef.current === nextRev);
+      }
+      activeSessionIdRef.current = null;
+      try {
+        sessionStorage.removeItem(ACTIVE_QUIZ_SESSION_FLAG);
+      } catch {
+        // ignore
+      }
+      setResumedDraftSnapshot(null);
+      setActiveQuiz(null);
+    },
+    [draftOwner],
+  );
 
   const closeQuizSession = useCallback(() => {
     const wasActive = Boolean(activeQuiz);
+    activeSessionIdRef.current = null;
     setActiveQuiz(null);
     setLastQuizResult(null);
     setResumedDraftSnapshot(null);
@@ -506,16 +590,46 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const completeQuizSession = useCallback(
     async (result: QuizResultPayload) => {
+      activeSessionIdRef.current = null;
       setActiveQuiz(null);
-      setLastQuizResult(result);
-      setSavedQuizDraft(null);
       setResumedDraftSnapshot(null);
       try {
         sessionStorage.removeItem(ACTIVE_QUIZ_SESSION_FLAG);
       } catch {
         // ignore
       }
+
+      // Weekend Tryout submissions are graded server-side once official window publishes.
+      // Never poison local attempts or Mistake Bank SRS with local 0% grading.
+      if (result.weekendEventId && result.isWeekendPending) {
+        if (result.weekendSubmissionStatus !== "retry") {
+          setSavedQuizDraft(null);
+          void deleteQuizDraft(draftOwner);
+        }
+        setLastQuizResult(result);
+        markQuestionsAsSeen(result.questions.map((q) => q.id));
+        return;
+      }
+
+      setSavedQuizDraft(null);
       void deleteQuizDraft(draftOwner);
+
+      const { nextMap, graduatedCount, advancedCount } = reconcileQuizResultWithMistakeBank(
+        savedQuestionsMapRef.current,
+        result,
+        Boolean(result.isMistakeDrill),
+        todayISO,
+      );
+      savedQuestionsMapRef.current = nextMap;
+      setSavedQuestionsMap(nextMap);
+      saveSavedQuestions(nextMap);
+
+      const enrichedResult: QuizResultPayload = {
+        ...result,
+        graduatedCount,
+        advancedCount,
+      };
+      setLastQuizResult(enrichedResult);
 
       const attemptId = newOfflineAttemptId();
       const attemptRecord: AttemptRecord = {
@@ -547,17 +661,6 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         const next = [session, ...prev].slice(0, 200);
         saveTopicSessions(next);
         return next;
-      });
-
-      setSavedQuestionsMap((prev) => {
-        const { nextMap } = reconcileQuizResultWithMistakeBank(
-          prev,
-          result,
-          Boolean(result.isMistakeDrill),
-          todayISO,
-        );
-        saveSavedQuestions(nextMap);
-        return nextMap;
       });
 
       if (result.isMistakeDrill) {
@@ -593,9 +696,7 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       if (userId) {
         const answers = result.questions.map((q, idx) => {
           const chosen = result.userAnswers[idx] ?? null;
-          const isCorrect = Boolean(
-            chosen && q.correct && chosen.toLowerCase() === q.correct.toLowerCase(),
-          );
+          const { isCorrect } = gradeQuestionAnswer(q, chosen);
           return { question_id: q.id, user_answer: chosen, is_correct: isCorrect };
         });
 
@@ -794,7 +895,7 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [attempts, todayISO],
   );
   const trajectory = useMemo(
-    () => buildScoreTrajectory(attempts, "all", 12),
+    () => buildScoreTrajectory(attempts, "all", 20),
     [attempts],
   );
   const weeklyBuckets = useMemo(
@@ -840,6 +941,7 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         dismissQuotaPrompt,
         checkSessionAllowed,
         startQuizSession,
+        openQuizResult,
         resumeSavedQuizDraft,
         discardSavedQuizDraft,
         persistQuizDraftProgress,

@@ -1,7 +1,14 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, BookOpen, Clock, Layers, Search, Terminal, X } from "lucide-react";
-import { ASSESSMENT_CATEGORIES, EXERCISE_DOMAINS } from "../../data/curriculum";
+import {
+  ASSESSMENT_CATEGORIES,
+  EXERCISE_DOMAINS,
+  TOTAL_ASSESSMENT_BATTERIES,
+  TOTAL_EXERCISE_TOPICS,
+} from "../../data/curriculum";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
+import { useModalDialog } from "../../hooks/useModalDialog";
+import { cn } from "../../lib/utils";
 import type { NavTabId } from "./Sidebar";
 
 interface CommandPaletteModalProps {
@@ -10,6 +17,15 @@ interface CommandPaletteModalProps {
   onNavigateTab: (tab: NavTabId) => void;
   onLaunchExercise: (topicType: string) => void;
   onLaunchAssessment: (batteryType: string) => void;
+  onOpenArtifact?: (artifactId: string | number) => void;
+}
+
+interface PaletteItem {
+  id: string;
+  group: "views" | "topics" | "batteries" | "artifacts";
+  label: string;
+  sub: string;
+  onSelect: () => void;
 }
 
 export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
@@ -18,21 +34,37 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   onNavigateTab,
   onLaunchExercise,
   onLaunchAssessment,
+  onOpenArtifact,
 }) => {
   const { artifacts } = useKarirfyData();
   const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const dialogRef = useModalDialog({
+    open,
+    onClose,
+    initialFocusRef: inputRef,
+  });
 
   useEffect(() => {
-    if (open) setQuery("");
+    if (open) {
+      setQuery("");
+      setActiveIndex(0);
+    }
   }, [open]);
 
-  const results = useMemo(() => {
+  const sections = useMemo(() => {
     const q = query.trim().toLowerCase();
     const views: { label: string; sub: string; tab: NavTabId }[] = [
-      { label: "Ringkasan Workstation", sub: "Bento Dashboard", tab: "dashboard" },
+      { label: "Ringkasan Workstation", sub: "Ringkasan kesiapan & misi harian", tab: "dashboard" },
       { label: "Rencana & Kalkulator CPNS 2026", sub: "Kurikulum 4 Fase + 40/60 SKD SKB", tab: "roadmap" },
-      { label: "Latihan 39 Topik", sub: "Latihan per domain", tab: "exercises" },
-      { label: "Simulasi CAT CBT & Tryout Akhir Pekan", sub: "47+ Paket Simulasi", tab: "assessment" },
+      { label: `Latihan ${TOTAL_EXERCISE_TOPICS} Topik`, sub: "Latihan per domain", tab: "exercises" },
+      {
+        label: "Simulasi CAT CBT & Tryout Akhir Pekan",
+        sub: `${TOTAL_ASSESSMENT_BATTERIES} Paket Simulasi`,
+        tab: "assessment",
+      },
       { label: "Analitik Kesiapan & Pacing", sub: "Radar & Tren Skor", tab: "statistics" },
       { label: "Bank Evaluasi SRS", sub: "Ulangi soal salah & bookmark", tab: "mistakes" },
       { label: "Studio CV ATS Gratis", sub: "16 Template ekspor PDF & DOCX", tab: "cv-studio" },
@@ -42,11 +74,21 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       { label: "Pengaturan & Tautan QR", sub: "Profil, Paket Pro & sinkronisasi iOS", tab: "settings" },
     ];
 
-    const matchedViews = views
+    const matchedViews: PaletteItem[] = views
       .filter((v) => !q || v.label.toLowerCase().includes(q) || v.sub.toLowerCase().includes(q))
-      .slice(0, q ? 5 : 4);
+      .slice(0, q ? 5 : 4)
+      .map((v) => ({
+        id: `view:${v.tab}`,
+        group: "views",
+        label: v.label,
+        sub: v.sub,
+        onSelect: () => {
+          onNavigateTab(v.tab);
+          onClose();
+        },
+      }));
 
-    const matchedTopics = EXERCISE_DOMAINS.flatMap((dom) =>
+    const matchedTopics: PaletteItem[] = EXERCISE_DOMAINS.flatMap((dom) =>
       dom.topics
         .filter(
           (t) =>
@@ -55,10 +97,19 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             t.type.toLowerCase().includes(q) ||
             dom.label.toLowerCase().includes(q),
         )
-        .map((t) => ({ domain: dom.shortLabel, topic: t })),
+        .map((t) => ({
+          id: `topic:${t.type}`,
+          group: "topics" as const,
+          label: t.title,
+          sub: `${dom.shortLabel} · ${t.defaultQuestions} soal · ${t.defaultMinutes} menit`,
+          onSelect: () => {
+            onLaunchExercise(t.type);
+            onClose();
+          },
+        })),
     ).slice(0, q ? 6 : 3);
 
-    const matchedBatteries = ASSESSMENT_CATEGORIES.flatMap((cat) =>
+    const matchedBatteries: PaletteItem[] = ASSESSMENT_CATEGORIES.flatMap((cat) =>
       cat.batteries
         .filter(
           (b) =>
@@ -67,22 +118,97 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             b.type.toLowerCase().includes(q) ||
             cat.label.toLowerCase().includes(q),
         )
-        .map((b) => ({ category: cat.shortLabel, battery: b })),
+        .map((b) => ({
+          id: `battery:${b.type}`,
+          group: "batteries" as const,
+          label: b.title,
+          sub: `${cat.shortLabel} · ${b.defaultQuestions} soal · ${b.defaultMinutes} menit`,
+          onSelect: () => {
+            onLaunchAssessment(b.type);
+            onClose();
+          },
+        })),
     ).slice(0, q ? 6 : 3);
 
-    const matchedArtifacts = artifacts
+    const matchedArtifacts: PaletteItem[] = artifacts
       .filter(
         (a) =>
           !q ||
           a.title.toLowerCase().includes(q) ||
           a.summary.toLowerCase().includes(q),
       )
-      .slice(0, q ? 4 : 2);
+      .slice(0, q ? 4 : 2)
+      .map((art) => ({
+        id: `artifact:${art.id}`,
+        group: "artifacts" as const,
+        label: art.title,
+        sub: `${art.readTime} menit baca`,
+        onSelect: () => {
+          if (onOpenArtifact) {
+            onOpenArtifact(art.id);
+          } else {
+            onNavigateTab("artifacts");
+          }
+          onClose();
+        },
+      }));
 
-    return { matchedViews, matchedTopics, matchedBatteries, matchedArtifacts };
-  }, [query, artifacts]);
+    const flat = [
+      ...matchedViews,
+      ...matchedTopics,
+      ...matchedBatteries,
+      ...matchedArtifacts,
+    ];
+
+    return {
+      flat,
+      groups: [
+        { key: "views", title: "Navigasi Workstation", items: matchedViews, icon: Terminal },
+        { key: "topics", title: "Topik Latihan", items: matchedTopics, icon: BookOpen },
+        { key: "batteries", title: "Simulasi & Assessment CAT", items: matchedBatteries, icon: Clock },
+        { key: "artifacts", title: "Pustaka Artifact", items: matchedArtifacts, icon: Layers },
+      ].filter((g) => g.items.length > 0),
+    };
+  }, [query, artifacts, onClose, onNavigateTab, onLaunchExercise, onLaunchAssessment, onOpenArtifact]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query]);
+
+  useEffect(() => {
+    if (!open) return;
+    const activeEl = itemRefs.current[activeIndex];
+    if (activeEl && typeof activeEl.scrollIntoView === "function") {
+      activeEl.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeIndex, open]);
 
   if (!open) return null;
+
+  const flatCount = sections.flat.length;
+  const safeActiveIndex = flatCount > 0 ? Math.min(activeIndex, flatCount - 1) : -1;
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (flatCount === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % flatCount);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev - 1 + flatCount) % flatCount);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setActiveIndex(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setActiveIndex(flatCount - 1);
+    } else if (e.key === "Enter" && safeActiveIndex >= 0) {
+      e.preventDefault();
+      sections.flat[safeActiveIndex]?.onSelect();
+    }
+  };
+
+  let runningIndex = 0;
 
   return (
     <div
@@ -93,6 +219,8 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       aria-label="Spotlight Karirfy"
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="dynamic-island-shell relative w-full max-w-2xl overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -100,157 +228,96 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--glass-border)]">
           <Search className="w-4 h-4 text-[var(--text-tertiary)] shrink-0" />
           <input
+            ref={inputRef}
             type="text"
-            autoFocus
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="command-palette-listbox"
+            aria-activedescendant={
+              safeActiveIndex >= 0 ? `palette-opt-${safeActiveIndex}` : undefined
+            }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleInputKeyDown}
             placeholder="Ketik topik latihan, simulasi SKD, CV ATS, atau halaman..."
             className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
-            className="inner-pseudo-glass w-7 h-7 rounded-full flex items-center justify-center text-[var(--text-tertiary)]"
+            className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
             aria-label="Tutup Spotlight"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto p-3 space-y-4">
-          {results.matchedViews.length > 0 && (
-            <div>
-              <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                Navigasi Workstation
-              </div>
-              <div className="space-y-1">
-                {results.matchedViews.map((v) => (
-                  <button
-                    key={v.tab}
-                    type="button"
-                    onClick={() => {
-                      onNavigateTab(v.tab);
-                      onClose();
-                    }}
-                    className="w-full px-3 py-2 rounded-xl flex items-center justify-between text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Terminal className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
-                      <div>
-                        <div className="text-xs font-semibold text-[var(--text-primary)]">
-                          {v.label}
-                        </div>
-                        <div className="text-[11px] text-[var(--text-tertiary)]">{v.sub}</div>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
-                  </button>
-                ))}
-              </div>
+        <div
+          id="command-palette-listbox"
+          role="listbox"
+          className="max-h-[60vh] overflow-y-auto p-3 space-y-4"
+        >
+          {sections.groups.length === 0 ? (
+            <div className="py-8 text-center text-xs text-[var(--text-tertiary)]">
+              Tidak ada modul, topik, atau esai yang cocok dengan "{query}".
             </div>
+          ) : (
+            sections.groups.map((group) => {
+              const Icon = group.icon;
+              return (
+                <div key={group.key}>
+                  <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                    {group.title}
+                  </div>
+                  <div className="space-y-1">
+                    {group.items.map((item) => {
+                      const idx = runningIndex;
+                      runningIndex += 1;
+                      const isActive = idx === safeActiveIndex;
+                      return (
+                        <button
+                          key={item.id}
+                          id={`palette-opt-${idx}`}
+                          ref={(el) => {
+                            itemRefs.current[idx] = el;
+                          }}
+                          role="option"
+                          aria-selected={isActive}
+                          type="button"
+                          onMouseEnter={() => setActiveIndex(idx)}
+                          onClick={item.onSelect}
+                          className={cn(
+                            "w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-left transition-colors",
+                            isActive
+                              ? "bg-[var(--glass-bg-hover)] ring-1 ring-[var(--glass-border)]"
+                              : "hover:bg-[var(--glass-bg-hover)]",
+                          )}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <Icon className="w-3.5 h-3.5 text-[var(--text-tertiary)] shrink-0" />
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                                {item.label}
+                              </div>
+                              <div className="text-[11px] text-[var(--text-tertiary)] truncate">
+                                {item.sub}
+                              </div>
+                            </div>
+                          </div>
+                          <ArrowRight className="w-3.5 h-3.5 text-[var(--text-tertiary)] shrink-0 ml-2" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })
           )}
+        </div>
 
-          {results.matchedTopics.length > 0 && (
-            <div>
-              <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                Topik Latihan
-              </div>
-              <div className="space-y-1">
-                {results.matchedTopics.map(({ domain, topic }) => (
-                  <button
-                    key={topic.type}
-                    type="button"
-                    onClick={() => {
-                      onLaunchExercise(topic.type);
-                      onClose();
-                    }}
-                    className="w-full px-3 py-2 rounded-xl flex items-center justify-between text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <BookOpen className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
-                      <div>
-                        <div className="text-xs font-semibold text-[var(--text-primary)]">
-                          {topic.title}
-                        </div>
-                        <div className="text-[11px] text-[var(--text-tertiary)]">
-                          {domain} · {topic.defaultQuestions} soal · {topic.defaultMinutes} menit
-                        </div>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {results.matchedBatteries.length > 0 && (
-            <div>
-              <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                Simulasi &amp; Assessment CAT
-              </div>
-              <div className="space-y-1">
-                {results.matchedBatteries.map(({ category, battery }) => (
-                  <button
-                    key={battery.type}
-                    type="button"
-                    onClick={() => {
-                      onLaunchAssessment(battery.type);
-                      onClose();
-                    }}
-                    className="w-full px-3 py-2 rounded-xl flex items-center justify-between text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Clock className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
-                      <div>
-                        <div className="text-xs font-semibold text-[var(--text-primary)]">
-                          {battery.title}
-                        </div>
-                        <div className="text-[11px] text-[var(--text-tertiary)]">
-                          {category} · {battery.defaultQuestions} soal · {battery.defaultMinutes} menit
-                        </div>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {results.matchedArtifacts.length > 0 && (
-            <div>
-              <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                Pustaka Artifact
-              </div>
-              <div className="space-y-1">
-                {results.matchedArtifacts.map((art) => (
-                  <button
-                    key={art.id}
-                    type="button"
-                    onClick={() => {
-                      onNavigateTab("artifacts");
-                      onClose();
-                    }}
-                    className="w-full px-3 py-2 rounded-xl flex items-center justify-between text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Layers className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
-                          {art.title}
-                        </div>
-                        <div className="text-[11px] text-[var(--text-tertiary)] truncate">
-                          {art.readTime} menit baca
-                        </div>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+        <div className="px-4 py-2 border-t border-[var(--glass-border)] flex items-center justify-between text-[10px] text-[var(--text-tertiary)]">
+          <span>↑↓ Pilih · Enter Buka · Esc Tutup</span>
+          <span>{flatCount} hasil</span>
         </div>
       </div>
     </div>

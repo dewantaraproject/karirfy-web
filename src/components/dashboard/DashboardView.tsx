@@ -7,6 +7,7 @@ import {
   Clock,
   Flame,
   Layers,
+  Pencil,
   Play,
   ShieldCheck,
   Sparkles,
@@ -39,12 +40,16 @@ interface DashboardViewProps {
   onNavigateTab: (tab: NavTabId) => void;
   onLaunchExercise: (topicType: string) => void;
   onLaunchAssessment: (batteryType: string) => void;
+  onOpenArtifact?: (artifactId?: string | number) => void;
+  onOpenTrackSwitcher?: () => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   onNavigateTab,
   onLaunchExercise,
   onLaunchAssessment,
+  onOpenArtifact,
+  onOpenTrackSwitcher,
 }) => {
   const { profile } = useAuth();
   const { isPrivacyMode } = useTheme();
@@ -64,14 +69,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const avgScore = attempts.length
     ? Math.round(attempts.reduce((sum, a) => sum + (Number(a.score) || 0), 0) / attempts.length)
-    : 0;
+    : null;
 
-  const daysUntilExam = Math.max(
-    0,
-    Math.ceil(
-      (new Date(`${examPlan.examDate}T00:00:00`).getTime() - Date.now()) / 86_400_000,
-    ),
-  );
+  const rawExamEpoch = new Date(`${examPlan.examDate}T00:00:00`).getTime();
+  const daysUntilExam = Number.isFinite(rawExamEpoch)
+    ? Math.max(0, Math.ceil((rawExamEpoch - Date.now()) / 86_400_000))
+    : null;
+
+  const openArtifact = (id?: string | number) => {
+    if (onOpenArtifact) onOpenArtifact(id);
+    else onNavigateTab("artifacts");
+  };
 
   const highlightCardClass =
     profile.careerGoal === "CPNS" || profile.careerGoal === "Kedinasan" ? "c-red" : "c-navy";
@@ -98,12 +106,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col xl:flex-row gap-3.5 overflow-hidden">
+    <div className="flex-1 min-h-0 flex flex-col xl:flex-row gap-3.5 overflow-y-auto xl:overflow-hidden slab-scroll">
       {/* CENTER HERO SLAB (Accrual 2-slab Bento Architecture) */}
-      <section className="floating-slab flex-1 overflow-hidden flex flex-col">
-        <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-5 lg:p-6 space-y-5">
+      <section className="floating-slab flex-none xl:flex-1 xl:min-h-0 xl:overflow-hidden flex flex-col">
+        <div className="flex-none xl:flex-1 xl:min-h-0 xl:slab-scroll scroll-gpu-layer p-4 sm:p-5 lg:p-6 space-y-5">
         <SavedQuizDraftBanner />
-        {launchPromo.active && (
+        {launchPromo.active && !quotaStatus.isGuest && (
           <div className="apple-card p-3.5 lg:px-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="apple-sub-box w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
@@ -118,7 +126,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     s/d 5 Des 2026
                   </span>
                 </div>
-                <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5 truncate">
+                <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
                   Seluruh CAT, Bank Evaluasi, CV Studio ATS, dan ekspor Pro aktif tanpa batas ({launchPromo.daysLeft} hari tersisa).
                 </p>
               </div>
@@ -129,6 +137,31 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               className="apple-sub-box px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-primary)] hover:bg-[var(--glass-bg-hover)] transition-colors inline-flex items-center gap-1.5 shrink-0"
             >
               <span>Mulai Simulasi</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+        {launchPromo.active && quotaStatus.isGuest && (
+          <div className="apple-card p-3.5 lg:px-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="apple-sub-box w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4 text-[var(--text-primary)]" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[var(--text-primary)]">
+                  Pekan Peluncuran 7 Hari: Masuk Akun untuk Pro Gratis s/d 5 Des 2026
+                </div>
+                <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
+                  Mode Tamu dibatasi 1 latihan/hari tanpa sinkronisasi cloud. Daftar atau pindai QR iPhone untuk membuka seluruh Simulasi CAT tanpa batas.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateTab("settings")}
+              className="apple-sub-box px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-primary)] hover:bg-[var(--glass-bg-hover)] transition-colors inline-flex items-center gap-1.5 shrink-0"
+            >
+              <span>Lihat Pengaturan</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -168,6 +201,74 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
         )}
+
+        {/* First-Run Onboarding Card for brand-new users (0 attempts) */}
+        {attempts.length === 0 && (
+          <div className="apple-card p-5 space-y-3.5 border border-[var(--glass-border)]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Langkah Awal Persiapan
+                </div>
+                <h2 className="text-sm font-bold text-[var(--text-primary)] mt-0.5">
+                  Mulai Peta Kesiapan Jalur {profile.careerGoal} dalam 3 Langkah
+                </h2>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => (onOpenTrackSwitcher ? onOpenTrackSwitcher() : onNavigateTab("settings"))}
+                className="apple-sub-box p-3.5 text-left hover:opacity-90 transition-opacity"
+              >
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  1 · Jalur Sasaran
+                </div>
+                <div className="text-xs font-bold text-[var(--text-primary)] mt-1">
+                  Pilih Jalur ({profile.careerGoal})
+                </div>
+                <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
+                  Sesuaikan target akurasi dan kurva ambang batas.
+                </p>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  quotaStatus.isGuest
+                    ? onLaunchExercise(trackReadiness.subtests[0]?.drillTopic || "Verbal Reasoning")
+                    : onLaunchAssessment("Diagnostic Placement Test")
+                }
+                className="apple-sub-box p-3.5 text-left hover:opacity-90 transition-opacity"
+              >
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  2 · Pemetaan Awal
+                </div>
+                <div className="text-xs font-bold text-[var(--text-primary)] mt-1">
+                  {quotaStatus.isGuest ? "Mulai Latihan Diagnostik" : "Tes Diagnostik Awal (30 Soal)"}
+                </div>
+                <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
+                  Petakan kekuatan dan celah materi paling prioritas.
+                </p>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigateTab("settings")}
+                className="apple-sub-box p-3.5 text-left hover:opacity-90 transition-opacity"
+              >
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  3 · Jadwal Ujian
+                </div>
+                <div className="text-xs font-bold text-[var(--text-primary)] mt-1">
+                  Atur Tanggal &amp; Target Harian
+                </div>
+                <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
+                  Sinkronkan hitung mundur dan target {examPlan.dailyMinutesGoal} mnt/hari.
+                </p>
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Top Hero & 3 Monochrome KPIs */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
           <div className="apple-card p-5">
@@ -176,7 +277,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <TrendingUp className="w-4 h-4" />
             </div>
             <div className="text-3xl font-bold amount mt-2 text-[var(--text-primary)]">
-              {isPrivacyMode ? "•••" : `${avgScore}%`}
+              {isPrivacyMode ? "•••" : avgScore !== null ? `${avgScore}%` : "Belum diuji"}
             </div>
             <div className="text-[11px] text-[var(--text-tertiary)] mt-1">
               Target {profile.target_accuracy}% · {attempts.length} sesi tersimpan
@@ -295,7 +396,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         {/* Monochrome Bento Charts Row (Accrual High-Contrast Monochrome Charts) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-7 apple-card p-5">
+          <div className="lg:col-span-7 apple-card p-5 min-w-0">
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 className="text-sm font-bold text-[var(--text-primary)]">
@@ -313,9 +414,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 Detail →
               </button>
             </div>
-            <div className="h-[190px] w-full">
+            <div className="h-[190px] w-full min-w-0">
               {trajectory.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={180}>
                   <AreaChart data={trajectory.slice(-12)}>
                     <defs>
                       <linearGradient id="karirfyAreaFill" x1="0" y1="0" x2="0" y2="1">
@@ -337,6 +438,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       width={28}
                     />
                     <Tooltip
+                      formatter={(val: unknown) => [`${val}%`, "Skor"]}
                       contentStyle={{
                         backgroundColor: "var(--bg-elevated)",
                         border: "1px solid var(--glass-border)",
@@ -344,10 +446,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         fontSize: "12px",
                         color: "var(--text-primary)",
                       }}
+                      itemStyle={{ color: "var(--text-primary)" }}
+                      labelStyle={{ color: "var(--text-secondary)" }}
                     />
                     <Area
                       type="monotone"
                       dataKey="score"
+                      name="Skor"
                       stroke="var(--chart-area-stroke)"
                       strokeWidth={2}
                       fillOpacity={1}
@@ -372,7 +477,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-5 apple-card p-5">
+          <div className="lg:col-span-5 apple-card p-5 min-w-0">
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 className="text-sm font-bold text-[var(--text-primary)]">
@@ -386,32 +491,50 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {quotaStatus.resetLabel}
               </span>
             </div>
-            <div className="h-[190px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={weeklyBuckets}>
-                  <XAxis
-                    dataKey="label"
-                    tick={{ fontSize: 10, fill: "var(--text-tertiary)" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "var(--bg-elevated)",
-                      border: "1px solid var(--glass-border)",
-                      borderRadius: "14px",
-                      fontSize: "12px",
-                      color: "var(--text-primary)",
-                    }}
-                  />
-                  <Bar
-                    dataKey="questions"
-                    fill="var(--chart-bar-high)"
-                    radius={[6, 6, 0, 0]}
-                    barSize={18}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="h-[190px] w-full min-w-0">
+              {attempts.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={180}>
+                  <BarChart data={weeklyBuckets}>
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fontSize: 10, fill: "var(--text-tertiary)" }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      formatter={(val: unknown) => [`${val} soal`, "Volume"]}
+                      labelFormatter={(_label, payload) =>
+                        String(payload?.[0]?.payload?.fullLabel || _label)
+                      }
+                      contentStyle={{
+                        backgroundColor: "var(--bg-elevated)",
+                        border: "1px solid var(--glass-border)",
+                        borderRadius: "14px",
+                        fontSize: "12px",
+                        color: "var(--text-primary)",
+                      }}
+                      itemStyle={{ color: "var(--text-primary)" }}
+                      labelStyle={{ color: "var(--text-secondary)" }}
+                    />
+                    <Bar
+                      dataKey="questions"
+                      name="Soal"
+                      fill="var(--chart-bar-high)"
+                      radius={[6, 6, 0, 0]}
+                      barSize={18}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center text-center apple-sub-box p-4">
+                  <p className="text-xs font-semibold text-[var(--text-secondary)]">
+                    Aktivitas 7 hari masih kosong
+                  </p>
+                  <p className="text-[11px] text-[var(--text-tertiary)] mt-1">
+                    Grafik batang otomatis terisi setelah latihan pertama selesai.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -472,20 +595,29 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </section>
 
       {/* RIGHT INSPECTOR SLAB (Accrual 370px Right Panel) */}
-      <aside className="floating-slab w-full xl:w-[370px] 2xl:w-[385px] shrink-0 overflow-hidden flex flex-col">
-        <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-5 space-y-4">
+      <aside className="floating-slab w-full xl:w-[370px] 2xl:w-[385px] shrink-0 xl:min-h-0 xl:overflow-hidden flex flex-col">
+        <div className="flex-none xl:flex-1 xl:min-h-0 xl:slab-scroll scroll-gpu-layer p-4 sm:p-5 space-y-4">
         {/* Countdown Card */}
         <div className="apple-card p-4 flex items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <div className="text-[11px] font-semibold text-[var(--text-tertiary)] flex items-center gap-1.5">
               <CalendarClock className="w-3.5 h-3.5" />
               <span>Hitung Mundur Ujian</span>
+              <button
+                type="button"
+                onClick={() => onNavigateTab("settings")}
+                aria-label="Ubah tanggal target ujian"
+                title="Ubah tanggal target ujian"
+                className="ml-1 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] inline-flex items-center"
+              >
+                <Pencil className="w-3 h-3" />
+              </button>
             </div>
             <div className="text-2xl font-bold amount text-[var(--text-primary)] mt-1">
-              {daysUntilExam} Hari Lagi
+              {daysUntilExam !== null ? `${daysUntilExam} Hari Lagi` : "Atur Tanggal"}
             </div>
             <div className="text-[11px] text-[var(--text-tertiary)]">
-              Target {examPlan.examDate} · {examPlan.dailyMinutesGoal} mnt/hari
+              Target {examPlan.examDate || "-"} · {examPlan.dailyMinutesGoal} mnt/hari
             </div>
           </div>
           {roadmap.nextModule && (
@@ -493,7 +625,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               type="button"
               onClick={() => {
                 const mod = roadmap.nextModule;
-                if (mod.kind === "artifact") onNavigateTab("artifacts");
+                if (mod.kind === "artifact") openArtifact(mod.artifactId);
                 else if (mod.kind === "assessment")
                   onLaunchAssessment(mod.targetCategory);
                 else onLaunchExercise(mod.targetCategory);
@@ -550,7 +682,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    if (m.kind === "artifact_read") onNavigateTab("artifacts");
+                    if (m.kind === "artifact_read") openArtifact(m.artifactId);
                     else if (m.kind === "mistake_review") onNavigateTab("mistakes");
                     else if (m.roadmapModule?.kind === "assessment")
                       onLaunchAssessment(m.roadmapModule.targetCategory);

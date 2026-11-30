@@ -17,14 +17,38 @@ function isStaticAssetPath(pathname: string): boolean {
   return pathname.startsWith("/assets/") || STATIC_ASSET_RE.test(pathname);
 }
 
-function withHtmlNoCache(response: Response): Response {
+const CSP_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: blob: https:",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+].join("; ");
+
+function withSecurityHeaders(response: Response, noCacheHtml = false): Response {
   const headers = new Headers(response.headers);
-  headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  if (noCacheHtml) {
+    headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  }
+  headers.set("X-Frame-Options", "DENY");
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  headers.set("Content-Security-Policy", CSP_POLICY);
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
     headers,
   });
+}
+
+function withHtmlNoCache(response: Response): Response {
+  return withSecurityHeaders(response, true);
 }
 
 export default {
@@ -56,7 +80,7 @@ export default {
     if (assetResponse.status !== 404) {
       return pathname === "/" || pathname.endsWith(".html")
         ? withHtmlNoCache(assetResponse)
-        : assetResponse;
+        : withSecurityHeaders(assetResponse, false);
     }
 
     // Never return index.html (text/html) for missing hashed JS/CSS chunks or static files

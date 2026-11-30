@@ -1,7 +1,7 @@
 import { supabase, withTimeout } from "./supabase";
 import { getOfflineQuestionsByTypes } from "./offlinePackService";
 import { normalizeSupabaseQuestionRow, QUESTION_SELECT } from "./questionRows";
-import { KIPRAH_STORAGE_KEYS } from "./sessionCleanup";
+import { loadSeenQuestionIds, markQuestionsAsSeen } from "./seenQuestions";
 import { applyReviewedQuestion } from "../data/questionBank/questionCorrections";
 import { hashQuestionSeed } from "../data/questionBank/questionRandom";
 import type {
@@ -10,39 +10,70 @@ import type {
 } from "../types";
 
 export { normalizeSupabaseQuestionRow } from "./questionRows";
+export { loadSeenQuestionIds, markQuestionsAsSeen };
 
-type LocalFallbackBanks = {
-  generatedNumerik: typeof import("../data/questionBank/NumericalMatrix")["default"];
-  generatedDigitSymbol: typeof import("../data/questionBank/Digitsymbol")["default"];
-  speedAccuracyQuestions: typeof import("../data/questionBank/speedAccuracy")["speedAccuracyQuestions"];
-  getFallbackQuestions: typeof import("../data/questionBank/fallbackQuestions")["getFallbackQuestions"];
-};
-
-let localFallbackBanksPromise: Promise<LocalFallbackBanks> | undefined;
+let numericalMatrixBankPromise:
+  | Promise<typeof import("../data/questionBank/NumericalMatrix")["default"]>
+  | undefined;
+let digitSymbolBankPromise:
+  | Promise<typeof import("../data/questionBank/Digitsymbol")["default"]>
+  | undefined;
+let speedAccuracyBankPromise:
+  | Promise<typeof import("../data/questionBank/speedAccuracy")["speedAccuracyQuestions"]>
+  | undefined;
+let fallbackQuestionsBankPromise:
+  | Promise<typeof import("../data/questionBank/fallbackQuestions")["getFallbackQuestions"]>
+  | undefined;
 let visualBankPromise:
   | Promise<typeof import("../data/questionBank/visualExercises")["visualExerciseBank"]>
   | undefined;
 
-function loadLocalFallbackBanks(): Promise<LocalFallbackBanks> {
-  if (!localFallbackBanksPromise) {
-    localFallbackBanksPromise = Promise.all([
-      import("../data/questionBank/NumericalMatrix"),
-      import("../data/questionBank/Digitsymbol"),
-      import("../data/questionBank/speedAccuracy"),
-      import("../data/questionBank/fallbackQuestions"),
-    ])
-      .then(([numerikMod, digitMod, speedMod, fallbackMod]) => ({
-        generatedNumerik: numerikMod.default,
-        generatedDigitSymbol: digitMod.default,
-        speedAccuracyQuestions: speedMod.speedAccuracyQuestions,
-        getFallbackQuestions: fallbackMod.getFallbackQuestions,
-      }))
+function loadNumericalMatrixBank() {
+  if (!numericalMatrixBankPromise) {
+    numericalMatrixBankPromise = import("../data/questionBank/NumericalMatrix")
+      .then((m) => m.default)
       .catch((error) => {
-        localFallbackBanksPromise = undefined;
+        numericalMatrixBankPromise = undefined;
         throw error;
       });
   }
-  return localFallbackBanksPromise;
+  return numericalMatrixBankPromise;
+}
+
+function loadDigitSymbolBank() {
+  if (!digitSymbolBankPromise) {
+    digitSymbolBankPromise = import("../data/questionBank/Digitsymbol")
+      .then((m) => m.default)
+      .catch((error) => {
+        digitSymbolBankPromise = undefined;
+        throw error;
+      });
+  }
+  return digitSymbolBankPromise;
+}
+
+function loadSpeedAccuracyBank() {
+  if (!speedAccuracyBankPromise) {
+    speedAccuracyBankPromise = import("../data/questionBank/speedAccuracy")
+      .then((m) => m.speedAccuracyQuestions)
+      .catch((error) => {
+        speedAccuracyBankPromise = undefined;
+        throw error;
+      });
+  }
+  return speedAccuracyBankPromise;
+}
+
+function loadFallbackQuestionsBank() {
+  if (!fallbackQuestionsBankPromise) {
+    fallbackQuestionsBankPromise = import("../data/questionBank/fallbackQuestions")
+      .then((m) => m.getFallbackQuestions)
+      .catch((error) => {
+        fallbackQuestionsBankPromise = undefined;
+        throw error;
+      });
+  }
+  return fallbackQuestionsBankPromise;
 }
 
 function loadVisualExerciseBank() {
@@ -55,49 +86,6 @@ function loadVisualExerciseBank() {
       });
   }
   return visualBankPromise;
-}
-
-const MAX_SEEN_IDS = 5000;
-
-export function loadSeenQuestionIds(): Set<string> {
-  if (typeof window === "undefined" || !window.localStorage) {
-    return new Set();
-  }
-  try {
-    const raw = localStorage.getItem(KIPRAH_STORAGE_KEYS.seenQuestions);
-    if (!raw) return new Set();
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed)
-      ? new Set(parsed.map((x) => String(x)))
-      : new Set();
-  } catch {
-    return new Set();
-  }
-}
-
-export function markQuestionsAsSeen(ids: string[]): void {
-  if (typeof window === "undefined" || !window.localStorage || ids.length === 0) {
-    return;
-  }
-  try {
-    const existing = Array.from(loadSeenQuestionIds());
-    const mergedSet = new Set(existing);
-    ids.forEach((raw) => {
-      const clean = String(raw || "").trim();
-      if (clean) mergedSet.add(clean);
-    });
-    const list = Array.from(mergedSet);
-    const trimmed =
-      list.length > MAX_SEEN_IDS
-        ? list.slice(list.length - MAX_SEEN_IDS)
-        : list;
-    localStorage.setItem(
-      KIPRAH_STORAGE_KEYS.seenQuestions,
-      JSON.stringify(trimmed),
-    );
-  } catch {
-    // ignore storage quota errors
-  }
 }
 
 export function prioritizeUnseenQuestions(
@@ -174,19 +162,22 @@ async function loadItemDifficulty(questions: QuestionItem[]): Promise<Map<string
 }
 
 async function getLocalNumericalMatrixQuestions(count: number): Promise<QuestionItem[]> {
-  const { generatedNumerik } = await loadLocalFallbackBanks();
+  const generatedNumerik = await loadNumericalMatrixBank();
   const picked = shuffleArray(generatedNumerik).slice(0, count);
   return picked.map((q) => normalizeSupabaseQuestionRow(q));
 }
 
 async function getLocalDigitSymbolQuestions(count: number): Promise<QuestionItem[]> {
-  const { generatedDigitSymbol } = await loadLocalFallbackBanks();
+  const generatedDigitSymbol = await loadDigitSymbolBank();
   const picked = shuffleArray(generatedDigitSymbol).slice(0, count);
   return picked.map((q) => normalizeSupabaseQuestionRow(q));
 }
 
 async function getLocalAttentionDetailQuestions(count: number): Promise<QuestionItem[]> {
-  const { generatedDigitSymbol, speedAccuracyQuestions } = await loadLocalFallbackBanks();
+  const [generatedDigitSymbol, speedAccuracyQuestions] = await Promise.all([
+    loadDigitSymbolBank(),
+    loadSpeedAccuracyBank(),
+  ]);
   const combined = deduplicateQuestionContent([
     ...speedAccuracyQuestions,
     ...generatedDigitSymbol.map((q) => normalizeSupabaseQuestionRow(q)),
@@ -195,7 +186,7 @@ async function getLocalAttentionDetailQuestions(count: number): Promise<Question
 }
 
 async function normalizeFallbackList(category: string, count: number): Promise<QuestionItem[]> {
-  const { getFallbackQuestions } = await loadLocalFallbackBanks();
+  const getFallbackQuestions = await loadFallbackQuestionsBank();
   const raw = getFallbackQuestions(category, count);
   return raw.map((q) => normalizeSupabaseQuestionRow(q));
 }
@@ -373,10 +364,10 @@ export async function fetchQuizQuestions(
   if (pool.length > 0) {
     let enrichedPool = pool;
     if (catLower.includes("attention to detail")) {
-      const { speedAccuracyQuestions } = await loadLocalFallbackBanks();
+      const speedAccuracyQuestions = await loadSpeedAccuracyBank();
       enrichedPool = deduplicateQuestionContent([...pool, ...speedAccuracyQuestions]);
     } else if (catLower.includes("numerical matrix")) {
-      const { generatedNumerik } = await loadLocalFallbackBanks();
+      const generatedNumerik = await loadNumericalMatrixBank();
       enrichedPool = deduplicateQuestionContent([
         ...pool,
         ...generatedNumerik.map((q) => normalizeSupabaseQuestionRow(q)),
@@ -403,14 +394,19 @@ export async function fetchQuizQuestions(
 
 async function localTopicQuestions(category: string, count: number): Promise<QuestionItem[]> {
   const catLower = category.toLowerCase();
-  const { generatedNumerik, generatedDigitSymbol, speedAccuracyQuestions } = await loadLocalFallbackBanks();
   if (catLower.includes("numerical matrix") || catLower === "numerik") {
+    const generatedNumerik = await loadNumericalMatrixBank();
     return getLocalNumericalMatrixQuestions(generatedNumerik.length);
   }
   if (catLower.includes("attention to detail")) {
+    const [generatedDigitSymbol, speedAccuracyQuestions] = await Promise.all([
+      loadDigitSymbolBank(),
+      loadSpeedAccuracyBank(),
+    ]);
     return getLocalAttentionDetailQuestions(speedAccuracyQuestions.length + generatedDigitSymbol.length);
   }
   if (catLower.includes("digit symbol")) {
+    const generatedDigitSymbol = await loadDigitSymbolBank();
     return getLocalDigitSymbolQuestions(generatedDigitSymbol.length);
   }
   return (await normalizeFallbackList(category, count)).filter((question) => question.type.toLowerCase() === catLower);

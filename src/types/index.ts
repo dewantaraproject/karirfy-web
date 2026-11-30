@@ -317,6 +317,7 @@ export interface QuizResultPayload {
   isMistakeDrill?: boolean;
   isDailySprint?: boolean;
   graduatedCount?: number;
+  advancedCount?: number;
   questionDurationsSec?: number[];
   targetSecondsPerQuestion?: number;
   focusTopic?: string;
@@ -324,6 +325,7 @@ export interface QuizResultPayload {
   weekendEventId?: string;
   weekendTrack?: WeekendTrack;
   weekendSubmissionStatus?: WeekendSubmissionStatus;
+  isWeekendPending?: boolean;
   studySession?: StudySession;
   sessionMode?: QuizSessionConfig["sessionMode"];
   cpnsQuotaTrack?: CpnsQuotaTrack;

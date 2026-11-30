@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Calculator, History, Play, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Calculator, ChevronDown, ChevronUp, History, Play } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -7,6 +7,7 @@ import {
   LineChart,
   PolarAngleAxis,
   PolarGrid,
+  PolarRadiusAxis,
   Radar,
   RadarChart,
   ResponsiveContainer,
@@ -19,58 +20,31 @@ import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { toLocalISO } from "../../lib/curriculumRoadmap";
 import { buildActivityBuckets, buildPacingQuadrants } from "../../lib/statsAnalytics";
-import {
-  calculateCpns2026FinalScore,
-  type CpnsAgencyType,
-} from "../../lib/cpns2026ScoreEstimator";
+import { Cpns2026ScoreSimulator } from "../roadmap/Cpns2026ScoreSimulator";
 import { cn, formatDurationSeconds, formatRelativeTime } from "../../lib/utils";
-import type { CpnsQuotaTrack } from "../../types";
+
+const PACING_QUADRANT_LABEL = {
+  ready: "Siap",
+  slow_accurate: "Akurat · Perlu Cepat",
+  fast_error: "Cepat · Perlu Teliti",
+  priority: "Prioritas Latih",
+} as const;
 
 export const StatisticsWorkstationView: React.FC = () => {
   const { profile } = useAuth();
   const { isPrivacyMode } = useTheme();
-  const {
-    attempts,
-    trends,
-    radar,
-    trajectory,
-    cpnsQuotaTrack,
-    setCpnsQuotaTrack,
-    startQuizSession,
-  } = useKarirfyData();
-  const [windowRange, setWindowRange] = useState<"7D" | "30D">("7D");
-
-  // Interactive CPNS 2026 40% SKD + 60% SKB Simulator State
-  const [agencyType, setAgencyType] = useState<CpnsAgencyType>("pusat");
-  const [simTwk, setSimTwk] = useState(95);
-  const [simTiu, setSimTiu] = useState(115);
-  const [simTkp, setSimTkp] = useState(185);
-  const [simSkbCorrect, setSimSkbCorrect] = useState(76);
-  const [simAddWeight, setSimAddWeight] = useState(0);
-  const [simAddScore, setSimAddScore] = useState(80);
-
-  const cpnsSimResult = useMemo(
-    () =>
-      calculateCpns2026FinalScore({
-        twk: simTwk,
-        tiu: simTiu,
-        tkp: simTkp,
-        quotaTrack: cpnsQuotaTrack,
-        agencyType,
-        skbCatQuestionCount: 100,
-        skbCatCorrect: simSkbCorrect,
-        additionalSkbWeightPct: simAddWeight,
-        additionalSkbScore100: simAddScore,
-      }),
-    [simTwk, simTiu, simTkp, cpnsQuotaTrack, agencyType, simSkbCorrect, simAddWeight, simAddScore],
-  );
+  const { attempts, trends, radar, trajectory, startQuizSession } = useKarirfyData();
+  const [windowRange, setWindowRange] = useState<"7D" | "30D" | "6M">("7D");
+  const isCpnsTrack =
+    profile.careerGoal === "CPNS" || profile.careerGoal === "Kedinasan";
+  const [showCpnsSim, setShowCpnsSim] = useState<boolean>(isCpnsTrack);
 
   const todayISO = toLocalISO(new Date());
   const buckets = useMemo(
     () =>
       buildActivityBuckets(
         attempts,
-        windowRange === "7D" ? "daily" : "monthly",
+        windowRange === "7D" ? "daily" : windowRange === "30D" ? "weekly" : "monthly",
         todayISO,
       ),
     [attempts, windowRange, todayISO],
@@ -85,6 +59,9 @@ export const StatisticsWorkstationView: React.FC = () => {
     score: ax.accuracy ?? 0,
   }));
 
+  const rangeTitle =
+    windowRange === "7D" ? "7 Hari Terakhir" : windowRange === "30D" ? "30 Hari (4 Pekan)" : "6 Bulan";
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -98,7 +75,7 @@ export const StatisticsWorkstationView: React.FC = () => {
         </div>
 
         <div className="apple-segmented-track">
-          {(["7D", "30D"] as const).map((r) => (
+          {(["7D", "30D", "6M"] as const).map((r) => (
             <button
               key={r}
               type="button"
@@ -108,7 +85,7 @@ export const StatisticsWorkstationView: React.FC = () => {
                 windowRange === r && "apple-segmented-btn-active",
               )}
             >
-              {r === "7D" ? "7 Hari" : "30 Hari"}
+              {r === "7D" ? "7 Hari" : r === "30D" ? "30 Hari" : "6 Bulan"}
             </button>
           ))}
         </div>
@@ -116,13 +93,118 @@ export const StatisticsWorkstationView: React.FC = () => {
 
       {/* Top Charts Bento */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 apple-card p-5">
+        <div className="lg:col-span-7 apple-card p-5 min-w-0">
           <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3">
             Lintasan Skor Sesi ({trajectory.length} Sesi)
           </h2>
-          <div className="h-[240px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={trajectory.slice(-20)}>
+          <div className="h-[240px] w-full min-w-0">
+            {trajectory.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={220}>
+                <LineChart data={trajectory.slice(-20)}>
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 10, fill: "var(--text-tertiary)" }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    domain={[0, 100]}
+                    tick={{ fontSize: 10, fill: "var(--text-tertiary)" }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={28}
+                  />
+                  <Tooltip
+                    formatter={(val: unknown) => [`${val}%`, "Skor"]}
+                    labelFormatter={(_label, payload) => {
+                      const pt = payload?.[0]?.payload as { title?: string; dateLabel?: string } | undefined;
+                      return pt?.title ? `${pt.title} (${pt.dateLabel})` : String(_label);
+                    }}
+                    contentStyle={{
+                      backgroundColor: "var(--bg-elevated)",
+                      border: "1px solid var(--glass-border)",
+                      borderRadius: "14px",
+                      fontSize: "12px",
+                      color: "var(--text-primary)",
+                    }}
+                    itemStyle={{ color: "var(--text-primary)" }}
+                    labelStyle={{ color: "var(--text-secondary)" }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="score"
+                    name="Skor"
+                    stroke="var(--chart-line)"
+                    strokeWidth={2.2}
+                    dot={{ r: 3, fill: "var(--chart-line)" }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full apple-sub-box flex items-center justify-center p-4 text-center text-xs text-[var(--text-tertiary)]">
+                Belum ada sesi tercatat. Selesaikan latihan atau simulasi pertama untuk memetakan lintasan skor.
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 apple-card p-5 min-w-0">
+          <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3">
+            Radar 6 Pilar Kompetensi
+          </h2>
+          <div className="h-[240px] w-full min-w-0">
+            {radar.testedCount > 0 ? (
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={220}>
+                <RadarChart data={radarData}>
+                  <PolarGrid stroke="var(--glass-border)" />
+                  <PolarAngleAxis
+                    dataKey="subject"
+                    tick={{ fontSize: 10, fill: "var(--text-secondary)" }}
+                  />
+                  <PolarRadiusAxis
+                    angle={30}
+                    domain={[0, 100]}
+                    tick={{ fontSize: 9, fill: "var(--text-tertiary)" }}
+                  />
+                  <Tooltip
+                    formatter={(val: unknown) => [`${val}%`, "Akurasi"]}
+                    contentStyle={{
+                      backgroundColor: "var(--bg-elevated)",
+                      border: "1px solid var(--glass-border)",
+                      borderRadius: "14px",
+                      fontSize: "12px",
+                      color: "var(--text-primary)",
+                    }}
+                    itemStyle={{ color: "var(--text-primary)" }}
+                    labelStyle={{ color: "var(--text-secondary)" }}
+                  />
+                  <Radar
+                    dataKey="score"
+                    name="Akurasi"
+                    stroke="var(--chart-line)"
+                    fill="var(--chart-line)"
+                    fillOpacity={0.22}
+                  />
+                </RadarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full apple-sub-box flex items-center justify-center p-4 text-center text-xs text-[var(--text-tertiary)]">
+                Radar 6 pilar terisi otomatis setelah Anda menyelesaikan latihan pada salah satu domain kompetensi.
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Activity Volume Chart */}
+      <div className="apple-card p-5 min-w-0">
+        <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3">
+          Volume Soal Dikerjakan ({rangeTitle})
+        </h2>
+        <div className="h-[200px] w-full min-w-0">
+          {attempts.length > 0 ? (
+            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={180}>
+              <BarChart data={buckets}>
                 <XAxis
                   dataKey="label"
                   tick={{ fontSize: 10, fill: "var(--text-tertiary)" }}
@@ -130,81 +212,35 @@ export const StatisticsWorkstationView: React.FC = () => {
                   tickLine={false}
                 />
                 <YAxis
-                  domain={[0, 100]}
+                  allowDecimals={false}
                   tick={{ fontSize: 10, fill: "var(--text-tertiary)" }}
                   axisLine={false}
                   tickLine={false}
                   width={28}
                 />
                 <Tooltip
+                  formatter={(val: unknown) => [`${val} soal`, "Volume"]}
+                  labelFormatter={(_label, payload) =>
+                    String(payload?.[0]?.payload?.fullLabel || _label)
+                  }
                   contentStyle={{
                     backgroundColor: "var(--bg-elevated)",
                     border: "1px solid var(--glass-border)",
                     borderRadius: "14px",
                     fontSize: "12px",
+                    color: "var(--text-primary)",
                   }}
+                  itemStyle={{ color: "var(--text-primary)" }}
+                  labelStyle={{ color: "var(--text-secondary)" }}
                 />
-                <Line
-                  type="monotone"
-                  dataKey="score"
-                  stroke="var(--chart-line)"
-                  strokeWidth={2.2}
-                  dot={{ r: 3, fill: "var(--chart-line)" }}
-                />
-              </LineChart>
+                <Bar dataKey="questions" name="Soal" fill="var(--chart-bar-high)" radius={[6, 6, 0, 0]} />
+              </BarChart>
             </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="lg:col-span-5 apple-card p-5">
-          <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3">
-            Radar 5 Pilar Kompetensi
-          </h2>
-          <div className="h-[240px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <RadarChart data={radarData}>
-                <PolarGrid stroke="var(--glass-border)" />
-                <PolarAngleAxis
-                  dataKey="subject"
-                  tick={{ fontSize: 10, fill: "var(--text-secondary)" }}
-                />
-                <Radar
-                  dataKey="score"
-                  stroke="var(--chart-line)"
-                  fill="var(--chart-line)"
-                  fillOpacity={0.22}
-                />
-              </RadarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-
-      {/* Activity Volume Chart */}
-      <div className="apple-card p-5">
-        <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3">
-          Volume Soal Dikerjakan ({windowRange})
-        </h2>
-        <div className="h-[200px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={buckets}>
-              <XAxis
-                dataKey="label"
-                tick={{ fontSize: 10, fill: "var(--text-tertiary)" }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "var(--bg-elevated)",
-                  border: "1px solid var(--glass-border)",
-                  borderRadius: "14px",
-                  fontSize: "12px",
-                }}
-              />
-              <Bar dataKey="questions" fill="var(--chart-bar-high)" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          ) : (
+            <div className="h-full apple-sub-box flex items-center justify-center p-4 text-center text-xs text-[var(--text-tertiary)]">
+              Belum ada aktivitas soal pada periode ini.
+            </div>
+          )}
         </div>
       </div>
 
@@ -228,7 +264,7 @@ export const StatisticsWorkstationView: React.FC = () => {
                   <div>
                     <div className="font-bold text-[var(--text-primary)]">{pt.type}</div>
                     <div className="text-[11px] text-[var(--text-tertiary)]">
-                      {pt.seconds} dtk/soal · {pt.quadrant}
+                      {pt.seconds} dtk/soal · {PACING_QUADRANT_LABEL[pt.quadrant]}
                     </div>
                   </div>
                   <div className="font-bold amount text-[var(--text-primary)]">
@@ -283,155 +319,25 @@ export const StatisticsWorkstationView: React.FC = () => {
         </div>
       </div>
 
-      {/* Interactive CPNS 2026 40% SKD + 60% SKB Score Simulator */}
-      <div className="apple-card p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+      {/* Unified CPNS 2026 40% SKD + 60% SKB Score Simulator (auto-expanded for CPNS/Kedinasan, collapsible for other tracks) */}
+      <div className="space-y-3">
+        {!isCpnsTrack && (
+          <button
+            type="button"
+            onClick={() => setShowCpnsSim((prev) => !prev)}
+            className="w-full apple-card p-4 flex items-center justify-between gap-3 text-left"
+          >
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
               <Calculator className="w-4 h-4" />
-              <span>Simulator Nilai Akhir CPNS 2026 · 40% SKD + 60% SKB</span>
-            </h2>
-            <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
-              Simulasikan ambang batas formasi, bobot SKD &amp; SKB, dan nilai integrasi akhir secara langsung
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="apple-segmented-track">
-              {(
-                [
-                  { id: "umum" as CpnsQuotaTrack, label: "Umum" },
-                  { id: "cumlaude_diaspora" as CpnsQuotaTrack, label: "Cumlaude" },
-                  { id: "disabilitas_papua" as CpnsQuotaTrack, label: "Disabilitas/Papua" },
-                ] as const
-              ).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setCpnsQuotaTrack(item.id)}
-                  className={cn(
-                    "apple-segmented-btn",
-                    cpnsQuotaTrack === item.id && "apple-segmented-btn-active",
-                  )}
-                >
-                  {item.label}
-                </button>
-              ))}
+              <span>Simulator Nilai Akhir CPNS 2026 (40% SKD + 60% SKB)</span>
             </div>
-
-            <div className="apple-segmented-track">
-              {(
-                [
-                  { id: "pusat" as CpnsAgencyType, label: "Pusat" },
-                  { id: "daerah" as CpnsAgencyType, label: "Daerah" },
-                ] as const
-              ).map((ag) => (
-                <button
-                  key={ag.id}
-                  type="button"
-                  onClick={() => setAgencyType(ag.id)}
-                  className={cn(
-                    "apple-segmented-btn",
-                    agencyType === ag.id && "apple-segmented-btn-active",
-                  )}
-                >
-                  {ag.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {[
-              { label: "TWK (0-150)", value: simTwk, max: 150, step: 5, set: setSimTwk },
-              { label: "TIU (0-175)", value: simTiu, max: 175, step: 5, set: setSimTiu },
-              { label: "TKP (0-225)", value: simTkp, max: 225, step: 1, set: setSimTkp },
-              {
-                label: "SKB CAT Benar (0-100 soal)",
-                value: simSkbCorrect,
-                max: 100,
-                step: 1,
-                set: setSimSkbCorrect,
-              },
-              {
-                label: `Bobot SKB Tambahan (0-${agencyType === "daerah" ? 40 : 50}%)`,
-                value: simAddWeight,
-                max: agencyType === "daerah" ? 40 : 50,
-                step: 5,
-                set: setSimAddWeight,
-              },
-              {
-                label: "Skor SKB Tambahan (0-100)",
-                value: simAddScore,
-                max: 100,
-                step: 1,
-                set: setSimAddScore,
-              },
-            ].map((field) => (
-              <div key={field.label} className="apple-sub-box p-3 space-y-1.5">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-semibold text-[var(--text-secondary)]">{field.label}</span>
-                  <span className="font-bold amount text-[var(--text-primary)]">{field.value}</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={field.max}
-                  step={field.step}
-                  value={Math.min(field.value, field.max)}
-                  onChange={(e) => field.set(Number(e.target.value))}
-                  className="w-full accent-[var(--accent)] cursor-pointer"
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="lg:col-span-5 space-y-3">
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="apple-sub-box p-3.5">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                  Total SKD
-                </div>
-                <div className="text-xl font-bold amount text-[var(--text-primary)] mt-1">
-                  {cpnsSimResult.skd.totalSkd}
-                  <span className="text-xs font-normal text-[var(--text-tertiary)]"> / 550</span>
-                </div>
-                <div className="text-[10px] font-semibold mt-1 inline-flex items-center gap-1 text-[var(--text-secondary)]">
-                  {cpnsSimResult.skd.passedPg ? (
-                    <ShieldCheck className="w-3 h-3 text-emerald-500" />
-                  ) : (
-                    <ShieldAlert className="w-3 h-3 text-amber-400" />
-                  )}
-                  <span>{cpnsSimResult.skd.passedPg ? "Lulus Ambang PG" : "Belum PG"}</span>
-                </div>
-              </div>
-
-              <div className="apple-sub-box p-3.5">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                  Nilai Akhir Integrasi
-                </div>
-                <div className="text-2xl font-bold amount text-[var(--text-primary)] mt-1">
-                  {cpnsSimResult.finalScore100.toFixed(2)}
-                </div>
-                <div className="text-[10px] text-[var(--text-tertiary)] mt-1">
-                  SKD {cpnsSimResult.skd.weightedSkd40.toFixed(2)} + SKB{" "}
-                  {cpnsSimResult.weightedSkb60.toFixed(2)}
-                </div>
-              </div>
-            </div>
-
-            <div className="apple-sub-box p-3 text-[11px] text-[var(--text-secondary)] leading-relaxed space-y-1">
-              <p>{cpnsSimResult.skd.reason}</p>
-              {cpnsSimResult.warnings.map((w, idx) => (
-                <p key={idx} className="text-amber-500 font-medium">
-                  • {w}
-                </p>
-              ))}
-            </div>
-          </div>
-        </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-tertiary)]">
+              <span>{showCpnsSim ? "Sembunyikan" : "Buka Simulator"}</span>
+              {showCpnsSim ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </span>
+          </button>
+        )}
+        {(isCpnsTrack || showCpnsSim) && <Cpns2026ScoreSimulator compactHeading />}
       </div>
 
       {/* Riwayat Sesi Terakhir */}

@@ -20,12 +20,15 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
-import { areAnswersEqual } from "../../lib/quizGrading";
+import { gradeQuestionAnswer } from "../../lib/examTaxonomy";
 import { computeForensicTimeSink, computeSessionStamina } from "../../lib/statsAnalytics";
 import { shareScoreCardPng } from "../../lib/scoreCardExport";
 import {
   formatWeekendPercentile,
   getWeekendPercentile,
+  getWeekendReview,
+  rankedSelections,
+  saveWeekendAnswers,
 } from "../../lib/weekendTryoutService";
 import { supabase, withTimeout } from "../../lib/supabase";
 import { SpatialPopupSheet } from "../layout/SpatialPopupSheet";
@@ -48,6 +51,7 @@ export const WebQuizResults: React.FC = () => {
   const { theme } = useTheme();
   const {
     lastQuizResult,
+    openQuizResult,
     closeQuizSession,
     startQuizSession,
     savedQuestionsMap,
@@ -64,6 +68,8 @@ export const WebQuizResults: React.FC = () => {
   const [reportReason, setReportReason] = useState<keyof typeof REPORT_REASONS>("answer");
   const [reportStatus, setReportStatus] = useState<"idle" | "saving" | "sent" | "error">("idle");
   const [weekendPercentile, setWeekendPercentile] = useState<WeekendPercentile | null>(null);
+  const [weekendActionBusy, setWeekendActionBusy] = useState(false);
+  const [weekendNotice, setWeekendNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!lastQuizResult?.weekendEventId || !user) {
@@ -84,22 +90,13 @@ export const WebQuizResults: React.FC = () => {
     const targetSec = lastQuizResult.targetSecondsPerQuestion || 60;
     return lastQuizResult.questions.map((q, idx) => {
       const userAns = lastQuizResult.userAnswers[idx] ?? null;
-      const hasScores = Boolean(q.scores && Object.keys(q.scores).length > 0);
-      const earnedPoints = hasScores
-        ? userAns
-          ? Number(q.scores?.[userAns.toLowerCase()] ?? 0)
-          : 0
-        : null;
-      const maxOptionPoints = hasScores
-        ? Math.max(5, ...Object.values(q.scores!).map(Number))
-        : null;
-      const isCorrect = userAns
-        ? hasScores
-          ? (earnedPoints ?? 0) >= 4
-          : areAnswersEqual(userAns, q.correct)
-        : false;
-      const isEmpty = !userAns;
-      const isWrong = Boolean(userAns && !isCorrect);
+      const graded = gradeQuestionAnswer(q, userAns);
+      const hasScores = graded.isWeighted;
+      const earnedPoints = hasScores ? graded.earnedPoints : null;
+      const maxOptionPoints = hasScores ? graded.maxPoints : null;
+      const isCorrect = graded.isCorrect;
+      const isEmpty = !graded.answered;
+      const isWrong = Boolean(graded.answered && !isCorrect);
       const isFlagged = lastQuizResult.flaggedIndices.includes(idx);
       const rawDur = Array.isArray(lastQuizResult.questionDurationsSec)
         ? Number(lastQuizResult.questionDurationsSec[idx])
@@ -136,6 +133,186 @@ export const WebQuizResults: React.FC = () => {
   }, [lastQuizResult, reportingQuestionId, closeQuizSession]);
 
   if (!lastQuizResult) return null;
+
+  const isWeekendPendingReceipt = Boolean(
+    lastQuizResult.weekendEventId && lastQuizResult.isWeekendPending,
+  );
+
+  const handleRetryWeekendSubmit = async () => {
+    if (!lastQuizResult.weekendEventId || weekendActionBusy) return;
+    setWeekendActionBusy(true);
+    setWeekendNotice(null);
+    try {
+      const status = await saveWeekendAnswers(
+        lastQuizResult.weekendEventId,
+        rankedSelections(lastQuizResult.questions, lastQuizResult.userAnswers),
+        true,
+      );
+      openQuizResult({
+        ...lastQuizResult,
+        weekendSubmissionStatus: status,
+      });
+      setWeekendNotice(
+        status === "submitted"
+          ? "Jawaban Tryout Akhir Pekan berhasil terkirim ke server."
+          : "Pengiriman belum berhasil. Periksa koneksi lalu coba kirim ulang.",
+      );
+    } finally {
+      setWeekendActionBusy(false);
+    }
+  };
+
+  const handleOpenWeekendReview = async () => {
+    if (!lastQuizResult.weekendEventId || weekendActionBusy) return;
+    setWeekendActionBusy(true);
+    setWeekendNotice(null);
+    try {
+      const review = await getWeekendReview(lastQuizResult.weekendEventId);
+      if (review) {
+        openQuizResult(review);
+      } else {
+        setWeekendNotice("Pembahasan belum dibuka oleh server. Coba lagi setelah Senin pukul 00.00 WIB.");
+      }
+    } finally {
+      setWeekendActionBusy(false);
+    }
+  };
+
+  if (isWeekendPendingReceipt) {
+    const answeredCount = lastQuizResult.userAnswers.filter(Boolean).length;
+    const isSubmitted = lastQuizResult.weekendSubmissionStatus === "submitted";
+    const needsRetry = lastQuizResult.weekendSubmissionStatus === "retry";
+    return (
+      <SpatialPopupSheet
+        ariaLabel={`Tanda Terima ${lastQuizResult.quizName}`}
+        header={
+          <>
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={closeQuizSession}
+                className="spatial-popup-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Kembali</span>
+              </button>
+              <h2 className="text-sm sm:text-[15px] font-bold text-[var(--text-primary)] truncate">
+                Tanda Terima · {lastQuizResult.quizName}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={closeQuizSession}
+              aria-label="Tutup tanda terima"
+              className="spatial-popup-btn w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </>
+        }
+      >
+        <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-5 sm:p-7 lg:p-8">
+          <div className="max-w-3xl mx-auto space-y-5">
+            <div className={cn(needsRetry ? "c-red" : "c-navy", "p-6 space-y-4")}>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wider">
+                <Award className="w-3 h-3" />
+                <span>
+                  {isSubmitted
+                    ? "Jawaban Tercatat di Server"
+                    : needsRetry
+                      ? "Menunggu Pengiriman Ulang"
+                      : "Sesi Selesai"}
+                </span>
+              </div>
+              <h1 className="text-xl font-bold">{lastQuizResult.quizName}</h1>
+              <p className="text-xs text-white/85 leading-relaxed">
+                {isSubmitted
+                  ? "Jawaban Anda sudah dikunci untuk penilaian serentak. Kunci jawaban, nilai akhir, persentil peserta, dan pembahasan lengkap dibuka pada Senin pukul 00.00 WIB."
+                  : needsRetry
+                    ? "Koneksi sempat terputus saat mengirim jawaban. Draf jawaban Anda masih disimpan aman di perangkat ini; klik Kirim Ulang saat koneksi stabil."
+                    : "Sesi Tryout Akhir Pekan Anda telah dicatat. Hasil dan pembahasan tersedia setelah jadwal pengumuman dibuka."}
+              </p>
+
+              <div className="grid grid-cols-3 gap-2.5 pt-1">
+                <div className="rounded-2xl bg-black/25 border border-white/15 p-3">
+                  <div className="text-[10px] text-white/70 uppercase font-bold">Terjawab</div>
+                  <div className="text-lg font-bold amount mt-0.5">
+                    {answeredCount}/{lastQuizResult.questions.length}
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-black/25 border border-white/15 p-3">
+                  <div className="text-[10px] text-white/70 uppercase font-bold">Kosong</div>
+                  <div className="text-lg font-bold amount mt-0.5">
+                    {lastQuizResult.unanswered}
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-black/25 border border-white/15 p-3">
+                  <div className="text-[10px] text-white/70 uppercase font-bold">Durasi</div>
+                  <div className="text-lg font-bold amount mt-0.5">
+                    {formatDurationSeconds(lastQuizResult.timeTaken)}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {weekendPercentile && (
+              <div className="apple-card p-5 space-y-2">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Status Pengumuman · Jalur {lastQuizResult.weekendTrack || "Umum"}
+                </div>
+                <p className="text-xs font-semibold text-[var(--text-primary)]">
+                  {formatWeekendPercentile(
+                    weekendPercentile,
+                    lastQuizResult.weekendTrack || "CPNS",
+                  )}
+                </p>
+              </div>
+            )}
+
+            {weekendNotice && (
+              <div className="apple-sub-box px-4 py-3 text-xs text-[var(--text-secondary)]">
+                {weekendNotice}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-end gap-2.5">
+              {needsRetry && (
+                <button
+                  type="button"
+                  disabled={weekendActionBusy}
+                  onClick={() => void handleRetryWeekendSubmit()}
+                  className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>{weekendActionBusy ? "Mengirim..." : "Kirim Ulang ke Server"}</span>
+                </button>
+              )}
+
+              {weekendPercentile?.results_published && (
+                <button
+                  type="button"
+                  disabled={weekendActionBusy}
+                  onClick={() => void handleOpenWeekendReview()}
+                  className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>{weekendActionBusy ? "Memuat..." : "Buka Hasil & Pembahasan"}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={closeQuizSession}
+                className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)]"
+              >
+                Kembali ke Simulasi
+              </button>
+            </div>
+          </div>
+        </div>
+      </SpatialPopupSheet>
+    );
+  }
 
   const stamina = computeSessionStamina(lastQuizResult);
   const wrongCount = reviewEntries.filter((e) => e.isWrong).length;
@@ -232,7 +409,7 @@ export const WebQuizResults: React.FC = () => {
           { label: "Skor Poin", value: `${lastQuizResult.rawPoints}/${lastQuizResult.maxPoints}` },
           { label: "Status", value: passed ? "Lolos Target" : "Evaluasi" },
         ],
-        subtests: official?.subtests?.slice(0, 3).map((s) => ({
+        subtests: official?.subtests?.slice(0, 4).map((s) => ({
           label: s.label,
           value: `${s.points}/${s.maxPoints}`,
           passed: s.passed,
@@ -388,7 +565,7 @@ export const WebQuizResults: React.FC = () => {
                     )}
                   </div>
                   {reportStatus === "error" && (
-                    <p className="text-xs text-red-400">
+                    <p className="text-xs text-red-600 dark:text-red-400">
                       Laporan belum terkirim. Pastikan soal berasal dari bank online dan koneksi stabil.
                     </p>
                   )}
@@ -554,6 +731,24 @@ export const WebQuizResults: React.FC = () => {
               </div>
             ) : null}
           </div>
+
+          {/* SRS Graduation & Stage Advancement Banner */}
+          {lastQuizResult.isMistakeDrill &&
+            ((lastQuizResult.graduatedCount ?? 0) > 0 || (lastQuizResult.advancedCount ?? 0) > 0) && (
+              <div className="apple-card p-4 flex flex-wrap items-center justify-between gap-3 border border-emerald-500/30">
+                <div className="space-y-0.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                    Progres Bank Evaluasi SRS
+                  </div>
+                  <p className="text-xs font-semibold text-[var(--text-primary)]">
+                    {(lastQuizResult.graduatedCount ?? 0) > 0 &&
+                      `${lastQuizResult.graduatedCount} soal lulus permanen dari Bank Evaluasi. `}
+                    {(lastQuizResult.advancedCount ?? 0) > 0 &&
+                      `${lastQuizResult.advancedCount} soal naik ke tahap pengulangan berikutnya (+1/+3/+7 hari).`}
+                  </p>
+                </div>
+              </div>
+            )}
 
           {/* Weekend Tryout National Percentile Card */}
           {lastQuizResult.weekendEventId && (
@@ -746,7 +941,7 @@ export const WebQuizResults: React.FC = () => {
                                     : "Kosong"}
                             </span>
                             {isFlagged && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/15 text-amber-400">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/15 text-amber-700 dark:text-amber-300">
                                 Ragu
                               </span>
                             )}
@@ -755,7 +950,7 @@ export const WebQuizResults: React.FC = () => {
                                 className={cn(
                                   "px-2 py-0.5 rounded-full text-[10px] amount",
                                   isSlow
-                                    ? "bg-amber-500/15 text-amber-400"
+                                    ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
                                     : "bg-black/[0.05] dark:bg-white/[0.06] text-[var(--text-tertiary)]",
                                 )}
                               >

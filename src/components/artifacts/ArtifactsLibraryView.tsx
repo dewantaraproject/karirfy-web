@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
   CheckCircle2,
@@ -24,7 +24,15 @@ interface SectionAnchor {
   level: number;
 }
 
-export const ArtifactsLibraryView: React.FC = () => {
+interface ArtifactsLibraryViewProps {
+  initialArtifactId?: string | number | null;
+  onInitialArtifactHandled?: () => void;
+}
+
+export const ArtifactsLibraryView: React.FC<ArtifactsLibraryViewProps> = ({
+  initialArtifactId,
+  onInitialArtifactHandled,
+}) => {
   const { artifacts, readArtifactIds, markArtifactRead } = useKarirfyData();
   const [search, setSearch] = useState("");
   const [selectedCat, setSelectedCat] = useState("ALL");
@@ -37,6 +45,37 @@ export const ArtifactsLibraryView: React.FC = () => {
   );
   const bodyScrollRef = useRef<HTMLDivElement | null>(null);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
+
+  const openReader = useCallback(
+    (art: ArtifactItem) => {
+      sectionRefs.current = {};
+      setActiveArtifact(art);
+      setScrollPct(0);
+      setActiveSectionId("intro");
+      window.setTimeout(() => {
+        if (bodyScrollRef.current) bodyScrollRef.current.scrollTop = 0;
+      }, 0);
+      void markArtifactRead(art.id);
+    },
+    [markArtifactRead],
+  );
+
+  // Deep-link / Roadmap auto-open via initialArtifactId prop
+  useEffect(() => {
+    if (
+      initialArtifactId === undefined ||
+      initialArtifactId === null ||
+      !String(initialArtifactId).trim() ||
+      artifacts.length === 0
+    ) {
+      return;
+    }
+    const match = artifacts.find((a) => String(a.id) === String(initialArtifactId));
+    if (match) {
+      openReader(match);
+      onInitialArtifactHandled?.();
+    }
+  }, [initialArtifactId, artifacts, openReader, onInitialArtifactHandled]);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -70,17 +109,6 @@ export const ArtifactsLibraryView: React.FC = () => {
     });
     return items;
   }, [activeArtifact]);
-
-  const openReader = (art: ArtifactItem) => {
-    sectionRefs.current = {};
-    setActiveArtifact(art);
-    setScrollPct(0);
-    setActiveSectionId("intro");
-    window.setTimeout(() => {
-      if (bodyScrollRef.current) bodyScrollRef.current.scrollTop = 0;
-    }, 0);
-    void markArtifactRead(art.id);
-  };
 
   const scrollToSection = (sectionId: string, closeDrawerAfter?: boolean) => {
     setActiveSectionId(sectionId);

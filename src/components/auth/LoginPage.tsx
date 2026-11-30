@@ -41,12 +41,19 @@ import { getLaunchOpenWeekStatus } from "../../lib/tierAccess";
 import { cn } from "../../lib/utils";
 
 type LoginTab = "qr" | "form";
-type FormMode = "signin" | "signup" | "otp" | "reset";
+type FormMode = "signin" | "signup" | "otp" | "reset" | "recovery";
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user, isGuest, applyQrSessionTokens, enterGuestMode } = useAuth();
+  const {
+    user,
+    isGuest,
+    passwordRecoveryMode,
+    clearPasswordRecovery,
+    applyQrSessionTokens,
+    enterGuestMode,
+  } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
   const redirectParam = searchParams.get("redirect") || "";
@@ -60,6 +67,7 @@ export const LoginPage: React.FC = () => {
   const [formMode, setFormMode] = useState<FormMode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [otpToken, setOtpToken] = useState("");
   const [busy, setBusy] = useState(false);
@@ -73,6 +81,15 @@ export const LoginPage: React.FC = () => {
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
   useEffect(() => {
+    if (passwordRecoveryMode) {
+      setTab("form");
+      setFormMode("recovery");
+      setFeedback({
+        kind: "info",
+        text: "Tautan pemulihan terverifikasi. Masukkan kata sandi baru Anda di bawah ini.",
+      });
+      return;
+    }
     if (!user && !isGuest && wantsGuest) {
       enterGuestMode();
       return;
@@ -80,7 +97,7 @@ export const LoginPage: React.FC = () => {
     if (user || isGuest) {
       navigate(safeRedirect, { replace: true });
     }
-  }, [user, isGuest, wantsGuest, enterGuestMode, navigate, safeRedirect]);
+  }, [user, isGuest, passwordRecoveryMode, wantsGuest, enterGuestMode, navigate, safeRedirect]);
 
   const regenerateQr = () => {
     const next = createWebLoginQrPayload(window.location.origin);
@@ -106,12 +123,14 @@ export const LoginPage: React.FC = () => {
   useEffect(() => {
     if (tab !== "qr") return;
     const activePayload = qrPayload;
+    let handled = false;
     const channel = supabase.channel(activePayload.channel, {
       config: { broadcast: { self: false } },
     });
     channelRef.current = channel;
 
     channel.on("broadcast", { event: "session-granted" }, async ({ payload }) => {
+      if (handled) return;
       if (isWebDashboardQrExpired(activePayload)) {
         setQrState("expired");
         return;
@@ -121,6 +140,7 @@ export const LoginPage: React.FC = () => {
         setFeedback({ kind: "error", text: "Paket otorisasi QR tidak valid." });
         return;
       }
+      handled = true;
       try {
         setQrState("authorizing");
         setFeedback(null);
@@ -140,8 +160,9 @@ export const LoginPage: React.FC = () => {
           },
         });
         setQrState("connected");
-        navigate("/dashboard", { replace: true });
+        navigate(safeRedirect, { replace: true });
       } catch (err) {
+        handled = false;
         setQrState("waiting");
         setFeedback({
           kind: "error",
@@ -159,20 +180,33 @@ export const LoginPage: React.FC = () => {
       void supabase.removeChannel(channel);
       channelRef.current = null;
     };
-  }, [tab, qrPayload, applyQrSessionTokens, navigate]);
+  }, [tab, qrPayload, applyQrSessionTokens, navigate, safeRedirect]);
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setFeedback(null);
     try {
-      if (formMode === "signin") {
+      if (formMode === "recovery") {
+        if (password.length < 6) {
+          throw new Error("Kata sandi baru minimal 6 karakter.");
+        }
+        if (password !== confirmPassword) {
+          throw new Error("Konfirmasi kata sandi tidak cocok.");
+        }
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        clearPasswordRecovery();
+        setPassword("");
+        setConfirmPassword("");
+        navigate(safeRedirect, { replace: true });
+      } else if (formMode === "signin") {
         await signInWithEmailPassword(email, password);
-        navigate("/dashboard", { replace: true });
+        navigate(safeRedirect, { replace: true });
       } else if (formMode === "signup") {
         const res = await signUpWithEmailPassword(email, password, fullName);
         if (res.session) {
-          navigate("/dashboard", { replace: true });
+          navigate(safeRedirect, { replace: true });
         } else {
           setFormMode("otp");
           setFeedback({
@@ -182,7 +216,7 @@ export const LoginPage: React.FC = () => {
         }
       } else if (formMode === "otp") {
         await verifyEmailSignupOtp(email, otpToken);
-        navigate("/dashboard", { replace: true });
+        navigate(safeRedirect, { replace: true });
       } else {
         await sendPasswordReset(email);
         setFeedback({
@@ -270,7 +304,7 @@ export const LoginPage: React.FC = () => {
                 <ShieldCheck className="w-4 h-4 text-[var(--text-secondary)] mb-2" />
                 <div className="text-xs font-bold text-[var(--text-primary)]">AES-GCM 256-bit</div>
                 <p className="text-[11px] text-[var(--text-tertiary)] mt-1">
-                  Kunci sesi epemeral 120 detik hanya hidup di peramban ini.
+                  Kunci sesi sementara 120 detik hanya hidup di peramban ini.
                 </p>
               </div>
               <div className="apple-card p-4">
@@ -348,7 +382,7 @@ export const LoginPage: React.FC = () => {
                 className={cn(
                   "mb-4 rounded-2xl px-4 py-3 text-xs border",
                   feedback.kind === "error"
-                    ? "bg-red-500/10 border-red-500/25 text-red-400"
+                    ? "bg-red-500/10 border-red-500/25 text-red-600 dark:text-red-400"
                     : "apple-sub-box text-[var(--text-secondary)]",
                 )}
               >
@@ -428,17 +462,21 @@ export const LoginPage: React.FC = () => {
                         ? "Daftar Akun Karirfy"
                         : formMode === "otp"
                           ? "Verifikasi Kode OTP"
-                          : "Atur Ulang Kata Sandi"}
+                          : formMode === "recovery"
+                            ? "Buat Kata Sandi Baru"
+                            : "Atur Ulang Kata Sandi"}
                   </h2>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setFormMode(formMode === "signin" ? "signup" : "signin")
-                    }
-                    className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  >
-                    {formMode === "signin" ? "Buat Akun" : "Sudah punya akun?"}
-                  </button>
+                  {formMode !== "recovery" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFormMode(formMode === "signin" ? "signup" : "signin")
+                      }
+                      className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    >
+                      {formMode === "signin" ? "Buat Akun" : "Sudah punya akun?"}
+                    </button>
+                  )}
                 </div>
 
                 <form onSubmit={handleFormSubmit} className="space-y-3">
@@ -458,28 +496,30 @@ export const LoginPage: React.FC = () => {
                     </div>
                   )}
 
-                  <div>
-                    <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
-                      Alamat Email
-                    </label>
-                    <div className="relative">
-                      <Mail className="w-4 h-4 text-[var(--text-tertiary)] absolute left-3.5 top-3" />
-                      <input
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="nama@email.com"
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl apple-sub-box text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-1 focus:ring-[var(--text-tertiary)]"
-                      />
+                  {formMode !== "recovery" && (
+                    <div>
+                      <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
+                        Alamat Email
+                      </label>
+                      <div className="relative">
+                        <Mail className="w-4 h-4 text-[var(--text-tertiary)] absolute left-3.5 top-3" />
+                        <input
+                          type="email"
+                          required
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="nama@email.com"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl apple-sub-box text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-1 focus:ring-[var(--text-tertiary)]"
+                        />
+                      </div>
                     </div>
-                  </div>
+                  )}
 
-                  {(formMode === "signin" || formMode === "signup") && (
+                  {(formMode === "signin" || formMode === "signup" || formMode === "recovery") && (
                     <div>
                       <div className="flex items-center justify-between mb-1">
                         <label className="text-[11px] font-semibold text-[var(--text-tertiary)]">
-                          Kata Sandi
+                          {formMode === "recovery" ? "Kata Sandi Baru" : "Kata Sandi"}
                         </label>
                         {formMode === "signin" && (
                           <button
@@ -498,6 +538,23 @@ export const LoginPage: React.FC = () => {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Minimal 6 karakter"
+                        className="w-full px-3.5 py-2.5 rounded-xl apple-sub-box text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-1 focus:ring-[var(--text-tertiary)]"
+                      />
+                    </div>
+                  )}
+
+                  {formMode === "recovery" && (
+                    <div>
+                      <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
+                        Konfirmasi Kata Sandi Baru
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Ulangi kata sandi baru"
                         className="w-full px-3.5 py-2.5 rounded-xl apple-sub-box text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-1 focus:ring-[var(--text-tertiary)]"
                       />
                     </div>
@@ -540,7 +597,9 @@ export const LoginPage: React.FC = () => {
                             ? "Daftar Akun"
                             : formMode === "otp"
                               ? "Verifikasi OTP"
-                              : "Kirim Tautan Reset"}
+                              : formMode === "recovery"
+                                ? "Simpan Kata Sandi Baru"
+                                : "Kirim Tautan Reset"}
                     </span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
@@ -578,7 +637,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               onClick={() => {
                 enterGuestMode("CPNS");
-                navigate("/dashboard", { replace: true });
+                navigate(safeRedirect, { replace: true });
               }}
               className="w-full inner-pseudo-glass py-2.5 px-4 rounded-xl text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-between"
             >

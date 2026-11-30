@@ -5,6 +5,8 @@ export const QUIZ_DRAFT_KEY = "quiz_draft";
 const FALLBACK_STORAGE_KEY = "karirfy_quiz_draft_fallback_v1";
 
 export interface QuizDraft {
+  sessionId?: string;
+  revision?: number;
   config: QuizSessionConfig;
   questions: QuestionItem[];
   answers: (string | null)[];
@@ -61,16 +63,47 @@ export async function readQuizDraft(owner: string): Promise<QuizDraft | undefine
   return readFallbackDraft(owner);
 }
 
+function shouldOverwriteDraft(existing: QuizDraft | undefined, incoming: QuizDraft): boolean {
+  if (!existing) return true;
+  if (existing.sessionId && incoming.sessionId && existing.sessionId === incoming.sessionId) {
+    const existingRev = existing.revision ?? 0;
+    const incomingRev = incoming.revision ?? 0;
+    if (incomingRev < existingRev) return false;
+  }
+  const existingUpdated = existing.updatedAt ?? 0;
+  const incomingUpdated = incoming.updatedAt ?? 0;
+  if (
+    existing.sessionId &&
+    incoming.sessionId &&
+    existing.sessionId !== incoming.sessionId &&
+    incomingUpdated < existingUpdated
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export async function writeQuizDraft(
   owner: string,
   draft: QuizDraft,
   isCurrent: () => boolean,
 ): Promise<void> {
   if (!isCurrent()) return;
+  const existingFallback = readFallbackDraft(owner);
+  if (!shouldOverwriteDraft(existingFallback, draft)) return;
   writeFallbackDraft(owner, draft);
   try {
     await offlineTransaction(["meta"], "readwrite", async (store) => {
-      if (isCurrent()) await store("meta").put({ owner, draft }, QUIZ_DRAFT_KEY);
+      if (!isCurrent()) return;
+      const meta = store("meta");
+      const existing = await meta.get<{ owner: string; draft: QuizDraft }>(QUIZ_DRAFT_KEY);
+      if (
+        existing?.owner === owner &&
+        !shouldOverwriteDraft(existing.draft, draft)
+      ) {
+        return;
+      }
+      await meta.put({ owner, draft }, QUIZ_DRAFT_KEY);
     });
   } catch {
     // localStorage fallback already written

@@ -21,7 +21,8 @@ import {
 import { cn } from "../../lib/utils";
 import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
-import { formatTierBadge } from "../../lib/tierAccess";
+import { formatTierBadge, hasEffectiveProAccess } from "../../lib/tierAccess";
+import { TOTAL_EXERCISE_TOPICS } from "../../data/curriculum";
 
 export type NavTabId =
   | "dashboard"
@@ -78,7 +79,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       label: "Latihan & Ujian",
       items: [
-        { id: "exercises", label: "Latihan (39 Topik)", icon: BookOpen },
+        { id: "exercises", label: `Latihan (${TOTAL_EXERCISE_TOPICS} Topik)`, icon: BookOpen },
         { id: "assessment", label: "Simulasi CAT CBT", icon: Clock },
         {
           id: "mistakes",
@@ -130,7 +131,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           </div>
           <span className="px-2 py-0.5 rounded-full apple-sub-box text-[10px] font-semibold text-[var(--text-tertiary)]">
-            OS 2.0
+            Web
           </span>
         </div>
 
@@ -226,7 +227,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span>Jalur {profile.careerGoal}</span>
               </div>
               <div className="text-[9px] text-[var(--text-tertiary)] truncate mt-0.5 flex items-center gap-1">
-                {profile.is_premium ? (
+                {hasEffectiveProAccess(
+                  profile.tier,
+                  profile.is_premium,
+                  profile.premium_expiry_date,
+                  isGuest,
+                ) ? (
                   <Award className="w-2.5 h-2.5 shrink-0" />
                 ) : (
                   <ShieldCheck className="w-2.5 h-2.5 shrink-0" />

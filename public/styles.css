@@ -1331,6 +1331,7 @@ em { font-style: italic; font-family: var(--font-serif); font-weight: 400; }
   }
   .hero__stage { max-width: 100%; }
   .hero__headline { font-size: clamp(27px, 7.2vw, 38px); }
+  .hero__line { white-space: normal; }
   .hero__brand-sub { display: none; }
   .hero__nav a[data-mobile="hide"] { display: none; }
   .floating-nav__links { display: none; }

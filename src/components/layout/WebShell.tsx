@@ -1,6 +1,21 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { BookOpen, CalendarClock, Clock, FileText, Home } from "lucide-react";
+import {
+  Activity,
+  BarChart3,
+  BookOpen,
+  CalendarClock,
+  Clock,
+  FileText,
+  Home,
+  Layers,
+  Menu,
+  Mic,
+  QrCode,
+  Settings,
+  Target,
+  X,
+} from "lucide-react";
 import { Sidebar, type NavTabId } from "./Sidebar";
 import { TopNav } from "./TopNav";
 import { CommandPaletteModal } from "./CommandPaletteModal";
@@ -10,8 +25,11 @@ import {
   lazyWithRetry,
   WorkstationErrorBoundary,
 } from "./WorkstationErrorBoundary";
+import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
+import { useModalDialog } from "../../hooks/useModalDialog";
 import { ASSESSMENT_CATEGORIES, EXERCISE_DOMAINS } from "../../data/curriculum";
+import { cn } from "../../lib/utils";
 import type { QuizSessionConfig } from "../../types";
 
 const VALID_NAV_TABS = new Set<NavTabId>([
@@ -97,9 +115,12 @@ const LazyOverlayFallback = (
 export const WebShell: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { activeQuiz, lastQuizResult, startQuizSession, closeQuizSession } = useKarirfyData();
+  const { profile, isGuest, signOut } = useAuth();
+  const { activeQuiz, lastQuizResult, dueMistakeCount, startQuizSession, closeQuizSession } =
+    useKarirfyData();
   const [commandOpen, setCommandOpen] = useState(false);
   const [trackModalOpen, setTrackModalOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const activeTab: NavTabId = useMemo(() => {
     const slug = location.pathname.replace(/^\/dashboard\/?/, "").split("/")[0] as NavTabId;
@@ -108,32 +129,55 @@ export const WebShell: React.FC = () => {
 
   const selectTab = useCallback(
     (tab: NavTabId) => {
+      setMobileMenuOpen(false);
       if (lastQuizResult) {
         closeQuizSession();
       }
       const nextPath = tab === "dashboard" ? "/dashboard" : `/dashboard/${tab}`;
-      if (location.pathname !== nextPath) {
+      if (location.pathname !== nextPath || location.search) {
         navigate(nextPath);
       }
     },
-    [lastQuizResult, closeQuizSession, location.pathname, navigate],
+    [lastQuizResult, closeQuizSession, location.pathname, location.search, navigate],
+  );
+
+  const openArtifactById = useCallback(
+    (artifactId?: string | number) => {
+      setMobileMenuOpen(false);
+      if (lastQuizResult) {
+        closeQuizSession();
+      }
+      const nextUrl =
+        artifactId !== undefined && artifactId !== null && String(artifactId).trim()
+          ? `/dashboard/artifacts?open=${encodeURIComponent(String(artifactId))}`
+          : "/dashboard/artifacts";
+      navigate(nextUrl);
+    },
+    [lastQuizResult, closeQuizSession, navigate],
   );
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (activeQuiz) return;
+      const target = e.target as HTMLElement | null;
+      const isEditable = Boolean(
+        target &&
+          (target.isContentEditable ||
+            ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)),
+      );
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setCommandOpen((prev) => !prev);
-      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "h") {
+      } else if (!isEditable && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "h") {
         e.preventDefault();
         selectTab("dashboard");
-      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "e") {
+      } else if (!isEditable && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "e") {
         e.preventDefault();
         selectTab("exercises");
       } else if (e.key === "Escape") {
         setCommandOpen(false);
         setTrackModalOpen(false);
+        setMobileMenuOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -179,15 +223,69 @@ export const WebShell: React.FC = () => {
   };
 
   const hasSpatialOverlay = Boolean(activeQuiz || lastQuizResult);
+  const mobileDrawerRef = useModalDialog({
+    open: mobileMenuOpen && !hasSpatialOverlay,
+    onClose: () => setMobileMenuOpen(false),
+    lockScroll: true,
+  });
+
+  const mobileNavGroups: Array<{
+    label: string;
+    items: Array<{
+      id: NavTabId;
+      label: string;
+      icon: React.ComponentType<{ className?: string }>;
+      badge?: string;
+    }>;
+  }> = [
+    {
+      label: "Workstation",
+      items: [
+        { id: "dashboard", label: "Ringkasan", icon: Home },
+        { id: "roadmap", label: "Rencana & Agenda", icon: CalendarClock },
+        { id: "statistics", label: "Analitik Kesiapan", icon: BarChart3 },
+      ],
+    },
+    {
+      label: "Latihan & Ujian",
+      items: [
+        { id: "exercises", label: "Latihan Topik", icon: BookOpen },
+        { id: "assessment", label: "Simulasi CAT CBT", icon: Clock },
+        {
+          id: "mistakes",
+          label: "Bank Evaluasi SRS",
+          icon: Target,
+          badge: dueMistakeCount > 0 ? String(dueMistakeCount) : undefined,
+        },
+      ],
+    },
+    {
+      label: "Karier & Lab",
+      items: [
+        { id: "cv-studio", label: "Studio CV ATS", icon: FileText },
+        { id: "star-studio", label: "Interview STAR", icon: Mic },
+        { id: "kraepelin", label: "Lab Kraepelin", icon: Activity },
+      ],
+    },
+    {
+      label: "Pustaka & Akun",
+      items: [
+        { id: "artifacts", label: "Pustaka Artifact", icon: Layers },
+        { id: "settings", label: "Pengaturan & Akun", icon: Settings },
+      ],
+    },
+  ];
 
   return (
     <div className="spatial-canvas h-screen w-full p-3 lg:p-4 flex gap-3.5 overflow-hidden">
       {/* Left Floating Monochrome Sidebar (Always rendered behind blurred Spatial Pop-up) */}
-      <Sidebar
-        activeTab={activeTab}
-        onSelectTab={selectTab}
-        onOpenTrackSwitcher={() => setTrackModalOpen(true)}
-      />
+      <div className="hidden lg:flex h-full shrink-0" aria-hidden={hasSpatialOverlay || undefined}>
+        <Sidebar
+          activeTab={activeTab}
+          onSelectTab={selectTab}
+          onOpenTrackSwitcher={() => setTrackModalOpen(true)}
+        />
+      </div>
 
       {/* Right Workspace Column */}
       <div
@@ -200,9 +298,10 @@ export const WebShell: React.FC = () => {
           onOpenCommandPalette={() => setCommandOpen(true)}
           onOpenTrackSwitcher={() => setTrackModalOpen(true)}
           onQuickStartPractice={() => selectTab("exercises")}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 
-        <main className="flex-1 min-h-0 flex gap-3.5 overflow-hidden pb-14 lg:pb-0">
+        <main className="flex-1 min-h-0 flex gap-3.5 overflow-hidden pb-16 lg:pb-0">
           <WorkstationErrorBoundary
             resetKey={location.pathname}
             onResetToHome={() => {
@@ -216,14 +315,17 @@ export const WebShell: React.FC = () => {
                   onNavigateTab={selectTab}
                   onLaunchExercise={launchExerciseByType}
                   onLaunchAssessment={launchAssessmentByType}
+                  onOpenArtifact={openArtifactById}
+                  onOpenTrackSwitcher={() => setTrackModalOpen(true)}
                 />
               ) : (
                 <div className="floating-slab flex-1 overflow-hidden flex flex-col">
-                  <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-5 lg:p-6">
+                  <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-4 sm:p-5 lg:p-6">
                     {activeTab === "roadmap" && (
                       <PreparationWorkstationView
                         onLaunchExercise={launchExerciseByType}
                         onLaunchAssessment={launchAssessmentByType}
+                        onOpenArtifact={openArtifactById}
                       />
                     )}
                     {activeTab === "exercises" && <ExercisesView />}
@@ -233,7 +335,14 @@ export const WebShell: React.FC = () => {
                     {activeTab === "cv-studio" && <CvStudioWorkstationView />}
                     {activeTab === "star-studio" && <StarStudioView />}
                     {activeTab === "kraepelin" && <KraepelinLabView />}
-                    {activeTab === "artifacts" && <ArtifactsLibraryView />}
+                    {activeTab === "artifacts" && (
+                      <ArtifactsLibraryView
+                        initialArtifactId={new URLSearchParams(location.search).get("open")}
+                        onInitialArtifactHandled={() =>
+                          navigate("/dashboard/artifacts", { replace: true })
+                        }
+                      />
+                    )}
                     {activeTab === "settings" && <SettingsView />}
                   </div>
                 </div>
@@ -258,15 +367,127 @@ export const WebShell: React.FC = () => {
         </WorkstationErrorBoundary>
       )}
 
+      {/* Mobile Full-Modules Slide-Over Drawer (< lg) */}
+      {mobileMenuOpen && !hasSpatialOverlay && (
+        <div
+          className="lg:hidden fixed inset-0 z-50 flex"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigasi Lengkap Modul Karirfy"
+        >
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            ref={mobileDrawerRef}
+            tabIndex={-1}
+            className="relative z-10 w-[290px] max-w-[85vw] h-full bg-[var(--bg-card)] border-r border-[var(--glass-border)] shadow-2xl flex flex-col overflow-hidden"
+          >
+            <div className="p-4 border-b border-[var(--glass-border)] flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img
+                  src="/assets/karirfy-logo.png"
+                  alt="Karirfy"
+                  className="w-8 h-8 rounded-xl object-cover border border-[var(--glass-border)] shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-[var(--text-primary)] truncate">
+                    {profile.name}
+                  </div>
+                  <div className="text-[11px] text-[var(--text-tertiary)] truncate">
+                    Jalur {profile.careerGoal}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Tutup menu modul"
+                className="inner-pseudo-glass w-9 h-9 rounded-full flex items-center justify-center text-[var(--text-secondary)]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <nav className="flex-1 min-h-0 slab-scroll p-3.5 space-y-4" aria-label="Daftar Modul Mobile">
+              {mobileNavGroups.map((group) => (
+                <div key={group.label}>
+                  <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                    {group.label}
+                  </div>
+                  <div className="space-y-1">
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const active = activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => selectTab(item.id)}
+                          className={cn(
+                            "w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-2xl text-[13px] transition-all border border-transparent",
+                            active
+                              ? "nav-active-item bg-white/15 border-white/20 text-[var(--text-primary)] font-bold"
+                              : "font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]",
+                          )}
+                        >
+                          <span className="flex items-center gap-2.5 truncate">
+                            <Icon className="w-4 h-4 shrink-0" />
+                            <span className="truncate">{item.label}</span>
+                          </span>
+                          {item.badge && (
+                            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--accent)] text-[var(--accent-ink)]">
+                              {item.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </nav>
+
+            <div className="p-3.5 border-t border-[var(--glass-border)] space-y-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setTrackModalOpen(true);
+                }}
+                className="w-full min-h-[42px] inner-pseudo-glass px-3.5 py-2 rounded-2xl text-xs font-semibold text-[var(--text-primary)]"
+              >
+                Ubah Jalur &amp; Target ({profile.careerGoal})
+              </button>
+              {isGuest && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setMobileMenuOpen(false);
+                    await signOut();
+                    navigate("/login");
+                  }}
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center justify-center gap-2"
+                >
+                  <QrCode className="w-3.5 h-3.5" />
+                  <span>Masuk / Scan QR iPhone</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Mobile Floating Dock Navigation (Accrual style) */}
       {!hasSpatialOverlay && (
         <nav
           aria-label="Navigasi Mobile"
-          className="lg:hidden fixed bottom-3 left-3 right-3 z-40 floating-dock px-3 py-2 flex items-center justify-around"
+          className="lg:hidden fixed bottom-3 left-3 right-3 z-40 floating-dock px-2.5 py-1.5 flex items-center justify-around"
         >
           {[
             { id: "dashboard" as const, label: "Beranda", icon: Home },
-            { id: "roadmap" as const, label: "Rencana", icon: CalendarClock },
             { id: "exercises" as const, label: "Latihan", icon: BookOpen },
             { id: "assessment" as const, label: "CAT CBT", icon: Clock },
             { id: "cv-studio" as const, label: "CV ATS", icon: FileText },
@@ -277,16 +498,30 @@ export const WebShell: React.FC = () => {
               <button
                 key={item.id}
                 type="button"
+                aria-label={item.label}
                 onClick={() => selectTab(item.id)}
-                className={`px-3 py-1.5 rounded-full flex items-center gap-1.5 text-[11px] font-semibold transition-all ${
+                className={`min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-full flex items-center justify-center gap-1.5 text-[11px] font-semibold transition-all ${
                   isActive ? "dynamic-island-tab-active" : "text-[var(--text-tertiary)]"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4" />
                 {isActive && <span>{item.label}</span>}
               </button>
             );
           })}
+          <button
+            type="button"
+            aria-label="Semua Modul dan Pengaturan"
+            onClick={() => setMobileMenuOpen(true)}
+            className={`min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-full flex items-center justify-center gap-1.5 text-[11px] font-semibold transition-all ${
+              !["dashboard", "exercises", "assessment", "cv-studio"].includes(activeTab)
+                ? "dynamic-island-tab-active"
+                : "text-[var(--text-tertiary)]"
+            }`}
+          >
+            <Menu className="w-4 h-4" />
+            <span>Menu</span>
+          </button>
         </nav>
       )}
 
@@ -296,6 +531,7 @@ export const WebShell: React.FC = () => {
         onNavigateTab={selectTab}
         onLaunchExercise={launchExerciseByType}
         onLaunchAssessment={launchAssessmentByType}
+        onOpenArtifact={openArtifactById}
       />
 
       <TrackSwitcherModal

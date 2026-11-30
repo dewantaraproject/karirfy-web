@@ -1,6 +1,7 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../../lib/utils";
+import { useModalDialog } from "../../hooks/useModalDialog";
 
 interface SpatialPopupSheetProps {
   ariaLabel: string;
@@ -28,16 +29,15 @@ export const SpatialPopupSheet: React.FC<SpatialPopupSheetProps> = ({
   progressPct,
   overlayChildren,
 }) => {
-  useEffect(() => {
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, []);
+  const dialogRef = useModalDialog({
+    open: true,
+    lockScroll: true,
+  });
 
   const content = (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className="spatial-popup-backdrop fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-3 lg:p-4"
       onClick={onBackdropClick}
       role="dialog"

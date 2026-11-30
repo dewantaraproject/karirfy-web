@@ -4,6 +4,7 @@ import { ASSESSMENT_CATEGORIES } from "../../data/curriculum";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { SavedQuizDraftBanner } from "../quiz/SavedQuizDraftBanner";
 import {
+  getWeekendReview,
   getWeekendTryout,
   getWeekendWindow,
   loadWeekendQuiz,
@@ -43,6 +44,7 @@ export const AssessmentView: React.FC = () => {
     cpnsQuotaTrack,
     setCpnsQuotaTrack,
     startQuizSession,
+    openQuizResult,
     checkSessionAllowed,
   } = useKarirfyData();
   const [selectedCat, setSelectedCat] = useState<"ALL" | AssessmentCategoryKey>("ALL");
@@ -51,9 +53,11 @@ export const AssessmentView: React.FC = () => {
   const [weekendTrack, setWeekendTrack] = useState<WeekendTrack>("CPNS");
   const [weekendEvent, setWeekendEvent] = useState<WeekendTryoutEvent | null>(null);
   const [weekendLoading, setWeekendLoading] = useState(false);
+  const [weekendFeedback, setWeekendFeedback] = useState<string | null>(null);
   const weekendWindow = useMemo(() => getWeekendWindow(), []);
 
   useEffect(() => {
+    setWeekendFeedback(null);
     if (quotaStatus.isGuest) {
       setWeekendEvent(null);
       return;
@@ -67,7 +71,8 @@ export const AssessmentView: React.FC = () => {
     };
   }, [weekendTrack, weekendWindow.weekKey, quotaStatus.isGuest]);
 
-  const handleStartWeekend = async () => {
+  const handleWeekendAction = async () => {
+    setWeekendFeedback(null);
     if (quotaStatus.isGuest) {
       checkSessionAllowed({
         source: "assessment",
@@ -78,8 +83,21 @@ export const AssessmentView: React.FC = () => {
     if (!weekendEvent) return;
     setWeekendLoading(true);
     try {
+      if (weekendWindow.status === "published") {
+        const review = await getWeekendReview(weekendEvent.id);
+        if (review) {
+          openQuizResult(review);
+        } else {
+          setWeekendFeedback("Belum ada rekaman jawaban Anda untuk Tryout Akhir Pekan pekan lalu.");
+        }
+        return;
+      }
       const cfg = await loadWeekendQuiz(weekendEvent);
-      if (cfg) startQuizSession(cfg);
+      if (cfg) {
+        startQuizSession(cfg);
+      } else {
+        setWeekendFeedback("Paket Tryout Akhir Pekan belum tersedia saat ini. Coba beberapa saat lagi.");
+      }
     } finally {
       setWeekendLoading(false);
     }
@@ -179,8 +197,13 @@ export const AssessmentView: React.FC = () => {
             <p className="text-xs text-white/80 mt-1">
               {weekendWindow.status === "active"
                 ? "Sesi akhir pekan sedang berlangsung. Kerjakan untuk melihat perbandingan skor Anda dengan peserta lain."
-                : "Dibuka setiap Sabtu pukul 00.00 WIB hingga Minggu 23.59 WIB."}
+                : weekendWindow.status === "published"
+                  ? "Hasil dan pembahasan Tryout Akhir Pekan pekan lalu sudah dibuka."
+                  : "Dibuka setiap Sabtu pukul 00.00 WIB hingga Minggu 23.59 WIB."}
             </p>
+            {weekendFeedback && (
+              <p className="text-[11px] text-amber-200 mt-1.5 font-medium">{weekendFeedback}</p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -203,11 +226,11 @@ export const AssessmentView: React.FC = () => {
             <button
               type="button"
               disabled={
-                weekendWindow.status !== "active" ||
+                (weekendWindow.status !== "active" && weekendWindow.status !== "published") ||
                 weekendLoading ||
                 (!quotaStatus.isGuest && !weekendEvent)
               }
-              onClick={() => void handleStartWeekend()}
+              onClick={() => void handleWeekendAction()}
               className="px-4 py-2 rounded-full bg-white text-black text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
             >
               <Calendar className="w-3.5 h-3.5" />
@@ -216,7 +239,9 @@ export const AssessmentView: React.FC = () => {
                   ? "Memuat..."
                   : weekendWindow.status === "active"
                     ? "Ikuti Tryout"
-                    : "Menunggu Jadwal"}
+                    : weekendWindow.status === "published"
+                      ? "Lihat Hasil & Pembahasan"
+                      : "Menunggu Jadwal"}
               </span>
             </button>
           </div>

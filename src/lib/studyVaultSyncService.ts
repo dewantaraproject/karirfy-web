@@ -20,6 +20,7 @@ import type { SavedQuestionEntry } from "../types";
 const MAX_SYNC_CV_VERSIONS = 8;
 
 export const VAULT_DIRTY_EVENT = "karirfy:vault-dirty";
+export const VAULT_PULLED_EVENT = "karirfy:vault-pulled";
 
 interface VaultRow {
   user_id: string;
@@ -66,6 +67,17 @@ export function emitStudyVaultDirty(): void {
     return;
   }
   window.dispatchEvent(new CustomEvent(VAULT_DIRTY_EVENT));
+}
+
+export function emitStudyVaultPulled(): void {
+  if (
+    typeof window === "undefined" ||
+    typeof window.dispatchEvent !== "function" ||
+    typeof CustomEvent !== "function"
+  ) {
+    return;
+  }
+  window.dispatchEvent(new CustomEvent(VAULT_PULLED_EVENT));
 }
 
 function toEpochMs(iso?: string | null): number {
@@ -216,20 +228,83 @@ export function mergePreparationStates(
   };
 }
 
+export function sanitizeSavedQuestionsForCloud(
+  map: Record<string, SavedQuestionEntry>,
+): Record<string, SavedQuestionEntry> {
+  const MAX_BYTES = 450_000;
+  const serialized = JSON.stringify(map);
+  if (serialized.length <= MAX_BYTES) return map;
+
+  const stripped: Record<string, SavedQuestionEntry> = {};
+  for (const [id, entry] of Object.entries(map)) {
+    if (!entry) continue;
+    const img = entry.question?.imageUrl;
+    const cleanQuestion =
+      img && img.startsWith("data:")
+        ? { ...entry.question, imageUrl: undefined }
+        : entry.question;
+    stripped[id] = cleanQuestion === entry.question ? entry : { ...entry, question: cleanQuestion };
+  }
+  if (JSON.stringify(stripped).length <= MAX_BYTES) return stripped;
+
+  const sorted = Object.entries(stripped).sort(([, a], [, b]) => {
+    if (Boolean(a.isBookmarked) !== Boolean(b.isBookmarked)) {
+      return a.isBookmarked ? -1 : 1;
+    }
+    return toEpochMs(b.updatedAt) - toEpochMs(a.updatedAt);
+  });
+
+  const kept: [string, SavedQuestionEntry][] = [];
+  let budget = 2;
+  for (const pair of sorted) {
+    const entrySize = JSON.stringify(pair).length + 4;
+    if (budget + entrySize > MAX_BYTES && kept.length > 0) break;
+    kept.push(pair);
+    budget += entrySize;
+  }
+  return Object.fromEntries(kept);
+}
+
 export function mergeStarStudioStates(
   local: StarStudioSavedState,
   remote?: Partial<StarStudioSavedState> | null,
 ): StarStudioSavedState {
   if (!remote) return local;
-  const stories = { ...(remote.stories ?? {}), ...(local.stories ?? {}) };
-  const essaySections: Record<string, string> = { ...(remote.essaySections ?? {}) };
-  for (const [k, text] of Object.entries(local.essaySections ?? {})) {
-    if (text && (text.trim().length >= (essaySections[k] ?? "").trim().length)) {
-      essaySections[k] = text;
-    }
+  const localTs = toEpochMs(local.updatedAt);
+  const remoteTs = toEpochMs(remote.updatedAt);
+  const localIsEmpty =
+    Object.keys(local.stories ?? {}).length === 0 &&
+    Object.keys(local.essaySections ?? {}).length === 0 &&
+    (local.rubricChecks ?? []).length === 0;
+  const remoteIsEmpty =
+    Object.keys(remote.stories ?? {}).length === 0 &&
+    Object.keys(remote.essaySections ?? {}).length === 0 &&
+    (remote.rubricChecks ?? []).length === 0;
+
+  if (localIsEmpty && !remoteIsEmpty) {
+    return {
+      stories: { ...(remote.stories ?? {}) },
+      essaySections: { ...(remote.essaySections ?? {}) },
+      rubricChecks: [...(remote.rubricChecks ?? [])],
+      ...(remote.updatedAt ? { updatedAt: remote.updatedAt } : {}),
+    };
   }
-  const rubricChecks = Array.from(new Set([...(remote.rubricChecks ?? []), ...(local.rubricChecks ?? [])]));
-  return { stories, essaySections, rubricChecks };
+  if (remoteIsEmpty && !localIsEmpty) {
+    return local;
+  }
+
+  const localWins = localTs >= remoteTs;
+  const primary = localWins ? local : remote;
+  const secondary = localWins ? remote : local;
+
+  return {
+    stories: { ...(secondary.stories ?? {}), ...(primary.stories ?? {}) },
+    essaySections: { ...(secondary.essaySections ?? {}), ...(primary.essaySections ?? {}) },
+    rubricChecks: Array.isArray(primary.rubricChecks)
+      ? [...primary.rubricChecks]
+      : [...(secondary.rubricChecks ?? [])],
+    ...(primary.updatedAt ? { updatedAt: primary.updatedAt } : {}),
+  };
 }
 
 export function mergeSavedQuestionMaps(
@@ -247,11 +322,10 @@ export function mergeSavedQuestionMaps(
     }
     const localNewer = toEpochMs(entry.updatedAt) >= toEpochMs(prev.updatedAt);
     const chosen = localNewer ? entry : prev;
-    const fallback = localNewer ? prev : entry;
     merged[id] = {
       ...chosen,
-      userNote: chosen.userNote || fallback.userNote,
-      isBookmarked: Boolean(entry.isBookmarked || prev.isBookmarked),
+      userNote: chosen.userNote,
+      isBookmarked: Boolean(chosen.isBookmarked),
     };
   }
   const ordered = Object.entries(merged)
@@ -309,10 +383,13 @@ export async function pullStudyVault(
     const [{ loadCvCollection, saveCvCollection }, { loadStarStudioState, saveStarStudioState }] =
       await Promise.all([import("./cv"), import("./interviewStar")]);
 
+    let updatedAuxiliaryVault = false;
+
     const localCv = loadCvCollection();
     const mergedCv = mergeCvCollections(localCv, remote.cv_collection);
     if (JSON.stringify(mergedCv) !== JSON.stringify(localCv)) {
-      saveCvCollection(mergedCv);
+      saveCvCollection(mergedCv, { silent: true });
+      updatedAuxiliaryVault = true;
     }
 
     const localPrep = loadPreparation();
@@ -323,9 +400,16 @@ export async function pullStudyVault(
     }
 
     const localStar = loadStarStudioState();
-    const mergedStar = mergeStarStudioStates(localStar, remote.star_studio);
+    const remoteStar = remote.star_studio
+      ? {
+          ...remote.star_studio,
+          updatedAt: remote.star_studio.updatedAt ?? remote.star_updated_at ?? undefined,
+        }
+      : null;
+    const mergedStar = mergeStarStudioStates(localStar, remoteStar);
     if (JSON.stringify(mergedStar) !== JSON.stringify(localStar)) {
-      saveStarStudioState(mergedStar);
+      saveStarStudioState(mergedStar, { silent: true });
+      updatedAuxiliaryVault = true;
     }
 
     const localSaved = loadSavedQuestions();
@@ -333,6 +417,10 @@ export async function pullStudyVault(
     if (JSON.stringify(mergedSaved) !== JSON.stringify(localSaved)) {
       saveSavedQuestions(mergedSaved);
       callbacks?.onSavedQuestionsMerged?.(mergedSaved);
+    }
+
+    if (updatedAuxiliaryVault) {
+      emitStudyVaultPulled();
     }
 
     return true;
@@ -366,7 +454,7 @@ export async function pushStudyVault(userId: string): Promise<boolean> {
       preparation_updated_at: now,
       star_studio: loadStarStudioState(),
       star_updated_at: now,
-      saved_questions: loadSavedQuestions(),
+      saved_questions: sanitizeSavedQuestionsForCloud(loadSavedQuestions()),
       saved_questions_updated_at: now,
       updated_at: now,
     };

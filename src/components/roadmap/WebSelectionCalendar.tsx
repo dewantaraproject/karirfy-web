@@ -193,6 +193,8 @@ export const WebSelectionCalendar: React.FC<WebSelectionCalendarProps> = ({
               <button
                 key={date}
                 type="button"
+                aria-label={`${dayFormat.format(asDate(date))}${dayItems.length ? `, ${dayItems.length} agenda` : ""}`}
+                aria-current={isToday ? "date" : undefined}
                 onClick={() => setSelectedDate(date)}
                 className={cn(
                   "h-12 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold border transition-all relative",
@@ -302,17 +304,19 @@ export const WebSelectionCalendar: React.FC<WebSelectionCalendarProps> = ({
 
             <div className="grid grid-cols-2 gap-2">
               <select
+                aria-label="Jalur seleksi agenda"
                 value={editor.track}
                 onChange={(e) => setEditor({ ...editor, track: e.target.value as StudyTrack })}
                 className="px-3 py-2 rounded-xl bg-transparent border border-[var(--glass-border)] text-xs text-[var(--text-primary)]"
               >
                 {STUDY_TRACKS.map((trk) => (
-                  <option key={trk} value={trk} className="bg-zinc-900 text-white">
+                  <option key={trk} value={trk}>
                     {trk}
                   </option>
                 ))}
               </select>
               <select
+                aria-label="Kategori agenda"
                 value={editor.category}
                 onChange={(e) =>
                   setEditor({ ...editor, category: e.target.value as AgendaItem["category"] })
@@ -320,7 +324,7 @@ export const WebSelectionCalendar: React.FC<WebSelectionCalendarProps> = ({
                 className="px-3 py-2 rounded-xl bg-transparent border border-[var(--glass-border)] text-xs text-[var(--text-primary)]"
               >
                 {AGENDA_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat} className="bg-zinc-900 text-white">
+                  <option key={cat} value={cat}>
                     {cat}
                   </option>
                 ))}
@@ -341,7 +345,7 @@ export const WebSelectionCalendar: React.FC<WebSelectionCalendarProps> = ({
                 <button
                   type="button"
                   onClick={() => saveAgenda(editor, true)}
-                  className="px-3 py-1.5 rounded-full border border-red-500/35 bg-red-500/10 text-red-400 text-xs font-semibold inline-flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-full border border-red-500/35 bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-semibold inline-flex items-center gap-1"
                 >
                   <Trash2 className="w-3 h-3" />
                   <span>Hapus</span>
@@ -403,8 +407,15 @@ export const WebSelectionCalendar: React.FC<WebSelectionCalendarProps> = ({
                         ? ev.item.category
                         : ev.type === "application"
                           ? "Lamaran"
-                          : "Fokus"}
+                          : ev.type === "radar"
+                            ? "Target Seleksi"
+                            : "Fokus"}
                     </div>
+                    {ev.type === "agenda" && ev.item.notes && (
+                      <p className="text-[11px] text-[var(--text-secondary)] mt-1 whitespace-pre-line">
+                        {ev.item.notes}
+                      </p>
+                    )}
                   </div>
                 </div>
                 {ev.type === "agenda" && (

@@ -391,14 +391,6 @@ export const EXERCISE_DOMAINS: ExerciseDomain[] = [
     shortLabel: "Wawasan Umum",
     topics: [
       {
-        type: "Indonesian History",
-        title: "Indonesian History",
-        desc: "Sejarah, warisan budaya, dan dinamika bangsa Indonesia.",
-        level: "Dasar",
-        defaultQuestions: 15,
-        defaultMinutes: 12,
-      },
-      {
         type: "World Geography & Events",
         title: "World Geography & Events",
         desc: "Geografi dunia, geopolitik, dan peristiwa internasional.",
@@ -1603,3 +1595,13 @@ export function getFeaturedAssessmentForGoal(careerGoal?: string) {
   return ASSESSMENT_CATEGORIES.find((c) => c.key === "Government_BUMN")!
     .batteries[0];
 }
+
+export const TOTAL_EXERCISE_TOPICS = EXERCISE_DOMAINS.reduce(
+  (sum, dom) => sum + dom.topics.length,
+  0,
+);
+
+export const TOTAL_ASSESSMENT_BATTERIES = ASSESSMENT_CATEGORIES.reduce(
+  (sum, cat) => sum + cat.batteries.length,
+  0,
+);

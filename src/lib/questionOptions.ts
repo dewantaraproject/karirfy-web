@@ -20,6 +20,7 @@ export function shuffleQuestionOptions(question: QuestionItem, random = Math.ran
 
 const discussionReference = /(\b(?:opsi|pilihan(?: jawaban)?|jawaban(?: yang (?:benar|tepat))?(?: adalah)?|kunci(?: jawaban)?|option|choice|answer)(?:\s*:\s*|\s+))([A-G](?:(?:\s*[,/]\s*(?:(?:dan|atau|and|or)\s+)?|\s+(?:dan|atau|and|or)\s+)[A-G])*)\b/gi;
 const bareLabel = /\b[A-G]\b/g;
+const caseInsensitiveLabel = /\b[A-G]\b/gi;
 
 export function getDiscussionForOptions(question: QuestionItem) {
   const text = typeof question.discussion === "string" ? question.discussion.trim() : "";
@@ -34,12 +35,12 @@ export function getDiscussionForOptions(question: QuestionItem) {
 
   const references = new Map(sourceLabels);
   const unrecognized = text.replace(discussionReference, (match, _prefix, labels: string) =>
-    /^[A-G]/.test(labels) ? "" : match).match(bareLabel);
+    /^[A-G]/i.test(labels) ? "" : match).match(bareLabel);
   if (question.explanationUrl || unrecognized?.some((label) => references.has(label))) return { text, sourceLabels };
 
   return {
     text: text.replace(discussionReference, (_, prefix: string, labels: string) =>
-      prefix + labels.replace(bareLabel, (label) => references.get(label) ?? label)),
+      prefix + labels.replace(caseInsensitiveLabel, (label) => references.get(label.toUpperCase()) ?? label)),
     sourceLabels: [],
   };
 }

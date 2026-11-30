@@ -451,31 +451,36 @@ export async function fetchArtifactsCatalog(userId?: string | null): Promise<{
   if (typeof navigator !== "undefined" && navigator.onLine === false) return { artifacts, readIds };
 
   try {
-    const { data, error } = await withTimeout(
+    const artifactsQuery = withTimeout(
       supabase.from("artifacts").select("*").order("id", { ascending: true }),
       3000,
-    );
-    if (!error && data && data.length > 0) {
-      artifacts = data.map(normalizeSupabaseArtifact);
+    ).catch(() => ({ data: null, error: true }));
+
+    const readQuery =
+      userId && userId !== "guest"
+        ? withTimeout(
+            supabase
+              .from("user_read_artifacts")
+              .select("artifact_id")
+              .eq("user_id", userId),
+            3000,
+          ).catch(() => ({ data: null }))
+        : Promise.resolve({ data: null });
+
+    const [artifactsRes, readRes] = await Promise.all([artifactsQuery, readQuery]);
+
+    if (!artifactsRes.error && artifactsRes.data && artifactsRes.data.length > 0) {
+      artifacts = artifactsRes.data.map(normalizeSupabaseArtifact);
     }
 
-    if (userId && userId !== "guest") {
-      const { data: readRows } = await withTimeout(
-        supabase
-          .from("user_read_artifacts")
-          .select("artifact_id")
-          .eq("user_id", userId),
-        3000,
-      );
-      if (readRows && readRows.length > 0) {
-        const merged = new Set([
-          ...readIds,
-          ...readRows.map((r: { artifact_id: string | number }) =>
-            String(r.artifact_id),
-          ),
-        ]);
-        readIds = Array.from(merged);
-      }
+    if (readRes.data && readRes.data.length > 0) {
+      const merged = new Set([
+        ...readIds,
+        ...readRes.data.map((r: { artifact_id: string | number }) =>
+          String(r.artifact_id),
+        ),
+      ]);
+      readIds = Array.from(merged);
     }
   } catch {
     // fallback gracefully to local defaults

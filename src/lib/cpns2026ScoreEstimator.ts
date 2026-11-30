@@ -185,7 +185,7 @@ export function calculateCpns2026FinalScore(
     skd,
     agencyType: input.agencyType,
     skbCatQuestionCount,
-    skbCatDurationMinutes: 90,
+    skbCatDurationMinutes: skbCatQuestionCount === 80 ? 60 : 90,
     skbCatPoints,
     skbCatMaxPoints,
     skbCatScale100,

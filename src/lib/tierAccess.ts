@@ -116,7 +116,13 @@ export function hasEffectiveProAccess(
   isGuest = false,
   now: Date = new Date(),
 ): boolean {
-  if (isProActive(rawTier, isPremium, premiumExpiryDate)) return true;
+  if (
+    !isGuest &&
+    (isProActive(rawTier, isPremium, premiumExpiryDate) ||
+      hasLegacyPaidTier(rawTier, isPremium, premiumExpiryDate))
+  ) {
+    return true;
+  }
   return !isGuest && getLaunchOpenWeekStatus(now).active;
 }
 
@@ -139,8 +145,10 @@ export function isQuotaExemptAttempt(
     cat.startsWith("tantangan harian") ||
     cat.startsWith("diagnostik ") ||
     cat.startsWith("evaluasi") ||
+    cat.startsWith("latihan ulang") ||
+    cat.startsWith("tryout akhir pekan") ||
     cat.startsWith("drill") ||
-    cat.startsWith("ketahanan fokus kraepelin · sprint pemanasan")
+    cat.startsWith("ketahanan fokus kraepelin · sprint")
   );
 }
 

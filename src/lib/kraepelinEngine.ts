@@ -120,7 +120,14 @@ export function evaluateKraepelinSession(
   // Tianker (Ketelitian): accuracy percentage
   const tiankerScore = accuracyPct;
   const errorCount = Math.max(0, totalAnswered - totalCorrect);
-  const tiankerLabel = accuracyPct >= 92 ? "Sangat Teliti" : accuracyPct >= 80 ? "Teliti" : "Rentan Tergesa";
+  const tiankerLabel =
+    totalAnswered === 0
+      ? "Belum Ada Data"
+      : accuracyPct >= 92
+        ? "Sangat Teliti"
+        : accuracyPct >= 80
+          ? "Teliti"
+          : "Rentan Tergesa";
 
   // Janker (Keajegan / Stabilitas antar-lajur): inverse coefficient of variation
   const mean = totalAnswered / n;
@@ -128,7 +135,14 @@ export function evaluateKraepelinSession(
   const stdDev = Math.sqrt(variance);
   const cv = mean > 0 ? stdDev / mean : 1;
   const jankerScore = totalAnswered > 0 ? Math.max(0, Math.min(100, Math.round((1 - Math.min(1, cv * 1.4)) * 100))) : 0;
-  const jankerLabel = jankerScore >= 80 ? "Konsisten" : jankerScore >= 60 ? "Cukup Stabil" : "Fluktuatif";
+  const jankerLabel =
+    totalAnswered === 0
+      ? "Belum Ada Data"
+      : jankerScore >= 80
+        ? "Konsisten"
+        : jankerScore >= 60
+          ? "Cukup Stabil"
+          : "Fluktuatif";
 
   // Hanker (Ketahanan Stamina): second half vs first half throughput change
   const half = Math.max(1, Math.floor(n / 2));
@@ -141,7 +155,14 @@ export function evaluateKraepelinSession(
   const hankerScore = totalAnswered > 0
     ? Math.max(0, Math.min(100, Math.round(80 + slopePct * 0.8)))
     : 0;
-  const hankerLabel = slopePct >= 4 ? "Menanjak" : slopePct >= -8 ? "Stabil Kuat" : "Menurun di Akhir";
+  const hankerLabel =
+    totalAnswered === 0
+      ? "Belum Ada Data"
+      : slopePct >= 4
+        ? "Menanjak"
+        : slopePct >= -8
+          ? "Stabil Kuat"
+          : "Menurun di Akhir";
 
   const compositeScore = Math.round(
     pankerScore * 0.25 + tiankerScore * 0.35 + jankerScore * 0.2 + hankerScore * 0.2,

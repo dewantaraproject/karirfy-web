@@ -5,12 +5,17 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { KARIRFY_APP_STORE_URL } from "../../lib/supabase";
 import { getLaunchOpenWeekStatus } from "../../lib/tierAccess";
+import { useModalDialog } from "../../hooks/useModalDialog";
 
 export const QuotaGateModal: React.FC = () => {
   const navigate = useNavigate();
-  const { signOut } = useAuth();
+  const { signOut, refreshProfile } = useAuth();
   const { quotaPrompt, dismissQuotaPrompt, refreshAllData } = useKarirfyData();
   const [syncing, setSyncing] = useState(false);
+  const dialogRef = useModalDialog({
+    open: Boolean(quotaPrompt),
+    onClose: dismissQuotaPrompt,
+  });
 
   if (!quotaPrompt) return null;
 
@@ -27,7 +32,7 @@ export const QuotaGateModal: React.FC = () => {
   const handleSyncPro = async () => {
     setSyncing(true);
     try {
-      await refreshAllData();
+      await Promise.all([refreshProfile(), refreshAllData()]);
       dismissQuotaPrompt();
     } finally {
       setSyncing(false);
@@ -41,11 +46,19 @@ export const QuotaGateModal: React.FC = () => {
         ? "Kuota Latihan Mode Tamu Tercapai (1/1)"
         : quotaPrompt.reason === "starter_assessment_limit"
           ? "Kuota Simulasi CAT Harian Tercapai (1/1)"
-          : "Kuota Latihan Harian Tercapai (3/3)";
+          : quotaPrompt.reason === "weekend_review"
+            ? "Pembahasan Tryout Akhir Pekan"
+            : quotaPrompt.reason === "offline_pack"
+              ? "Paket Soal Offline Karirfy Pro"
+              : "Kuota Latihan Harian Tercapai (3/3)";
 
   const description = isGuestLock
-    ? `Sesi ${quotaPrompt.targetTitle || "ini"} membutuhkan akun Karirfy agar progres, skor CAT, dan Bank Evaluasi tersimpan aman di cloud.`
-    : `Kuota akun Starter untuk ${quotaPrompt.targetTitle || "sesi ini"} terisi kembali otomatis pukul 00.00 WIB. Aktifkan Karirfy Pro di aplikasi iOS untuk akses tanpa batas di iPhone, iPad, dan Web Workstation.`;
+    ? `Sesi ${quotaPrompt.targetTitle || "ini"} membutuhkan akun Karirfy agar progres, skor CAT, dan Bank Evaluasi tersimpan aman di cloud. Data latihan sementara di Mode Tamu tidak digabungkan saat masuk akun.`
+    : quotaPrompt.reason === "weekend_review"
+      ? "Masuk dengan akun Pro untuk membuka pembahasan lengkap dan arsip peringkat Tryout Akhir Pekan lintas perangkat."
+      : quotaPrompt.reason === "offline_pack"
+        ? "Unduh paket soal offline tersedia di aplikasi Karirfy iOS dengan langganan Karirfy Pro."
+        : `Kuota akun Starter untuk ${quotaPrompt.targetTitle || "sesi ini"} terisi kembali otomatis pukul 00.00 WIB. Aktifkan Karirfy Pro di aplikasi iOS untuk akses tanpa batas di iPhone, iPad, dan Web Workstation.`;
 
   return (
     <div
@@ -56,6 +69,8 @@ export const QuotaGateModal: React.FC = () => {
       aria-labelledby="quota-gate-title"
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="relative max-w-md w-full p-6 space-y-4 rounded-[28px] bg-white/95 dark:bg-[#16161a]/95 backdrop-blur-2xl border border-[var(--glass-border)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >

@@ -7,9 +7,27 @@ function readDataUrl(blob: Blob): Promise<string> {
   });
 }
 
+function isAllowedRemotePhotoUrl(photo: string): boolean {
+  if (photo.startsWith("/")) return true;
+  try {
+    const parsed = new URL(photo);
+    if (parsed.protocol === "https:") return true;
+    if (
+      parsed.protocol === "http:" &&
+      (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
+    ) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export async function resolveCvPhotoDataUrl(photo: string): Promise<string> {
   if (!photo) return "";
   if (photo.startsWith("data:image/")) return photo;
+  if (!isAllowedRemotePhotoUrl(photo)) return "";
   if (typeof window === "undefined" || typeof fetch !== "function") return "";
   try {
     const response = await fetch(photo);

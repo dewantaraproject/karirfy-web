@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import {
   Briefcase,
   Calculator,
@@ -10,14 +10,9 @@ import {
   Trash2,
 } from "lucide-react";
 import { WebSelectionCalendar } from "./WebSelectionCalendar";
+import { Cpns2026ScoreSimulator } from "./Cpns2026ScoreSimulator";
 import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
-import {
-  calculateCpns2026FinalScore,
-  CPNS_2026_TIE_BREAKER_ORDER,
-  type CpnsAgencyType,
-  type SkbCatQuestionCount,
-} from "../../lib/cpns2026ScoreEstimator";
 import {
   APPLICATION_STAGES,
   createApplicationId,
@@ -27,52 +22,30 @@ import {
   type ApplicationStage,
 } from "../../lib/studyPreparation";
 import { cn } from "../../lib/utils";
-import type { CpnsQuotaTrack } from "../../types";
 
 interface PreparationWorkstationViewProps {
   onLaunchExercise: (topicType: string) => void;
   onLaunchAssessment: (batteryType: string) => void;
+  onOpenArtifact?: (artifactId?: string | number) => void;
 }
+
+const MODULE_KIND_LABEL = {
+  artifact: "Bacaan",
+  exercise: "Latihan",
+  assessment: "Simulasi",
+} as const;
 
 type PrepTab = "roadmap" | "calendar" | "cpns2026" | "tracker";
 
 export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProps> = ({
   onLaunchExercise,
   onLaunchAssessment,
+  onOpenArtifact,
 }) => {
   const { profile } = useAuth();
-  const { roadmap, preparation, updatePreparation, cpnsQuotaTrack, setCpnsQuotaTrack } =
-    useKarirfyData();
+  const { roadmap, preparation, updatePreparation } = useKarirfyData();
 
   const [tab, setTab] = useState<PrepTab>("roadmap");
-
-  // CPNS 2026 40/60 Simulator State
-  const [twk, setTwk] = useState(95);
-  const [tiu, setTiu] = useState(115);
-  const [tkp, setTkp] = useState(190);
-  const [agencyType, setAgencyType] = useState<CpnsAgencyType>("pusat");
-  const [skbCount, setSkbCount] = useState<SkbCatQuestionCount>(100);
-  const [skbCorrect, setSkbCorrect] = useState(76);
-  const [addWeight, setAddWeight] = useState(20);
-  const [addScore, setAddScore] = useState(80);
-  const [interviewWeight, setInterviewWeight] = useState(10);
-
-  const cpnsResult = useMemo(
-    () =>
-      calculateCpns2026FinalScore({
-        twk,
-        tiu,
-        tkp,
-        quotaTrack: cpnsQuotaTrack,
-        agencyType,
-        skbCatQuestionCount: skbCount,
-        skbCatCorrect: skbCorrect,
-        additionalSkbWeightPct: addWeight,
-        additionalSkbScore100: addScore,
-        interviewWeightPct: interviewWeight,
-      }),
-    [twk, tiu, tkp, cpnsQuotaTrack, agencyType, skbCount, skbCorrect, addWeight, addScore, interviewWeight],
-  );
 
   // Job Application Tracker Form State
   const [inst, setInst] = useState("");
@@ -176,7 +149,7 @@ export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProp
                   >
                     <div>
                       <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                        <span>{mod.kind}</span>
+                        <span>{MODULE_KIND_LABEL[mod.kind]}</span>
                         <span className="inline-flex items-center gap-1">
                           {mod.status === "mastered" && <CheckCircle2 className="w-3 h-3" />}
                           {mod.status === "mastered"
@@ -203,11 +176,12 @@ export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProp
                         onClick={() => {
                           if (mod.kind === "assessment") onLaunchAssessment(mod.targetCategory);
                           else if (mod.kind === "exercise") onLaunchExercise(mod.targetCategory);
+                          else if (mod.kind === "artifact") onOpenArtifact?.(mod.artifactId);
                         }}
                         className="px-3 py-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold inline-flex items-center gap-1"
                       >
                         <Play className="w-3 h-3" />
-                        <span>Mulai</span>
+                        <span>{mod.kind === "artifact" ? "Baca" : "Mulai"}</span>
                       </button>
                     </div>
                   </div>
@@ -218,194 +192,7 @@ export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProp
         </div>
       )}
 
-      {tab === "cpns2026" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-7 apple-card p-5 space-y-4">
-            <h2 className="text-sm font-bold text-[var(--text-primary)]">
-              Parameter Nilai SKD 40% &amp; SKB 60% (KepmenPANRB 674 &amp; PermenPANRB 18/2026)
-            </h2>
-
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
-                  TWK (0-150)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={150}
-                  value={twk}
-                  onChange={(e) => setTwk(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl apple-sub-box text-sm font-bold amount text-[var(--text-primary)]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
-                  TIU (0-175)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={175}
-                  value={tiu}
-                  onChange={(e) => setTiu(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl apple-sub-box text-sm font-bold amount text-[var(--text-primary)]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
-                  TKP (0-225)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={225}
-                  value={tkp}
-                  onChange={(e) => setTkp(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl apple-sub-box text-sm font-bold amount text-[var(--text-primary)]"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
-                  Jalur Formasi
-                </label>
-                <select
-                  value={cpnsQuotaTrack}
-                  onChange={(e) => setCpnsQuotaTrack(e.target.value as CpnsQuotaTrack)}
-                  className="w-full px-3 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)]"
-                >
-                  <option value="umum">Umum</option>
-                  <option value="cumlaude_diaspora">Cumlaude / Diaspora</option>
-                  <option value="disabilitas_papua">Disabilitas / Papua</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
-                  Jenis Instansi
-                </label>
-                <select
-                  value={agencyType}
-                  onChange={(e) => setAgencyType(e.target.value as CpnsAgencyType)}
-                  className="w-full px-3 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)]"
-                >
-                  <option value="pusat">Instansi Pusat</option>
-                  <option value="daerah">Instansi Daerah</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
-                  Soal SKB CAT
-                </label>
-                <select
-                  value={skbCount}
-                  onChange={(e) => setSkbCount(Number(e.target.value) as SkbCatQuestionCount)}
-                  className="w-full px-3 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)]"
-                >
-                  <option value={100}>100 Soal (90m)</option>
-                  <option value={80}>80 Soal (60m)</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div>
-                <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
-                  Benar SKB CAT
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={skbCount}
-                  value={skbCorrect}
-                  onChange={(e) => setSkbCorrect(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl apple-sub-box text-xs font-bold amount"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
-                  Bobot Tambahan (%)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={50}
-                  value={addWeight}
-                  onChange={(e) => setAddWeight(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl apple-sub-box text-xs font-bold amount"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
-                  Skor Tambahan (0-100)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={addScore}
-                  onChange={(e) => setAddScore(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl apple-sub-box text-xs font-bold amount"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
-                  Wawancara (%)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={10}
-                  value={interviewWeight}
-                  onChange={(e) => setInterviewWeight(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl apple-sub-box text-xs font-bold amount"
-                />
-              </div>
-            </div>
-
-            {cpnsResult.warnings.length > 0 && (
-              <div className="apple-sub-box p-3 text-xs text-amber-400 space-y-1">
-                {cpnsResult.warnings.map((w) => (
-                  <div key={w}>• {w}</div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="lg:col-span-5 space-y-4">
-            <div className={cn(cpnsResult.skd.passedPg ? "c-navy" : "c-red", "p-6 space-y-3")}>
-              <div className="text-[11px] font-bold uppercase tracking-wider opacity-80">
-                Estimasi Skor Akhir Integrasi CPNS
-              </div>
-              <div className="text-4xl font-bold amount">{cpnsResult.finalScore100.toFixed(3)}</div>
-              <p className="text-xs text-white/85">{cpnsResult.skd.reason}</p>
-              <div className="grid grid-cols-2 gap-2 pt-2 text-xs">
-                <div className="rounded-xl bg-black/25 p-2.5">
-                  <div className="text-white/70">SKD (40%)</div>
-                  <div className="font-bold amount">{cpnsResult.skd.weightedSkd40.toFixed(2)}</div>
-                </div>
-                <div className="rounded-xl bg-black/25 p-2.5">
-                  <div className="text-white/70">SKB (60%)</div>
-                  <div className="font-bold amount">{cpnsResult.weightedSkb60.toFixed(2)}</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="apple-card p-5 space-y-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                Urutan Tie-Breaker Seri Nilai
-              </h3>
-              <ol className="text-xs text-[var(--text-secondary)] space-y-1 list-decimal pl-4">
-                {CPNS_2026_TIE_BREAKER_ORDER.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </div>
-      )}
+      {tab === "cpns2026" && <Cpns2026ScoreSimulator />}
 
       {tab === "tracker" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -416,23 +203,26 @@ export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProp
             <input
               type="text"
               required
+              aria-label="Nama instansi atau perusahaan"
               value={inst}
               onChange={(e) => setInst(e.target.value)}
               placeholder="Instansi / Perusahaan (mis. Kemenkeu)"
-              className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs"
+              className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)]"
             />
             <input
               type="text"
               required
+              aria-label="Jabatan atau formasi sasaran"
               value={role}
               onChange={(e) => setRole(e.target.value)}
               placeholder="Jabatan / Formasi"
-              className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs"
+              className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)]"
             />
             <select
+              aria-label="Tahap lamaran"
               value={stage}
               onChange={(e) => setStage(e.target.value as ApplicationStage)}
-              className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs"
+              className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)]"
             >
               {APPLICATION_STAGES.map((s) => (
                 <option key={s} value={s}>
@@ -442,9 +232,10 @@ export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProp
             </select>
             <input
               type="date"
+              aria-label="Jadwal tahapan berikutnya"
               value={nextDate}
               onChange={(e) => setNextDate(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs"
+              className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)]"
             />
             <button
               type="submit"
@@ -468,28 +259,52 @@ export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProp
                 {applications.map((app) => (
                   <div
                     key={app.id}
-                    className="apple-sub-box p-3.5 flex items-center justify-between gap-3"
+                    className="apple-sub-box p-3.5 flex flex-wrap items-center justify-between gap-3"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <div className="text-xs font-bold text-[var(--text-primary)]">
                         {app.institution} · {app.roleTitle}
                       </div>
                       <div className="text-[11px] text-[var(--text-tertiary)]">
-                        Tahap: {app.stage} · Jadwal berikutnya: {app.nextDate}
+                        Jalur {app.track} · Jadwal berikutnya: {app.nextDate}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updatePreparation({
-                          ...preparation,
-                          applications: removeJobApplication(applications, app.id),
-                        })
-                      }
-                      className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-tertiary)]"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <select
+                        aria-label={`Ubah tahap lamaran ${app.institution}`}
+                        value={app.stage}
+                        onChange={(e) =>
+                          updatePreparation({
+                            ...preparation,
+                            applications: upsertJobApplication(applications, {
+                              ...app,
+                              stage: e.target.value as ApplicationStage,
+                              updatedAt: new Date().toISOString(),
+                            }),
+                          })
+                        }
+                        className="px-2.5 py-1.5 rounded-full apple-sub-box text-[11px] font-semibold text-[var(--text-primary)]"
+                      >
+                        {APPLICATION_STAGES.map((s) => (
+                          <option key={s} value={s}>
+                            {s}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        aria-label={`Hapus lamaran ${app.institution}`}
+                        onClick={() =>
+                          updatePreparation({
+                            ...preparation,
+                            applications: removeJobApplication(applications, app.id),
+                          })
+                        }
+                        className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-red-500"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

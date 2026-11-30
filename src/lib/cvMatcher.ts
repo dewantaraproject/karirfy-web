@@ -185,13 +185,34 @@ export function resolveDefaultCvMatchTarget(careerGoal?: string): CvMatchTarget 
   return "CPNS";
 }
 
+const SHORT_ACRONYM_WHITELIST = new Set([
+  "sql", "aws", "kpi", "seo", "ui", "ux", "go", "r", "pph", "ipk", "api", "etl",
+  "bi", "gcg", "sop", "qa", "hr", "pm", "erp", "sap", "sas", "roi", "gcp", "ci", "cd",
+]);
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function containsWholeKeyword(haystack: string, keyword: string): boolean {
+  const clean = keyword.trim().toLowerCase();
+  if (!clean) return false;
+  const pattern = new RegExp(`(?<![a-z0-9])${escapeRegex(clean)}(?![a-z0-9])`, "i");
+  return pattern.test(haystack);
+}
+
 function extractCustomKeywords(customJobText: string): string[] {
   const tokens = customJobText
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, " ")
     .split(/\s+/)
     .map((w) => w.trim())
-    .filter((w) => w.length >= 4 && !STOPWORDS.has(w) && !/^\d+$/.test(w));
+    .filter(
+      (w) =>
+        (w.length >= 4 || SHORT_ACRONYM_WHITELIST.has(w)) &&
+        !STOPWORDS.has(w) &&
+        !/^\d+$/.test(w),
+    );
 
   const freq = new Map<string, number>();
   for (const token of tokens) {
@@ -264,7 +285,7 @@ export function analyzeCvMatch(
   const missingKeywords: string[] = [];
 
   for (const kw of targetPool) {
-    if (fullText.includes(kw.toLowerCase())) {
+    if (containsWholeKeyword(fullText, kw)) {
       matchedKeywords.push(kw);
     } else {
       missingKeywords.push(kw);

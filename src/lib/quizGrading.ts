@@ -6,41 +6,20 @@ import type {
   QuestionItem,
   QuizResultPayload,
 } from "../types";
+import {
+  areAnswersEqual,
+  BI_BANKING_TYPES,
+  ECON_TYPES,
+  ENGLISH_TYPES,
+  gradeQuestionAnswer,
+  isWeightedQuestion,
+  LEARNING_AGILITY_TYPES,
+  TIU_TYPES,
+  TKP_TYPES,
+  TWK_TYPES,
+} from "./examTaxonomy";
 
-export function areAnswersEqual(
-  a: string | null | undefined,
-  b: string | null | undefined,
-): boolean {
-  if (!a || !b) return false;
-  return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
-}
-
-const TWK_TYPES = new Set([
-  "national foundation",
-  "government & public administration",
-  "indonesian history",
-  "bahasa indonesia",
-  "twk",
-]);
-
-const TIU_TYPES = new Set([
-  "verbal reasoning",
-  "quantitative reasoning",
-  "logical reasoning",
-  "abstract reasoning",
-  "numerical matrix",
-  "aljabar",
-  "analisis visual",
-  "penalaran analitis & data",
-  "tiu",
-]);
-
-const TKP_TYPES = new Set([
-  "work personality",
-  "behavioral competencies",
-  "situational judgement",
-  "tkp",
-]);
+export { areAnswersEqual };
 
 export type SkdSubtestKey = "TWK" | "TIU" | "TKP";
 
@@ -81,31 +60,6 @@ export interface RunnerSubtestMeta {
   topicDisplayLabel: string;
 }
 
-const ENGLISH_TYPES = new Set([
-  "reading comprehension",
-  "grammar & structure",
-  "vocabulary & usage",
-  "writing & expression",
-  "business english",
-]);
-
-const BI_BANKING_TYPES = new Set([
-  "bi essential",
-  "bi institutional framework",
-  "monetary policy",
-  "macroprudential policy",
-  "payment systems",
-  "bi strategic role",
-]);
-
-const ECON_TYPES = new Set([
-  "fundamental economics",
-  "accounting principles",
-  "corporate governance",
-  "business law",
-  "contemporary issues",
-]);
-
 export function getRunnerSubtestMeta(
   type: string | undefined | null,
   sessionTitle: string,
@@ -127,10 +81,21 @@ export function getRunnerSubtestMeta(
     }
   }
 
-  // 2. BUMN subtests
+  // 2. BUMN subtests (Tahap 1 & Tahap 2)
   if (titleLower.includes("bumn")) {
+    const isStage2 =
+      titleLower.includes("tahap 2") ||
+      titleLower.includes("learning agility") ||
+      titleLower.includes("inggris &");
     if (ENGLISH_TYPES.has(key)) {
       return { key: "Inggris", label: "Inggris", topicDisplayLabel: `BUMN Inggris · ${raw}` };
+    }
+    if (isStage2 && LEARNING_AGILITY_TYPES.has(key)) {
+      return {
+        key: "Agility",
+        label: "Agility",
+        topicDisplayLabel: `BUMN Learning Agility · ${raw}`,
+      };
     }
     if (TKP_TYPES.has(key) || key === "attention to detail") {
       return { key: "AKHLAK", label: "AKHLAK", topicDisplayLabel: "BUMN · Core Values AKHLAK & Sikap Kerja" };
@@ -212,18 +177,9 @@ function evaluateWeightedPointsGroup(
   let maxPoints = 0;
   indices.forEach((idx) => {
     const q = questions[idx];
-    const ans = userAnswers[idx];
-    const hasScores = Boolean(q.scores && Object.keys(q.scores).length > 0);
-    const qMax = hasScores
-      ? Math.max(5, ...Object.values(q.scores!).map(Number))
-      : 5;
-    maxPoints += qMax;
-    if (!ans) return;
-    if (hasScores) {
-      pts += Number(q.scores?.[ans.toLowerCase()] ?? 0);
-    } else if (areAnswersEqual(ans, q.correct)) {
-      pts += qMax;
-    }
+    const graded = gradeQuestionAnswer(q, userAnswers[idx], 5);
+    maxPoints += graded.maxPoints;
+    pts += graded.earnedPoints;
   });
   const passingPoints = Math.round(maxPoints * passingRatio);
   return {
@@ -246,12 +202,15 @@ export function computeOfficialScoreSummary(
   if (questions.length === 0) return undefined;
   const nameLower = quizName.toLowerCase();
 
-  // 1. SKD CPNS Resmi / Simulasi SKD (KepmenPANRB 674/2026 & PermenPANRB 18/2026)
+  // 1. SKD CPNS / Kedinasan (KepmenPANRB 674/2026 & PermenPANRB 18/2026)
   if (
     nameLower.includes("skd") ||
     nameLower.includes("seleksi kompetensi dasar")
   ) {
-    const quotaTrack: CpnsQuotaTrack = options?.cpnsQuotaTrack ?? "umum";
+    const isKedinasan = nameLower.includes("kedinasan");
+    const quotaTrack: CpnsQuotaTrack = isKedinasan
+      ? "umum"
+      : (options?.cpnsQuotaTrack ?? "umum");
     const twkIdx: number[] = [];
     const tiuIdx: number[] = [];
     const tkpIdx: number[] = [];
@@ -259,7 +218,7 @@ export function computeOfficialScoreSummary(
       const t = (q.type || "").trim().toLowerCase();
       if (TWK_TYPES.has(t)) twkIdx.push(idx);
       else if (TIU_TYPES.has(t)) tiuIdx.push(idx);
-      else if (TKP_TYPES.has(t) || (q.scores && Object.keys(q.scores).length > 0)) {
+      else if (TKP_TYPES.has(t) || isWeightedQuestion(q)) {
         tkpIdx.push(idx);
       }
     });
@@ -316,11 +275,13 @@ export function computeOfficialScoreSummary(
           ? disabilitasPassed
           : umumPassed;
 
-      const examLabel = quotaTrack === "cumlaude_diaspora"
-        ? "Passing Grade SKD (Cum Laude / Diaspora)"
-        : quotaTrack === "disabilitas_papua"
-          ? "Passing Grade SKD (Disabilitas / Papua)"
-          : "Acuan Passing Grade SKD CPNS";
+      const examLabel = isKedinasan
+        ? "Acuan Passing Grade SKD Kedinasan"
+        : quotaTrack === "cumlaude_diaspora"
+          ? "Passing Grade SKD (Cum Laude / Diaspora)"
+          : quotaTrack === "disabilitas_papua"
+            ? "Passing Grade SKD (Disabilitas / Papua)"
+            : "Acuan Passing Grade SKD CPNS";
 
       const isFullScale = questions.length >= 100;
       const thresholdText = quotaTrack === "cumlaude_diaspora"
@@ -342,16 +303,18 @@ export function computeOfficialScoreSummary(
         passed,
         scaleNote: `${thresholdText} Prioritas seri 3x formasi: TKP -> TIU -> TWK.`,
         subtests,
-        tierBenchmarks: [
-          { label: "Umum", minPoints: umumMin, reached: umumPassed },
-          { label: "Cum Laude/Diaspora", minPoints: cumLaudeMin, reached: cumLaudePassed },
-          { label: "Disabilitas/Papua", minPoints: disabilitasMin, reached: disabilitasPassed },
-        ],
+        tierBenchmarks: isKedinasan
+          ? [{ label: "Ambang SKD Kedinasan", minPoints: umumMin, reached: umumPassed }]
+          : [
+              { label: "Umum", minPoints: umumMin, reached: umumPassed },
+              { label: "Cum Laude/Diaspora", minPoints: cumLaudeMin, reached: cumLaudePassed },
+              { label: "Disabilitas/Papua", minPoints: disabilitasMin, reached: disabilitasPassed },
+            ],
       };
     }
   }
 
-  // 2. Simulasi Resmi TBS LPDP
+  // 2. Simulasi TBS LPDP
   const isTbsFull =
     nameLower.includes("tbs") ||
     nameLower.includes("lpdp") ||
@@ -386,17 +349,21 @@ export function computeOfficialScoreSummary(
 
     const totalPoints = subtests.reduce((s, x) => s + x.points, 0);
     const maxPoints = subtests.reduce((s, x) => s + x.maxPoints, 0);
+    const isCompositeTbs = subtests.length >= 2 || maxPoints >= 250;
     const regulerMin = Math.round(maxPoints * (165 / 300));
     const targetedMin = Math.round(maxPoints * (145 / 300));
     const afirmasiMin = Math.round(maxPoints * (120 / 300));
 
     return {
-      examLabel: "Proyeksi Skor TBS LPDP (Skala 0-300)",
+      examLabel: isCompositeTbs
+        ? `Proyeksi Skor TBS LPDP (Skala 0-${maxPoints})`
+        : `Evaluasi Subtes TBS LPDP (Skala 0-${maxPoints})`,
       totalPoints,
       maxPoints,
       passed: totalPoints >= regulerMin,
-      scaleNote:
-        "Estimasi referensi (5 poin/benar): Afirmasi ≥ 120 · Targeted ≥ 145 · Reguler ≥ 165 dari 300.",
+      scaleNote: isCompositeTbs
+        ? "Estimasi referensi (5 poin/benar): Afirmasi >= 40% · Targeted >= 48% · Reguler >= 55% (setara 120 / 145 / 165 dari 300)."
+        : `Evaluasi subtes tunggal (5 poin/benar): target proporsional Reguler >= ${regulerMin}/${maxPoints} (55%).`,
       subtests,
       tierBenchmarks: [
         { label: "Afirmasi", minPoints: afirmasiMin, reached: totalPoints >= afirmasiMin },
@@ -406,23 +373,39 @@ export function computeOfficialScoreSummary(
     };
   }
 
-  // 3. BUMN & PCPM Bank Indonesia multi-subtest batteries
+  // 3. BUMN (Tahap 1 & Tahap 2) & PCPM Bank Indonesia batteries
   if (
     nameLower.includes("bumn") ||
     nameLower.includes("pcpm") ||
     nameLower.includes("bank indonesia")
   ) {
     const isPcpm = nameLower.includes("pcpm") || nameLower.includes("bank indonesia");
+    const hasEnglish = questions.some((q) => ENGLISH_TYPES.has((q.type || "").trim().toLowerCase()));
+    const hasTwkOrTiu = questions.some((q) => {
+      const t = (q.type || "").trim().toLowerCase();
+      return TWK_TYPES.has(t) || TIU_TYPES.has(t);
+    });
+    const isBumnStage2 =
+      !isPcpm &&
+      (nameLower.includes("tahap 2") ||
+        nameLower.includes("learning agility") ||
+        (hasEnglish && !hasTwkOrTiu));
+
     const groups = new Map<string, number[]>();
     questions.forEach((q, idx) => {
       const t = (q.type || "").trim().toLowerCase();
       let label = "Kompetensi Inti";
       if (isPcpm) {
-        if (TIU_TYPES.has(t)) label = "Tes Potensi Dasar";
+        if (ENGLISH_TYPES.has(t)) label = "Bahasa Inggris";
+        else if (TIU_TYPES.has(t)) label = "Tes Potensi Dasar";
         else label = "Kebanksentralan & Ekonomi";
+      } else if (isBumnStage2) {
+        if (ENGLISH_TYPES.has(t)) label = "Bahasa Inggris";
+        else label = "Learning Agility";
       } else {
-        if (t === "attention to detail") label = "Ketelitian";
-        else if (TKP_TYPES.has(t) || (q.scores && Object.keys(q.scores).length > 0)) {
+        if (ENGLISH_TYPES.has(t)) label = "Bahasa Inggris";
+        else if (t === "attention to detail") label = "Ketelitian";
+        else if (TKP_TYPES.has(t) || isWeightedQuestion(q)) {
           label = "AKHLAK Core Values";
         } else if (TWK_TYPES.has(t)) label = "Wawasan Kebangsaan";
         else label = "TKD Kognitif";
@@ -432,12 +415,18 @@ export function computeOfficialScoreSummary(
       groups.set(label, list);
     });
 
-    if (groups.size >= 2) {
+    const minGroupsRequired = isPcpm ? 1 : 2;
+    if (groups.size >= minGroupsRequired) {
       const subtests: OfficialSubtestScore[] = [];
-      const passRatio = isPcpm ? 0.72 : 0.7;
+      const pcpmIs75 =
+        isPcpm &&
+        (nameLower.includes("potensi dasar") ||
+          nameLower.includes("bahasa inggris") ||
+          nameLower.includes("tpd"));
+      const passRatio = isPcpm ? (pcpmIs75 ? 0.75 : 0.72) : isBumnStage2 ? 0.72 : 0.7;
       groups.forEach((idxs, label) => {
-        const isWeighted = idxs.some((i) => Boolean(questions[i].scores && Object.keys(questions[i].scores!).length > 0));
-        if (isWeighted) {
+        const hasWeighted = idxs.some((i) => isWeightedQuestion(questions[i]));
+        if (hasWeighted) {
           subtests.push(
             evaluateWeightedPointsGroup(label, idxs, questions, userAnswers, passRatio),
           );
@@ -449,16 +438,21 @@ export function computeOfficialScoreSummary(
       });
       const totalPoints = subtests.reduce((s, x) => s + x.points, 0);
       const maxPoints = subtests.reduce((s, x) => s + x.maxPoints, 0);
+      const passPctLabel = Math.round(passRatio * 100);
       return {
         examLabel: isPcpm
           ? "Evaluasi Ambang Batas PCPM BI"
-          : "Evaluasi Ambang Batas TKD & AKHLAK BUMN",
+          : isBumnStage2
+            ? "Evaluasi BUMN Tahap 2 (Inggris & Learning Agility)"
+            : "Evaluasi Ambang Batas TKD & AKHLAK BUMN",
         totalPoints,
         maxPoints,
         passed: subtests.every((s) => s.passed),
         scaleNote: isPcpm
-          ? "Target minimum kelulusan setiap komponen PCPM BI: ≥ 72%."
-          : "Target minimum kelulusan setiap sub-tes BUMN: ≥ 70%.",
+          ? `Target minimum kelulusan komponen PCPM BI: >= ${passPctLabel}%.`
+          : isBumnStage2
+            ? `Target minimum kelulusan Bahasa Inggris & Learning Agility: >= ${passPctLabel}%.`
+            : `Target minimum kelulusan setiap sub-tes BUMN: >= ${passPctLabel}%.`,
         subtests,
       };
     }
@@ -478,9 +472,12 @@ export function evaluateQuizSession(
   questionDurationsSec?: number[],
   options?: { cpnsQuotaTrack?: CpnsQuotaTrack; cpnsSensoryNetra?: boolean },
 ): QuizResultPayload {
-  const isSJT = questions.some(
-    (q) => q.scores && Object.keys(q.scores).length > 0,
-  );
+  const hasWeighted = questions.some((q) => isWeightedQuestion(q));
+  const hasBinary = questions.some((q) => !isWeightedQuestion(q));
+  const isSJT = hasWeighted;
+  // Normalize binary questions to 5 points whenever mixed with 1-5 weighted SJT/TKP
+  // questions so TKP/AKHLAK does not receive an artificial 5x weight distortion.
+  const binaryPointScale = hasWeighted && hasBinary ? 5 : 1;
 
   let correctAnswers = 0;
   let incorrectAnswers = 0;
@@ -519,37 +516,19 @@ export function evaluateQuizSession(
       );
     }
 
-    if (q.scores && Object.keys(q.scores).length > 0) {
-      const qMax = Math.max(0, ...Object.values(q.scores).map(Number));
-      maxPoints += qMax;
-      breakdownMap[catKey].maxScore += qMax;
+    const graded = gradeQuestionAnswer(q, ans, binaryPointScale);
+    maxPoints += graded.maxPoints;
+    breakdownMap[catKey].maxScore += graded.maxPoints;
+    rawPoints += graded.earnedPoints;
+    breakdownMap[catKey].score += graded.earnedPoints;
 
-      if (!ans) {
-        unanswered += 1;
-      } else {
-        const pts = Number(q.scores[ans.toLowerCase()] ?? 0);
-        rawPoints += pts;
-        breakdownMap[catKey].score += pts;
-        if (pts >= 4 || (qMax > 0 && pts >= qMax)) {
-          correctAnswers += 1;
-          breakdownMap[catKey].correct += 1;
-        } else {
-          incorrectAnswers += 1;
-        }
-      }
+    if (!graded.answered) {
+      unanswered += 1;
+    } else if (graded.isCorrect) {
+      correctAnswers += 1;
+      breakdownMap[catKey].correct += 1;
     } else {
-      maxPoints += 1;
-      breakdownMap[catKey].maxScore += 1;
-      if (!ans) {
-        unanswered += 1;
-      } else if (areAnswersEqual(ans, q.correct)) {
-        correctAnswers += 1;
-        rawPoints += 1;
-        breakdownMap[catKey].correct += 1;
-        breakdownMap[catKey].score += 1;
-      } else {
-        incorrectAnswers += 1;
-      }
+      incorrectAnswers += 1;
     }
   });
 

@@ -755,7 +755,7 @@ export function buildSmartDailyMissions(params: {
       id: "m3_eval",
       kind: "mistake_review",
       label: `Evaluasi ${params.mistakeCount} soal perlu diulang`,
-      meta: "Bank Evaluasi · Drill 1x lulus",
+      meta: "Bank Evaluasi · SRS 4 tahap (+1, +3, +7 hr)",
       done: m3Done,
       ctaLabel: "Buka Bank Evaluasi",
     };

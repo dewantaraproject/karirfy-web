@@ -147,12 +147,21 @@ async function exportWord(cv: CvDocument): Promise<Blob> {
   const none = { style: BorderStyle.NONE };
   const borders = { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none };
   const photoBase64 = cv.photo.includes(",") ? cv.photo.split(",")[1] : "";
+  const decodedPhotoBytes = (() => {
+    if (!photoBase64) return null;
+    try {
+      const bin = atob(photoBase64);
+      return Uint8Array.from(bin, (char) => char.charCodeAt(0));
+    } catch {
+      return null;
+    }
+  })();
   const photo = (size: number) => new Paragraph({ spacing: { after: 120 }, children: [new ImageRun({
     type: cv.photo.startsWith("data:image/png") ? "png" : "jpg",
-    data: Uint8Array.from(atob(photoBase64), (char) => char.charCodeAt(0)),
+    data: decodedPhotoBytes ?? new Uint8Array(),
     transformation: { width: size, height: size },
   })] });
-  const photoHeader = portrait && photoBase64 ? new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders,
+  const photoHeader = portrait && decodedPhotoBytes ? new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders,
     rows: [new TableRow({ children: [new TableCell({ width: { size: 21, type: WidthType.PERCENTAGE }, children: [photo(108)] }),
       new TableCell({ width: { size: 79, type: WidthType.PERCENTAGE }, children: header })] })],
   }) : undefined;
@@ -163,7 +172,7 @@ async function exportWord(cv: CvDocument): Promise<Blob> {
   const customHeader = photoHeader ?? bandHeader;
   const content = [...(navy ? [] : customHeader ? [customHeader] : header), ...paragraphs(body)];
   const side = [
-    ...(photoBase64 ? [photo(138)] : []),
+    ...(decodedPhotoBytes ? [photo(138)] : []),
     ...(navy ? header : []),
     ...paragraphs(cv.contact.length ? [{ label: "Kontak", blocks: [{ lines: cv.contact }] }, ...sidebar] : sidebar, navy),
   ];

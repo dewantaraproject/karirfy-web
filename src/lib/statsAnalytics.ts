@@ -1,6 +1,6 @@
 import { resolveTrackKey, toLocalISO } from "./curriculumRoadmap";
 import { studyTopicName } from "./studyPreparation";
-import { areAnswersEqual } from "./quizGrading";
+import { gradeQuestionAnswer } from "./examTaxonomy";
 import type { TopicSession } from "./topicTrends";
 
 function studyMinutes(seconds: number, sessions: number): number {
@@ -310,7 +310,7 @@ export function buildActivityBuckets(
       });
       buckets.push({
         key: iso,
-        label: dayNames[dt.getDay()].slice(0, 1),
+        label: dayNames[dt.getDay()],
         fullLabel: `${dayNames[dt.getDay()]}, ${shortDateFormatter.format(dt)}`,
         ...summarizeAttemptBucket(items),
       });
@@ -487,9 +487,9 @@ export function buildTrackPassingReadiness(
 
   if (track === "Beasiswa LPDP") {
     const defs = [
-      { label: "Penalaran Verbal", keys: ["tbs penalaran verbal", "verbal reasoning"], thresholdPct: 55, drillTopic: "TBS Penalaran Verbal" },
-      { label: "Penalaran Kuantitatif", keys: ["tbs penalaran kuantitatif", "quantitative reasoning"], thresholdPct: 55, drillTopic: "TBS Penalaran Kuantitatif" },
-      { label: "Pemecahan Masalah", keys: ["tbs pemecahan masalah", "case reasoning"], thresholdPct: 55, drillTopic: "TBS Pemecahan Masalah" },
+      { label: "Penalaran Verbal", keys: ["tbs penalaran verbal", "verbal reasoning"], thresholdPct: 55, weight: 23, drillTopic: "TBS Penalaran Verbal" },
+      { label: "Penalaran Kuantitatif", keys: ["tbs penalaran kuantitatif", "quantitative reasoning"], thresholdPct: 55, weight: 25, drillTopic: "TBS Penalaran Kuantitatif" },
+      { label: "Pemecahan Masalah", keys: ["tbs pemecahan masalah", "case reasoning"], thresholdPct: 55, weight: 12, drillTopic: "TBS Pemecahan Masalah" },
     ];
     const subtests = defs.map((d) => {
       const currentAccuracy = avgGroupAccuracy(trends, d.keys);
@@ -501,13 +501,19 @@ export function buildTrackPassingReadiness(
         drillTopic: d.drillTopic,
       };
     });
-    const tested = subtests.filter((s) => s.currentAccuracy !== null);
-    const projectedTotalScore = tested.length
-      ? Math.round((tested.reduce((sum, s) => sum + (s.currentAccuracy ?? 0), 0) / tested.length) * 3)
-      : null;
+    const weightedTested = defs
+      .map((d, idx) => ({ weight: d.weight, acc: subtests[idx].currentAccuracy }))
+      .filter((x): x is { weight: number; acc: number } => x.acc !== null);
+    const totalWeightTested = weightedTested.reduce((sum, x) => sum + x.weight, 0);
+    const projectedTotalScore =
+      totalWeightTested > 0
+        ? Math.round(
+            (weightedTested.reduce((sum, x) => sum + x.acc * x.weight, 0) / totalWeightTested) * 3,
+          )
+        : null;
     return {
       trackLabel: "Proyeksi TBS LPDP (Skala 0-300)",
-      note: "Estimasi berdasarkan akurasi latihanmu dibanding ambang referensi Reguler 165/300.",
+      note: "Estimasi berbobot (Verbal 23 · Kuantitatif 25 · Pemecahan Masalah 12) dibanding ambang Reguler 165/300.",
       projectedTotalScore,
       scaleMax: 300,
       targetPassingScore: 165,
@@ -639,12 +645,7 @@ export function computeForensicTimeSink(result: QuizResultPayload): ForensicTime
   result.questions.forEach((q, idx) => {
     const sec = Math.max(0, Math.round(Number(durations[idx]) || 0));
     const ans = result.userAnswers[idx];
-    const hasScores = Boolean(q.scores && Object.keys(q.scores).length > 0);
-    const isCorrect = ans
-      ? hasScores
-        ? (q.scores?.[ans.toLowerCase()] || 0) >= 4
-        : areAnswersEqual(ans, q.correct)
-      : false;
+    const { isCorrect } = gradeQuestionAnswer(q, ans);
     if (!isCorrect) {
       wrongCount += 1;
       wrongSeconds += sec;
@@ -820,12 +821,7 @@ export function computeSessionStamina(result: QuizResultPayload): SessionStamina
 
   result.questions.forEach((q, idx) => {
     const ans = result.userAnswers[idx];
-    const hasScores = Boolean(q.scores && Object.keys(q.scores).length > 0);
-    const isCorrect = ans
-      ? hasScores
-        ? (q.scores?.[ans.toLowerCase()] || 0) >= 4
-        : areAnswersEqual(ans, q.correct)
-      : false;
+    const { isCorrect } = gradeQuestionAnswer(q, ans);
     if (idx < mid) {
       if (isCorrect) firstCorrect += 1;
     } else if (isCorrect) {

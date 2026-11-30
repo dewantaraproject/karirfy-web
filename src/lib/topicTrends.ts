@@ -2,7 +2,14 @@ import { EXERCISE_DOMAINS } from "../data/curriculum";
 import type { AttemptRecord, QuizResultPayload } from "../types";
 import { KIPRAH_STORAGE_KEYS } from "./sessionCleanup";
 
-interface TopicSample { type: string; correct: number; total: number; secondsPerQuestion?: number }
+interface TopicSample {
+  type: string;
+  correct: number;
+  total: number;
+  earnedPoints?: number;
+  maxPoints?: number;
+  secondsPerQuestion?: number;
+}
 export interface TopicSession { id: string; date: string; topics: TopicSample[] }
 
 const keyForTopic = (name: string) => name.trim().toLowerCase();
@@ -14,8 +21,13 @@ export function captureTopicSession(attempt: AttemptRecord, result: QuizResultPa
   return {
     id: attempt.id,
     date: attempt.created_at,
-    topics: result.categoryBreakdown.map(({ type, correct, total, avgSeconds }) => ({
-      type, correct, total, secondsPerQuestion: hasTopicTiming ? avgSeconds : undefined,
+    topics: result.categoryBreakdown.map(({ type, correct, total, score, maxScore, avgSeconds }) => ({
+      type,
+      correct,
+      total,
+      earnedPoints: score,
+      maxPoints: maxScore,
+      secondsPerQuestion: hasTopicTiming ? avgSeconds : undefined,
     })),
   };
 }
@@ -39,19 +51,34 @@ export function saveTopicSessions(sessions: TopicSession[]): void {
 }
 
 function summarize(samples: TopicSample[]) {
-  let correct = 0;
-  let total = 0;
+  let earned = 0;
+  let maxPts = 0;
   let timedQuestions = 0;
   let duration = 0;
   for (const sample of samples) {
-    correct += sample.correct;
-    total += sample.total;
+    if (
+      sample.maxPoints != null &&
+      sample.earnedPoints != null &&
+      Number.isFinite(sample.maxPoints) &&
+      sample.maxPoints > 0 &&
+      Number.isFinite(sample.earnedPoints) &&
+      sample.earnedPoints >= 0
+    ) {
+      earned += Math.min(sample.earnedPoints, sample.maxPoints);
+      maxPts += sample.maxPoints;
+    } else {
+      earned += sample.correct;
+      maxPts += sample.total;
+    }
     if (sample.secondsPerQuestion != null && sample.secondsPerQuestion > 0 && Number.isFinite(sample.secondsPerQuestion)) {
       timedQuestions += sample.total;
       duration += sample.secondsPerQuestion * sample.total;
     }
   }
-  return { accuracy: Math.round(correct / total * 100), seconds: timedQuestions ? Math.round(duration / timedQuestions) : null };
+  return {
+    accuracy: maxPts > 0 ? Math.round((earned / maxPts) * 100) : 0,
+    seconds: timedQuestions ? Math.round(duration / timedQuestions) : null,
+  };
 }
 
 export function buildTopicTrends(attempts: AttemptRecord[], sessions: TopicSession[]) {

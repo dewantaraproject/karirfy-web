@@ -67,6 +67,7 @@ export const WebQuizRunner: React.FC = () => {
   const [scratchpadText, setScratchpadText] = useState("");
   const [studyFeedbackOn, setStudyFeedbackOn] = useState(false);
   const [currentQuestionSec, setCurrentQuestionSec] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(() =>
     typeof window !== "undefined" ? window.innerWidth >= 1024 : true,
   );
@@ -75,12 +76,38 @@ export const WebQuizRunner: React.FC = () => {
   const durationsRef = useRef<number[]>([]);
   const lastSwitchRef = useRef<number>(Date.now());
   const readingScrollRef = useRef<HTMLDivElement | null>(null);
+  const deadlineMsRef = useRef<number | null>(null);
+  const secondsLeftRef = useRef<number>(0);
+  const submittingRef = useRef<boolean>(false);
+  const questionsRef = useRef<QuestionItem[]>([]);
+  const userAnswersRef = useRef<(string | null)[]>([]);
+  const flaggedIndicesRef = useRef<number[]>([]);
+  const currentIndexRef = useRef<number>(0);
+
+  questionsRef.current = questions;
+  userAnswersRef.current = userAnswers;
+  flaggedIndicesRef.current = flaggedIndices;
+  currentIndexRef.current = currentIndex;
 
   useEffect(() => {
     if (!activeQuiz) return;
     let active = true;
+    submittingRef.current = false;
+    setSubmitting(false);
     setLoading(true);
     lastSwitchRef.current = Date.now();
+
+    const computeInitialSeconds = (fallbackSec: number): number => {
+      let rem = fallbackSec;
+      if (activeQuiz.weekendDeadline) {
+        const deadlineEpoch = Date.parse(activeQuiz.weekendDeadline);
+        if (Number.isFinite(deadlineEpoch)) {
+          const untilDeadline = Math.max(0, Math.floor((deadlineEpoch - Date.now()) / 1000));
+          rem = rem > 0 ? Math.min(rem, untilDeadline) : untilDeadline;
+        }
+      }
+      return rem;
+    };
 
     const load = async () => {
       if (
@@ -100,6 +127,20 @@ export const WebQuizRunner: React.FC = () => {
         const elapsedSec = Math.max(0, resumedDraftSnapshot.elapsedSeconds ?? 0);
         startedAtRef.current = Date.now() - elapsedSec * 1000;
         durationsRef.current = safeDurations;
+        questionsRef.current = items;
+        userAnswersRef.current = safeAnswers;
+        flaggedIndicesRef.current = safeFlags;
+        currentIndexRef.current = safePos;
+        const baseRemaining =
+          activeQuiz.timeLimit > 0
+            ? Math.max(1, resumedDraftSnapshot.remainingSeconds ?? activeQuiz.timeLimit * 60)
+            : 0;
+        const resolvedRemaining = computeInitialSeconds(baseRemaining);
+        deadlineMsRef.current =
+          activeQuiz.timeLimit > 0 || activeQuiz.weekendDeadline
+            ? Date.now() + resolvedRemaining * 1000
+            : null;
+        secondsLeftRef.current = resolvedRemaining;
         setQuestions(items);
         setUserAnswers(safeAnswers);
         setFlaggedIndices(safeFlags);
@@ -111,11 +152,7 @@ export const WebQuizRunner: React.FC = () => {
         setScratchpadText("");
         setStudyFeedbackOn(activeQuiz.source === "exercise" && Boolean(activeQuiz.instantFeedback));
         setCurrentQuestionSec(safeDurations[safePos] ?? 0);
-        setSecondsLeft(
-          activeQuiz.timeLimit > 0
-            ? Math.max(1, resumedDraftSnapshot.remainingSeconds ?? activeQuiz.timeLimit * 60)
-            : 0,
-        );
+        setSecondsLeft(resolvedRemaining);
         setLoading(false);
         return;
       }
@@ -128,8 +165,18 @@ export const WebQuizRunner: React.FC = () => {
         if (!active) return;
         const safeItems = Array.isArray(items) ? items : [];
         const initial = safeItems.map((q) => activeQuiz.initialAnswers?.[q.id] ?? null);
-        const initialSeconds = activeQuiz.timeLimit > 0 ? activeQuiz.timeLimit * 60 : 0;
+        const configuredSec = activeQuiz.timeLimit > 0 ? activeQuiz.timeLimit * 60 : 0;
+        const initialSeconds = computeInitialSeconds(configuredSec);
+        deadlineMsRef.current =
+          activeQuiz.timeLimit > 0 || activeQuiz.weekendDeadline
+            ? Date.now() + initialSeconds * 1000
+            : null;
+        secondsLeftRef.current = initialSeconds;
         durationsRef.current = safeItems.map(() => 0);
+        questionsRef.current = safeItems;
+        userAnswersRef.current = initial;
+        flaggedIndicesRef.current = [];
+        currentIndexRef.current = 0;
         setQuestions(safeItems);
         setUserAnswers(initial);
         setFlaggedIndices([]);
@@ -145,7 +192,11 @@ export const WebQuizRunner: React.FC = () => {
         setLoading(false);
       } catch {
         if (!active) return;
+        deadlineMsRef.current = null;
+        secondsLeftRef.current = 0;
         durationsRef.current = [];
+        questionsRef.current = [];
+        userAnswersRef.current = [];
         setQuestions([]);
         setUserAnswers([]);
         setFlaggedIndices([]);
@@ -162,31 +213,37 @@ export const WebQuizRunner: React.FC = () => {
   }, [activeQuiz, resumedDraftSnapshot]);
 
   const buildDraftSnapshot = useCallback(() => {
-    if (!activeQuiz || questions.length === 0) return null;
+    if (!activeQuiz || questionsRef.current.length === 0) return null;
     const elapsedSeconds = Math.max(0, Math.round((Date.now() - startedAtRef.current) / 1000));
+    const currentRemaining =
+      deadlineMsRef.current !== null
+        ? Math.max(0, Math.ceil((deadlineMsRef.current - Date.now()) / 1000))
+        : secondsLeftRef.current;
     return {
       config: activeQuiz,
-      questions,
-      answers: userAnswers,
-      flags: flaggedIndices,
-      position: currentIndex,
+      questions: questionsRef.current,
+      answers: userAnswersRef.current,
+      flags: flaggedIndicesRef.current,
+      position: currentIndexRef.current,
       startedAt: startedAtRef.current,
       durations: [...durationsRef.current],
       fromOfflinePack: Boolean(activeQuiz.fromOfflinePack),
-      remainingSeconds: activeQuiz.timeLimit > 0 ? secondsLeft : undefined,
+      remainingSeconds:
+        activeQuiz.timeLimit > 0 || activeQuiz.weekendDeadline ? currentRemaining : undefined,
       elapsedSeconds,
       updatedAt: Date.now(),
     };
-  }, [activeQuiz, questions, userAnswers, flaggedIndices, currentIndex, secondsLeft]);
+  }, [activeQuiz]);
 
+  // Persist draft only when answers, flags, or question index changes (NOT every timer tick)
   useEffect(() => {
-    if (loading || !activeQuiz || questions.length === 0) return;
+    if (loading || !activeQuiz || questions.length === 0 || submittingRef.current) return;
     const snap = buildDraftSnapshot();
     if (snap) persistQuizDraftProgress(snap);
   }, [
     loading,
     activeQuiz,
-    questions,
+    questions.length,
     userAnswers,
     flaggedIndices,
     currentIndex,
@@ -194,13 +251,21 @@ export const WebQuizRunner: React.FC = () => {
     buildDraftSnapshot,
   ]);
 
+  // Periodic 12s checkpoint + pagehide flush for remaining timer state
   useEffect(() => {
-    if (loading || !activeQuiz || activeQuiz.timeLimit <= 0 || questions.length === 0) return;
-    if (secondsLeft > 0 && secondsLeft % 5 === 0) {
+    if (loading || !activeQuiz || questions.length === 0) return;
+    const flushDraft = () => {
+      if (submittingRef.current) return;
       const snap = buildDraftSnapshot();
       if (snap) persistQuizDraftProgress(snap);
-    }
-  }, [loading, activeQuiz, questions.length, secondsLeft, buildDraftSnapshot, persistQuizDraftProgress]);
+    };
+    const timer = window.setInterval(flushDraft, 12000);
+    window.addEventListener("pagehide", flushDraft);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("pagehide", flushDraft);
+    };
+  }, [loading, activeQuiz, questions.length, buildDraftSnapshot, persistQuizDraftProgress]);
 
   const recordDwell = useCallback((idx: number) => {
     const now = Date.now();
@@ -210,71 +275,102 @@ export const WebQuizRunner: React.FC = () => {
   }, []);
 
   const handleSaveAndPauseExit = () => {
-    recordDwell(currentIndex);
+    recordDwell(currentIndexRef.current);
     const snap = buildDraftSnapshot();
-    if (snap) persistQuizDraftProgress(snap);
     setConfirmExit(false);
-    pauseAndSaveQuizSession();
+    pauseAndSaveQuizSession(snap);
   };
 
   const submitQuiz = useCallback(async () => {
-    if (!activeQuiz || questions.length === 0) return;
+    const activeQuestions = questionsRef.current;
+    if (submittingRef.current || !activeQuiz || activeQuestions.length === 0) return;
+    submittingRef.current = true;
+    setSubmitting(true);
     setConfirmSubmit(false);
-    recordDwell(currentIndex);
+    recordDwell(currentIndexRef.current);
+
+    const activeAnswers = userAnswersRef.current;
+    const activeFlags = flaggedIndicesRef.current;
     const totalTimeSec = activeQuiz.timeLimit > 0 ? activeQuiz.timeLimit * 60 : 0;
     const elapsedSec = Math.max(1, Math.round((Date.now() - startedAtRef.current) / 1000));
-    const result = evaluateQuizSession(
-      questions,
-      userAnswers,
-      flaggedIndices,
-      elapsedSec,
-      totalTimeSec,
-      activeQuiz.source,
-      activeQuiz.title || activeQuiz.category,
-      durationsRef.current,
-      {
-        cpnsQuotaTrack: activeQuiz.cpnsQuotaTrack ?? cpnsQuotaTrack,
-        cpnsSensoryNetra: activeQuiz.cpnsSensoryNetra,
-      },
-    );
-    result.isMistakeDrill = activeQuiz.isMistakeDrill;
-    result.isDailySprint = activeQuiz.isDailySprint;
-    result.weekendEventId = activeQuiz.weekendEventId;
-    result.weekendTrack = activeQuiz.weekendTrack;
-    result.studySession = activeQuiz.studySession;
-    if (activeQuiz.weekendEventId) {
-      result.weekendSubmissionStatus = await saveWeekendAnswers(
-        activeQuiz.weekendEventId,
-        rankedSelections(questions, userAnswers),
-        true,
-      );
-    }
-    await completeQuizSession(result);
-  }, [
-    activeQuiz,
-    questions,
-    userAnswers,
-    flaggedIndices,
-    currentIndex,
-    recordDwell,
-    cpnsQuotaTrack,
-    completeQuizSession,
-  ]);
 
+    try {
+      if (activeQuiz.weekendEventId) {
+        const status = await saveWeekendAnswers(
+          activeQuiz.weekendEventId,
+          rankedSelections(activeQuestions, activeAnswers),
+          true,
+        );
+        const answeredCount = activeAnswers.filter(Boolean).length;
+        await completeQuizSession({
+          score: 0,
+          rawPoints: 0,
+          maxPoints: activeQuestions.length,
+          isSJT: false,
+          questions: activeQuestions,
+          userAnswers: activeAnswers,
+          flaggedIndices: activeFlags,
+          timeTaken: elapsedSec,
+          totalTime: totalTimeSec,
+          correctAnswers: 0,
+          incorrectAnswers: 0,
+          unanswered: Math.max(0, activeQuestions.length - answeredCount),
+          source: activeQuiz.source,
+          quizName: activeQuiz.title || activeQuiz.category,
+          categoryBreakdown: [],
+          questionDurationsSec: [...durationsRef.current],
+          weekendEventId: activeQuiz.weekendEventId,
+          weekendTrack: activeQuiz.weekendTrack,
+          weekendSubmissionStatus: status,
+          isWeekendPending: true,
+        });
+        return;
+      }
+
+      const result = evaluateQuizSession(
+        activeQuestions,
+        activeAnswers,
+        activeFlags,
+        elapsedSec,
+        totalTimeSec,
+        activeQuiz.source,
+        activeQuiz.title || activeQuiz.category,
+        durationsRef.current,
+        {
+          cpnsQuotaTrack: activeQuiz.cpnsQuotaTrack ?? cpnsQuotaTrack,
+          cpnsSensoryNetra: activeQuiz.cpnsSensoryNetra,
+        },
+      );
+      result.isMistakeDrill = activeQuiz.isMistakeDrill;
+      result.isDailySprint = activeQuiz.isDailySprint;
+      result.studySession = activeQuiz.studySession;
+      await completeQuizSession(result);
+    } catch {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
+  }, [activeQuiz, recordDwell, cpnsQuotaTrack, completeQuizSession]);
+
+  const submitQuizRef = useRef(submitQuiz);
+  submitQuizRef.current = submitQuiz;
+
+  // Stable single wall-clock countdown interval (never resets on option clicks)
   useEffect(() => {
-    if (loading || !activeQuiz || activeQuiz.timeLimit <= 0) return;
-    const timer = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(timer);
-          void submitQuiz();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    if (loading || !activeQuiz || deadlineMsRef.current === null) return;
+    const tick = () => {
+      if (submittingRef.current || deadlineMsRef.current === null) return;
+      const remaining = Math.max(0, Math.ceil((deadlineMsRef.current - Date.now()) / 1000));
+      secondsLeftRef.current = remaining;
+      setSecondsLeft(remaining);
+      if (remaining <= 0) {
+        window.clearInterval(timer);
+        void submitQuizRef.current();
+      }
+    };
+    const timer = window.setInterval(tick, 1000);
+    tick();
     return () => window.clearInterval(timer);
-  }, [loading, activeQuiz, submitQuiz]);
+  }, [loading, activeQuiz]);
 
   useEffect(() => {
     if (loading || !activeQuiz || questions.length === 0) return;
@@ -308,7 +404,9 @@ export const WebQuizRunner: React.FC = () => {
 
   const selectOption = useCallback(
     (optionId: string) => {
-      const q = questions[currentIndex];
+      const idx = currentIndexRef.current;
+      const activeQuestions = questionsRef.current;
+      const q = activeQuestions[idx];
       if (q) {
         setEliminatedMap((prev) => {
           const curr = prev[q.id];
@@ -316,20 +414,19 @@ export const WebQuizRunner: React.FC = () => {
           return { ...prev, [q.id]: curr.filter((id) => id !== optionId) };
         });
       }
-      setUserAnswers((prev) => {
-        const next = [...prev];
-        next[currentIndex] = optionId;
-        if (activeQuiz?.weekendEventId && questions.length > 0) {
-          void saveWeekendAnswers(
-            activeQuiz.weekendEventId,
-            rankedSelections(questions, next),
-            false,
-          );
-        }
-        return next;
-      });
+      const next = [...userAnswersRef.current];
+      next[idx] = optionId;
+      userAnswersRef.current = next;
+      setUserAnswers(next);
+      if (activeQuiz?.weekendEventId && activeQuestions.length > 0) {
+        void saveWeekendAnswers(
+          activeQuiz.weekendEventId,
+          rankedSelections(activeQuestions, next),
+          false,
+        );
+      }
     },
-    [currentIndex, activeQuiz?.weekendEventId, questions],
+    [activeQuiz?.weekendEventId],
   );
 
   const toggleFlag = () => {
@@ -724,6 +821,9 @@ export const WebQuizRunner: React.FC = () => {
         <div
           className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
           onClick={() => setConfirmSubmit(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quiz-confirm-submit-title"
         >
           <div
             className="dynamic-island-shell relative max-w-md w-full p-6 space-y-4"
@@ -731,7 +831,7 @@ export const WebQuizRunner: React.FC = () => {
           >
             <div className="dynamic-island-specular-rim" />
             <div>
-              <h4 className="text-base font-bold text-[var(--text-primary)]">
+              <h4 id="quiz-confirm-submit-title" className="text-base font-bold text-[var(--text-primary)]">
                 Kumpulkan Sesi Sekarang?
               </h4>
               <p className="text-xs text-[var(--text-tertiary)] mt-1">
@@ -747,7 +847,7 @@ export const WebQuizRunner: React.FC = () => {
                 <div className="text-[10px] text-[var(--text-tertiary)]">Terjawab</div>
               </div>
               <div className="apple-sub-box p-3">
-                <div className="text-lg font-bold amount text-amber-400">
+                <div className="text-lg font-bold amount text-amber-700 dark:text-amber-300">
                   {flaggedIndices.length}
                 </div>
                 <div className="text-[10px] text-[var(--text-tertiary)]">Ragu-ragu</div>
@@ -801,10 +901,15 @@ export const WebQuizRunner: React.FC = () => {
               </button>
               <button
                 type="button"
+                disabled={submitting}
                 onClick={() => void submitQuiz()}
-                className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
+                className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold disabled:opacity-50"
               >
-                Ya, Nilai Sekarang
+                {submitting
+                  ? "Mengirim..."
+                  : activeQuiz.weekendEventId
+                    ? "Kirim ke Server"
+                    : "Ya, Nilai Sekarang"}
               </button>
             </div>
           </div>
@@ -815,13 +920,16 @@ export const WebQuizRunner: React.FC = () => {
         <div
           className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
           onClick={() => setConfirmExit(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quiz-confirm-exit-title"
         >
           <div
             className="dynamic-island-shell relative max-w-sm w-full p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="dynamic-island-specular-rim" />
-            <h4 className="text-sm font-bold text-[var(--text-primary)]">
+            <h4 id="quiz-confirm-exit-title" className="text-sm font-bold text-[var(--text-primary)]">
               Keluar dari sesi ujian?
             </h4>
             <p className="text-xs text-[var(--text-tertiary)] leading-relaxed">
@@ -846,7 +954,7 @@ export const WebQuizRunner: React.FC = () => {
               <button
                 type="button"
                 onClick={closeQuizSession}
-                className="px-3.5 py-2 rounded-full border border-red-500/35 bg-red-500/15 text-red-400 text-xs font-bold"
+                className="px-3.5 py-2 rounded-full border border-red-500/35 bg-red-500/15 text-red-600 dark:text-red-400 text-xs font-bold"
               >
                 Hapus &amp; Akhiri
               </button>

@@ -1,4 +1,4 @@
-import { areAnswersEqual } from "./quizGrading";
+import { gradeQuestionAnswer } from "./examTaxonomy";
 import { toLocalISO } from "./curriculumRoadmap";
 import { KIPRAH_STORAGE_KEYS } from "./sessionCleanup";
 import type {
@@ -63,23 +63,8 @@ export function evaluateQuestionMastery(
   q: QuestionItem,
   userAnswer: string | null | undefined,
 ): { mastered: boolean; reason?: MistakeFailureReason } {
-  if (!userAnswer) {
-    return { mastered: false, reason: "skipped" };
-  }
-
-  if (q.scores && Object.keys(q.scores).length > 0) {
-    const qMax = Math.max(0, ...Object.values(q.scores).map(Number));
-    const pts = Number(q.scores[String(userAnswer).toLowerCase()] ?? 0);
-    if (qMax > 0 && pts >= qMax) {
-      return { mastered: true };
-    }
-    return { mastered: false, reason: "suboptimal_sjt" };
-  }
-
-  if (areAnswersEqual(userAnswer, q.correct)) {
-    return { mastered: true };
-  }
-  return { mastered: false, reason: "wrong" };
+  const graded = gradeQuestionAnswer(q, userAnswer);
+  return { mastered: graded.isMastered, reason: graded.failureReason };
 }
 
 export const MAX_QUESTION_NOTE_LENGTH = 280;
@@ -203,11 +188,13 @@ export function reconcileQuizResultWithMistakeBank(
 ): {
   nextMap: Record<string, SavedQuestionEntry>;
   graduatedCount: number;
+  advancedCount: number;
   newlyAddedCount: number;
 } {
   const next = { ...currentMap };
   const nowISO = new Date().toISOString();
   let graduatedCount = 0;
+  let advancedCount = 0;
   let newlyAddedCount = 0;
 
   result.questions.forEach((q, idx) => {
@@ -237,6 +224,7 @@ export function reconcileQuizResultWithMistakeBank(
     } else if (isMistakeDrill && existing?.isMistake && isReviewDue(existing, todayISO)) {
       const stage = existing.nextReviewAt ? existing.srsStage ?? 0 : 0;
       if (stage !== 3) {
+        advancedCount += 1;
         const date = new Date(`${todayISO}T12:00:00`);
         date.setDate(date.getDate() + getSrsIntervalDays(stage));
         next[id] = {
@@ -268,5 +256,5 @@ export function reconcileQuizResultWithMistakeBank(
     }
   });
 
-  return { nextMap: next, graduatedCount, newlyAddedCount };
+  return { nextMap: next, graduatedCount, advancedCount, newlyAddedCount };
 }

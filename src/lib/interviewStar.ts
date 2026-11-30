@@ -25,6 +25,7 @@ export interface StarStudioSavedState {
   stories: Record<string, StarStoryDraft>;
   essaySections: Record<string, string>;
   rubricChecks: string[];
+  updatedAt?: string;
 }
 
 export const STAR_PROMPTS_BY_TRACK: Record<StudyTrack, string[]> = {
@@ -168,7 +169,7 @@ export function buildContributionEssayOutline(
       prompt: "Hubungkan komitmen Anda dengan bukti nyata yang sudah pernah Anda kerjakan.",
       draft: expSummary
         ? `Dari pengalaman di ${expSummary}${achievements ? ` serta capaian (${achievements})` : ""}, saya terbiasa menangani pekerjaan lapangan dan berkoordinasi lintas unit hingga target selesai.`
-        : "Isi bagian Pengalaman dan Proyek di Galeri CV agar daftar rekam jejak Anda otomatis dirangkai di paragraf ini.",
+        : "Isi bagian Pengalaman dan Proyek di Studio CV ATS agar daftar rekam jejak Anda otomatis dirangkai di paragraf ini.",
     },
     {
       id: "study-plan",
@@ -198,16 +199,26 @@ export function loadStarStudioState(): StarStudioSavedState {
       stories: parsed.stories && typeof parsed.stories === "object" ? parsed.stories : {},
       essaySections: parsed.essaySections && typeof parsed.essaySections === "object" ? parsed.essaySections : {},
       rubricChecks: Array.isArray(parsed.rubricChecks) ? parsed.rubricChecks : [],
+      ...(typeof parsed.updatedAt === "string" ? { updatedAt: parsed.updatedAt } : {}),
     };
   } catch {
     return { stories: {}, essaySections: {}, rubricChecks: [] };
   }
 }
 
-export function saveStarStudioState(state: StarStudioSavedState): void {
+export function saveStarStudioState(
+  state: StarStudioSavedState,
+  options?: { silent?: boolean },
+): void {
   try {
-    localStorage.setItem(KIPRAH_STORAGE_KEYS.starStudio, JSON.stringify(state));
-    emitStudyVaultDirty();
+    const payload: StarStudioSavedState = {
+      ...state,
+      updatedAt: options?.silent && state.updatedAt ? state.updatedAt : new Date().toISOString(),
+    };
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.starStudio, JSON.stringify(payload));
+    if (!options?.silent) {
+      emitStudyVaultDirty();
+    }
   } catch {
     // non-fatal storage full or private mode
   }

@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import type { CareerGoal, ProfileRecord } from "../types";
 import {
@@ -40,6 +40,8 @@ interface AuthContextValue {
   user: User | null;
   userId: string | null;
   isGuest: boolean;
+  passwordRecoveryMode: boolean;
+  clearPasswordRecovery: () => void;
   profile: ProfileRecord;
   setProfile: React.Dispatch<React.SetStateAction<ProfileRecord>>;
   refreshProfile: () => Promise<void>;
@@ -57,6 +59,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [authReady, setAuthReady] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [passwordRecoveryMode, setPasswordRecoveryMode] = useState(false);
   const [isGuest, setIsGuest] = useState<boolean>(() => {
     try {
       return localStorage.getItem(KIPRAH_STORAGE_KEYS.guestMode) === "true";
@@ -77,25 +80,57 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return DEFAULT_GUEST_PROFILE;
   });
 
-  const syncUserProfile = useCallback(async (activeUser: User | null) => {
+  const lastSyncedUserIdRef = useRef<string | null>(null);
+  const profileSyncSeqRef = useRef(0);
+
+  const clearPasswordRecovery = useCallback(() => {
+    setPasswordRecoveryMode(false);
+  }, []);
+
+  const syncUserProfile = useCallback(async (activeUser: User | null, options?: { force?: boolean }) => {
+    const seq = ++profileSyncSeqRef.current;
+
     if (!activeUser) {
+      lastSyncedUserIdRef.current = null;
       setSession(null);
       setUser(null);
-      await Promise.all([setOfflineAttemptOwner(null), Promise.resolve(setStudyVaultOwner(null))]);
+      await Promise.all([
+        setOfflineAttemptOwner(null, false),
+        Promise.resolve(setStudyVaultOwner(null)),
+      ]);
       return;
     }
 
-    setUser(activeUser);
+    if (!options?.force && lastSyncedUserIdRef.current === activeUser.id) {
+      setUser(activeUser);
+      return;
+    }
+    lastSyncedUserIdRef.current = activeUser.id;
+
+    let shouldCleanLocalSandbox = false;
     try {
+      const prevOwner = localStorage.getItem(STUDY_OWNER_KEY);
+      const wasGuest = localStorage.getItem(KIPRAH_STORAGE_KEYS.guestMode) === "true";
+      if (wasGuest || (prevOwner && prevOwner !== activeUser.id)) {
+        shouldCleanLocalSandbox = true;
+      }
+      if (shouldCleanLocalSandbox) {
+        clearAllLocalUserSessionData({
+          preserveTheme: true,
+          preserveAuthSession: true,
+        });
+      }
       localStorage.setItem(STUDY_OWNER_KEY, activeUser.id);
       localStorage.removeItem(KIPRAH_STORAGE_KEYS.guestMode);
     } catch {
       // ignore storage error
     }
+
+    setUser(activeUser);
     setIsGuest(false);
 
     await Promise.all([
-      setOfflineAttemptOwner(activeUser.id),
+      setOfflineAttemptOwner(activeUser.id, shouldCleanLocalSandbox),
       Promise.resolve(setStudyVaultOwner(activeUser.id)),
     ]);
 
@@ -110,7 +145,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         : undefined;
 
     try {
-      const { data } = await withTimeout(
+      const { data, error } = await withTimeout(
         supabase
           .from("profiles")
           .select(
@@ -120,6 +155,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           .maybeSingle(),
         5000,
       );
+
+      if (seq !== profileSyncSeqRef.current) return;
+
+      if (error) {
+        setProfile((prev) =>
+          prev.id === activeUser.id
+            ? prev
+            : {
+                ...DEFAULT_GUEST_PROFILE,
+                id: activeUser.id,
+                name: metaName,
+                email,
+                avatar: metaAvatar,
+              },
+        );
+        return;
+      }
 
       if (data) {
         setProfile({
@@ -149,6 +201,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
       }
     } catch {
+      if (seq !== profileSyncSeqRef.current) return;
       setProfile((prev) =>
         prev.id === activeUser.id
           ? prev
@@ -167,24 +220,49 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let mounted = true;
     const safety = window.setTimeout(() => {
       if (mounted) setAuthReady(true);
-    }, 3000);
+    }, 6000);
 
     void getSafeSession().then(({ session: initialSession, user: initialUser }) => {
       if (!mounted) return;
       setSession(initialSession);
-      const fallbackOffline = !initialUser
-        ? readOfflineAuthUser(localStorage.getItem(STUDY_OWNER_KEY) ?? undefined)
-        : null;
-      void syncUserProfile(initialUser ?? fallbackOffline).finally(() => {
+      let storedOwner: string | undefined;
+      try {
+        storedOwner = localStorage.getItem(STUDY_OWNER_KEY) ?? undefined;
+      } catch {
+        storedOwner = undefined;
+      }
+      const fallbackOffline = !initialUser ? readOfflineAuthUser(storedOwner) : null;
+      void syncUserProfile(initialUser ?? fallbackOffline, { force: true }).finally(() => {
         window.clearTimeout(safety);
         if (mounted) setAuthReady(true);
       });
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!mounted) return;
+      if (event === "PASSWORD_RECOVERY") {
+        setPasswordRecoveryMode(true);
+      }
+      if (event === "SIGNED_OUT") {
+        setPasswordRecoveryMode(false);
+        setSession(null);
+        void syncUserProfile(null, { force: true }).finally(() => {
+          if (mounted) setAuthReady(true);
+        });
+        return;
+      }
+      if (event === "INITIAL_SESSION") {
+        if (!nextSession?.user && typeof navigator !== "undefined" && navigator.onLine === false) {
+          return;
+        }
+        if (nextSession?.user && nextSession.user.id === lastSyncedUserIdRef.current) {
+          setSession(nextSession);
+          return;
+        }
+      }
       setSession(nextSession);
-      void syncUserProfile(nextSession?.user ?? null).finally(() => {
+      const shouldForce = event === "SIGNED_IN" || event === "USER_UPDATED";
+      void syncUserProfile(nextSession?.user ?? null, { force: shouldForce }).finally(() => {
         if (mounted) setAuthReady(true);
       });
     });
@@ -198,13 +276,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const refreshProfile = useCallback(async () => {
     if (user) {
-      await syncUserProfile(user);
+      await syncUserProfile(user, { force: true });
     }
   }, [user, syncUserProfile]);
 
   const updateProfilePatch = useCallback(
     async (patch: Partial<ProfileRecord>) => {
+      let previousProfile: ProfileRecord | null = null;
       setProfile((prev) => {
+        previousProfile = prev;
         const next = { ...prev, ...patch };
         if (!user) {
           try {
@@ -231,10 +311,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (patch.major !== undefined) dbPatch.major = patch.major;
         if (patch.bio !== undefined) dbPatch.bio = patch.bio;
 
-        await withTimeout(
-          supabase.from("profiles").update(dbPatch).eq("id", user.id),
-          6000,
-        ).catch(() => undefined);
+        try {
+          const { error } = await withTimeout(
+            supabase.from("profiles").update(dbPatch).eq("id", user.id),
+            6000,
+          );
+          if (error) {
+            throw new Error(error.message || "Gagal menyimpan perubahan profil ke server.");
+          }
+        } catch (err) {
+          if (previousProfile) {
+            setProfile(previousProfile);
+          }
+          throw err instanceof Error
+            ? err
+            : new Error("Gagal menyimpan perubahan profil ke server.");
+        }
       }
     },
     [user],
@@ -256,7 +348,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         resolvedUser = userRes.data.user ?? null;
       }
       setSession(data.session ?? null);
-      await syncUserProfile(resolvedUser);
+      await syncUserProfile(resolvedUser, { force: true });
       return resolvedUser;
     },
     [syncUserProfile],
@@ -264,6 +356,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const enterGuestMode = useCallback((careerGoal: CareerGoal = "CPNS") => {
     clearAllLocalUserSessionData({ preserveTheme: true });
+    lastSyncedUserIdRef.current = null;
     const nextProfile: ProfileRecord = {
       ...DEFAULT_GUEST_PROFILE,
       careerGoal,
@@ -289,6 +382,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signOut = useCallback(async () => {
+    lastSyncedUserIdRef.current = null;
+    setPasswordRecoveryMode(false);
     try {
       await signOutSupabase();
     } catch {
@@ -305,7 +400,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!user?.id) {
       throw new Error("Masuk dengan akun terdaftar untuk menghapus akun.");
     }
-    await deleteRemoteAccount(user.id);
+    const uid = user.id;
+    // Cancel in-flight background pushes before deleting remote account
+    setStudyVaultOwner(null);
+    await setOfflineAttemptOwner(null, true);
+
+    // Best-effort cleanup of uploaded avatar objects in profiles bucket
+    try {
+      const { data: files } = await withTimeout(
+        supabase.storage.from("profiles").list(uid, { limit: 100 }),
+        5000,
+      );
+      if (Array.isArray(files) && files.length > 0) {
+        const paths = files
+          .filter((f) => Boolean(f.name))
+          .map((f) => `${uid}/${f.name}`);
+        if (paths.length > 0) {
+          await withTimeout(supabase.storage.from("profiles").remove(paths), 5000);
+        }
+      }
+    } catch {
+      // ignore storage cleanup errors so account deletion can still proceed
+    }
+
+    await deleteRemoteAccount(uid);
+    lastSyncedUserIdRef.current = null;
+    setPasswordRecoveryMode(false);
     await performSessionTeardown({ preserveTheme: true });
     setSession(null);
     setUser(null);
@@ -321,6 +441,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         userId: user?.id ?? null,
         isGuest,
+        passwordRecoveryMode,
+        clearPasswordRecovery,
         profile,
         setProfile,
         refreshProfile,

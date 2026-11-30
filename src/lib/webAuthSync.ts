@@ -121,6 +121,29 @@ export function createWebLoginQrPayload(origin: string): KarirfyWebQrPayload {
   };
 }
 
+const ALLOWED_QR_ORIGINS = new Set([
+  "https://karirfy-web.dewantaraproject-id.workers.dev",
+  "https://karirfy.id",
+  "https://www.karirfy.id",
+  "https://app.karirfy.id",
+]);
+
+function isAllowedQrOrigin(rawOrigin: string): boolean {
+  try {
+    const parsed = new URL(rawOrigin);
+    if (ALLOWED_QR_ORIGINS.has(parsed.origin)) return true;
+    if (
+      (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+      (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
+    ) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export function parseWebDashboardQr(raw: string): KarirfyWebQrPayload | null {
   try {
     const trimmed = raw.trim();
@@ -134,6 +157,7 @@ export function parseWebDashboardQr(raw: string): KarirfyWebQrPayload | null {
       typeof parsed.channel !== "string" ||
       !parsed.channel.startsWith("karirfy-qr-") ||
       typeof parsed.origin !== "string" ||
+      !isAllowedQrOrigin(parsed.origin) ||
       typeof parsed.encKey !== "string" ||
       !parsed.encKey ||
       typeof parsed.createdAt !== "number"

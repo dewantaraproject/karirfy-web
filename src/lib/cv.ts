@@ -404,7 +404,10 @@ export function loadCvCollection(): CvCollectionState {
   return { activeId: "", items: [] };
 }
 
-export function saveCvCollection(collection: CvCollectionState): boolean {
+export function saveCvCollection(
+  collection: CvCollectionState,
+  options?: { silent?: boolean },
+): boolean {
   const items = collection.items.slice(0, MAX_CV_VERSIONS);
   const active = items.find((item) => item.id === collection.activeId) ?? items[0];
   const normalized: CvCollectionState = {
@@ -418,7 +421,9 @@ export function saveCvCollection(collection: CvCollectionState): boolean {
     } else {
       localStorage.removeItem(KIPRAH_STORAGE_KEYS.cvDraft);
     }
-    emitStudyVaultDirty();
+    if (!options?.silent) {
+      emitStudyVaultDirty();
+    }
     return true;
   } catch {
     return false;

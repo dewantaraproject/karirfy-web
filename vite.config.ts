@@ -63,10 +63,37 @@ export default defineConfig({
         app: path.resolve(__dirname, 'app.html'),
       },
       output: {
-        manualChunks: {
-          'vendor-charts': ['recharts'],
-          'vendor-supabase': ['@supabase/supabase-js'],
-          'vendor-router': ['react-router-dom'],
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          const normalized = id.replace(/\\/g, '/');
+          if (
+            normalized.includes('/node_modules/recharts/') ||
+            normalized.includes('/node_modules/d3-') ||
+            normalized.includes('/node_modules/victory-vendor/') ||
+            normalized.includes('/node_modules/react-smooth/') ||
+            normalized.includes('/node_modules/recharts-scale/')
+          ) {
+            return 'vendor-charts';
+          }
+          if (normalized.includes('/node_modules/@supabase/')) {
+            return 'vendor-supabase';
+          }
+          if (
+            normalized.includes('/node_modules/react-router') ||
+            normalized.includes('/node_modules/@remix-run/')
+          ) {
+            return 'vendor-router';
+          }
+          if (
+            normalized.includes('/node_modules/react/') ||
+            normalized.includes('/node_modules/react-dom/') ||
+            normalized.includes('/node_modules/scheduler/') ||
+            normalized.includes('/node_modules/clsx/') ||
+            normalized.includes('/node_modules/tailwind-merge/')
+          ) {
+            return 'vendor-react';
+          }
+          return undefined;
         },
       },
     },
