@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Briefcase,
   Calculator,
@@ -27,6 +27,8 @@ interface PreparationWorkstationViewProps {
   onLaunchExercise: (topicType: string) => void;
   onLaunchAssessment: (batteryType: string) => void;
   onOpenArtifact?: (artifactId?: string | number) => void;
+  initialTab?: PrepTab;
+  initialSkd?: { twk: number; tiu: number; tkp: number } | null;
 }
 
 const MODULE_KIND_LABEL = {
@@ -70,11 +72,17 @@ export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProp
   onLaunchExercise,
   onLaunchAssessment,
   onOpenArtifact,
+  initialTab,
+  initialSkd = null,
 }) => {
   const { profile } = useAuth();
   const { roadmap, preparation, updatePreparation } = useKarirfyData();
 
-  const [tab, setTab] = useState<PrepTab>("roadmap");
+  const [tab, setTab] = useState<PrepTab>(initialTab ?? "roadmap");
+
+  useEffect(() => {
+    if (initialTab) setTab(initialTab);
+  }, [initialTab]);
 
   // Job Application Tracker Form State
   const [inst, setInst] = useState("");
@@ -277,7 +285,7 @@ export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProp
         </div>
       )}
 
-      {tab === "cpns2026" && <Cpns2026ScoreSimulator />}
+      {tab === "cpns2026" && <Cpns2026ScoreSimulator initialSkd={initialSkd} />}
 
       {tab === "tracker" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">

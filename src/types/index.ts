@@ -271,6 +271,24 @@ export interface QuestionItem {
   };
 }
 
+export interface QuizChallengeMeta {
+  challengerName: string;
+  targetScorePct: number;
+  targetCorrect?: number;
+  targetTotal?: number;
+  topicType: string;
+}
+
+export interface SkdScoreSnapshot {
+  twk: number;
+  tiu: number;
+  tkp: number;
+  total: number;
+  passedPg: boolean;
+  quizName: string;
+  savedAt: string;
+}
+
 export interface QuizSessionConfig {
   category: string;
   title?: string;
@@ -296,6 +314,7 @@ export interface QuizSessionConfig {
   cpnsQuotaTrack?: CpnsQuotaTrack;
   cpnsSensoryNetra?: boolean;
   instantFeedback?: boolean;
+  challengeMeta?: QuizChallengeMeta;
 }
 
 export interface CategoryBreakdownItem {
@@ -353,6 +372,9 @@ export interface QuizResultPayload {
   graduatedCount?: number;
   advancedCount?: number;
   questionDurationsSec?: number[];
+  firstAnswers?: (string | null)[];
+  answerSwitchCounts?: number[];
+  challengeMeta?: QuizChallengeMeta;
   targetSecondsPerQuestion?: number;
   focusTopic?: string;
   officialSummary?: OfficialScoreSummary;

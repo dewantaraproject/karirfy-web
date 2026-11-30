@@ -885,3 +885,232 @@ export function computeSessionStamina(result: QuizResultPayload): SessionStamina
     advice,
   };
 }
+
+export type AnswerSwitchVerdict = "overthinking" | "helpful" | "neutral" | "steady";
+
+export interface AnswerSwitchForensics {
+  switchedCount: number;
+  totalEdits: number;
+  rightToWrong: number;
+  wrongToRight: number;
+  wrongToWrong: number;
+  netPointDelta: number;
+  pointUnit: "poin" | "soal";
+  switchedIndices: number[];
+  verdict: AnswerSwitchVerdict;
+  headline: string;
+  advice: string;
+}
+
+export function computeAnswerSwitchForensics(
+  result: QuizResultPayload,
+): AnswerSwitchForensics | null {
+  const firstAnswers = result.firstAnswers;
+  if (!Array.isArray(firstAnswers) || firstAnswers.length !== result.questions.length) {
+    return null;
+  }
+
+  const hasOfficialSkdPoints = Boolean(
+    result.officialSummary?.examLabel &&
+      /skd|cpns|kedinasan/i.test(result.officialSummary.examLabel),
+  );
+  const usesWeightedPoints =
+    hasOfficialSkdPoints ||
+    result.questions.some((q) => Boolean(q.scores && Object.keys(q.scores).length > 0));
+  const pointUnit: "poin" | "soal" = usesWeightedPoints ? "poin" : "soal";
+
+  let switchedCount = 0;
+  let totalEdits = 0;
+  let rightToWrong = 0;
+  let wrongToRight = 0;
+  let wrongToWrong = 0;
+  let netPointDelta = 0;
+  const switchedIndices: number[] = [];
+
+  result.questions.forEach((q, idx) => {
+    const first = firstAnswers[idx] ?? null;
+    const final = result.userAnswers[idx] ?? null;
+    const editCount = Math.max(0, Number(result.answerSwitchCounts?.[idx]) || 0);
+    totalEdits += editCount;
+
+    if (!first || !final || first === final) return;
+
+    switchedCount += 1;
+    switchedIndices.push(idx);
+
+    const firstGrade = gradeQuestionAnswer(q, first);
+    const finalGrade = gradeQuestionAnswer(q, final);
+
+    if (firstGrade.isWeighted) {
+      const delta = finalGrade.earnedPoints - firstGrade.earnedPoints;
+      netPointDelta += delta;
+      if (delta < 0) rightToWrong += 1;
+      else if (delta > 0) wrongToRight += 1;
+      else wrongToWrong += 1;
+    } else {
+      const step = hasOfficialSkdPoints ? 5 : 1;
+      if (firstGrade.isCorrect && !finalGrade.isCorrect) {
+        rightToWrong += 1;
+        netPointDelta -= step;
+      } else if (!firstGrade.isCorrect && finalGrade.isCorrect) {
+        wrongToRight += 1;
+        netPointDelta += step;
+      } else {
+        wrongToWrong += 1;
+      }
+    }
+  });
+
+  if (switchedCount === 0) {
+    return {
+      switchedCount: 0,
+      totalEdits,
+      rightToWrong: 0,
+      wrongToRight: 0,
+      wrongToWrong: 0,
+      netPointDelta: 0,
+      pointUnit,
+      switchedIndices: [],
+      verdict: "steady",
+      headline: "Insting Stabil (0 Ganti Jawaban)",
+      advice: "Kamu mempertahankan pilihan pertama di seluruh soal tanpa ragu berlebihan.",
+    };
+  }
+
+  const deltaSigned = `${netPointDelta > 0 ? "+" : ""}${netPointDelta} ${pointUnit}`;
+
+  if (netPointDelta < 0 || (netPointDelta === 0 && rightToWrong > wrongToRight)) {
+    return {
+      switchedCount,
+      totalEdits,
+      rightToWrong,
+      wrongToRight,
+      wrongToWrong,
+      netPointDelta,
+      pointUnit,
+      switchedIndices,
+      verdict: "overthinking",
+      headline: `Overthinking di ${switchedCount} Soal (${deltaSigned})`,
+      advice: `${rightToWrong} jawaban tepat justru berubah menjadi keliru, sedangkan ${wrongToRight} revisi tepat. Pertahankan insting awal kecuali kamu menemukan bukti hitungan yang pasti.`,
+    };
+  }
+
+  if (netPointDelta > 0 || wrongToRight > rightToWrong) {
+    return {
+      switchedCount,
+      totalEdits,
+      rightToWrong,
+      wrongToRight,
+      wrongToWrong,
+      netPointDelta,
+      pointUnit,
+      switchedIndices,
+      verdict: "helpful",
+      headline: `Revisi Efektif di ${switchedCount} Soal (${deltaSigned})`,
+      advice: `${wrongToRight} perubahan menyelamatkan jawabanmu dan hanya ${rightToWrong} yang meleset. Kebiasaan cek ulangmu bekerja baik.`,
+    };
+  }
+
+  return {
+    switchedCount,
+    totalEdits,
+    rightToWrong,
+    wrongToRight,
+    wrongToWrong,
+    netPointDelta,
+    pointUnit,
+    switchedIndices,
+    verdict: "neutral",
+    headline: `${switchedCount} Jawaban Diganti (Dampak Imbang)`,
+    advice: `${wrongToRight} revisi tepat dan ${rightToWrong} meleset. Fokuskan koreksi hanya pada soal yang kamu tandai ragu.`,
+  };
+}
+
+export type MistakeAutopsyKind = "rushed" | "time_sink" | "concept_gap";
+
+export interface MistakeAutopsySummary {
+  totalMissed: number;
+  rushedCount: number;
+  timeSinkCount: number;
+  conceptGapCount: number;
+  repeatedCount: number;
+  rushedIndices: number[];
+  timeSinkIndices: number[];
+  conceptGapIndices: number[];
+  topGapTopic: string | null;
+  primaryCause: MistakeAutopsyKind;
+  recommendation: string;
+}
+
+export function computeMistakeAutopsy(
+  result: QuizResultPayload,
+  savedQuestionsMap?: Record<string, SavedQuestionEntry>,
+): MistakeAutopsySummary | null {
+  const durations = Array.isArray(result.questionDurationsSec)
+    ? result.questionDurationsSec
+    : [];
+  const targetSec = Math.max(25, Number(result.targetSecondsPerQuestion) || 60);
+  const timeSinkThreshold = Math.round(targetSec * 1.5);
+
+  const rushedIndices: number[] = [];
+  const timeSinkIndices: number[] = [];
+  const conceptGapIndices: number[] = [];
+  const topicGapCounts = new Map<string, number>();
+  let repeatedCount = 0;
+
+  result.questions.forEach((q, idx) => {
+    const ans = result.userAnswers[idx] ?? null;
+    const graded = gradeQuestionAnswer(q, ans);
+    if (graded.isCorrect) return;
+
+    const sec = Math.max(0, Math.round(Number(durations[idx]) || 0));
+    const priorWrong = savedQuestionsMap?.[q.id]?.wrongCount ?? 0;
+    if (priorWrong >= 1) repeatedCount += 1;
+
+    if (graded.answered && sec > 0 && sec < 20) {
+      rushedIndices.push(idx);
+    } else if (sec > timeSinkThreshold) {
+      timeSinkIndices.push(idx);
+    } else {
+      conceptGapIndices.push(idx);
+      const topicKey = (q.type || "Umum").trim();
+      topicGapCounts.set(topicKey, (topicGapCounts.get(topicKey) ?? 0) + 1);
+    }
+  });
+
+  const totalMissed = rushedIndices.length + timeSinkIndices.length + conceptGapIndices.length;
+  if (totalMissed === 0) return null;
+
+  const topGapTopic =
+    [...topicGapCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+
+  let primaryCause: MistakeAutopsyKind = "concept_gap";
+  if (rushedIndices.length >= timeSinkIndices.length && rushedIndices.length >= conceptGapIndices.length && rushedIndices.length > 0) {
+    primaryCause = "rushed";
+  } else if (timeSinkIndices.length >= conceptGapIndices.length && timeSinkIndices.length > 0) {
+    primaryCause = "time_sink";
+  }
+
+  const recommendation =
+    primaryCause === "rushed"
+      ? `Dominan tergesa-gesa (${rushedIndices.length} soal keliru dijawab < 20 dtk). Baca ulang kata kunci pengecoh (kecuali/bukan/paling tepat) sebelum klik.`
+      : primaryCause === "time_sink"
+        ? `Dominan jebakan waktu (${timeSinkIndices.length} soal melewati ${timeSinkThreshold} dtk tetap meleset). Terapkan aturan skip 45 detik lalu kembali di akhir.`
+        : topGapTopic
+          ? `Dominan gap konsep pada ${topGapTopic} (${conceptGapIndices.length} soal). Ulang pembahasan dan pahami pola dasarnya lewat Bank Evaluasi SRS.`
+          : `Fokus perkuat konsep pada ${conceptGapIndices.length} soal yang meleset lewat Bank Evaluasi SRS.`;
+
+  return {
+    totalMissed,
+    rushedCount: rushedIndices.length,
+    timeSinkCount: timeSinkIndices.length,
+    conceptGapCount: conceptGapIndices.length,
+    repeatedCount,
+    rushedIndices,
+    timeSinkIndices,
+    conceptGapIndices,
+    topGapTopic,
+    primaryCause,
+    recommendation,
+  };
+}

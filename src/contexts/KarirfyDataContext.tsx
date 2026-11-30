@@ -18,6 +18,7 @@ import type {
   QuizResultPayload,
   QuizSessionConfig,
   SavedQuestionEntry,
+  SkdScoreSnapshot,
   SmartDailyMission,
 } from "../types";
 import { useAuth } from "./AuthContext";
@@ -107,6 +108,51 @@ export interface SessionQuotaCheckParams {
 }
 
 const ACTIVE_QUIZ_SESSION_FLAG = "karirfy_active_quiz_session";
+const LAST_SKD_SNAPSHOT_KEY = "karirfy_last_skd_snapshot_v1";
+
+function readStoredSkdSnapshot(): SkdScoreSnapshot | null {
+  try {
+    const raw = localStorage.getItem(LAST_SKD_SNAPSHOT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SkdScoreSnapshot>;
+    if (
+      typeof parsed?.twk === "number" &&
+      typeof parsed?.tiu === "number" &&
+      typeof parsed?.tkp === "number"
+    ) {
+      return {
+        twk: Math.max(0, Math.min(150, Math.round(parsed.twk))),
+        tiu: Math.max(0, Math.min(175, Math.round(parsed.tiu))),
+        tkp: Math.max(0, Math.min(225, Math.round(parsed.tkp))),
+        total: Math.round(parsed.total ?? parsed.twk + parsed.tiu + parsed.tkp),
+        passedPg: Boolean(parsed.passedPg),
+        quizName: String(parsed.quizName || "Simulasi SKD CPNS"),
+        savedAt: String(parsed.savedAt || new Date().toISOString()),
+      };
+    }
+  } catch {
+    // ignore storage restriction
+  }
+  return null;
+}
+
+function extractSkdSnapshot(result: QuizResultPayload): SkdScoreSnapshot | null {
+  const subs = result.officialSummary?.subtests;
+  if (!subs || subs.length < 3) return null;
+  const twk = subs.find((s) => s.label.toUpperCase() === "TWK");
+  const tiu = subs.find((s) => s.label.toUpperCase() === "TIU");
+  const tkp = subs.find((s) => s.label.toUpperCase() === "TKP");
+  if (!twk || !tiu || !tkp) return null;
+  return {
+    twk: Math.max(0, Math.min(150, Math.round(twk.points))),
+    tiu: Math.max(0, Math.min(175, Math.round(tiu.points))),
+    tkp: Math.max(0, Math.min(225, Math.round(tkp.points))),
+    total: Math.round(result.officialSummary?.totalPoints ?? twk.points + tiu.points + tkp.points),
+    passedPg: Boolean(result.officialSummary?.passed),
+    quizName: result.quizName,
+    savedAt: new Date().toISOString(),
+  };
+}
 
 function addDaysIso(days: number): string {
   const d = new Date();
@@ -163,6 +209,7 @@ interface KarirfyDataContextValue {
   dueMistakeCount: number;
   activeQuiz: QuizSessionConfig | null;
   lastQuizResult: QuizResultPayload | null;
+  lastSkdSnapshot: SkdScoreSnapshot | null;
   savedQuizDraft: QuizDraft | null;
   resumedDraftSnapshot: QuizDraft | null;
   quotaPrompt: QuotaPromptState | null;
@@ -250,6 +297,9 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const [activeQuiz, setActiveQuiz] = useState<QuizSessionConfig | null>(null);
   const [lastQuizResult, setLastQuizResult] = useState<QuizResultPayload | null>(null);
+  const [lastSkdSnapshot, setLastSkdSnapshot] = useState<SkdScoreSnapshot | null>(() =>
+    readStoredSkdSnapshot(),
+  );
   const [savedQuizDraft, setSavedQuizDraft] = useState<QuizDraft | null>(null);
   const [resumedDraftSnapshot, setResumedDraftSnapshot] = useState<QuizDraft | null>(null);
   const [quotaPrompt, setQuotaPrompt] = useState<QuotaPromptState | null>(null);
@@ -631,6 +681,16 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       };
       setLastQuizResult(enrichedResult);
 
+      const skdSnap = extractSkdSnapshot(enrichedResult);
+      if (skdSnap) {
+        setLastSkdSnapshot(skdSnap);
+        try {
+          localStorage.setItem(LAST_SKD_SNAPSHOT_KEY, JSON.stringify(skdSnap));
+        } catch {
+          // ignore storage restriction
+        }
+      }
+
       const attemptId = newOfflineAttemptId();
       const attemptRecord: AttemptRecord = {
         id: attemptId,
@@ -935,6 +995,7 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         dueMistakeCount,
         activeQuiz,
         lastQuizResult,
+        lastSkdSnapshot,
         savedQuizDraft,
         resumedDraftSnapshot,
         quotaPrompt,

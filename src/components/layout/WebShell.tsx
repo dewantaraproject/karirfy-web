@@ -167,6 +167,45 @@ export const WebShell: React.FC = () => {
     [lastQuizResult, closeQuizSession, navigate],
   );
 
+  const openCpnsCalculatorWithScores = useCallback(
+    (scores?: { twk: number; tiu: number; tkp: number }) => {
+      setMobileMenuOpen(false);
+      if (lastQuizResult) {
+        closeQuizSession();
+      }
+      const qs = new URLSearchParams({ tab: "cpns2026" });
+      if (scores) {
+        qs.set("twk", String(Math.round(scores.twk)));
+        qs.set("tiu", String(Math.round(scores.tiu)));
+        qs.set("tkp", String(Math.round(scores.tkp)));
+      }
+      navigate(`/dashboard/roadmap?${qs.toString()}`);
+    },
+    [lastQuizResult, closeQuizSession, navigate],
+  );
+
+  const roadmapQuery = useMemo(() => {
+    const params = new URLSearchParams(location.search);
+    const rawTab = params.get("tab");
+    const validTab: "roadmap" | "calendar" | "cpns2026" | "tracker" | undefined =
+      rawTab === "roadmap" || rawTab === "calendar" || rawTab === "cpns2026" || rawTab === "tracker"
+        ? rawTab
+        : undefined;
+    const rawTwk = params.get("twk");
+    const rawTiu = params.get("tiu");
+    const rawTkp = params.get("tkp");
+    const initialSkd =
+      rawTwk !== null &&
+      rawTiu !== null &&
+      rawTkp !== null &&
+      Number.isFinite(Number(rawTwk)) &&
+      Number.isFinite(Number(rawTiu)) &&
+      Number.isFinite(Number(rawTkp))
+        ? { twk: Number(rawTwk), tiu: Number(rawTiu), tkp: Number(rawTkp) }
+        : null;
+    return { initialTab: validTab, initialSkd };
+  }, [location.search]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (activeQuiz) return;
@@ -340,6 +379,8 @@ export const WebShell: React.FC = () => {
                         onLaunchExercise={launchExerciseByType}
                         onLaunchAssessment={launchAssessmentByType}
                         onOpenArtifact={openArtifactById}
+                        initialTab={roadmapQuery.initialTab}
+                        initialSkd={roadmapQuery.initialSkd}
                       />
                     )}
                     {activeTab === "exercises" && <ExercisesView />}
@@ -376,7 +417,14 @@ export const WebShell: React.FC = () => {
           }}
         >
           <Suspense fallback={LazyOverlayFallback}>
-            {activeQuiz ? <WebQuizRunner /> : lastQuizResult ? <WebQuizResults /> : null}
+            {activeQuiz ? (
+              <WebQuizRunner />
+            ) : lastQuizResult ? (
+              <WebQuizResults
+                onOpenCpnsCalculator={openCpnsCalculatorWithScores}
+                onOpenArtifact={openArtifactById}
+              />
+            ) : null}
           </Suspense>
         </WorkstationErrorBoundary>
       )}

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
   Award,
@@ -462,152 +463,160 @@ export const SettingsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Delete Account Confirmation Modal */}
-      {showDeleteModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
-          onClick={() => !deleting && setShowDeleteModal(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-account-title"
-        >
-          <div
-            ref={deleteDialogRef}
-            tabIndex={-1}
-            className="dynamic-island-shell relative max-w-[420px] w-full p-4 sm:p-5 space-y-3.5 focus:outline-none"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="dynamic-island-specular-rim" />
-            <div className="flex items-center justify-between gap-3">
-              <h3 id="delete-account-title" className="text-sm font-bold text-red-600 dark:text-red-400">
-                Hapus Akun Secara Permanen
-              </h3>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => setShowDeleteModal(false)}
-                aria-label="Tutup dialog hapus akun"
-                className="inner-pseudo-glass w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+      {/* Delete Account Confirmation Modal (portaled to cover full viewport) */}
+      {showDeleteModal &&
+        (typeof document !== "undefined"
+          ? createPortal(
+              <div
+                className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
+                onClick={() => !deleting && setShowDeleteModal(false)}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="delete-account-title"
               >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              Seluruh profil, riwayat skor CAT, Bank Evaluasi SRS, draf CV, dan catatan STAR akan
-              dihapus permanen dari server. Ketik <strong>HAPUS</strong> untuk mengonfirmasi.
-            </p>
-            <input
-              type="text"
-              value={deleteConfirmText}
-              onChange={(e) => setDeleteConfirmText(e.target.value)}
-              placeholder="Ketik HAPUS"
-              className="w-full px-3 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)]"
-            />
-            {deleteError && <p className="text-xs text-red-600 dark:text-red-400">{deleteError}</p>}
-            <div className="flex items-center justify-end gap-2 flex-nowrap pt-0.5">
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => setShowDeleteModal(false)}
-                className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={deleting || deleteConfirmText.trim().toUpperCase() !== "HAPUS"}
-                onClick={() => void handleDeleteAccount()}
-                className="px-4 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold whitespace-nowrap shrink-0 disabled:opacity-40"
-              >
-                {deleting ? "Menghapus..." : "Hapus Permanen"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                <div
+                  ref={deleteDialogRef}
+                  tabIndex={-1}
+                  className="dynamic-island-shell relative max-w-[420px] w-full p-4 sm:p-5 space-y-3.5 focus:outline-none"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="dynamic-island-specular-rim" />
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 id="delete-account-title" className="text-sm font-bold text-red-600 dark:text-red-400">
+                      Hapus Akun Secara Permanen
+                    </h3>
+                    <button
+                      type="button"
+                      disabled={deleting}
+                      onClick={() => setShowDeleteModal(false)}
+                      aria-label="Tutup dialog hapus akun"
+                      className="inner-pseudo-glass w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                    Seluruh profil, riwayat skor CAT, Bank Evaluasi SRS, draf CV, dan catatan STAR akan
+                    dihapus permanen dari server. Ketik <strong>HAPUS</strong> untuk mengonfirmasi.
+                  </p>
+                  <input
+                    type="text"
+                    value={deleteConfirmText}
+                    onChange={(e) => setDeleteConfirmText(e.target.value)}
+                    placeholder="Ketik HAPUS"
+                    className="w-full px-3 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)]"
+                  />
+                  {deleteError && <p className="text-xs text-red-600 dark:text-red-400">{deleteError}</p>}
+                  <div className="flex items-center justify-end gap-2 flex-nowrap pt-0.5">
+                    <button
+                      type="button"
+                      disabled={deleting}
+                      onClick={() => setShowDeleteModal(false)}
+                      className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      disabled={deleting || deleteConfirmText.trim().toUpperCase() !== "HAPUS"}
+                      onClick={() => void handleDeleteAccount()}
+                      className="px-4 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold whitespace-nowrap shrink-0 disabled:opacity-40"
+                    >
+                      {deleting ? "Menghapus..." : "Hapus Permanen"}
+                    </button>
+                  </div>
+                </div>
+              </div>,
+              document.body,
+            )
+          : null)}
 
-      {/* Liquid Glass Pro Comparison Card Modal */}
-      {showProModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
-          onClick={() => setShowProModal(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="pro-compare-title"
-        >
-          <div
-            ref={proDialogRef}
-            tabIndex={-1}
-            className="dynamic-island-shell relative w-full max-w-lg p-4 sm:p-5 space-y-3.5 focus:outline-none"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="dynamic-island-specular-rim" />
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 min-w-0">
-                <ShieldCheck className="w-4 h-4 text-[var(--text-primary)] shrink-0" />
-                <h3 id="pro-compare-title" className="text-sm font-bold text-[var(--text-primary)] truncate">
-                  Perbandingan Karirfy Starter vs Pro
-                </h3>
-              </div>
-              <button
-                type="button"
+      {/* Liquid Glass Pro Comparison Card Modal (portaled to cover full viewport) */}
+      {showProModal &&
+        (typeof document !== "undefined"
+          ? createPortal(
+              <div
+                className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
                 onClick={() => setShowProModal(false)}
-                aria-label="Tutup perbandingan paket"
-                className="inner-pseudo-glass w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="pro-compare-title"
               >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
+                <div
+                  ref={proDialogRef}
+                  tabIndex={-1}
+                  className="dynamic-island-shell relative w-full max-w-lg p-4 sm:p-5 space-y-3.5 focus:outline-none"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="dynamic-island-specular-rim" />
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <ShieldCheck className="w-4 h-4 text-[var(--text-primary)] shrink-0" />
+                      <h3 id="pro-compare-title" className="text-sm font-bold text-[var(--text-primary)] truncate">
+                        Perbandingan Karirfy Starter vs Pro
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowProModal(false)}
+                      aria-label="Tutup perbandingan paket"
+                      className="inner-pseudo-glass w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
 
-            <div className="apple-sub-box overflow-hidden text-xs">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-[var(--glass-border)] text-[var(--text-tertiary)]">
-                    <th className="px-3 py-2">Fitur</th>
-                    <th className="px-3 py-2">Starter</th>
-                    <th className="px-3 py-2">Karirfy Pro</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--glass-border)]">
-                  {[
-                    ["Latihan Harian", "5 sesi / hari", "Tanpa Batas"],
-                    ["Simulasi CAT CBT", "3 sesi / hari", "Tanpa Batas"],
-                    ["CV Studio 16 Template ATS", "Gratis Penuh", "Gratis Penuh"],
-                    ["Kalkulator CPNS 2026 (40/60)", "Tersedia", "Tersedia + Export"],
-                    ["Bank Evaluasi SRS & Offline", "Standar", "Sinkronisasi Penuh"],
-                  ].map(([feat, starter, pro]) => (
-                    <tr key={feat}>
-                      <td className="px-3 py-2 font-medium text-[var(--text-primary)]">{feat}</td>
-                      <td className="px-3 py-2 text-[var(--text-tertiary)]">{starter}</td>
-                      <td className="px-3 py-2 font-bold text-[var(--text-primary)]">
-                        <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                          <Check className="w-3 h-3 shrink-0" />
-                          <span>{pro}</span>
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  <div className="apple-sub-box overflow-hidden text-xs">
+                    <table className="w-full text-left">
+                      <thead>
+                        <tr className="border-b border-[var(--glass-border)] text-[var(--text-tertiary)]">
+                          <th className="px-3 py-2">Fitur</th>
+                          <th className="px-3 py-2">Starter</th>
+                          <th className="px-3 py-2">Karirfy Pro</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--glass-border)]">
+                        {[
+                          ["Latihan Harian", "5 sesi / hari", "Tanpa Batas"],
+                          ["Simulasi CAT CBT", "3 sesi / hari", "Tanpa Batas"],
+                          ["CV Studio 16 Template ATS", "Gratis Penuh", "Gratis Penuh"],
+                          ["Kalkulator CPNS 2026 (40/60)", "Tersedia", "Tersedia + Export"],
+                          ["Bank Evaluasi SRS & Offline", "Standar", "Sinkronisasi Penuh"],
+                        ].map(([feat, starter, pro]) => (
+                          <tr key={feat}>
+                            <td className="px-3 py-2 font-medium text-[var(--text-primary)]">{feat}</td>
+                            <td className="px-3 py-2 text-[var(--text-tertiary)]">{starter}</td>
+                            <td className="px-3 py-2 font-bold text-[var(--text-primary)]">
+                              <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                                <Check className="w-3 h-3 shrink-0" />
+                                <span>{pro}</span>
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
 
-            <div className="flex items-center justify-between gap-3 flex-nowrap pt-0.5">
-              <span className="text-[11px] text-[var(--text-tertiary)] truncate">
-                Dikelola aman melalui App Store iOS.
-              </span>
-              <a
-                href={KARIRFY_APP_STORE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-90"
-              >
-                <span>Buka App Store</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+                  <div className="flex items-center justify-between gap-3 flex-nowrap pt-0.5">
+                    <span className="text-[11px] text-[var(--text-tertiary)] truncate">
+                      Dikelola aman melalui App Store iOS.
+                    </span>
+                    <a
+                      href={KARIRFY_APP_STORE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-90"
+                    >
+                      <span>Buka App Store</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
+              </div>,
+              document.body,
+            )
+          : null)}
     </div>
   );
 };

@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from "react";
-import { Calculator, Check, Copy, Download, ShieldAlert, ShieldCheck } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Calculator, Check, Copy, Download, RotateCcw, ShieldAlert, ShieldCheck, TrendingUp } from "lucide-react";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import {
   calculateCpns2026FinalScore,
   CPNS_2026_TIE_BREAKER_ORDER,
+  evaluateCpnsCompetitiveZone,
   type CpnsAgencyType,
   type SkbCatQuestionCount,
 } from "../../lib/cpns2026ScoreEstimator";
@@ -18,15 +19,20 @@ function clampNum(raw: number, min: number, max: number): number {
 
 interface Cpns2026ScoreSimulatorProps {
   compactHeading?: boolean;
+  initialSkd?: { twk: number; tiu: number; tkp: number } | null;
 }
 
 export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
   compactHeading = false,
+  initialSkd = null,
 }) => {
-  const { cpnsQuotaTrack, setCpnsQuotaTrack } = useKarirfyData();
-  const [twk, setTwk] = useState(95);
-  const [tiu, setTiu] = useState(115);
-  const [tkp, setTkp] = useState(190);
+  const { cpnsQuotaTrack, setCpnsQuotaTrack, lastSkdSnapshot } = useKarirfyData();
+  const [twk, setTwk] = useState(() => initialSkd?.twk ?? lastSkdSnapshot?.twk ?? 95);
+  const [tiu, setTiu] = useState(() => initialSkd?.tiu ?? lastSkdSnapshot?.tiu ?? 115);
+  const [tkp, setTkp] = useState(() => initialSkd?.tkp ?? lastSkdSnapshot?.tkp ?? 190);
+  const [syncedFromLabel, setSyncedFromLabel] = useState<string | null>(() =>
+    initialSkd ? "Hasil Simulasi SKD" : lastSkdSnapshot ? lastSkdSnapshot.quizName : null,
+  );
   const [agencyType, setAgencyType] = useState<CpnsAgencyType>("pusat");
   const [skbCount, setSkbCount] = useState<SkbCatQuestionCount>(100);
   const [skbCorrect, setSkbCorrect] = useState(76);
@@ -35,6 +41,22 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
   const [interviewWeight, setInterviewWeight] = useState(10);
   const [copied, setCopied] = useState(false);
   const [exportingPng, setExportingPng] = useState(false);
+
+  useEffect(() => {
+    if (!initialSkd) return;
+    setTwk(clampNum(initialSkd.twk, 0, 150));
+    setTiu(clampNum(initialSkd.tiu, 0, 175));
+    setTkp(clampNum(initialSkd.tkp, 0, 225));
+    setSyncedFromLabel("Hasil Simulasi SKD");
+  }, [initialSkd]);
+
+  const handlePullLastSkd = () => {
+    if (!lastSkdSnapshot) return;
+    setTwk(clampNum(lastSkdSnapshot.twk, 0, 150));
+    setTiu(clampNum(lastSkdSnapshot.tiu, 0, 175));
+    setTkp(clampNum(lastSkdSnapshot.tkp, 0, 225));
+    setSyncedFromLabel(lastSkdSnapshot.quizName);
+  };
 
   const maxAddWeight = agencyType === "daerah" ? 40 : 50;
   const maxInterviewWeight = agencyType === "daerah" ? 0 : Math.min(10, addWeight);
@@ -81,6 +103,8 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
       maxInterviewWeight,
     ],
   );
+
+  const competitiveZone = useMemo(() => evaluateCpnsCompetitiveZone(result), [result]);
 
   const trackLabel =
     cpnsQuotaTrack === "cumlaude_diaspora"
@@ -160,9 +184,21 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
               <span>Parameter SKD 40% &amp; SKB 60% (KepmenPANRB 674 &amp; PermenPANRB 18/2026)</span>
             </h2>
             <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
-              Simulasi bobot SKD, SKB CAT, dan SKB tambahan instansi pusat maupun daerah.
+              {syncedFromLabel
+                ? `Terisi otomatis dari ${syncedFromLabel}. Kamu tetap bisa mengubah angka manual.`
+                : "Simulasi bobot SKD, SKB CAT, dan SKB tambahan instansi pusat maupun daerah."}
             </p>
           </div>
+          {lastSkdSnapshot && (
+            <button
+              type="button"
+              onClick={handlePullLastSkd}
+              className="inner-pseudo-glass px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Tarik SKD Terakhir ({lastSkdSnapshot.total})</span>
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-3 gap-3">
@@ -411,6 +447,64 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
               <Download className="w-3 h-3" />
               <span>{exportingPng ? "Merender..." : "Unduh PNG"}</span>
             </button>
+          </div>
+        </div>
+
+        <div className="apple-card p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)] inline-flex items-center gap-1.5">
+              <TrendingUp className="w-3.5 h-3.5 text-[var(--text-primary)]" />
+              <span>Realita 3x Formasi &amp; Daya Ungkit SKB</span>
+            </h3>
+            <span
+              className={cn(
+                "px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0",
+                competitiveZone.zone === "kuat_pusat" ||
+                  (competitiveZone.zone === "kompetitif_daerah" && agencyType === "daerah")
+                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                  : competitiveZone.zone === "belum_pg"
+                    ? "bg-red-500/15 text-red-600 dark:text-red-400"
+                    : "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+              )}
+            >
+              {competitiveZone.zoneLabel}
+            </span>
+          </div>
+
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            {competitiveZone.zoneNote}
+          </p>
+
+          <div className="grid grid-cols-3 gap-2 text-center">
+            {[
+              { label: "PG Minimal", val: cpnsQuotaTrack === "disabilitas_papua" ? 286 : 311 },
+              { label: "Zona Daerah", val: 395 },
+              { label: "Zona Pusat", val: 430 },
+            ].map((bench) => {
+              const reached = result.skd.totalSkd >= bench.val;
+              return (
+                <div key={bench.label} className="apple-sub-box px-2 py-2">
+                  <div className="text-[10px] text-[var(--text-tertiary)]">{bench.label}</div>
+                  <div
+                    className={cn(
+                      "text-xs font-bold amount mt-0.5",
+                      reached ? "text-emerald-600 dark:text-emerald-400" : "text-[var(--text-primary)]",
+                    )}
+                  >
+                    {bench.val} {reached ? "✓" : `(${result.skd.totalSkd - bench.val})`}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="apple-sub-box px-3 py-2.5 text-[11px] text-[var(--text-secondary)] leading-relaxed">
+            <strong className="text-[var(--text-primary)]">Daya Ungkit SKB 60%:</strong> Selisih{" "}
+            <strong className="amount">30 poin SKD</strong> hanya setara{" "}
+            <strong className="amount">{competitiveZone.skd30GapFinalPoints.toFixed(2)}</strong>{" "}
+            poin nilai akhir. Kamu cukup unggul{" "}
+            <strong className="amount">+{competitiveZone.skbCorrectToCover30SkdGap} soal benar</strong>{" "}
+            pada SKB CAT ({result.skbCatQuestionCount} soal, bobot {result.catWeightPct}%) untuk menyalipnya.
           </div>
         </div>
 

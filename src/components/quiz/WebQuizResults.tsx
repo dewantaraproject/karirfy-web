@@ -2,8 +2,11 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   Activity,
   ArrowLeft,
+  ArrowLeftRight,
   Award,
   Bookmark,
+  BookOpen,
+  Calculator,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -15,13 +18,22 @@ import {
   Share2,
   ShieldAlert,
   Timer,
+  Trophy,
   X,
+  Zap,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { gradeQuestionAnswer } from "../../lib/examTaxonomy";
-import { computeForensicTimeSink, computeSessionStamina } from "../../lib/statsAnalytics";
+import {
+  computeAnswerSwitchForensics,
+  computeForensicTimeSink,
+  computeMistakeAutopsy,
+  computeSessionStamina,
+} from "../../lib/statsAnalytics";
+import { buildChallengeUrl, evaluateChallengeOutcome } from "../../lib/challengeLink";
+import { optionLabel } from "../../lib/questionOptions";
 import { shareScoreCardPng } from "../../lib/scoreCardExport";
 import {
   formatWeekendPercentile,
@@ -37,10 +49,23 @@ import { QuestionVisual } from "./QuestionVisual";
 import { cn, formatDurationSeconds } from "../../lib/utils";
 import type { QuestionItem, WeekendPercentile } from "../../types";
 
-type ReviewFilter = "all" | "wrong" | "flagged" | "slow" | "empty" | "correct";
+function formatOptionLetter(q: QuestionItem, answerId: string): string {
+  const idx = q.options.findIndex((opt) => opt.id === answerId);
+  return idx >= 0 ? optionLabel(idx) : answerId.toUpperCase();
+}
 
-export const WebQuizResults: React.FC = () => {
-  const { user } = useAuth();
+type ReviewFilter = "all" | "wrong" | "switched" | "rushed" | "flagged" | "slow" | "empty" | "correct";
+
+interface WebQuizResultsProps {
+  onOpenCpnsCalculator?: (scores: { twk: number; tiu: number; tkp: number }) => void;
+  onOpenArtifact?: (artifactId?: string | number) => void;
+}
+
+export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
+  onOpenCpnsCalculator,
+  onOpenArtifact,
+}) => {
+  const { user, profile } = useAuth();
   const { theme } = useTheme();
   const {
     lastQuizResult,
@@ -94,10 +119,16 @@ export const WebQuizResults: React.FC = () => {
         : NaN;
       const durationSec = Number.isFinite(rawDur) && rawDur > 0 ? Math.round(rawDur) : null;
       const isSlow = durationSec !== null && durationSec > targetSec;
+      const firstAns = Array.isArray(lastQuizResult.firstAnswers)
+        ? lastQuizResult.firstAnswers[idx] ?? null
+        : null;
+      const isSwitched = Boolean(firstAns && userAns && firstAns !== userAns);
+      const isRushed = Boolean(!isCorrect && graded.answered && durationSec !== null && durationSec < 20);
       return {
         q,
         idx,
         userAns,
+        firstAns,
         hasScores,
         earnedPoints,
         maxOptionPoints,
@@ -107,6 +138,8 @@ export const WebQuizResults: React.FC = () => {
         isFlagged,
         durationSec,
         isSlow,
+        isSwitched,
+        isRushed,
       };
     });
   }, [lastQuizResult]);
@@ -306,10 +339,18 @@ export const WebQuizResults: React.FC = () => {
   }
 
   const stamina = computeSessionStamina(lastQuizResult);
+  const switchForensics = computeAnswerSwitchForensics(lastQuizResult);
+  const autopsy = computeMistakeAutopsy(lastQuizResult, savedQuestionsMap);
+  const challengeOutcome = lastQuizResult.challengeMeta
+    ? evaluateChallengeOutcome(lastQuizResult.score, lastQuizResult.challengeMeta)
+    : null;
+
   const wrongCount = reviewEntries.filter((e) => e.isWrong).length;
   const emptyCount = reviewEntries.filter((e) => e.isEmpty).length;
   const correctCount = reviewEntries.filter((e) => e.isCorrect).length;
   const slowCount = reviewEntries.filter((e) => e.isSlow).length;
+  const switchedCount = reviewEntries.filter((e) => e.isSwitched).length;
+  const rushedCount = reviewEntries.filter((e) => e.isRushed).length;
 
   const wrongOrEmptyQuestions = reviewEntries
     .filter((entry) => entry.isWrong || entry.isEmpty)
@@ -317,6 +358,8 @@ export const WebQuizResults: React.FC = () => {
 
   const filteredEntries = reviewEntries.filter((entry) => {
     if (reviewFilter === "wrong") return entry.isWrong;
+    if (reviewFilter === "switched") return entry.isSwitched;
+    if (reviewFilter === "rushed") return entry.isRushed;
     if (reviewFilter === "flagged") return entry.isFlagged;
     if (reviewFilter === "slow") return entry.isSlow;
     if (reviewFilter === "empty") return entry.isEmpty;
@@ -340,18 +383,38 @@ export const WebQuizResults: React.FC = () => {
   const forensic = computeForensicTimeSink(lastQuizResult);
   const official = lastQuizResult.officialSummary;
   const passed = official ? official.passed : lastQuizResult.score >= 70;
+  const skdSubtestScores = (() => {
+    const subs = official?.subtests;
+    if (!subs || subs.length < 3) return null;
+    const twk = subs.find((s) => s.label.toUpperCase() === "TWK");
+    const tiu = subs.find((s) => s.label.toUpperCase() === "TIU");
+    const tkp = subs.find((s) => s.label.toUpperCase() === "TKP");
+    if (!twk || !tiu || !tkp) return null;
+    return { twk: twk.points, tiu: tiu.points, tkp: tkp.points };
+  })();
 
   const handleCopyChallenge = async () => {
     const topicTarget =
       lastQuizResult.focusTopic ||
+      lastQuizResult.challengeMeta?.topicType ||
       lastQuizResult.questions[0]?.type ||
       lastQuizResult.quizName;
     const origin =
       typeof window !== "undefined"
         ? window.location.origin
         : "https://karirfy-web.dewantaraproject-id.workers.dev";
-    const challengeUrl = `${origin}/dashboard/exercises?topic=${encodeURIComponent(topicTarget)}`;
-    const blurb = `Saya baru menyelesaikan ${lastQuizResult.quizName} di Karirfy dengan skor ${lastQuizResult.score}% (${lastQuizResult.correctAnswers}/${lastQuizResult.questions.length} benar). Coba kalahkan skor ini di topik ${topicTarget}: ${challengeUrl}`;
+    const challengerName =
+      profile?.name && !/mode tamu/i.test(profile.name)
+        ? profile.name.split(" ")[0]
+        : "Peserta Karirfy";
+    const challengeUrl = buildChallengeUrl(origin, {
+      topic: topicTarget,
+      scorePct: lastQuizResult.score,
+      correct: lastQuizResult.correctAnswers,
+      total: lastQuizResult.questions.length,
+      challengerName,
+    });
+    const blurb = `Saya baru menyelesaikan ${lastQuizResult.quizName} di Karirfy dengan skor ${lastQuizResult.score}% (${lastQuizResult.correctAnswers}/${lastQuizResult.questions.length} benar). Coba kalahkan skor ini lewat tautan tantangan langsung: ${challengeUrl}`;
     try {
       await navigator.clipboard.writeText(blurb);
       setChallengeCopied(true);
@@ -595,28 +658,77 @@ export const WebQuizResults: React.FC = () => {
                 {(official.scaleNote || official.tierBenchmarks?.length) && (
                   <div className="rounded-2xl bg-black/20 border border-white/10 px-3.5 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2 text-[11px] text-white/80">
                     {official.scaleNote && <span>{official.scaleNote}</span>}
-                    {official.tierBenchmarks?.length ? (
-                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                        {official.tierBenchmarks.map((tier) => (
-                          <span
-                            key={tier.label}
-                            className={cn(
-                              "px-2.5 py-0.5 rounded-full text-[10px] font-bold border",
-                              tier.reached
-                                ? "bg-emerald-400/20 border-emerald-300/35 text-emerald-100"
-                                : "bg-white/5 border-white/15 text-white/65",
-                            )}
-                          >
-                            {tier.label}: {tier.reached ? "Memenuhi" : `Min ${tier.minPoints}`}
-                          </span>
-                        ))}
-                      </div>
-                    ) : null}
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                      {official.tierBenchmarks?.map((tier) => (
+                        <span
+                          key={tier.label}
+                          className={cn(
+                            "px-2.5 py-0.5 rounded-full text-[10px] font-bold border",
+                            tier.reached
+                              ? "bg-emerald-400/20 border-emerald-300/35 text-emerald-100"
+                              : "bg-white/5 border-white/15 text-white/65",
+                          )}
+                        >
+                          {tier.label}: {tier.reached ? "Memenuhi" : `Min ${tier.minPoints}`}
+                        </span>
+                      ))}
+                      {skdSubtestScores && onOpenCpnsCalculator && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenCpnsCalculator(skdSubtestScores)}
+                          className="px-3 py-1 rounded-full bg-white text-[#121212] hover:bg-white/90 text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                        >
+                          <Calculator className="w-3 h-3" />
+                          <span>Simulasi Peluang 40/60</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
             ) : null}
           </div>
+
+          {/* Head-to-Head 1-Link Challenge Result Banner */}
+          {challengeOutcome && lastQuizResult.challengeMeta && (
+            <div className="apple-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="apple-sub-box w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                  <Trophy
+                    className={cn(
+                      "w-4 h-4",
+                      challengeOutcome.status === "win"
+                        ? "text-emerald-500"
+                        : challengeOutcome.status === "draw"
+                          ? "text-amber-500"
+                          : "text-[var(--text-primary)]",
+                    )}
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-[var(--text-primary)]">
+                      {challengeOutcome.headline}
+                    </span>
+                    <span className="apple-sub-box px-2 py-0.5 rounded-full text-[10px] font-bold amount text-[var(--text-secondary)]">
+                      Kamu {lastQuizResult.score}% vs {lastQuizResult.challengeMeta.targetScorePct}%
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
+                    {challengeOutcome.detail}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleCopyChallenge()}
+                className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 self-end sm:self-center"
+              >
+                {challengeCopied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+                <span>{challengeCopied ? "Tautan Tersalin" : "Balas Tantangan"}</span>
+              </button>
+            </div>
+          )}
 
           {/* SRS Graduation & Stage Advancement Banner */}
           {lastQuizResult.isMistakeDrill &&
@@ -730,6 +842,110 @@ export const WebQuizResults: React.FC = () => {
                   </p>
                 </div>
               )}
+
+              {switchForensics && (
+                <div className="apple-sub-box p-3.5 space-y-1.5 text-xs">
+                  <div className="font-bold text-[var(--text-primary)] flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 min-w-0">
+                      <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{switchForensics.headline}</span>
+                    </span>
+                    {switchForensics.switchedCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReviewFilter("switched");
+                          setExpandedIdx(switchForensics.switchedIndices[0] ?? null);
+                        }}
+                        className="text-[10px] font-bold text-[var(--text-primary)] underline underline-offset-2 whitespace-nowrap shrink-0"
+                      >
+                        Lihat {switchForensics.switchedCount} Soal
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+                    {switchForensics.advice}
+                  </p>
+                  {switchForensics.switchedCount > 0 && (
+                    <div className="flex items-center gap-1.5 flex-wrap pt-0.5 text-[10px] font-bold amount">
+                      <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400">
+                        Benar -&gt; Salah: {switchForensics.rightToWrong}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                        Salah -&gt; Benar: {switchForensics.wrongToRight}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {autopsy && (
+                <div className="apple-sub-box p-3.5 space-y-2 text-xs">
+                  <div className="font-bold text-[var(--text-primary)] flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Zap className="w-3.5 h-3.5 shrink-0" />
+                      <span>Autopsi Pola Salah ({autopsy.totalMissed} Soal)</span>
+                    </span>
+                    {onOpenArtifact && autopsy.primaryCause === "concept_gap" && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenArtifact()}
+                        className="text-[10px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1 underline underline-offset-2 whitespace-nowrap shrink-0"
+                      >
+                        <BookOpen className="w-3 h-3" />
+                        <span>Pustaka</span>
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5 text-center">
+                    <button
+                      type="button"
+                      disabled={autopsy.rushedCount === 0}
+                      onClick={() => {
+                        setReviewFilter("rushed");
+                        setExpandedIdx(autopsy.rushedIndices[0] ?? null);
+                      }}
+                      className="rounded-xl border border-[var(--glass-border)] px-2 py-1.5 text-center disabled:opacity-60 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+                    >
+                      <div className="text-xs font-bold amount text-amber-600 dark:text-amber-300">
+                        {autopsy.rushedCount}
+                      </div>
+                      <div className="text-[10px] text-[var(--text-tertiary)] truncate">Tergesa</div>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={autopsy.timeSinkCount === 0}
+                      onClick={() => {
+                        setReviewFilter("slow");
+                        setExpandedIdx(autopsy.timeSinkIndices[0] ?? null);
+                      }}
+                      className="rounded-xl border border-[var(--glass-border)] px-2 py-1.5 text-center disabled:opacity-60 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+                    >
+                      <div className="text-xs font-bold amount text-red-600 dark:text-red-400">
+                        {autopsy.timeSinkCount}
+                      </div>
+                      <div className="text-[10px] text-[var(--text-tertiary)] truncate">Jebakan Waktu</div>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={autopsy.conceptGapCount === 0}
+                      onClick={() => {
+                        setReviewFilter("wrong");
+                        setExpandedIdx(autopsy.conceptGapIndices[0] ?? null);
+                      }}
+                      className="rounded-xl border border-[var(--glass-border)] px-2 py-1.5 text-center disabled:opacity-60 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+                    >
+                      <div className="text-xs font-bold amount text-[var(--text-primary)]">
+                        {autopsy.conceptGapCount}
+                      </div>
+                      <div className="text-[10px] text-[var(--text-tertiary)] truncate">Gap Konsep</div>
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+                    {autopsy.recommendation}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
@@ -745,6 +961,12 @@ export const WebQuizResults: React.FC = () => {
                   [
                     { id: "all", label: `Semua (${reviewEntries.length})` },
                     { id: "wrong", label: `Salah (${wrongCount})` },
+                    ...(switchedCount > 0
+                      ? ([{ id: "switched", label: `Diganti (${switchedCount})` }] as const)
+                      : []),
+                    ...(rushedCount > 0
+                      ? ([{ id: "rushed", label: `Tergesa (${rushedCount})` }] as const)
+                      : []),
                     { id: "flagged", label: `Ragu (${lastQuizResult.flaggedIndices.length})` },
                     { id: "slow", label: `Lambat (${slowCount})` },
                     { id: "empty", label: `Kosong (${emptyCount})` },
@@ -780,6 +1002,7 @@ export const WebQuizResults: React.FC = () => {
                     q,
                     idx,
                     userAns,
+                    firstAns,
                     hasScores,
                     earnedPoints,
                     maxOptionPoints,
@@ -787,6 +1010,8 @@ export const WebQuizResults: React.FC = () => {
                     isFlagged,
                     durationSec,
                     isSlow,
+                    isSwitched,
+                    isRushed,
                   }) => {
                   const open = expandedIdx === idx;
                   const savedEntry = savedQuestionsMap[q.id];
@@ -841,6 +1066,16 @@ export const WebQuizResults: React.FC = () => {
                                 )}
                               >
                                 {durationSec} dtk
+                              </span>
+                            )}
+                            {isRushed && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                                Tergesa &lt;20 dtk
+                              </span>
+                            )}
+                            {isSwitched && firstAns && userAns && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] border border-[var(--glass-border)] text-[var(--text-secondary)]">
+                                Diganti {formatOptionLetter(q, firstAns)} -&gt; {formatOptionLetter(q, userAns)}
                               </span>
                             )}
                           </div>

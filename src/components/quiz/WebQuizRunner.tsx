@@ -10,6 +10,7 @@ import {
   Clock,
   Eraser,
   Flag,
+  Keyboard,
   PanelRightClose,
   PanelRightOpen,
   PencilLine,
@@ -62,6 +63,7 @@ export const WebQuizRunner: React.FC = () => {
   const [fontSize, setFontSize] = useState<QuizFontSize>("md");
   const [confirmExit, setConfirmExit] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
   const [reportingQuestion, setReportingQuestion] = useState<QuestionItem | null>(null);
   const confirmSubmitRef = useModalDialog({
     open: confirmSubmit,
@@ -70,6 +72,10 @@ export const WebQuizRunner: React.FC = () => {
   const confirmExitRef = useModalDialog({
     open: confirmExit,
     onClose: () => setConfirmExit(false),
+  });
+  const shortcutsRef = useModalDialog({
+    open: showShortcuts,
+    onClose: () => setShowShortcuts(false),
   });
   const [mapSubtestFilter, setMapSubtestFilter] = useState<string>("ALL");
   const [mapStatusFilter, setMapStatusFilter] = useState<"ALL" | "UNANSWERED" | "FLAGGED">("ALL");
@@ -92,6 +98,8 @@ export const WebQuizRunner: React.FC = () => {
   const submittingRef = useRef<boolean>(false);
   const questionsRef = useRef<QuestionItem[]>([]);
   const userAnswersRef = useRef<(string | null)[]>([]);
+  const firstAnswersRef = useRef<(string | null)[]>([]);
+  const answerSwitchCountsRef = useRef<number[]>([]);
   const flaggedIndicesRef = useRef<number[]>([]);
   const currentIndexRef = useRef<number>(0);
 
@@ -140,6 +148,16 @@ export const WebQuizRunner: React.FC = () => {
         durationsRef.current = safeDurations;
         questionsRef.current = items;
         userAnswersRef.current = safeAnswers;
+        firstAnswersRef.current =
+          Array.isArray(resumedDraftSnapshot.firstAnswers) &&
+          resumedDraftSnapshot.firstAnswers.length === items.length
+            ? [...resumedDraftSnapshot.firstAnswers]
+            : [...safeAnswers];
+        answerSwitchCountsRef.current =
+          Array.isArray(resumedDraftSnapshot.answerSwitchCounts) &&
+          resumedDraftSnapshot.answerSwitchCounts.length === items.length
+            ? [...resumedDraftSnapshot.answerSwitchCounts]
+            : items.map(() => 0);
         flaggedIndicesRef.current = safeFlags;
         currentIndexRef.current = safePos;
         const baseRemaining =
@@ -186,6 +204,8 @@ export const WebQuizRunner: React.FC = () => {
         durationsRef.current = safeItems.map(() => 0);
         questionsRef.current = safeItems;
         userAnswersRef.current = initial;
+        firstAnswersRef.current = [...initial];
+        answerSwitchCountsRef.current = safeItems.map(() => 0);
         flaggedIndicesRef.current = [];
         currentIndexRef.current = 0;
         setQuestions(safeItems);
@@ -234,6 +254,8 @@ export const WebQuizRunner: React.FC = () => {
       config: activeQuiz,
       questions: questionsRef.current,
       answers: userAnswersRef.current,
+      firstAnswers: [...firstAnswersRef.current],
+      answerSwitchCounts: [...answerSwitchCountsRef.current],
       flags: flaggedIndicesRef.current,
       position: currentIndexRef.current,
       startedAt: startedAtRef.current,
@@ -355,6 +377,9 @@ export const WebQuizRunner: React.FC = () => {
       result.isMistakeDrill = activeQuiz.isMistakeDrill;
       result.isDailySprint = activeQuiz.isDailySprint;
       result.studySession = activeQuiz.studySession;
+      result.firstAnswers = [...firstAnswersRef.current];
+      result.answerSwitchCounts = [...answerSwitchCountsRef.current];
+      result.challengeMeta = activeQuiz.challengeMeta;
       await completeQuizSession(result);
     } catch {
       submittingRef.current = false;
@@ -425,6 +450,12 @@ export const WebQuizRunner: React.FC = () => {
           return { ...prev, [q.id]: curr.filter((id) => id !== optionId) };
         });
       }
+      const prevAnswer = userAnswersRef.current[idx] ?? null;
+      if (firstAnswersRef.current[idx] == null) {
+        firstAnswersRef.current[idx] = optionId;
+      } else if (prevAnswer !== null && prevAnswer !== optionId) {
+        answerSwitchCountsRef.current[idx] = (answerSwitchCountsRef.current[idx] || 0) + 1;
+      }
       const next = [...userAnswersRef.current];
       next[idx] = optionId;
       userAnswersRef.current = next;
@@ -452,10 +483,11 @@ export const WebQuizRunner: React.FC = () => {
     const onKey = (e: KeyboardEvent) => {
       if (loading || !questions.length) return;
       if (reportingQuestion) return;
-      if (confirmExit || confirmSubmit) {
+      if (confirmExit || confirmSubmit || showShortcuts) {
         if (e.key === "Escape") {
           setConfirmExit(false);
           setConfirmSubmit(false);
+          setShowShortcuts(false);
         }
         return;
       }
@@ -464,6 +496,11 @@ export const WebQuizRunner: React.FC = () => {
       if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
 
       const key = e.key.toUpperCase();
+      if (e.key === "?") {
+        e.preventDefault();
+        setShowShortcuts((prev) => !prev);
+        return;
+      }
       if (e.key === "Escape") {
         setConfirmExit(true);
         return;
@@ -502,7 +539,7 @@ export const WebQuizRunner: React.FC = () => {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [loading, questions, currentIndex, confirmExit, confirmSubmit, reportingQuestion, selectOption, jumpTo]);
+  }, [loading, questions, currentIndex, confirmExit, confirmSubmit, showShortcuts, reportingQuestion, selectOption, jumpTo]);
 
   const resolvedSessionTitle = activeQuiz ? activeQuiz.title || activeQuiz.category : "";
 
@@ -984,6 +1021,67 @@ export const WebQuizRunner: React.FC = () => {
           </div>
         </div>
       )}
+      {showShortcuts && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => setShowShortcuts(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quiz-shortcuts-title"
+        >
+          <div
+            ref={shortcutsRef}
+            tabIndex={-1}
+            className="dynamic-island-shell relative max-w-[400px] w-full p-4 sm:p-5 space-y-3.5 focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="dynamic-island-specular-rim" />
+            <div className="flex items-center justify-between gap-2">
+              <h4 id="quiz-shortcuts-title" className="text-sm font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5">
+                <Keyboard className="w-4 h-4" />
+                <span>Pintasan Keyboard CAT</span>
+              </h4>
+              <button
+                type="button"
+                onClick={() => setShowShortcuts(false)}
+                aria-label="Tutup pintasan keyboard"
+                className="inner-pseudo-glass w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5 text-xs">
+              {[
+                ["A - E / 1 - 5", "Pilih jawaban"],
+                ["← / →", "Soal sebelum / lanjut"],
+                ["F", "Buka / tutup peta soal"],
+                ["N", "Buka / tutup coretan"],
+                ["?", "Tampilkan pintasan"],
+                ["Esc", "Keluar / tutup dialog"],
+              ].map(([keys, desc]) => (
+                <div
+                  key={keys}
+                  className="apple-sub-box px-2.5 py-2 flex items-center justify-between gap-2"
+                >
+                  <span className="text-[11px] text-[var(--text-secondary)] truncate">{desc}</span>
+                  <kbd className="px-1.5 py-0.5 rounded-md border border-[var(--glass-border)] text-[10px] font-bold text-[var(--text-primary)] whitespace-nowrap shrink-0">
+                    {keys}
+                  </kbd>
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center justify-end flex-nowrap pt-0.5">
+              <button
+                type="button"
+                onClick={() => setShowShortcuts(false)}
+                className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold whitespace-nowrap shrink-0"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <QuestionReportModal
         question={reportingQuestion}
         eventId={activeQuiz.weekendEventId ?? null}
@@ -1125,6 +1223,16 @@ export const WebQuizRunner: React.FC = () => {
 
             <button
               type="button"
+              onClick={() => setShowShortcuts(true)}
+              aria-label="Pintasan keyboard CAT"
+              title="Pintasan keyboard CAT (?)"
+              className="spatial-popup-btn hidden sm:flex w-8 h-8 rounded-full items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              <Keyboard className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              type="button"
               onClick={() => setConfirmExit(true)}
               aria-label="Keluar Sesi"
               title="Keluar Sesi (Esc)"
@@ -1181,6 +1289,12 @@ export const WebQuizRunner: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {activeQuiz.challengeMeta && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent)]/12 border border-[var(--glass-border)] text-[11px] font-bold text-[var(--text-primary)] whitespace-nowrap">
+                      Target {activeQuiz.challengeMeta.challengerName}:{" "}
+                      {activeQuiz.challengeMeta.targetScorePct}%
+                    </span>
+                  )}
                   {targetSecPerQuestion > 0 && (
                     <span
                       title="Durasi pada soal ini dibanding target rata-rata per soal"

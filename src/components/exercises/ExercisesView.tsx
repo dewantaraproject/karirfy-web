@@ -18,8 +18,9 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { SavedQuizDraftBanner } from "../quiz/SavedQuizDraftBanner";
+import { parseChallengeParams } from "../../lib/challengeLink";
 import { cn } from "../../lib/utils";
-import type { ExerciseDomainKey, ExerciseTopic } from "../../types";
+import type { ExerciseDomainKey, ExerciseTopic, QuizChallengeMeta } from "../../types";
 
 const DOMAIN_VARIANT_MAP: Record<ExerciseDomainKey, string> = {
   CPNS_TWK: "c-red",
@@ -84,6 +85,10 @@ type DomainSelection = "ALL" | "MY_TRACK" | ExerciseDomainKey;
 export const ExercisesView: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const topicParam = (searchParams.get("topic") || "").trim();
+  const incomingChallenge = useMemo(
+    () => parseChallengeParams(searchParams),
+    [searchParams],
+  );
   const { profile } = useAuth();
   const { trends, quotaStatus, startQuizSession } = useKarirfyData();
   const activeGoal = profile?.careerGoal || "CPNS";
@@ -171,16 +176,22 @@ export const ExercisesView: React.FC = () => {
     return Math.max(5, Math.round((topic.defaultMinutes * totalQuestions) / topic.defaultQuestions));
   };
 
-  const handleLaunchTopic = (topic: ExerciseTopic) => {
-    const totalQuestions = customCount ?? topic.defaultQuestions;
-    const timeLimit = untimed ? 0 : getScaledMinutes(topic);
+  const handleLaunchTopic = (topic: ExerciseTopic, challengeOverride?: QuizChallengeMeta | null) => {
+    const totalQuestions =
+      challengeOverride?.targetTotal ?? customCount ?? topic.defaultQuestions;
+    const scaledMinutes = Math.max(
+      5,
+      Math.round((topic.defaultMinutes * totalQuestions) / Math.max(1, topic.defaultQuestions)),
+    );
+    const timeLimit = untimed ? 0 : scaledMinutes;
     startQuizSession({
       category: topic.type,
       title: topic.title,
       totalQuestions,
       timeLimit,
       source: "exercise",
-      instantFeedback: studyMode,
+      instantFeedback: challengeOverride ? false : studyMode,
+      challengeMeta: challengeOverride ?? undefined,
     });
   };
 
@@ -188,28 +199,66 @@ export const ExercisesView: React.FC = () => {
     <div className="space-y-6">
       <SavedQuizDraftBanner />
       {challengedTopic && (
-        <div className="apple-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div
+          className={cn(
+            incomingChallenge ? "c-navy p-4" : "apple-card p-4",
+            "flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+          )}
+        >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="apple-sub-box w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4 text-[var(--text-primary)]" />
+            <div
+              className={cn(
+                "w-9 h-9 rounded-xl flex items-center justify-center shrink-0",
+                incomingChallenge ? "bg-white/15 text-white" : "apple-sub-box",
+              )}
+            >
+              <Sparkles
+                className={cn(
+                  "w-4 h-4",
+                  incomingChallenge ? "text-white" : "text-[var(--text-primary)]",
+                )}
+              />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-bold text-[var(--text-primary)]">
-                Tantangan Topik: {challengedTopic.title}
+              <div
+                className={cn(
+                  "text-xs font-bold",
+                  incomingChallenge ? "text-white" : "text-[var(--text-primary)]",
+                )}
+              >
+                {incomingChallenge
+                  ? `Tantangan dari ${incomingChallenge.challengerName}: Kalahkan ${incomingChallenge.targetScorePct}% di ${challengedTopic.title}`
+                  : `Tantangan Topik: ${challengedTopic.title}`}
               </div>
-              <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
-                Tautan belajar langsung terbuka pada topik {challengedTopic.type} ({challengedTopic.defaultQuestions} soal).
+              <p
+                className={cn(
+                  "text-[11px] mt-0.5",
+                  incomingChallenge ? "text-white/80" : "text-[var(--text-tertiary)]",
+                )}
+              >
+                {incomingChallenge
+                  ? `${
+                      incomingChallenge.targetCorrect != null && incomingChallenge.targetTotal
+                        ? `Skor penantang ${incomingChallenge.targetCorrect}/${incomingChallenge.targetTotal} benar · `
+                        : ""
+                    }Selesaikan ${incomingChallenge.targetTotal ?? challengedTopic.defaultQuestions} soal untuk adu skor langsung.`
+                  : `Tautan belajar langsung terbuka pada topik ${challengedTopic.type} (${challengedTopic.defaultQuestions} soal).`}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center justify-end gap-2 shrink-0 flex-nowrap">
             <button
               type="button"
-              onClick={() => handleLaunchTopic(challengedTopic)}
-              className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5"
+              onClick={() => handleLaunchTopic(challengedTopic, incomingChallenge)}
+              className={cn(
+                "px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0",
+                incomingChallenge
+                  ? "bg-white text-[#121212] hover:bg-white/90"
+                  : "bg-[var(--accent)] text-[var(--accent-ink)]",
+              )}
             >
               <Play className="w-3.5 h-3.5" />
-              <span>Mulai Latihan Topik Ini</span>
+              <span>{incomingChallenge ? "Terima Tantangan" : "Mulai Latihan"}</span>
             </button>
             <button
               type="button"
@@ -217,9 +266,14 @@ export const ExercisesView: React.FC = () => {
                 setSearch("");
                 setSearchParams({}, { replace: true });
               }}
-              className="inner-pseudo-glass px-3 py-2 rounded-full text-xs font-semibold text-[var(--text-tertiary)]"
+              className={cn(
+                "px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0",
+                incomingChallenge
+                  ? "bg-white/15 text-white hover:bg-white/25"
+                  : "inner-pseudo-glass text-[var(--text-tertiary)]",
+              )}
             >
-              Reset
+              Tutup
             </button>
           </div>
         </div>

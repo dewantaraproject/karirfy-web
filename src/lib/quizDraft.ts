@@ -10,6 +10,8 @@ export interface QuizDraft {
   config: QuizSessionConfig;
   questions: QuestionItem[];
   answers: (string | null)[];
+  firstAnswers?: (string | null)[];
+  answerSwitchCounts?: number[];
   flags: number[];
   position: number;
   startedAt: number;

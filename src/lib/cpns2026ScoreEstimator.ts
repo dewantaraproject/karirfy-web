@@ -201,3 +201,92 @@ export function calculateCpns2026FinalScore(
     tieBreakerOrder: CPNS_2026_TIE_BREAKER_ORDER,
   };
 }
+
+export type CpnsCompetitiveZone =
+  | "belum_pg"
+  | "rawan_ranking"
+  | "kompetitif_daerah"
+  | "kuat_pusat";
+
+export interface CpnsCompetitiveZoneResult {
+  zone: CpnsCompetitiveZone;
+  zoneLabel: string;
+  targetCompetitiveSkd: number;
+  deltaToCompetitive: number;
+  skbCorrectToCover30SkdGap: number;
+  skd30GapFinalPoints: number;
+  perSkbCorrectFinalPoints: number;
+  zoneNote: string;
+}
+
+export function evaluateCpnsCompetitiveZone(
+  result: Cpns2026FinalScoreResult,
+): CpnsCompetitiveZoneResult {
+  const total = result.skd.totalSkd;
+  const targetCompetitiveSkd = result.agencyType === "pusat" ? 430 : 395;
+  const deltaToCompetitive = total - targetCompetitiveSkd;
+
+  const skd30GapFinalPoints = round3((30 / 550) * 40);
+  const perSkbCorrectFinalPoints = round3(
+    (1 / Math.max(1, result.skbCatQuestionCount)) * (result.catWeightPct / 100) * 60,
+  );
+  const skbCorrectToCover30SkdGap =
+    perSkbCorrectFinalPoints > 0
+      ? Math.ceil(skd30GapFinalPoints / perSkbCorrectFinalPoints)
+      : 0;
+
+  if (!result.skd.passedPg) {
+    return {
+      zone: "belum_pg",
+      zoneLabel: "Belum Lolos PG",
+      targetCompetitiveSkd,
+      deltaToCompetitive,
+      skbCorrectToCover30SkdGap,
+      skd30GapFinalPoints,
+      perSkbCorrectFinalPoints,
+      zoneNote:
+        "Prioritaskan lulus ambang batas semua subtes terlebih dahulu agar memenuhi syarat pemeringkatan 3x formasi menuju SKB.",
+    };
+  }
+
+  if (total >= 430) {
+    return {
+      zone: "kuat_pusat",
+      zoneLabel: "Zona Kuat 3x Formasi",
+      targetCompetitiveSkd,
+      deltaToCompetitive,
+      skbCorrectToCover30SkdGap,
+      skd30GapFinalPoints,
+      perSkbCorrectFinalPoints,
+      zoneNote: `Total ${total}/550 berada di rentang kompetitif instansi pusat maupun daerah. Pertahankan konsistensi bobot SKB 60%.`,
+    };
+  }
+
+  if (total >= 395) {
+    return {
+      zone: "kompetitif_daerah",
+      zoneLabel:
+        result.agencyType === "daerah" ? "Zona Kompetitif Daerah" : "Perlu Tambahan untuk Pusat",
+      targetCompetitiveSkd,
+      deltaToCompetitive,
+      skbCorrectToCover30SkdGap,
+      skd30GapFinalPoints,
+      perSkbCorrectFinalPoints,
+      zoneNote:
+        result.agencyType === "daerah"
+          ? `Total ${total}/550 kompetitif untuk peluang 3x formasi daerah. Unggul +${skbCorrectToCover30SkdGap} soal benar SKB CAT cukup untuk menyalip selisih 30 poin SKD.`
+          : `Total ${total}/550 sudah aman PG tetapi terpaut ${430 - total} poin dari zona kompetitif instansi pusat (~430).`,
+    };
+  }
+
+  return {
+    zone: "rawan_ranking",
+    zoneLabel: "Lolos PG · Rawan 3x Formasi",
+    targetCompetitiveSkd,
+    deltaToCompetitive,
+    skbCorrectToCover30SkdGap,
+    skd30GapFinalPoints,
+    perSkbCorrectFinalPoints,
+    zoneNote: `Lolos PG saja belum otomatis maju ke SKB (kuota 3x formasi). Kejar +${targetCompetitiveSkd - total} poin SKD menuju ${targetCompetitiveSkd} agar posisi pemeringkatan lebih aman.`,
+  };
+}
