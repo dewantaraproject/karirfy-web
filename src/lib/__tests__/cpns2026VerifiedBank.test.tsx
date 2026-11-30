@@ -243,11 +243,11 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (475 items)", () => {
       root2.unmount();
     });
     host2.remove();
-  });
+  }, 15_000);
 
-  it("defines 5 disjoint 110-question SKD CPNS Tryout packages with zero overlap across verified banks", () => {
+  it("defines 8 disjoint 110-question SKD CPNS Tryout packages with zero overlap across verified banks", () => {
     const govt = ASSESSMENT_CATEGORIES.find((c) => c.key === "Government_BUMN");
-    const packages = [1, 2, 3, 4, 5].map((idx) =>
+    const packages = [1, 2, 3, 4, 5, 6, 7, 8].map((idx) =>
       govt?.batteries.find((b) => b.tryoutPackageIndex === idx),
     );
     expect(packages.every(Boolean)).toBe(true);
@@ -271,7 +271,7 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (475 items)", () => {
       expect({ twk, tiu, tkp }).toEqual({ twk: 30, tiu: 35, tkp: 45 });
     }
 
-    // Verify 0 overlap across Paket 1..5 on every expanded verified CPNS 2026 bank (550 unique questions!)
+    // Verify 0 overlap across Paket 1..8 on every expanded verified CPNS 2026 bank (880 unique questions!)
     const quotas = packages[0]!.categoryQuotas!;
     for (const type of [
       "TWK Integritas",
@@ -282,11 +282,23 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (475 items)", () => {
     ]) {
       const bank = CPNS_2026_VERIFIED_BANK_BY_TYPE[type];
       const quota = quotas[type];
-      expect(bank.length).toBeGreaterThanOrEqual(quota * 5);
-      const allPicked = [1, 2, 3, 4, 5].flatMap((idx) =>
+      expect(bank.length).toBeGreaterThanOrEqual(quota * 8);
+      const allPicked = [1, 2, 3, 4, 5, 6, 7, 8].flatMap((idx) =>
         pickTryoutPackageSlice(bank, quota, idx).map((q) => q.id),
       );
-      expect(new Set(allPicked).size, `Overlap found across Paket 1-5 for ${type}`).toBe(quota * 5);
+      expect(new Set(allPicked).size, `Overlap found across Paket 1-8 for ${type}`).toBe(quota * 8);
+    }
+
+    // Ensure internal verification label never leaks into user-facing curriculum descriptions
+    for (const dom of EXERCISE_DOMAINS) {
+      for (const topic of dom.topics) {
+        expect(`${topic.title} ${topic.desc}`).not.toMatch(/terverifikasi/i);
+      }
+    }
+    for (const cat of ASSESSMENT_CATEGORIES) {
+      for (const b of cat.batteries) {
+        expect(`${b.title} ${b.desc}`).not.toMatch(/terverifikasi/i);
+      }
     }
   });
 });

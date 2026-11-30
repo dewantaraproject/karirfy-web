@@ -1,9 +1,12 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "../../contexts/ThemeContext";
 import { AuthProvider } from "../../contexts/AuthContext";
 import { KarirfyDataProvider } from "../../contexts/KarirfyDataContext";
+import { LoginPage } from "../../components/auth/LoginPage";
+import worker from "../../../worker/index";
 import { StatisticsWorkstationView } from "../../components/statistics/StatisticsWorkstationView";
 import { DashboardView } from "../../components/dashboard/DashboardView";
 import { ArtifactsLibraryView } from "../../components/artifacts/ArtifactsLibraryView";
@@ -282,5 +285,78 @@ describe("Route resilience and single-session statistics regression", () => {
       expect(decodeURIComponent(darkSvg)).toContain("#edf2fc");
       expect(decodeURIComponent(lightSvg)).toContain("<svg");
     }
+  });
+
+  it("redirects /app and /app/* cleanly to /dashboard in the Cloudflare Worker", async () => {
+    const fakeEnv = {
+      ASSETS: {
+        fetch: vi.fn(async (req: Request | string) => {
+          const url = typeof req === "string" ? req : req.url;
+          return new Response(`asset:${new URL(url).pathname}`, { status: 200 });
+        }),
+      },
+    };
+
+    const resRoot = await worker.fetch(
+      new Request("https://karirfy-web.dewantaraproject-id.workers.dev/app"),
+      fakeEnv,
+    );
+    expect(resRoot.status).toBe(302);
+    expect(resRoot.headers.get("Location")).toBe(
+      "https://karirfy-web.dewantaraproject-id.workers.dev/dashboard",
+    );
+
+    const resSub = await worker.fetch(
+      new Request("https://karirfy-web.dewantaraproject-id.workers.dev/app/exercises?track=cpns"),
+      fakeEnv,
+    );
+    expect(resSub.status).toBe(302);
+    expect(resSub.headers.get("Location")).toBe(
+      "https://karirfy-web.dewantaraproject-id.workers.dev/dashboard/exercises?track=cpns",
+    );
+
+    const resLogin = await worker.fetch(
+      new Request("https://karirfy-web.dewantaraproject-id.workers.dev/login?guest=1"),
+      fakeEnv,
+    );
+    expect(resLogin.status).toBe(200);
+    expect(await resLogin.text()).toBe("asset:/app.html");
+  });
+
+  it("renders a non-blank workstation handoff on /login?guest=1 and transitions cleanly to /dashboard", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+
+    await act(async () => {
+      root.render(
+        <ThemeProvider>
+          <AuthProvider>
+            <MemoryRouter initialEntries={["/login?guest=1"]}>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/dashboard" element={<div>DASHBOARD_READY</div>} />
+              </Routes>
+            </MemoryRouter>
+          </AuthProvider>
+        </ThemeProvider>,
+      );
+    });
+
+    // Never flashes the QR login screen during guest handoff
+    expect(host.textContent).not.toContain("Tautkan Perangkat iOS");
+
+    // Wait briefly for AuthProvider getSafeSession() to resolve and transition to /dashboard
+    for (let i = 0; i < 20 && !host.textContent?.includes("DASHBOARD_READY"); i += 1) {
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 25));
+      });
+    }
+
+    expect(host.textContent).toContain("DASHBOARD_READY");
+    expect(localStorage.getItem(KIPRAH_STORAGE_KEYS.guestMode)).toBe("true");
+
+    act(() => root.unmount());
+    host.remove();
   });
 });

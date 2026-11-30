@@ -60,6 +60,11 @@ export default {
       return Response.redirect(`${url.origin}/privacy#choices`, 301);
     }
 
+    if (pathname === "/app" || pathname.startsWith("/app/")) {
+      const subPath = pathname === "/app" ? "" : pathname.slice("/app".length);
+      return Response.redirect(`${url.origin}/dashboard${subPath}${url.search}`, 302);
+    }
+
     if (EXACT_HTML_ROUTES[pathname]) {
       const targetUrl = new URL(EXACT_HTML_ROUTES[pathname], url.origin);
       const res = await env.ASSETS.fetch(new Request(targetUrl.toString(), request));

@@ -47,6 +47,7 @@ export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const {
+    authReady,
     user,
     isGuest,
     passwordRecoveryMode,
@@ -90,14 +91,16 @@ export const LoginPage: React.FC = () => {
       });
       return;
     }
-    if (!user && !isGuest && wantsGuest) {
-      enterGuestMode();
-      return;
-    }
+    if (!authReady) return;
     if (user || isGuest) {
       navigate(safeRedirect, { replace: true });
+      return;
     }
-  }, [user, isGuest, passwordRecoveryMode, wantsGuest, enterGuestMode, navigate, safeRedirect]);
+    if (wantsGuest) {
+      enterGuestMode();
+      navigate(safeRedirect, { replace: true });
+    }
+  }, [authReady, user, isGuest, passwordRecoveryMode, wantsGuest, enterGuestMode, navigate, safeRedirect]);
 
   const regenerateQr = () => {
     const next = createWebLoginQrPayload(window.location.origin);
@@ -108,7 +111,7 @@ export const LoginPage: React.FC = () => {
   };
 
   useEffect(() => {
-    if (tab !== "qr" || qrState === "connected") return;
+    if (tab !== "qr" || qrState === "connected" || wantsGuest || user || isGuest) return;
     const interval = window.setInterval(() => {
       const elapsedSec = Math.floor((Date.now() - qrPayload.createdAt) / 1000);
       const remaining = Math.max(0, QR_SESSION_TTL_SECONDS - elapsedSec);
@@ -118,10 +121,10 @@ export const LoginPage: React.FC = () => {
       }
     }, 1000);
     return () => window.clearInterval(interval);
-  }, [tab, qrPayload, qrState]);
+  }, [tab, qrPayload, qrState, wantsGuest, user, isGuest]);
 
   useEffect(() => {
-    if (tab !== "qr") return;
+    if (tab !== "qr" || wantsGuest || user || isGuest) return;
     const activePayload = qrPayload;
     let handled = false;
     const channel = supabase.channel(activePayload.channel, {
@@ -180,7 +183,7 @@ export const LoginPage: React.FC = () => {
       void supabase.removeChannel(channel);
       channelRef.current = null;
     };
-  }, [tab, qrPayload, applyQrSessionTokens, navigate, safeRedirect]);
+  }, [tab, qrPayload, wantsGuest, user, isGuest, applyQrSessionTokens, navigate, safeRedirect]);
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -233,6 +236,16 @@ export const LoginPage: React.FC = () => {
       setBusy(false);
     }
   };
+
+  if (!passwordRecoveryMode && (wantsGuest || (authReady && (user || isGuest)))) {
+    return (
+      <div className="spatial-canvas h-screen w-full flex items-center justify-center">
+        <div className="apple-card px-6 py-4 text-xs font-semibold text-[var(--text-secondary)]">
+          Menyiapkan Karirfy Workstation...
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="spatial-canvas min-h-screen w-full flex items-center justify-center p-4 lg:p-8">
