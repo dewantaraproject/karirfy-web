@@ -79,8 +79,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       label: "Latihan & Ujian",
       items: [
-        { id: "exercises", label: `Latihan (${TOTAL_EXERCISE_TOPICS} Topik)`, icon: BookOpen },
-        { id: "assessment", label: "Simulasi CAT CBT", icon: Clock },
+        { id: "exercises", label: `Exercises (${TOTAL_EXERCISE_TOPICS} Topik)`, icon: BookOpen },
+        { id: "assessment", label: "Assessment", icon: Clock },
         {
           id: "mistakes",
           label: "Bank Evaluasi SRS",
@@ -113,7 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside className="hidden lg:flex flex-col w-[264px] shrink-0 floating-slab p-4 justify-between h-full overflow-hidden">
       {/* Brand Header */}
-      <div className="space-y-4 overflow-y-auto no-scrollbar pr-0.5">
+      <div className="flex-1 min-h-0 space-y-4 overflow-y-auto no-scrollbar pr-0.5">
         <div className="flex items-center justify-between px-2 pt-1">
           <div className="flex items-center gap-2.5">
             <img

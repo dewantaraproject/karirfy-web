@@ -106,10 +106,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col xl:flex-row gap-3.5 overflow-y-auto xl:overflow-hidden slab-scroll">
+    <div className="flex-1 min-h-0 h-full flex flex-col xl:flex-row gap-3.5 overflow-y-auto xl:overflow-hidden">
       {/* CENTER HERO SLAB (Accrual 2-slab Bento Architecture) */}
-      <section className="floating-slab flex-none xl:flex-1 xl:min-h-0 xl:overflow-hidden flex flex-col">
-        <div className="flex-none xl:flex-1 xl:min-h-0 xl:slab-scroll scroll-gpu-layer p-4 sm:p-5 lg:p-6 space-y-5">
+      <section className="floating-slab flex-none xl:flex-1 xl:min-h-0 xl:h-full xl:overflow-hidden flex flex-col">
+        <div className="flex-none xl:flex-1 xl:min-h-0 xl:overflow-y-auto xl:overflow-x-hidden overscroll-contain p-4 sm:p-5 lg:p-6 space-y-5">
         <SavedQuizDraftBanner />
         {launchPromo.active && !quotaStatus.isGuest && (
           <div className="apple-card p-3.5 lg:px-4 flex flex-wrap items-center justify-between gap-3">
@@ -595,8 +595,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </section>
 
       {/* RIGHT INSPECTOR SLAB (Accrual 370px Right Panel) */}
-      <aside className="floating-slab w-full xl:w-[370px] 2xl:w-[385px] shrink-0 xl:min-h-0 xl:overflow-hidden flex flex-col">
-        <div className="flex-none xl:flex-1 xl:min-h-0 xl:slab-scroll scroll-gpu-layer p-4 sm:p-5 space-y-4">
+      <aside className="floating-slab w-full xl:w-[370px] 2xl:w-[385px] shrink-0 xl:min-h-0 xl:h-full xl:overflow-hidden flex flex-col">
+        <div className="flex-none xl:flex-1 xl:min-h-0 xl:overflow-y-auto xl:overflow-x-hidden overscroll-contain p-4 sm:p-5 space-y-4">
         {/* Countdown Card */}
         <div className="apple-card p-4 flex items-center justify-between gap-3">
           <div className="min-w-0">

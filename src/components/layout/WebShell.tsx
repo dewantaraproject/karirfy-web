@@ -28,7 +28,11 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { useModalDialog } from "../../hooks/useModalDialog";
-import { ASSESSMENT_CATEGORIES, EXERCISE_DOMAINS } from "../../data/curriculum";
+import {
+  ASSESSMENT_CATEGORIES,
+  EXERCISE_DOMAINS,
+  TOTAL_EXERCISE_TOPICS,
+} from "../../data/curriculum";
 import { cn } from "../../lib/utils";
 import type { QuizSessionConfig } from "../../types";
 
@@ -249,8 +253,8 @@ export const WebShell: React.FC = () => {
     {
       label: "Latihan & Ujian",
       items: [
-        { id: "exercises", label: "Latihan Topik", icon: BookOpen },
-        { id: "assessment", label: "Simulasi CAT CBT", icon: Clock },
+        { id: "exercises", label: `Exercises (${TOTAL_EXERCISE_TOPICS} Topik)`, icon: BookOpen },
+        { id: "assessment", label: "Assessment", icon: Clock },
         {
           id: "mistakes",
           label: "Bank Evaluasi SRS",
@@ -319,8 +323,8 @@ export const WebShell: React.FC = () => {
                   onOpenTrackSwitcher={() => setTrackModalOpen(true)}
                 />
               ) : (
-                <div className="floating-slab flex-1 overflow-hidden flex flex-col">
-                  <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-4 sm:p-5 lg:p-6">
+                <div className="floating-slab flex-1 min-h-0 min-w-0 h-full overflow-hidden flex flex-col">
+                  <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden slab-scroll p-4 sm:p-5 lg:p-6">
                     {activeTab === "roadmap" && (
                       <PreparationWorkstationView
                         onLaunchExercise={launchExerciseByType}
@@ -488,8 +492,8 @@ export const WebShell: React.FC = () => {
         >
           {[
             { id: "dashboard" as const, label: "Beranda", icon: Home },
-            { id: "exercises" as const, label: "Latihan", icon: BookOpen },
-            { id: "assessment" as const, label: "CAT CBT", icon: Clock },
+            { id: "exercises" as const, label: "Exercises", icon: BookOpen },
+            { id: "assessment" as const, label: "Assessment", icon: Clock },
             { id: "cv-studio" as const, label: "CV ATS", icon: FileText },
           ].map((item) => {
             const Icon = item.icon;

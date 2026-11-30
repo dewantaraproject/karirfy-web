@@ -322,8 +322,6 @@ body,
   box-shadow:
     inset 0 1px 0 0 color-mix(in srgb, var(--c-light) 18%, transparent),
     inset 0 0 0 1px color-mix(in srgb, var(--c-light) 6%, transparent);
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
 }
 
 .light .floating-slab,
@@ -785,6 +783,7 @@ body,
   overflow-x: hidden;
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .no-scrollbar::-webkit-scrollbar {

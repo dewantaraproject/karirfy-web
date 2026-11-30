@@ -35,6 +35,35 @@ const MODULE_KIND_LABEL = {
   assessment: "Simulasi",
 } as const;
 
+function resolveRoadmapCardVariant(
+  kind: "artifact" | "exercise" | "assessment",
+  targetCategory: string,
+  phaseNumber: number,
+): "c-navy" | "c-red" | "c-pearl" {
+  if (kind === "assessment") return "c-red";
+  if (kind === "artifact") return "c-pearl";
+  const lower = targetCategory.toLowerCase();
+  if (
+    lower.includes("national") ||
+    lower.includes("government") ||
+    lower.includes("history") ||
+    lower.includes("bahasa indonesia") ||
+    lower.includes("twk")
+  ) {
+    return "c-red";
+  }
+  if (
+    lower.includes("personality") ||
+    lower.includes("behavioral") ||
+    lower.includes("situational") ||
+    lower.includes("tkp")
+  ) {
+    return "c-pearl";
+  }
+  if (phaseNumber === 4) return "c-red";
+  return "c-navy";
+}
+
 type PrepTab = "roadmap" | "calendar" | "cpns2026" | "tracker";
 
 export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProps> = ({
@@ -125,10 +154,57 @@ export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProp
       )}
 
       {tab === "roadmap" && (
-        <div className="space-y-4">
+        <div className="space-y-5">
+          {/* Curriculum Progress Hero Gradient Glass Banner */}
+          <section
+            className={cn(
+              profile.careerGoal === "CPNS" || profile.careerGoal === "Kedinasan"
+                ? "c-red"
+                : "c-navy",
+              "p-5 lg:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4",
+            )}
+          >
+            <div className="space-y-1.5 min-w-0">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wider text-white">
+                <span>Fase Aktif 0{roadmap.activePhaseNumber}</span>
+                <span>·</span>
+                <span>
+                  {roadmap.masteredModulesCount}/{roadmap.totalModulesCount} Modul Tuntas
+                </span>
+              </div>
+              <h2 className="text-lg font-bold text-white leading-tight">{roadmap.trackTitle}</h2>
+              <p className="text-xs text-white/80 max-w-2xl">{roadmap.trackSubtitle}</p>
+              <div className="w-full max-w-md h-1.5 rounded-full bg-white/20 overflow-hidden mt-2">
+                <div
+                  className="h-full rounded-full bg-white transition-all duration-300"
+                  style={{ width: `${Math.min(100, Math.max(0, roadmap.overallProgressPct))}%` }}
+                />
+              </div>
+            </div>
+
+            {roadmap.nextModule && (
+              <button
+                type="button"
+                onClick={() => {
+                  const mod = roadmap.nextModule;
+                  if (mod.kind === "assessment") onLaunchAssessment(mod.targetCategory);
+                  else if (mod.kind === "exercise") onLaunchExercise(mod.targetCategory);
+                  else if (mod.kind === "artifact") onOpenArtifact?.(mod.artifactId);
+                }}
+                className="px-4 py-2.5 rounded-full bg-white text-[#121212] hover:bg-white/90 text-xs font-bold inline-flex items-center gap-2 shrink-0 self-start md:self-center shadow-sm"
+              >
+                <Play className="w-3.5 h-3.5" />
+                <span>
+                  {roadmap.nextModule.kind === "artifact" ? "Baca" : "Lanjut"}:{" "}
+                  {roadmap.nextModule.title}
+                </span>
+              </button>
+            )}
+          </section>
+
           {roadmap.phases.map((phase) => (
-            <section key={phase.phaseNumber} className="apple-card p-5 space-y-3">
-              <div className="flex items-center justify-between gap-2">
+            <section key={phase.phaseNumber} className="space-y-3">
+              <div className="flex items-center justify-between gap-2 px-1">
                 <div>
                   <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                     Fase 0{phase.phaseNumber}
@@ -136,56 +212,65 @@ export const PreparationWorkstationView: React.FC<PreparationWorkstationViewProp
                   <h2 className="text-base font-bold text-[var(--text-primary)]">{phase.title}</h2>
                   <p className="text-xs text-[var(--text-tertiary)]">{phase.subtitle}</p>
                 </div>
-                <span className="px-3 py-1 rounded-full apple-sub-box text-xs font-bold text-[var(--text-primary)]">
+                <span className="px-3 py-1 rounded-full apple-sub-box text-xs font-bold text-[var(--text-primary)] shrink-0">
                   {phase.progressPct}%
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {phase.modules.map((mod) => (
-                  <div
-                    key={mod.id}
-                    className="apple-sub-box p-4 flex flex-col justify-between gap-3"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                        <span>{MODULE_KIND_LABEL[mod.kind]}</span>
-                        <span className="inline-flex items-center gap-1">
-                          {mod.status === "mastered" && <CheckCircle2 className="w-3 h-3" />}
-                          {mod.status === "mastered"
-                            ? "Tuntas"
-                            : mod.status === "reinforce"
-                              ? "Perkuat"
-                              : "Terjadwal"}
-                        </span>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {phase.modules.map((mod) => {
+                  const cardVariant = resolveRoadmapCardVariant(
+                    mod.kind,
+                    mod.targetCategory,
+                    phase.phaseNumber,
+                  );
+                  return (
+                    <article
+                      key={mod.id}
+                      className={cn(cardVariant, "p-5 flex flex-col justify-between gap-4")}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-white/80">
+                          <span className="px-2 py-0.5 rounded-full bg-white/15 text-white">
+                            {MODULE_KIND_LABEL[mod.kind]}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-white/90">
+                            {mod.status === "mastered" && <CheckCircle2 className="w-3 h-3" />}
+                            {mod.status === "mastered"
+                              ? "Tuntas"
+                              : mod.status === "reinforce"
+                                ? "Perkuat"
+                                : "Terjadwal"}
+                          </span>
+                        </div>
+                        <h3 className="text-base font-bold text-white mt-2.5 leading-snug">
+                          {mod.title}
+                        </h3>
+                        <p className="text-xs text-white/80 mt-1.5 line-clamp-2 leading-relaxed">
+                          {mod.subtitle}
+                        </p>
                       </div>
-                      <h3 className="text-sm font-bold text-[var(--text-primary)] mt-1">
-                        {mod.title}
-                      </h3>
-                      <p className="text-[11px] text-[var(--text-tertiary)] mt-1 line-clamp-2">
-                        {mod.subtitle}
-                      </p>
-                    </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-[var(--glass-border)]">
-                      <span className="text-[11px] text-[var(--text-tertiary)]">
-                        {mod.bestScore !== null ? `Terbaik ${mod.bestScore}%` : "Belum dikerjakan"}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (mod.kind === "assessment") onLaunchAssessment(mod.targetCategory);
-                          else if (mod.kind === "exercise") onLaunchExercise(mod.targetCategory);
-                          else if (mod.kind === "artifact") onOpenArtifact?.(mod.artifactId);
-                        }}
-                        className="px-3 py-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold inline-flex items-center gap-1"
-                      >
-                        <Play className="w-3 h-3" />
-                        <span>{mod.kind === "artifact" ? "Baca" : "Mulai"}</span>
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                      <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/15">
+                        <span className="text-[11px] font-medium text-white/80">
+                          {mod.bestScore !== null ? `Terbaik ${mod.bestScore}%` : "Belum dikerjakan"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (mod.kind === "assessment") onLaunchAssessment(mod.targetCategory);
+                            else if (mod.kind === "exercise") onLaunchExercise(mod.targetCategory);
+                            else if (mod.kind === "artifact") onOpenArtifact?.(mod.artifactId);
+                          }}
+                          className="px-3.5 py-1.5 rounded-full bg-white text-[#121212] hover:bg-white/90 text-xs font-bold inline-flex items-center gap-1.5 transition-opacity"
+                        >
+                          <Play className="w-3 h-3" />
+                          <span>{mod.kind === "artifact" ? "Baca" : "Mulai"}</span>
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             </section>
           ))}

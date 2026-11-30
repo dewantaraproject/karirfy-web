@@ -59,9 +59,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     const views: { label: string; sub: string; tab: NavTabId }[] = [
       { label: "Ringkasan Workstation", sub: "Ringkasan kesiapan & misi harian", tab: "dashboard" },
       { label: "Rencana & Kalkulator CPNS 2026", sub: "Kurikulum 4 Fase + 40/60 SKD SKB", tab: "roadmap" },
-      { label: `Latihan ${TOTAL_EXERCISE_TOPICS} Topik`, sub: "Latihan per domain", tab: "exercises" },
+      { label: `Exercises (${TOTAL_EXERCISE_TOPICS} Topik)`, sub: "Latihan per domain", tab: "exercises" },
       {
-        label: "Simulasi CAT CBT & Tryout Akhir Pekan",
+        label: "Assessment & Tryout Akhir Pekan",
         sub: `${TOTAL_ASSESSMENT_BATTERIES} Paket Simulasi`,
         tab: "assessment",
       },
