@@ -315,6 +315,7 @@ export interface QuizSessionConfig {
   cpnsSensoryNetra?: boolean;
   instantFeedback?: boolean;
   challengeMeta?: QuizChallengeMeta;
+  tryoutPackageIndex?: number;
 }
 
 export interface CategoryBreakdownItem {
@@ -453,6 +454,7 @@ export interface AssessmentBattery {
   exerciseCategories: string[];
   categoryQuotas?: Record<string, number>;
   passingScore?: number;
+  tryoutPackageIndex?: number;
 }
 
 export interface AssessmentCategory {

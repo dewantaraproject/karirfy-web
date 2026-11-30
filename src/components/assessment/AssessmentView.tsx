@@ -40,6 +40,7 @@ const CATEGORY_VARIANT_MAP: Record<AssessmentCategoryKey, string> = {
 
 export const AssessmentView: React.FC = () => {
   const {
+    attempts,
     quotaStatus,
     cpnsQuotaTrack,
     setCpnsQuotaTrack,
@@ -119,6 +120,39 @@ export const AssessmentView: React.FC = () => {
       : Math.round(battery.defaultMinutes * 1.3);
   };
 
+  const bestByBattery = useMemo(() => {
+    const map: Record<string, { best: number; count: number }> = {};
+    attempts.forEach((a) => {
+      if (a.attempt_type !== "assessment") return;
+      const key = (a.subject_category || "").toLowerCase();
+      if (!key) return;
+      const score = Math.round(Number(a.score) || 0);
+      if (!map[key]) {
+        map[key] = { best: score, count: 1 };
+      } else {
+        map[key].best = Math.max(map[key].best, score);
+        map[key].count += 1;
+      }
+    });
+    return map;
+  }, [attempts]);
+
+  const getPassingBadgeLabel = (battery: AssessmentBattery): string | null => {
+    const key = battery.type.toLowerCase();
+    if (isSkdBattery(battery)) {
+      if (cpnsQuotaTrack === "cumlaude_diaspora") return "PG 311 · TIU 85";
+      if (cpnsQuotaTrack === "disabilitas_papua") return "PG 286 · TIU 60";
+      return "PG 65 · 80 · 166";
+    }
+    if (key.includes("wawasan kebangsaan")) return "PG 65 / 150";
+    if (key.includes("intelegensia umum")) {
+      const tiuPg = cpnsQuotaTrack === "cumlaude_diaspora" ? 85 : cpnsQuotaTrack === "disabilitas_papua" ? 60 : 80;
+      return `PG ${tiuPg} / 175`;
+    }
+    if (key.includes("karakteristik pribadi")) return "PG 166 / 225";
+    return battery.passingScore ? `PG ${battery.passingScore}%` : null;
+  };
+
   const handleLaunchBattery = (battery: AssessmentBattery) => {
     const skd = isSkdBattery(battery);
     startQuizSession({
@@ -131,6 +165,7 @@ export const AssessmentView: React.FC = () => {
       categoryQuotas: battery.categoryQuotas,
       cpnsQuotaTrack,
       cpnsSensoryNetra: skd ? cpnsSensoryNetra : undefined,
+      tryoutPackageIndex: battery.tryoutPackageIndex,
     });
   };
 
@@ -331,18 +366,29 @@ export const AssessmentView: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
                 {cat.batteries.map((bat) => {
                   const displayMinutes = getAdjustedMinutes(bat);
+                  const pgLabel = getPassingBadgeLabel(bat);
+                  const stat =
+                    bestByBattery[bat.type.toLowerCase()] ||
+                    bestByBattery[bat.title.toLowerCase()];
+                  const topLeftLabel = bat.tryoutPackageIndex
+                    ? stat
+                      ? `Paket ${bat.tryoutPackageIndex} · Terbaik ${stat.best}%`
+                      : `Paket ${bat.tryoutPackageIndex} · Soal Unik`
+                    : stat
+                      ? `${cat.shortLabel} · Terbaik ${stat.best}%`
+                      : cat.shortLabel;
                   return (
                   <article
                     key={bat.type}
                     className={cn(cardVariant, "p-5 flex flex-col justify-between gap-4")}
                   >
                     <div>
-                      <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider opacity-80">
-                        <span>{cat.shortLabel}</span>
-                        {bat.passingScore && (
-                          <span className="inline-flex items-center gap-1">
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider opacity-85">
+                        <span className="truncate">{topLeftLabel}</span>
+                        {pgLabel && (
+                          <span className="inline-flex items-center gap-1 shrink-0 tabular-nums">
                             <Award className="w-3 h-3" />
-                            PG {bat.passingScore}%
+                            {pgLabel}
                           </span>
                         )}
                       </div>

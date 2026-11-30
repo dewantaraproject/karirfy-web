@@ -403,4 +403,82 @@ describe("CPNS SKD CAT runner, blank-TKP warning, results, and 5->1 TKP discussi
     act(() => root.unmount());
     container.remove();
   });
+
+  it("shows BKN CAT Simpan & Lanjutkan, Lewati, Hapus Pilihan, and live Dijawab/Kosong counters on SKD assessment", async () => {
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+    const AssessmentHarness: React.FC = () => {
+      const { startQuizSession } = useKarirfyData();
+      return (
+        <div>
+          <button
+            type="button"
+            data-testid="launch-cat-assess"
+            onClick={() =>
+              startQuizSession({
+                category: "Tryout SKD CPNS Paket 1 (110 Soal)",
+                title: "Tryout SKD CPNS Paket 1 (110 Soal)",
+                totalQuestions: SAMPLE_SKD_QUESTIONS.length,
+                timeLimit: 100,
+                source: "assessment",
+                customQuestions: SAMPLE_SKD_QUESTIONS,
+                cpnsQuotaTrack: "umum",
+              })
+            }
+          >
+            Launch CAT
+          </button>
+          <WebQuizRunner />
+        </div>
+      );
+    };
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <ThemeProvider>
+          <AuthProvider>
+            <KarirfyDataProvider>
+              <AssessmentHarness />
+            </KarirfyDataProvider>
+          </AuthProvider>
+        </ThemeProvider>,
+      );
+    });
+
+    const launchBtn = container.querySelector('[data-testid="launch-cat-assess"]') as HTMLButtonElement;
+    await act(async () => {
+      launchBtn.click();
+    });
+
+    expect(document.body.textContent || "").toContain("Dijawab 0/4");
+    expect(document.body.textContent || "").toContain("Kosong 4");
+    expect(document.body.textContent || "").toContain("Lewati");
+    expect(document.body.textContent || "").not.toContain("Hapus Pilihan");
+
+    const optB = Array.from(document.body.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Opsi B"),
+    );
+    await act(async () => {
+      optB!.click();
+    });
+
+    expect(document.body.textContent || "").toContain("Dijawab 1/4");
+    expect(document.body.textContent || "").toContain("Kosong 3");
+    expect(document.body.textContent || "").toContain("Simpan & Lanjutkan");
+    const clearBtn = Array.from(document.body.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Hapus Pilihan"),
+    );
+    expect(clearBtn).toBeTruthy();
+
+    await act(async () => {
+      clearBtn!.click();
+    });
+    expect(document.body.textContent || "").toContain("Dijawab 0/4");
+    expect(document.body.textContent || "").toContain("Lewati");
+
+    act(() => root.unmount());
+    container.remove();
+  });
 });

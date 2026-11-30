@@ -144,6 +144,37 @@ export function prioritizeUnseenQuestions(
   return [...unseen, ...seenVerified, ...seenUnverified].slice(0, count);
 }
 
+export function pickTryoutPackageSlice(
+  pool: QuestionItem[],
+  count: number,
+  packageIndex: number,
+): QuestionItem[] {
+  if (count <= 0 || pool.length === 0) return [];
+  const uniqueMap = new Map<string, QuestionItem>();
+  pool.forEach((q) => {
+    if (!uniqueMap.has(q.id)) {
+      uniqueMap.set(q.id, q);
+    }
+  });
+  const sorted = Array.from(uniqueMap.values()).sort((a, b) => {
+    const av = a.verifiedAt ? 0 : 1;
+    const bv = b.verifiedAt ? 0 : 1;
+    if (av !== bv) return av - bv;
+    return a.id.localeCompare(b.id);
+  });
+  const pkgIdx = Math.max(0, Math.floor(packageIndex) - 1);
+  const start = pkgIdx * count;
+  if (start + count <= sorted.length) {
+    return sorted.slice(start, start + count);
+  }
+  const result: QuestionItem[] = [];
+  const take = Math.min(count, sorted.length);
+  for (let i = 0; i < take; i += 1) {
+    result.push(sorted[(start + i) % sorted.length]);
+  }
+  return result;
+}
+
 export function shuffleArray<T>(array: T[]): T[] {
   const copy = [...array];
   for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -309,7 +340,8 @@ export async function fetchQuizQuestions(
       config.sessionMode ||
       config.studySession?.kind === "diagnostic" ||
       config.benchmarkIds ||
-      Boolean(config.categoryQuotas)
+      Boolean(config.categoryQuotas) ||
+      Boolean(config.tryoutPackageIndex)
         ? (await Promise.all(categories
         .filter((type) => config.categoryQuotas?.[type] !== 0)
         .map((type) => loadQuestionPool(
@@ -334,6 +366,37 @@ export async function fetchQuizQuestions(
       const matching = pool.filter(
         (q) => !excluded.has(q.id) && (q.type === cat || q.category === cat),
       );
+      if (config.tryoutPackageIndex && config.tryoutPackageIndex >= 1) {
+        let candidates = matching;
+        if (candidates.length < target * config.tryoutPackageIndex) {
+          const catKey = cat.toLowerCase();
+          if (VERIFIED_LOCAL_TOPIC_KEYS.has(catKey)) {
+            const verifiedBank = await loadCpnsVerifiedBank();
+            const items =
+              Object.entries(verifiedBank).find(
+                ([type]) => type.toLowerCase() === catKey,
+              )?.[1] ?? [];
+            candidates = deduplicateQuestionContent([
+              ...candidates,
+              ...items.filter((q) => !excluded.has(q.id)),
+            ]);
+          } else if (candidates.length === 0) {
+            candidates = (await localTopicQuestions(cat, target * config.tryoutPackageIndex)).filter(
+              (q) => !excluded.has(q.id),
+            );
+          }
+        }
+        const picked = pickTryoutPackageSlice(candidates, target, config.tryoutPackageIndex);
+        combined.push(...picked);
+        if (picked.length < target) {
+          const pickedIds = new Set(picked.map((q) => q.id));
+          const extra = (await normalizeFallbackList(cat, target)).filter(
+            (q) => !excluded.has(q.id) && !pickedIds.has(q.id),
+          );
+          combined.push(...extra.slice(0, target - picked.length));
+        }
+        continue;
+      }
       if (config.requireFreshQuestions || config.studySession?.kind === "diagnostic" || config.sessionMode) {
         const eligible = matching.filter((q) => q.type === cat && (!config.requireFreshQuestions || !seenIds.has(q.id)));
         const reserved = config.benchmarkIds?.[cat];

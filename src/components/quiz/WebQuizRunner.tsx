@@ -38,7 +38,29 @@ import { QuestionDiscussion } from "./QuestionDiscussion";
 import { QuestionReportModal } from "./QuestionReportModal";
 import { QuestionVisual } from "./QuestionVisual";
 import { cn, formatDurationSeconds } from "../../lib/utils";
-import type { QuestionItem, QuizFontSize } from "../../types";
+import type { CpnsQuotaTrack, QuestionItem, QuizFontSize } from "../../types";
+
+function isSkdSessionConfig(
+  config: { category: string; title?: string } | null | undefined,
+): boolean {
+  if (!config) return false;
+  const label = `${config.category} ${config.title ?? ""}`.toLowerCase();
+  return (
+    label.includes("skd") ||
+    label.includes("seleksi kompetensi dasar") ||
+    label.includes("kedinasan")
+  );
+}
+
+function getCpnsTrackBriefingLabel(track: CpnsQuotaTrack): { name: string; rule: string } {
+  if (track === "cumlaude_diaspora") {
+    return { name: "Cum Laude / Diaspora", rule: "Total minimal 311 · TIU minimal 85" };
+  }
+  if (track === "disabilitas_papua") {
+    return { name: "Disabilitas / Putra-Putri Papua", rule: "Total minimal 286 · TIU minimal 60" };
+  }
+  return { name: "Formasi Umum", rule: "TWK 65 · TIU 80 · TKP 166" };
+}
 
 export const WebQuizRunner: React.FC = () => {
   const { theme } = useTheme();
@@ -56,6 +78,7 @@ export const WebQuizRunner: React.FC = () => {
 
   const [questions, setQuestions] = useState<QuestionItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [briefingPending, setBriefingPending] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<(string | null)[]>([]);
   const [flaggedIndices, setFlaggedIndices] = useState<number[]>([]);
@@ -182,6 +205,7 @@ export const WebQuizRunner: React.FC = () => {
         setStudyFeedbackOn(activeQuiz.source === "exercise" && Boolean(activeQuiz.instantFeedback));
         setCurrentQuestionSec(safeDurations[safePos] ?? 0);
         setSecondsLeft(resolvedRemaining);
+        setBriefingPending(false);
         setLoading(false);
         return;
       }
@@ -196,8 +220,15 @@ export const WebQuizRunner: React.FC = () => {
         const initial = safeItems.map((q) => activeQuiz.initialAnswers?.[q.id] ?? null);
         const configuredSec = activeQuiz.timeLimit > 0 ? activeQuiz.timeLimit * 60 : 0;
         const initialSeconds = computeInitialSeconds(configuredSec);
+        const shouldShowBriefing =
+          activeQuiz.source === "assessment" &&
+          activeQuiz.timeLimit > 0 &&
+          !activeQuiz.customQuestions?.length &&
+          !activeQuiz.weekendEventId &&
+          isSkdSessionConfig(activeQuiz) &&
+          safeItems.length > 0;
         deadlineMsRef.current =
-          activeQuiz.timeLimit > 0 || activeQuiz.weekendDeadline
+          !shouldShowBriefing && (activeQuiz.timeLimit > 0 || activeQuiz.weekendDeadline)
             ? Date.now() + initialSeconds * 1000
             : null;
         secondsLeftRef.current = initialSeconds;
@@ -220,6 +251,7 @@ export const WebQuizRunner: React.FC = () => {
         setStudyFeedbackOn(activeQuiz.source === "exercise" && Boolean(activeQuiz.instantFeedback));
         setCurrentQuestionSec(0);
         setSecondsLeft(initialSeconds);
+        setBriefingPending(shouldShowBriefing);
         setLoading(false);
       } catch {
         if (!active) return;
@@ -233,6 +265,7 @@ export const WebQuizRunner: React.FC = () => {
         setFlaggedIndices([]);
         setCurrentIndex(0);
         setSecondsLeft(0);
+        setBriefingPending(false);
         setLoading(false);
       }
     };
@@ -268,13 +301,24 @@ export const WebQuizRunner: React.FC = () => {
     };
   }, [activeQuiz]);
 
+  const handleStartFromBriefing = useCallback(() => {
+    const now = Date.now();
+    startedAtRef.current = now;
+    lastSwitchRef.current = now;
+    if (activeQuiz && (activeQuiz.timeLimit > 0 || activeQuiz.weekendDeadline)) {
+      deadlineMsRef.current = now + secondsLeftRef.current * 1000;
+    }
+    setBriefingPending(false);
+  }, [activeQuiz]);
+
   // Persist draft only when answers, flags, or question index changes (NOT every timer tick)
   useEffect(() => {
-    if (loading || !activeQuiz || questions.length === 0 || submittingRef.current) return;
+    if (loading || briefingPending || !activeQuiz || questions.length === 0 || submittingRef.current) return;
     const snap = buildDraftSnapshot();
     if (snap) persistQuizDraftProgress(snap);
   }, [
     loading,
+    briefingPending,
     activeQuiz,
     questions.length,
     userAnswers,
@@ -286,7 +330,7 @@ export const WebQuizRunner: React.FC = () => {
 
   // Periodic 12s checkpoint + pagehide flush for remaining timer state
   useEffect(() => {
-    if (loading || !activeQuiz || questions.length === 0) return;
+    if (loading || briefingPending || !activeQuiz || questions.length === 0) return;
     const flushDraft = () => {
       if (submittingRef.current) return;
       const snap = buildDraftSnapshot();
@@ -298,7 +342,7 @@ export const WebQuizRunner: React.FC = () => {
       window.clearInterval(timer);
       window.removeEventListener("pagehide", flushDraft);
     };
-  }, [loading, activeQuiz, questions.length, buildDraftSnapshot, persistQuizDraftProgress]);
+  }, [loading, briefingPending, activeQuiz, questions.length, buildDraftSnapshot, persistQuizDraftProgress]);
 
   const recordDwell = useCallback((idx: number) => {
     const now = Date.now();
@@ -392,7 +436,7 @@ export const WebQuizRunner: React.FC = () => {
 
   // Stable single wall-clock countdown interval (never resets on option clicks)
   useEffect(() => {
-    if (loading || !activeQuiz || deadlineMsRef.current === null) return;
+    if (loading || briefingPending || !activeQuiz || deadlineMsRef.current === null) return;
     const tick = () => {
       if (submittingRef.current || deadlineMsRef.current === null) return;
       const remaining = Math.max(0, Math.ceil((deadlineMsRef.current - Date.now()) / 1000));
@@ -406,16 +450,16 @@ export const WebQuizRunner: React.FC = () => {
     const timer = window.setInterval(tick, 1000);
     tick();
     return () => window.clearInterval(timer);
-  }, [loading, activeQuiz]);
+  }, [loading, briefingPending, activeQuiz]);
 
   useEffect(() => {
-    if (loading || !activeQuiz || questions.length === 0) return;
+    if (loading || briefingPending || !activeQuiz || questions.length === 0) return;
     setCurrentQuestionSec(durationsRef.current[currentIndex] || 0);
     const id = window.setInterval(() => {
       setCurrentQuestionSec((prev) => prev + 1);
     }, 1000);
     return () => window.clearInterval(id);
-  }, [loading, activeQuiz, questions.length, currentIndex]);
+  }, [loading, briefingPending, activeQuiz, questions.length, currentIndex]);
 
   const jumpTo = useCallback(
     (nextIdx: number) => {
@@ -471,6 +515,22 @@ export const WebQuizRunner: React.FC = () => {
     [activeQuiz?.weekendEventId],
   );
 
+  const clearCurrentAnswer = useCallback(() => {
+    const idx = currentIndexRef.current;
+    if (userAnswersRef.current[idx] == null) return;
+    const next = [...userAnswersRef.current];
+    next[idx] = null;
+    userAnswersRef.current = next;
+    setUserAnswers(next);
+    if (activeQuiz?.weekendEventId && questionsRef.current.length > 0) {
+      void saveWeekendAnswers(
+        activeQuiz.weekendEventId,
+        rankedSelections(questionsRef.current, next),
+        false,
+      );
+    }
+  }, [activeQuiz?.weekendEventId]);
+
   const toggleFlag = () => {
     setFlaggedIndices((prev) =>
       prev.includes(currentIndex)
@@ -481,7 +541,7 @@ export const WebQuizRunner: React.FC = () => {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (loading || !questions.length) return;
+      if (loading || briefingPending || !questions.length) return;
       if (reportingQuestion) return;
       if (confirmExit || confirmSubmit || showShortcuts) {
         if (e.key === "Escape") {
@@ -539,7 +599,7 @@ export const WebQuizRunner: React.FC = () => {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [loading, questions, currentIndex, confirmExit, confirmSubmit, showShortcuts, reportingQuestion, selectOption, jumpTo]);
+  }, [loading, briefingPending, questions, currentIndex, confirmExit, confirmSubmit, showShortcuts, reportingQuestion, selectOption, jumpTo]);
 
   const resolvedSessionTitle = activeQuiz ? activeQuiz.title || activeQuiz.category : "";
 
@@ -656,6 +716,148 @@ export const WebQuizRunner: React.FC = () => {
           >
             Kembali ke Workstation
           </button>
+        </div>
+      </SpatialPopupSheet>
+    );
+  }
+
+  if (briefingPending) {
+    const activeTrack = activeQuiz.cpnsQuotaTrack ?? cpnsQuotaTrack;
+    const trackMeta = getCpnsTrackBriefingLabel(activeTrack);
+    const totalMinutes = activeQuiz.timeLimit;
+    const skdSections = (["TWK", "TIU", "TKP"] as const)
+      .map((key) => {
+        const indices: number[] = [];
+        questions.forEach((q, idx) => {
+          if (getSkdSubtestKey(q.type) === key) indices.push(idx);
+        });
+        if (indices.length === 0) return null;
+        const firstNo = indices[0] + 1;
+        const lastNo = indices[indices.length - 1] + 1;
+        const suggestedMin =
+          key === "TWK"
+            ? Math.round(totalMinutes * 0.22)
+            : key === "TIU"
+              ? Math.round(totalMinutes * 0.33)
+              : Math.max(1, totalMinutes - Math.round(totalMinutes * 0.22) - Math.round(totalMinutes * 0.33));
+        return {
+          key,
+          count: indices.length,
+          rangeLabel: firstNo === lastNo ? `No. ${firstNo}` : `No. ${firstNo}-${lastNo}`,
+          scoring: key === "TKP" ? "Poin 1-5 · Kosong 0" : "Benar +5 · Salah/Kosong 0",
+          pacing: `~${suggestedMin} mnt`,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+    return (
+      <SpatialPopupSheet
+        ariaLabel={`Briefing ${sessionTitle}`}
+        header={
+          <>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="spatial-popup-btn px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 whitespace-nowrap">
+                Simulasi CAT
+              </span>
+              <h2 className="text-sm font-bold text-[var(--text-primary)] truncate">
+                {sessionTitle}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={closeQuizSession}
+              aria-label="Batalkan sesi"
+              className="spatial-popup-btn w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </>
+        }
+      >
+        <div className="flex-1 min-h-0 slab-scroll flex items-center justify-center p-5 sm:p-8">
+          <div className="w-full max-w-2xl apple-sub-box p-5 sm:p-6 rounded-[20px] border border-[var(--glass-border)] space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">
+                  Tata Tertib &amp; Briefing Ujian CAT
+                </h3>
+                <p className="text-xs text-[var(--text-tertiary)] mt-1">
+                  Timer {totalMinutes} menit belum berjalan dan baru dimulai saat Anda menekan Mulai Ujian CAT.
+                </p>
+              </div>
+              <span className="px-3 py-1 rounded-full border border-[var(--glass-border)] text-xs font-bold amount text-[var(--text-primary)] whitespace-nowrap">
+                {questions.length} Soal · {totalMinutes} Menit
+              </span>
+            </div>
+
+            {skdSections.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {skdSections.map((sec) => (
+                  <div
+                    key={sec.key}
+                    className="rounded-2xl border border-[var(--glass-border)] bg-black/[0.02] dark:bg-white/[0.025] p-3.5 space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[var(--text-primary)]">
+                        {sec.key} · {sec.count} Soal
+                      </span>
+                      <span className="text-[10px] font-semibold text-[var(--text-tertiary)] amount">
+                        {sec.rangeLabel}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[var(--text-secondary)]">{sec.scoring}</p>
+                    <p className="text-[10px] text-[var(--text-tertiary)]">
+                      Saran ritme: {sec.pacing}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-2xl border border-[var(--glass-border)] p-3.5 space-y-1">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Ambang Batas Aktif ({trackMeta.name})
+                </div>
+                <div className="font-bold text-[var(--text-primary)] amount">{trackMeta.rule}</div>
+                <p className="text-[11px] text-[var(--text-tertiary)]">
+                  Urutan tie-breaker nilai sama: TKP -&gt; TIU -&gt; TWK.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-[var(--glass-border)] p-3.5 space-y-1">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Aturan Pengerjaan CAT
+                </div>
+                <div className="font-semibold text-[var(--text-primary)]">
+                  Tanpa nilai minus · TKP wajib diisi penuh
+                </div>
+                <p className="text-[11px] text-[var(--text-tertiary)]">
+                  {activeQuiz.cpnsSensoryNetra
+                    ? "Akomodasi disabilitas netra aktif (+30 menit). "
+                    : ""}
+                  Gunakan tombol Simpan &amp; Lanjutkan, Ragu, atau Peta Soal untuk lompat antar subtes.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 flex-nowrap pt-1 border-t border-[var(--glass-border)]">
+              <button
+                type="button"
+                onClick={closeQuizSession}
+                className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                data-testid="start-cat-exam-btn"
+                onClick={handleStartFromBriefing}
+                className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold whitespace-nowrap shrink-0 hover:opacity-90"
+              >
+                Mulai Ujian CAT
+              </button>
+            </div>
+          </div>
         </div>
       </SpatialPopupSheet>
     );
@@ -1113,13 +1315,26 @@ export const WebQuizRunner: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {activeQuiz.source === "assessment" && (
+              <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full apple-sub-box text-[11px] font-semibold amount text-[var(--text-secondary)] whitespace-nowrap">
+                <span>
+                  Dijawab <strong className="text-[var(--text-primary)]">{answeredCount}/{questions.length}</strong>
+                </span>
+                <span className="opacity-40">·</span>
+                <span>
+                  Kosong <strong className="text-[var(--text-primary)]">{unansweredCount}</strong>
+                </span>
+              </span>
+            )}
             {activeQuiz.timeLimit > 0 && (
               <div
                 className={cn(
                   "px-2 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-bold amount border whitespace-nowrap",
-                  secondsLeft <= 120
-                    ? "bg-amber-500/15 border-amber-500/45 text-amber-500 dark:text-amber-300"
-                    : "spatial-popup-btn",
+                  secondsLeft <= 300
+                    ? "bg-red-500/15 border-red-500/50 text-red-500 dark:text-red-300"
+                    : secondsLeft <= 600
+                      ? "bg-amber-500/15 border-amber-500/45 text-amber-500 dark:text-amber-300"
+                      : "spatial-popup-btn",
                 )}
               >
                 <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
@@ -1264,6 +1479,41 @@ export const WebQuizRunner: React.FC = () => {
                     : "max-w-5xl",
               )}
             >
+              {activeQuiz.timeLimit >= 10 && secondsLeft > 0 && secondsLeft <= 300 && (
+                <div className="rounded-2xl border border-red-500/40 bg-red-500/10 px-3.5 py-2 flex items-center justify-between gap-3 flex-nowrap text-xs text-red-600 dark:text-red-300">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate font-medium">
+                      {unansweredTkpCount > 0
+                        ? `Sisa waktu di bawah 5 menit · Masih ada ${unansweredTkpCount} soal TKP kosong (kosong = 0 poin).`
+                        : unansweredCount > 0
+                          ? `Sisa waktu di bawah 5 menit · Masih ada ${unansweredCount} soal belum dijawab.`
+                          : "Sisa waktu di bawah 5 menit · Seluruh soal sudah terjawab."}
+                    </span>
+                  </div>
+                  {(unansweredTkpCount > 0 || unansweredCount > 0) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextBlankIdx =
+                          unansweredTkpCount > 0
+                            ? questions.findIndex(
+                                (q, idx) =>
+                                  !userAnswers[idx] &&
+                                  (getSkdSubtestKey(q.type) === "TKP" ||
+                                    Boolean(q.scores && Object.keys(q.scores).length > 0)),
+                              )
+                            : userAnswers.findIndex((a) => !a);
+                        if (nextBlankIdx >= 0) jumpTo(nextBlankIdx);
+                      }}
+                      className="px-2.5 py-1 rounded-full bg-red-500 text-white text-[11px] font-bold whitespace-nowrap shrink-0 hover:opacity-90"
+                    >
+                      {unansweredTkpCount > 0 ? "Isi TKP Kosong" : "Ke Soal Kosong"}
+                    </button>
+                  )}
+                </div>
+              )}
+
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="px-3 py-1 rounded-full apple-sub-box text-xs font-bold text-[var(--text-primary)]">
@@ -1507,12 +1757,24 @@ export const WebQuizRunner: React.FC = () => {
               Pintasan: A-E memilih · Klik kanan coret opsi · N coretan · F buka/tutup peta
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-nowrap">
+              {activeQuiz.source === "assessment" && currentAnswer && !showInstantDiscussion && (
+                <button
+                  type="button"
+                  onClick={clearCurrentAnswer}
+                  className="spatial-popup-btn px-3 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] whitespace-nowrap shrink-0"
+                  title="Kosongkan jawaban pada soal ini"
+                >
+                  <Eraser className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Hapus Pilihan</span>
+                </button>
+              )}
+
               {!drawerOpen && (
                 <button
                   type="button"
                   onClick={() => setConfirmSubmit(true)}
-                  className="spatial-popup-btn px-3.5 py-2 rounded-full text-xs font-semibold hidden sm:inline-flex items-center gap-1.5"
+                  className="spatial-popup-btn px-3.5 py-2 rounded-full text-xs font-semibold hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Selesaikan</span>
@@ -1523,16 +1785,22 @@ export const WebQuizRunner: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => jumpTo(currentIndex + 1)}
-                  className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1 hover:opacity-90"
+                  className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1 hover:opacity-90 whitespace-nowrap shrink-0"
                 >
-                  <span>Berikutnya</span>
+                  <span>
+                    {activeQuiz.source === "assessment"
+                      ? currentAnswer
+                        ? "Simpan & Lanjutkan"
+                        : "Lewati"
+                      : "Berikutnya"}
+                  </span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => setConfirmSubmit(true)}
-                  className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1.5 hover:opacity-90"
+                  className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1.5 hover:opacity-90 whitespace-nowrap shrink-0"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Kumpulkan Jawaban</span>

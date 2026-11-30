@@ -370,4 +370,364 @@ export const CPNS_TKP_TIK_DIGITAL_QUESTIONS: QuestionItem[] = [
     discussion:
       "Poin 5 (A): Menggabungkan kemandirian belajar digital (panduan resmi + sandbox aman + helpdesk) dengan berbagi pengetahuan ke tim sehingga tenggat laporan tetap tercapai tanpa merusak data produksi. Poin 4 (D): Mandiri dan baik, tetapi dampaknya terbatas pada tugas pribadi. Poin 3 (C): Melewati tenggat laporan penting. Poin 2 (E): Melempar tanggung jawab ke unit lain. Poin 1 (B): Mengotak-atik data produksi secara acak berisiko merusak data anggaran resmi.",
   },
+  {
+    id: "cpns26_tkp_tik_21",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Penggunaan Wi-Fi Publik saat Mengakses Sistem Dinas",
+    question:
+      "Saat melakukan perjalanan dinas, Anda perlu segera meninjau dokumen data kepegawaian di portal internal instansi dari sebuah kafe yang hanya menyediakan Wi-Fi publik terbuka tanpa kata sandi. Tindakan paling tepat dan aman yang Anda lakukan adalah:",
+    options: [
+      { id: "a", text: "Menggunakan tethering jaringan seluler pribadi dan mengaktifkan VPN resmi instansi sebelum masuk ke portal, serta selalu keluar (logout) setelah selesai." },
+      { id: "b", text: "Tetap memakai Wi-Fi publik kafe asalkan menggunakan mode penyamaran (incognito) di peramban." },
+      { id: "c", text: "Menunda peninjauan hingga kembali ke kantor tiga hari lagi meskipun dokumen dibutuhkan hari ini." },
+      { id: "d", text: "Meminta rekan di kantor membacakan isi data kepegawaian tersebut melalui grup pesan umum." },
+      { id: "e", text: "Langsung masuk ke portal internal memakai Wi-Fi kafe terbuka dan menyimpan kata sandi di peramban." },
+    ],
+    correct: "a",
+    scores: { a: 5, b: 3, c: 4, d: 2, e: 1 },
+    discussion:
+      "Poin 5 (A): Menjaga kelancaran tugas dinas sekaligus menerapkan higiene keamanan siber yang benar (jaringan pribadi + VPN resmi + logout) untuk mencegah penyadapan (man-in-the-middle) di Wi-Fi publik. Poin 4 (C): Aman terhadap data, tetapi menghambat urgensi pekerjaan padahal ada solusi tethering/VPN. Poin 3 (B): Mode incognito tidak mengenkripsi lalu lintas Wi-Fi publik. Poin 2 (D): Berisiko membocorkan data pribadi di grup pesan. Poin 1 (E): Sangat rentan pembobolan akun dinas.",
+  },
+  {
+    id: "cpns26_tkp_tik_22",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Aktivasi Autentikasi Dua Faktor (2FA) Akun Layanan",
+    question:
+      "Tim keamanan siber instansi mewajibkan seluruh pegawai mengaktifkan autentikasi dua faktor (2FA) pada akun surat elektronik dan aplikasi keuangan dalam 3 hari, namun beberapa rekan senior merasa prosesnya merepotkan. Sikap paling tepat Anda adalah:",
+    options: [
+      { id: "a", text: "Ikut menunda aktivasi 2FA sampai sistem memblokir akun secara otomatis." },
+      { id: "b", text: "Segera mengaktifkan 2FA pada akun pribadi Anda sesuai panduan resmi, lalu meluangkan waktu membantu mendampingi rekan senior mengaktifkannya agar keamanan unit terjaga merata." },
+      { id: "c", text: "Langsung mengaktifkan 2FA pada akun sendiri tanpa peduli apakah rekan satu ruangan sudah berhasil atau belum." },
+      { id: "d", text: "Mengusulkan kepada tim TI agar 2FA hanya diberlakukan bagi pegawai muda saja." },
+      { id: "e", text: "Memakai satu nomor ponsel bersama untuk kode OTP seluruh pegawai bidang supaya lebih praktis." },
+    ],
+    correct: "b",
+    scores: { a: 2, b: 5, c: 4, d: 3, e: 1 },
+    discussion:
+      "Poin 5 (B): Cepat beradaptasi dengan standar keamanan siber sekaligus menunjukkan kolaborasi dengan mendampingi rekan senior karena keamanan sistem ditentukan oleh mata rantai terlemahnya. Poin 4 (C): Patuh secara pribadi, tetapi kurang kolaboratif. Poin 3 (D): Pengecualian 2FA menciptakan celah serangan pada akun senior. Poin 2 (A): Menunda kewajiban keamanan. Poin 1 (E): Berbagi OTP merusak akuntabilitas dan keamanan akun individu.",
+  },
+  {
+    id: "cpns26_tkp_tik_23",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Pencegahan Kebocoran Data pada Layanan Pengaduan Daring",
+    question:
+      "Saat akan mempublikasikan rekap tindak lanjut pengaduan masyarakat di situs web instansi sebagai wujud keterbukaan informasi, Anda menyadari tabel yang disiapkan staf masih memuat kolom NIK, nomor telepon, dan alamat lengkap pelapor. Tindakan paling tepat adalah:",
+    options: [
+      { id: "a", text: "Langsung mengunggah tabel lengkap itu agar publik percaya pengaduan tersebut nyata." },
+      { id: "b", text: "Membatalkan publikasi laporan tindak lanjut selamanya agar tidak repot menyunting data." },
+      { id: "c", text: "Menyamarkan atau menghapus seluruh data pribadi pelapor (NIK, nomor telepon, alamat detail) sesuai UU Pelindungan Data Pribadi, menayangkan hanya ringkasan substansi dan status penyelesaian, lalu memperbarui template ekspor staf." },
+      { id: "d", text: "Menghapus kolom NIK saja tetapi tetap membiarkan nomor telepon pelapor tampil di situs." },
+      { id: "e", text: "Mengunggah tabel itu dalam format PDF terkunci tanpa menghapus data pribadi di dalamnya." },
+    ],
+    correct: "c",
+    scores: { a: 1, b: 3, c: 5, d: 2, e: 4 },
+    discussion:
+      "Poin 5 (C): Menyeimbangkan transparansi layanan publik (UU KIP) dengan pelindungan data pribadi warga (UU No. 27 Tahun 2022 tentang PDP) serta mencegah kesalahan terulang melalui perbaikan template. Poin 4 (E): Berusaha membatasi salin-tempel tetapi data pribadi masih terekspos secara visual. Poin 3 (B): Mengorbankan hak publik atas transparansi laporan. Poin 2 (D) & Poin 1 (A): Melanggar kerahasiaan data pribadi warga.",
+  },
+  {
+    id: "cpns26_tkp_tik_24",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Aksesibilitas Portal Layanan bagi Penyandang Disabilitas",
+    question:
+      "Anda terlibat dalam perancangan ulang laman layanan perizinan daring instansi. Dalam uji coba, seorang pengguna tunanetra yang memakai pembaca layar (screen reader) kesulitan karena banyak tombol hanya berupa ikon gambar tanpa teks alternatif dan kontras warna rendah. Sikap terbaik Anda adalah:",
+    options: [
+      { id: "a", text: "Mengabaikan masukan tersebut karena jumlah pemohon tunanetra dianggap sangat sedikit." },
+      { id: "b", text: "Menyarankan pemohon tunanetra selalu meminta bantuan anggota keluarganya saja." },
+      { id: "c", text: "Mencatat keluhan itu untuk dipertimbangkan dua tahun lagi pada pembaruan besar berikutnya." },
+      { id: "d", text: "Memprioritaskan perbaikan aksesibilitas digital (label teks alternatif, navigasi keyboard, dan kontras terbaca) bersama tim pengembang serta melibatkan pengguna disabilitas dalam uji ulang." },
+      { id: "e", text: "Menambahkan nomor telepon loket bantuan di halaman utama tanpa memperbaiki aksesibilitas aplikasi." },
+    ],
+    correct: "d",
+    scores: { a: 1, b: 2, c: 3, d: 5, e: 4 },
+    discussion:
+      "Poin 5 (D): Mewujudkan layanan digital inklusif yang setara bagi semua warga negara (standar aksesibilitas WCAG & UU Penyandang Disabilitas) dan mengujinya langsung bersama pengguna terdampak. Poin 4 (E): Menyediakan jalur bantuan alternatif tetapi belum menyelesaikan hambatan kemandirian digital. Poin 3 (C): Menunda hak akses layanan. Poin 2 (B) & Poin 1 (A): Diskriminatif terhadap penyandang disabilitas.",
+  },
+  {
+    id: "cpns26_tkp_tik_25",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Penanganan Serangan Rekayasa Sosial (Social Engineering) lewat Telepon",
+    question:
+      "Seseorang menelepon ke meja kerja Anda mengaku dari tim pusat data kementerian dan meminta Anda segera membacakan kode verifikasi (OTP) yang baru saja masuk ke ponsel dinas dengan dalih sedang melakukan pemeliharaan darurat server. Langkah paling tepat adalah:",
+    options: [
+      { id: "a", text: "Langsung membacakan kode OTP tersebut agar pemeliharaan server cepat selesai." },
+      { id: "b", text: "Menanyakan nama lengkap penelepon lalu membacakan OTP jika nadanya terdengar meyakinkan." },
+      { id: "c", text: "Meminta penelepon mengirim pesan WhatsApp terlebih dahulu sebelum memberikan kode OTP." },
+      { id: "d", text: "Menutup telepon begitu saja tanpa memberi tahu tim TI instansi." },
+      { id: "e", text: "Menolak tegas memberikan kode OTP apa pun, mengakhiri panggilan, segera memverifikasi ke helpdesk TI resmi melalui kontak terdaftar, dan melaporkan indikasi social engineering agar pegawai lain waspada." },
+    ],
+    correct: "e",
+    scores: { a: 1, b: 2, c: 3, d: 4, e: 5 },
+    discussion:
+      "Poin 5 (E): Memahami prinsip mutlak keamanan siber (petugas TI resmi tidak pernah meminta OTP), memverifikasi lewat kanal resmi, dan melapor untuk melindungi seluruh instansi dari serangan phishing/social engineering. Poin 4 (D): Melindungi akun sendiri tetapi pegawai lain tetap menjadi target berikutnya. Poin 3 (C), Poin 2 (B), dan Poin 1 (A): Sangat berisiko menyerahkan kendali akun dinas kepada penyerang.",
+  },
+  {
+    id: "cpns26_tkp_tik_26",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Integrasi Data Lintas Unit untuk Mengurangi Duplikasi Berkas",
+    question:
+      "Warga sering mengeluh harus mengunggah ulang fotokopi dokumen identitas yang sama pada tiga aplikasi berbeda di lingkungan pemerintah daerah Anda. Sebagai analis sistem layanan, langkah inovatif paling tepat yang Anda dorong adalah:",
+    options: [
+      { id: "a", text: "Mengusulkan integrasi interoperabilitas data antaraplikasi sesuai arsitektur SPBE dan standar keamanan akses sehingga warga cukup memverifikasi data satu kali dengan persetujuan yang jelas." },
+      { id: "b", text: "Menambahkan panduan cara memperkecil ukuran file di ketiga aplikasi agar warga tidak gagal unggah." },
+      { id: "c", text: "Menyuruh staf loket mengunduh berkas warga lalu memindahkannya secara manual antaraplikasi." },
+      { id: "d", text: "Menyampaikan kepada warga bahwa setiap dinas memang wajib memiliki berkas terpisah." },
+      { id: "e", text: "Membagikan basis data mentah warga secara terbuka ke seluruh staf tanpa pembatasan hak akses." },
+    ],
+    correct: "a",
+    scores: { a: 5, b: 4, c: 3, d: 2, e: 1 },
+    discussion:
+      "Poin 5 (A): Sejalan dengan prinsip Satu Data Indonesia dan SPBE (Perpres 95/2018) yang menuntut interoperabilitas layanan berbasis izin keamanan sehingga birokrasi menjadi ringkas dan berpusat pada warga. Poin 4 (B): Membantu secara teknis tetapi belum menghilangkan duplikasi unggah. Poin 3 (C): Tidak efisien dan rawan salah salin. Poin 2 (D): Mempertahankan silo birokrasi. Poin 1 (E): Melanggar prinsip pembatasan akses data pribadi.",
+  },
+  {
+    id: "cpns26_tkp_tik_27",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Pencadangan (Backup) & Pemulihan Data Penting",
+    question:
+      "Komputer utama di unit pelayanan Anda yang menyimpan ratusan dokumen rancangan laporan anggaran mulai menunjukkan tanda kerusakan hard disk, sementara jadwal pencadangan rutin belum berjalan tertib. Tindakan paling tepat yang Anda lakukan adalah:",
+    options: [
+      { id: "a", text: "Tetap memakainya sampai benar-benar rusak baru melapor ke bagian perlengkapan." },
+      { id: "b", text: "Segera mencadangkan seluruh dokumen penting ke penyimpanan resmi terenkripsi instansi, melapor ke tim TI untuk penggantian perangkat, dan menyusun jadwal backup otomatis berkala bagi unit." },
+      { id: "c", text: "Menyalin semua dokumen ke penyimpanan resmi instansi tanpa melaporkan kondisi komputer yang mulai rusak." },
+      { id: "d", text: "Menyalin seluruh dokumen dinas ke flashdisk pribadi dan menyimpannya di rumah." },
+      { id: "e", text: "Mencetak seluruh dokumen ke kertas lalu menghapus file digitalnya." },
+    ],
+    correct: "b",
+    scores: { a: 1, b: 5, c: 4, d: 2, e: 3 },
+    discussion:
+      "Poin 5 (B): Mengamankan kontinuitas data negara di media resmi terenkripsi, menangani akar masalah perangkat keras lewat TI, dan mencegah risiko kehilangan data di masa depan dengan backup berkala. Poin 4 (C): Menyelamatkan data saat ini tetapi perangkat berisiko mati mendadak. Poin 3 (E): Mundur dari efisiensi arsip digital. Poin 2 (D): Berisiko kebocoran data dinas di media pribadi. Poin 1 (A): Lalai terhadap risiko hilangnya arsip penting.",
+  },
+  {
+    id: "cpns26_tkp_tik_28",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Penguncian Layar Komputer Kerja saat Meninggalkan Meja",
+    question:
+      "Anda melihat seorang rekan meninggalkan meja kerjanya untuk makan siang dengan layar komputer masih terbuka menampilkan dashboard data keuangan instansi dan akun persetujuan masih aktif (logged in), padahal banyak tamu lalu lalang di koridor. Tindakan terbaik Anda adalah:",
+    options: [
+      { id: "a", text: "Menunggu rekan kembali ke meja lalu baru mengingatkannya tanpa mengamankan layar saat itu." },
+      { id: "b", text: "Mencoba melihat-lihat dan memotret rincian transaksi keuangan di layar karena penasaran." },
+      { id: "c", text: "Segera mengunci layar komputer tersebut (Win+L / lock screen) tanpa melihat datanya, lalu mengingatkan rekan secara santun saat kembali agar selalu mengunci layar sebelum meninggalkan meja." },
+      { id: "d", text: "Segera menghubungi rekan agar cepat kembali mengunci komputernya sambil mengawasi area meja sementara dari jarak aman." },
+      { id: "e", text: "Langsung mencabut kabel listrik komputer supaya layarnya mati total meskipun dokumen yang belum tersimpan bisa hilang." },
+    ],
+    correct: "c",
+    scores: { a: 3, b: 1, c: 5, d: 4, e: 2 },
+    discussion:
+      "Poin 5 (C): Mengamankan sesi aktif secara instan tanpa merusak pekerjaan atau mengintip data, lalu membangun budaya keamanan informasi (clean desk & lock screen) secara santun. Poin 4 (D): Proaktif menjaga keamanan area meja dan menghubungi pemilik akun meski sedikit lebih lambat menutup layar. Poin 3 (A): Membiarkan celah keamanan tetap terbuka selama rekan pergi. Poin 2 (E): Mencabut daya paksa berisiko merusak dokumen penting dan perangkat keras. Poin 1 (B): Mengakses dan memotret data keuangan tanpa izin merupakan pelanggaran serius kerahasiaan data instansi.",
+  },
+  {
+    id: "cpns26_tkp_tik_29",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Validasi Otomatis untuk Mengurangi Kesalahan Input Data",
+    question:
+      "Dalam proses pendataan bantuan sosial, tim Anda sering menerima berkas spreadsheet dari kecamatan dengan format tanggal, nomor induk, dan ejaan wilayah yang tidak seragam sehingga verifikasi memakan waktu berhari-hari. Langkah paling efektif yang Anda lakukan adalah:",
+    options: [
+      { id: "a", text: "Menerima saja semua format acak lalu lembur setiap bulan merapikannya secara manual." },
+      { id: "b", text: "Mengembalikan seluruh berkas yang tidak rapi tanpa memberi panduan format yang benar." },
+      { id: "c", text: "Menghapus baris data warga yang formatnya salah agar laporan cepat selesai." },
+      { id: "d", text: "Merancang formulir digital atau template spreadsheet bervalidasi otomatis (dropdown wilayah, validasi panjang NIK dan format tanggal) serta memberi panduan singkat ke operator kecamatan." },
+      { id: "e", text: "Mengirimkan imbauan lewat surat edaran agar operator kecamatan lebih teliti mengetik." },
+    ],
+    correct: "d",
+    scores: { a: 3, b: 2, c: 1, d: 5, e: 4 },
+    discussion:
+      "Poin 5 (D): Memanfaatkan fitur TIK secara cerdas untuk mencegah kesalahan di hulu (validasi input otomatis + panduan operator) sehingga akurasi data meningkat dan waktu verifikasi terpangkas drastis. Poin 4 (E): Ada upaya koordinasi tetapi belum memperbaiki sistem input. Poin 3 (A): Kerja keras manual yang tidak menyelesaikan akar masalah. Poin 2 (B): Memperlambat bantuan tanpa solusi. Poin 1 (C): Menghapus data merugikan hak warga penerima bantuan.",
+  },
+  {
+    id: "cpns26_tkp_tik_30",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Pengelolaan Komentar & Disinformasi tentang Layanan di Media Sosial",
+    question:
+      "Akun media sosial resmi instansi Anda dibanjiri komentar warga yang bingung karena beredar poster palsu tentang syarat pendaftaran program bantuan yang berbeda dari aturan resmi. Sebagai pengelola kanal digital instansi, langkah terbaik adalah:",
+    options: [
+      { id: "a", text: "Mematikan kolom komentar di seluruh unggahan instansi supaya tidak ramai." },
+      { id: "b", text: "Membiarkan saja sampai warga mengetahui sendiri saat datang ke kantor." },
+      { id: "c", text: "Menghapus komentar warga yang bertanya dan memblokir akun mereka." },
+      { id: "d", text: "Menjawab beberapa komentar satu per satu secara singkat tanpa membuat unggahan klarifikasi utama." },
+      { id: "e", text: "Segera menerbitkan infografis klarifikasi resmi yang mudah dipahami dengan penanda informasi benar vs hoaks, menyematkannya di bagian atas kanal, serta membalas pertanyaan warga secara ramah dengan tautan resmi." },
+    ],
+    correct: "e",
+    scores: { a: 2, b: 3, c: 1, d: 4, e: 5 },
+    discussion:
+      "Poin 5 (E): Merespons disinformasi layanan publik secara cepat, terstruktur, visual, dan proaktif di kanal resmi sambil tetap melayani pertanyaan warga dengan ramah. Poin 4 (D): Responsif tetapi jangkauannya sempit dan tidak mencegah kebingungan massal. Poin 3 (B): Pasif membiarkan warga dirugikan. Poin 2 (A) & Poin 1 (C): Menutup ruang komunikasi publik dan mencederai kepercayaan masyarakat.",
+  },
+  {
+    id: "cpns26_tkp_tik_31",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Penggunaan Perangkat Lunak Berlisensi Resmi",
+    question:
+      "Untuk mengedit video sosialisasi layanan publik, seorang rekan menawarkan memasang aplikasi bajakan dari situs tidak resmi pada komputer dinas karena anggaran langganan aplikasi berbayar belum tersedia. Sikap paling tepat Anda adalah:",
+    options: [
+      { id: "a", text: "Menolak pemasangan perangkat lunak bajakan karena melanggar hukum dan berisiko malware, lalu menggunakan alternatif perangkat lunak legal/sumber terbuka (open source) yang disetujui tim TI sambil mengusulkan kebutuhan lisensi resmi." },
+      { id: "b", text: "Menolak aplikasi bajakan dan menghentikan produksi video sosialisasi sampai tahun anggaran depan." },
+      { id: "c", text: "Memasang aplikasi bajakan itu di komputer pribadi sendiri saja lalu memindahkan hasilnya ke kantor." },
+      { id: "d", text: "Memasang aplikasi bajakan tersebut sementara lalu menghapusnya setelah video selesai." },
+      { id: "e", text: "Memasang aplikasi bajakan di beberapa komputer kantor agar seluruh tim bisa ikut mengedit." },
+    ],
+    correct: "a",
+    scores: { a: 5, b: 4, c: 3, d: 2, e: 1 },
+    discussion:
+      "Poin 5 (A): Patuh pada hukum hak kekayaan intelektual dan keamanan siber (aplikasi bajakan sering disisipi trojan/ransomware) sekaligus adaptif mencari solusi legal berbasis open source agar program tetap jalan. Poin 4 (B): Taat aturan namun kurang solutif menjaga produktivitas. Poin 3 (C), Poin 2 (D), dan Poin 1 (E): Tetap melanggar hukum dan membuka celah ancaman siber.",
+  },
+  {
+    id: "cpns26_tkp_tik_32",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Transparansi Pelacakan Status Berkas (Tracking) bagi Pemohon",
+    question:
+      "Banyak warga berulang kali datang ke kantor atau menelepon hanya untuk menanyakan sampai tahap mana berkas izinnya diproses. Perbaikan berbasis TIK paling berdampak yang dapat Anda usulkan adalah:",
+    options: [
+      { id: "a", text: "Menambah petugas keamanan di pintu masuk agar warga tidak sering bertanya ke loket." },
+      { id: "b", text: "Menyediakan fitur pelacakan status berkas daring (tracking) berbasis nomor resi/QR dan notifikasi otomatis tiap perubahan tahap sehingga proses transparan dan warga tidak perlu bolak-balik." },
+      { id: "c", text: "Menempel daftar nama pemohon yang sudah selesai di mading kantor setiap hari Jumat." },
+      { id: "d", text: "Meminta warga menunggu minimal 30 hari kerja baru boleh menghubungi kantor." },
+      { id: "e", text: "Membuka nomor WhatsApp pribadi seluruh verifikator agar warga bebas menghubungi kapan saja." },
+    ],
+    correct: "b",
+    scores: { a: 1, b: 5, c: 4, d: 2, e: 3 },
+    discussion:
+      "Poin 5 (B): Menerapkan layanan digital berbasis transparansi real-time (tracking nomor resi + notifikasi) yang memangkas biaya waktu warga, mengurangi antrean fisik, dan menutup celah pungli. Poin 4 (C): Ada upaya keterbukaan tetapi masih konvensional dan lambat. Poin 3 (E): Membebani privasi pegawai dan rawan transaksi di luar sistem. Poin 2 (D) & Poin 1 (A): Tidak responsif terhadap kebutuhan transparansi warga.",
+  },
+  {
+    id: "cpns26_tkp_tik_33",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Verifikasi Keaslian Tautan Situs Pemerintah (.go.id)",
+    question:
+      "Anda menerima email berisi tautan pembaruan data kepegawaian yang menggunakan domain mirip situs resmi instansi tetapi berakhiran domain umum mencurigakan dan meminta pengisian kata sandi akun ASN. Tindakan paling tepat yang Anda lakukan adalah:",
+    options: [
+      { id: "a", text: "Langsung mengisi formulir tersebut agar data kepegawaian tidak terhapus." },
+      { id: "b", text: "Meneruskan email tersebut ke grup kantor agar rekan lain juga segera memperbarui datanya." },
+      { id: "c", text: "Tidak mengeklik tautan mencurigakan itu, memverifikasi alamat resmi (.go.id) langsung melalui portal terdaftar, dan melaporkan email phishing tersebut ke tim keamanan siber/TI untuk pemblokiran massal." },
+      { id: "d", text: "Langsung menghapus email tersebut dari kotak masuk pribadi tanpa melapor ke tim TI." },
+      { id: "e", text: "Mengeklik tautannya dulu untuk melihat tampilannya tanpa mengisi kata sandi." },
+    ],
+    correct: "c",
+    scores: { a: 1, b: 2, c: 5, d: 4, e: 3 },
+    discussion:
+      "Poin 5 (C): Mengenali ciri serangan phishing/typosquatting domain, memverifikasi lewat kanal .go.id resmi, dan melapor ke tim TI agar domain berbahaya diblokir demi melindungi seluruh pegawai. Poin 4 (D): Aman untuk diri sendiri namun rekan lain masih berisiko terjebak. Poin 3 (E): Mengeklik tautan berbahaya tetap berisiko drive-by download/pelacakan. Poin 2 (B) & Poin 1 (A): Sangat membahayakan keamanan akun instansi.",
+  },
+  {
+    id: "cpns26_tkp_tik_34",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Manajemen Hak Akses Setelah Mutasi Pegawai",
+    question:
+      "Seorang pegawai di unit Anda baru saja dimutasi ke instansi daerah lain pekan lalu, tetapi Anda melihat akunnya masih aktif memiliki hak akses penuh (admin) pada aplikasi database layanan unit Anda. Tindakan terbaik Anda adalah:",
+    options: [
+      { id: "a", text: "Membiarkannya tetap aktif agar sewaktu-waktu masih bisa dimintai bantuan teknis dari jauh." },
+      { id: "b", text: "Menggunakan akun lama pegawai tersebut sebagai akun cadangan bersama bagi staf baru." },
+      { id: "c", text: "Menunggu audit tahunan untuk membersihkan seluruh akun pegawai yang sudah pindah." },
+      { id: "d", text: "Segera melaporkan dan mengajukan pencabutan/penyesuaian hak akses akun tersebut ke administrator TI sesuai prosedur offboarding serta mendokumentasikan serah terima tugas akses." },
+      { id: "e", text: "Menghubungi pegawai yang sudah pindah itu secara pribadi untuk memintanya tidak membuka aplikasi lagi." },
+    ],
+    correct: "d",
+    scores: { a: 2, b: 1, c: 3, d: 5, e: 4 },
+    discussion:
+      "Poin 5 (D): Menerapkan prinsip least privilege dan tata kelola akses (IAM) secara prosedural segera setelah mutasi sehingga integritas data dan jejak audit sistem tetap terjaga. Poin 4 (E): Beritikad baik tetapi mengandalkan kepercayaan lisan bukan kontrol sistem. Poin 3 (C): Membiarkan celah keamanan terlalu lama. Poin 2 (A) & Poin 1 (B): Melanggar akuntabilitas akun personal dan keamanan data.",
+  },
+  {
+    id: "cpns26_tkp_tik_35",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Penanganan Error Sistem Saat Puncak Layanan",
+    question:
+      "Pada hari terakhir pendaftaran program beasiswa daerah, portal pendaftaran mengalami lonjakan trafik sehingga halaman unggah dokumen melambat dan memunculkan pesan galat bagi pendaftar. Sebagai koordinator operasional layanan, respons terbaik Anda adalah:",
+    options: [
+      { id: "a", text: "Menutup situs tanpa pemberitahuan lalu membiarkan pendaftar mencari tahu sendiri." },
+      { id: "b", text: "Menyalahkan pendaftar di media sosial karena baru mendaftar pada hari terakhir." },
+      { id: "c", text: "Menunggu trafik turun sendiri di malam hari tanpa berkoordinasi dengan tim infrastruktur TI." },
+      { id: "d", text: "Meminta tim TI menaikkan kapasitas server tanpa menyampaikan informasi apa pun kepada pendaftar." },
+      { id: "e", text: "Segera berkoordinasi dengan tim TI untuk stabilisasi kapasitas server, menerbitkan pengumuman transparan tentang status pemulihan beserta saran berkala, dan mengusulkan perpanjangan waktu proporsional bila gangguan signifikan." },
+    ],
+    correct: "e",
+    scores: { a: 1, b: 2, c: 3, d: 4, e: 5 },
+    discussion:
+      "Poin 5 (E): Menggabungkan respons teknis cepat (eskalasi TI), komunikasi publik yang transparan untuk meredam kepanikan, dan perlindungan hak warga lewat opsi perpanjangan waktu yang adil. Poin 4 (D): Fokus teknis bagus tetapi pendaftar dibiarkan cemas tanpa informasi. Poin 3 (C): Kurang sigap menghadapi insiden layanan. Poin 2 (B) & Poin 1 (A): Tidak profesional dan merugikan masyarakat.",
+  },
+  {
+    id: "cpns26_tkp_tik_36",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Etika Penggunaan Perangkat Dinas untuk Urusan Pribadi",
+    question:
+      "Laptop dinas yang dilengkapi akses jaringan internal instansi dibawa pulang untuk menyelesaikan laporan akhir pekan. Anak atau anggota keluarga meminta meminjam laptop tersebut untuk mengunduh gim dari situs gratis. Sikap paling tepat Anda adalah:",
+    options: [
+      { id: "a", text: "Menolak secara lembut dengan menjelaskan bahwa perangkat dinas berisi data kerja yang harus dilindungi dari risiko virus, lalu meminjamkan perangkat pribadi atau alternatif hiburan lain." },
+      { id: "b", text: "Menolak meminjamkannya dengan nada kesal tanpa memberi penjelasan." },
+      { id: "c", text: "Meminjamkannya sebentar asalkan tidak membuka folder dokumen pekerjaan." },
+      { id: "d", text: "Membuat akun tamu di laptop dinas lalu membiarkannya mengunduh gim dari situs gratis." },
+      { id: "e", text: "Meminjamkannya bebas selama laptop dikembalikan sebelum hari Senin pagi." },
+    ],
+    correct: "a",
+    scores: { a: 5, b: 4, c: 3, d: 2, e: 1 },
+    discussion:
+      "Poin 5 (A): Menjaga ketat keamanan perangkat dinas dan jaringan instansi dari ancaman malware/pencurian data sekaligus berkomunikasi secara bijak di lingkungan keluarga. Poin 4 (B): Tegas menjaga perangkat, tetapi penyampaiannya kurang bijak. Poin 3 (C), Poin 2 (D), dan Poin 1 (E): Memaparkan perangkat dinas pada risiko perangkat lunak berbahaya dan kebocoran data.",
+  },
+  {
+    id: "cpns26_tkp_tik_37",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Pemanfaatan Repositori Dokumen Bersama untuk Versi Tunggal",
+    question:
+      "Penyusunan laporan lintas bidang sering kacau karena anggota tim mengirim ulang file revisi berkali-kali lewat grup pesan dengan nama 'Final_Revisi_Fix2' sehingga banyak bagian tertimpa. Solusi digital paling efektif yang Anda terapkan adalah:",
+    options: [
+      { id: "a", text: "Meminta semua anggota mencetak draf di kertas lalu menggabungkannya secara manual." },
+      { id: "b", text: "Menyiapkan satu dokumen kolaborasi pada repositori awan resmi instansi dengan pengaturan hak edit, riwayat versi (version history), serta konvensi penamaan baku agar semua tim bekerja pada sumber tunggal." },
+      { id: "c", text: "Menunjuk satu orang khusus untuk terus-menerus menggabungkan file yang dikirim di grup pesan." },
+      { id: "d", text: "Meminta anggota tim menambahkan tanggal di akhir nama file setiap mengirim ulang di grup." },
+      { id: "e", text: "Membiarkan setiap bidang mengirim laporan terpisah tanpa perlu digabungkan." },
+    ],
+    correct: "b",
+    scores: { a: 2, b: 5, c: 3, d: 4, e: 1 },
+    discussion:
+      "Poin 5 (B): Memanfaatkan kolaborasi cloud resmi instansi dengan version control dan single source of truth sehingga mengurangi human error, mempercepat revisi, dan menjaga keamanan dokumen. Poin 4 (D): Merapikan penamaan tetapi masih rawan konflik versi. Poin 3 (C): Menimbulkan bottleneck pada satu orang. Poin 2 (A): Tidak efisien. Poin 1 (E): Mengabaikan kewajiban integrasi laporan.",
+  },
+  {
+    id: "cpns26_tkp_tik_38",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Deteksi Indikasi Ransomware pada Komputer Kantor",
+    question:
+      "Saat membuka komputer kantor di pagi hari, beberapa file dokumen tiba-tiba berubah ekstensinya dan muncul jendela pop-up meminta pembayaran tebusan agar file bisa dibuka kembali. Langkah tanggap darurat pertama yang paling tepat Anda lakukan adalah:",
+    options: [
+      { id: "a", text: "Segera mengikuti petunjuk pembayaran tebusan memakai uang kas kecil agar data cepat kembali." },
+      { id: "b", text: "Mencolokkan flashdisk ke komputer itu untuk mencoba menyelamatkan file yang tersisa lalu memindahkannya ke komputer rekan." },
+      { id: "c", text: "Segera memutus koneksi jaringan (kabel LAN/Wi-Fi) komputer tersebut agar infeksi tidak menyebar ke server kantor, tidak membayar tebusan, dan langsung melapor ke tim keamanan siber/TI untuk isolasi serta pemulihan dari backup." },
+      { id: "d", text: "Melakukan restart komputer berkali-kali dengan harapan pesan tebusan hilang sendiri." },
+      { id: "e", text: "Mendiamkannya sampai jam istirahat sambil tetap terhubung ke jaringan lokal kantor." },
+    ],
+    correct: "c",
+    scores: { a: 1, b: 2, c: 5, d: 4, e: 3 },
+    discussion:
+      "Poin 5 (C): Respons insiden ransomware yang tepat sesuai standar keamanan siber (BSSN): putus jaringan segera untuk mencegah perambatan lateral ke server instansi, jangan bayar tebusan, dan eskalasi cepat ke tim TI untuk pemulihan dari cadangan bersih. Poin 4 (D): Tidak menghentikan penyebaran jaringan tetapi tidak memperburuk lewat USB/pembayaran. Poin 3 (E): Memberi waktu malware menyebar ke seluruh LAN. Poin 2 (B): Menyebarkan infeksi lewat USB. Poin 1 (A): Membayar tebusan tidak menjamin pemulihan dan melanggar aturan keuangan negara.",
+  },
+  {
+    id: "cpns26_tkp_tik_39",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Kualitas Data & Visualisasi Dasbor untuk Pimpinan",
+    question:
+      "Pimpinan meminta ringkasan tren pengaduan warga 6 bulan terakhir untuk rapat evaluasi siang ini, sementara data mentah yang tersedia berupa ribuan baris catatan aplikasi. Pemanfaatan TIK paling profesional yang Anda lakukan adalah:",
+    options: [
+      { id: "a", text: "Mengirimkan seluruh file mentah ribuan baris tersebut langsung kepada pimpinan agar dibaca sendiri." },
+      { id: "b", text: "Membuat perkiraan angka kasar tanpa mengolah data mentah karena waktu dianggap terlalu singkat." },
+      { id: "c", text: "Menyalin hanya 20 baris pengaduan terbaru sebagai perwakilan kondisi 6 bulan." },
+      { id: "d", text: "Mengolah data dengan pivot/grafik ringkas yang menampilkan tren bulanan, kategori keluhan terbanyak, dan waktu penyelesaian rata-rata beserta 2 rekomendasi perbaikan konkret." },
+      { id: "e", text: "Menyusun tabel angka total 6 bulan tanpa rincian tren atau kategori masalah." },
+    ],
+    correct: "d",
+    scores: { a: 2, b: 1, c: 3, d: 5, e: 4 },
+    discussion:
+      "Poin 5 (D): Memanfaatkan kemampuan olah data TIK untuk menghasilkan ringkasan visual yang akurat, cepat dipahami pengambil keputusan, dan langsung disertai rekomendasi perbaikan layanan. Poin 4 (E): Akurat tetapi kurang tajam untuk analisis akar masalah. Poin 3 (C): Sampel terlalu kecil dan bias. Poin 2 (A): Membebani pimpinan dengan data mentah. Poin 1 (B): Mengarang angka melanggar integritas data.",
+  },
+  {
+    id: "cpns26_tkp_tik_40",
+    type: "TKP TIK & Layanan Digital",
+    category: "TIK - Umpan Balik Pengguna untuk Penyempurnaan Aplikasi Publik",
+    question:
+      "Setelah aplikasi layanan daring baru di instansi Anda berjalan sebulan, rating pengguna di toko aplikasi menurun karena banyak warga mengeluhkan alur unggah foto KTP yang sering gagal di ponsel berspesifikasi rendah. Sikap adaptif terbaik Anda adalah:",
+    options: [
+      { id: "a", text: "Meminta pegawai instansi memberi ulasan bintang lima massal untuk menaikkan rating." },
+      { id: "b", text: "Menyimpulkan warga kurang cakap teknologi sehingga tidak perlu mengubah aplikasi." },
+      { id: "c", text: "Menyampaikan keluhan itu secara lisan saat rapat tanpa data jenis kegagalan yang dialami pengguna." },
+      { id: "d", text: "Menjawab ulasan warga dengan permintaan maaf standar tanpa menindaklanjuti ke tim pengembang." },
+      { id: "e", text: "Mengelompokkan pola kendala dari ulasan pengguna dan log eror, merekomendasikan kompresi gambar otomatis serta alur unggah ringan ke tim pengembang, dan memantau peningkatan keberhasilan unggah setelah pembaruan." },
+    ],
+    correct: "e",
+    scores: { a: 1, b: 2, c: 4, d: 3, e: 5 },
+    discussion:
+      "Poin 5 (E): Menjadikan keluhan warga sebagai bahan perbaikan produk berbasis data (user-centered digital government), mengusulkan solusi teknis konkret bagi pengguna ponsel spesifikasi rendah, dan mengevaluasi dampaknya. Poin 4 (C): Menyampaikan isu ke forum namun belum didukung bukti data teknis. Poin 3 (D): Responsif di permukaan tanpa perbaikan akar masalah. Poin 2 (B): Menyalahkan masyarakat. Poin 1 (A): Memanipulasi ulasan melanggar integritas pelayanan publik.",
+  },
 ];

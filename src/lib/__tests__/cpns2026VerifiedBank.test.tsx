@@ -2,6 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it } from "vitest";
 import {
+  ASSESSMENT_CATEGORIES,
   EXERCISE_DOMAINS,
   TOTAL_EXERCISE_TOPICS,
   getOrderedExerciseDomains,
@@ -19,7 +20,7 @@ import {
   TIU_FIGURAL_SPATIAL_QUESTIONS,
   solveCubeNetOpposites,
 } from "../../data/questionBank/tiuFiguralSpatial";
-import { fetchQuizQuestions } from "../questionService";
+import { fetchQuizQuestions, pickTryoutPackageSlice } from "../questionService";
 import { getSkdSubtestKey } from "../quizGrading";
 import { QuestionVisual } from "../../components/quiz/QuestionVisual";
 
@@ -58,20 +59,24 @@ describe("Exam-first 9-domain curriculum architecture", () => {
   });
 });
 
-describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (124 items)", () => {
+describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (184 items)", () => {
   it("enforces universal structural, zero-dash, zero-overclaim, and explanation quality gates", () => {
-    expect(ALL_CPNS_2026_VERIFIED_QUESTIONS.length).toBe(124);
-    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TWK Integritas"].length).toBe(20);
-    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TKP Anti-Radikalisme"].length).toBe(20);
-    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TKP TIK & Layanan Digital"].length).toBe(20);
+    expect(ALL_CPNS_2026_VERIFIED_QUESTIONS.length).toBe(184);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TWK Integritas"].length).toBe(40);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TKP Anti-Radikalisme"].length).toBe(40);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TKP TIK & Layanan Digital"].length).toBe(40);
     expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["Core Values AKHLAK"].length).toBe(15);
     expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TIU Perbandingan Kuantitatif"].length).toBe(25);
     expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TIU Figural Spasial"].length).toBe(24);
 
     const seenIds = new Set<string>();
+    const seenQuestions = new Set<string>();
     for (const q of ALL_CPNS_2026_VERIFIED_QUESTIONS) {
       expect(seenIds.has(q.id)).toBe(false);
       seenIds.add(q.id);
+      const qNorm = `${q.question.trim().toLowerCase()}::${JSON.stringify(q.visual ?? null)}`;
+      expect(seenQuestions.has(qNorm), `Duplicate stem+visual on ${q.id}`).toBe(false);
+      seenQuestions.add(qNorm);
 
       expect(q.options.length).toBe(5);
       expect(q.options.map((o) => o.id)).toEqual(["a", "b", "c", "d", "e"]);
@@ -84,6 +89,7 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (124 items)", () => {
       const fullText = `${q.question} ${q.options.map((o) => o.text).join(" ")} ${discussion}`;
       expect(fullText).not.toMatch(/[\u2013\u2014]/);
       expect(fullText).not.toMatch(/\b(Wait|TODO|FIXME)\b/);
+      expect(fullText).not.toMatch(/\b(cek rubrik|ubah opsi|tunggu,)\b/i);
       expect(fullText).not.toMatch(/Soal Asli|CAT BKN Resmi/i);
     }
   });
@@ -237,5 +243,51 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (124 items)", () => {
       root2.unmount();
     });
     host2.remove();
+  });
+
+  it("defines 3 disjoint 110-question SKD CPNS Tryout packages with zero overlap across verified banks", () => {
+    const govt = ASSESSMENT_CATEGORIES.find((c) => c.key === "Government_BUMN");
+    const packages = [1, 2, 3].map((idx) =>
+      govt?.batteries.find((b) => b.tryoutPackageIndex === idx),
+    );
+    expect(packages.every(Boolean)).toBe(true);
+
+    for (const pkg of packages) {
+      expect(pkg!.defaultQuestions).toBe(110);
+      expect(pkg!.defaultMinutes).toBe(100);
+      const quotas = pkg!.categoryQuotas!;
+      const total = Object.values(quotas).reduce((s, n) => s + n, 0);
+      expect(total).toBe(110);
+
+      let twk = 0;
+      let tiu = 0;
+      let tkp = 0;
+      for (const [cat, qCount] of Object.entries(quotas)) {
+        const sub = getSkdSubtestKey(cat);
+        if (sub === "TWK") twk += qCount;
+        if (sub === "TIU") tiu += qCount;
+        if (sub === "TKP") tkp += qCount;
+      }
+      expect({ twk, tiu, tkp }).toEqual({ twk: 30, tiu: 35, tkp: 45 });
+    }
+
+    // Verify 0 overlap across Paket 1, 2, 3 on every expanded verified CPNS 2026 bank
+    const quotas = packages[0]!.categoryQuotas!;
+    for (const type of [
+      "TWK Integritas",
+      "TIU Perbandingan Kuantitatif",
+      "TIU Figural Spasial",
+      "TKP Anti-Radikalisme",
+      "TKP TIK & Layanan Digital",
+    ]) {
+      const bank = CPNS_2026_VERIFIED_BANK_BY_TYPE[type];
+      const quota = quotas[type];
+      expect(bank.length).toBeGreaterThanOrEqual(quota * 3);
+      const p1 = pickTryoutPackageSlice(bank, quota, 1).map((q) => q.id);
+      const p2 = pickTryoutPackageSlice(bank, quota, 2).map((q) => q.id);
+      const p3 = pickTryoutPackageSlice(bank, quota, 3).map((q) => q.id);
+      const combined = new Set([...p1, ...p2, ...p3]);
+      expect(combined.size, `Overlap found across Paket 1-3 for ${type}`).toBe(quota * 3);
+    }
   });
 });

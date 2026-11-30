@@ -370,4 +370,364 @@ export const CPNS_TKP_ANTIRADIKALISME_QUESTIONS: QuestionItem[] = [
     discussion:
       "Poin 5 (B): Mengamankan ruang publik instansi dari propaganda anti-NKRI, melapor secara resmi agar sumber penyusupan ditelusuri, dan memperbaiki kontrol kurasi ruang tunggu. Poin 4 (C): Menghilangkan selebaran segera, tetapi potensi penyusupan berulang tidak terdeteksi bagian keamanan. Poin 3 (D): Mengunggah materi propaganda ke status pribadi berisiko ikut menyebarluaskan isinya. Poin 2 (E): Menyebarkan selebaran intoleran ke lingkungan masyarakat. Poin 1 (A): Membiarkan propaganda kebencian terpajang di ruang layanan negara.",
   },
+  {
+    id: "cpns26_tkp_rad_21",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Penolakan Rekan Kerja dalam Tim Lintas Iman",
+    question:
+      "Anda ditunjuk memimpin tim proyek lintas bidang. Seorang anggota tim meminta secara pribadi agar satu rekan lain dikeluarkan dari tim semata-mata karena berbeda keyakinan dan dikhawatirkan tidak sejalan saat bekerja lembur. Sikap terbaik Anda sebagai ketua tim adalah:",
+    options: [
+      { id: "a", text: "Menegaskan secara santun bahwa pembagian tim didasarkan pada kompetensi profesional, tetap mempertahankan komposisi tim inklusif, dan memfasilitasi kesepakatan jam kerja yang menghormati waktu ibadah semua anggota." },
+      { id: "b", text: "Menolak permintaannya dengan tegas tanpa perlu menjelaskan mekanisme pengaturan jadwal ibadah tim." },
+      { id: "c", text: "Memindahkan rekan yang dipersoalkan ke tim lain agar suasana kerja cepat tenang." },
+      { id: "d", text: "Memarahi anggota yang mengajukan permintaan tersebut di dalam rapat terbuka." },
+      { id: "e", text: "Menyetujui usulannya karena menganggap tim yang seragam latar belakangnya lebih nyaman." },
+    ],
+    correct: "a",
+    scores: { a: 5, b: 4, c: 2, d: 3, e: 1 },
+    discussion:
+      "Poin 5 (A): Menolak diskriminasi secara elegan, menegaskan prinsip profesionalisme inklusif, dan memberi solusi praktis pengaturan jadwal yang menghormati semua keyakinan. Poin 4 (B): Tegas menolak diskriminasi, tetapi belum menawarkan solusi kolaborasi praktis. Poin 3 (D): Bermaksud membela keberagaman namun caranya emosional di forum terbuka. Poin 2 (C): Mengalah pada tuntutan diskriminatif merusak prinsip kebinekaan. Poin 1 (E): Mendukung eksklusivisme berbasis identitas di lingkungan ASN.",
+  },
+  {
+    id: "cpns26_tkp_rad_22",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Narasumber Kegiatan Kantor Terindikasi Intoleran",
+    question:
+      "Saat memeriksa daftar narasumber seminar pembinaan mental pegawai yang disusun panitia, Anda menemukan salah satu calon pembicara memiliki rekam jejak digital yang kerap menyebarkan narasi anti-Pancasila dan memusuhi kelompok agama lain. Tindakan paling tepat yang Anda lakukan adalah:",
+    options: [
+      { id: "a", text: "Membiarkannya saja karena ia mungkin hanya membahas topik manajemen stres." },
+      { id: "b", text: "Menyampaikan temuan rekam jejak tersebut secara objektif kepada ketua panitia dan pimpinan, merekomendasikan penggantian narasumber yang moderat dan berwawasan kebangsaan, serta mengusulkan prosedur kurasi pembicara." },
+      { id: "c", text: "Meminta ketua panitia membatalkan undangan tanpa memberikan alasan tertulis yang jelas." },
+      { id: "d", text: "Menyebarkan rekam jejak pembicara itu ke grup tidak resmi agar pegawai lain memboikot acara." },
+      { id: "e", text: "Tetap meloloskan undangan tersebut karena ia memiliki banyak pengikut di media sosial." },
+    ],
+    correct: "b",
+    scores: { a: 2, b: 5, c: 4, d: 3, e: 1 },
+    discussion:
+      "Poin 5 (B): Melakukan deteksi dini berbasis data objektif, memberikan solusi penggantian narasumber moderat, dan membangun sistem pencegahan jangka panjang melalui kurasi pembicara. Poin 4 (C): Mencegah paparan paham intoleran, tetapi kurang transparan dan belum memberi perbaikan sistem. Poin 3 (D): Memicu kegaduhan internal alih-alih memakai jalur panitia resmi. Poin 2 (A): Lalai terhadap risiko infiltrasi paham anti-Pancasila. Poin 1 (E): Memfasilitasi narasumber intoleran di ruang resmi instansi.",
+  },
+  {
+    id: "cpns26_tkp_rad_23",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Stigma Negatif terhadap Warga Eks Narapidana Terorisme",
+    question:
+      "Di wilayah binaan instansi Anda, seorang warga eks narapidana terorisme yang telah menyelesaikan program deradikalisasi resmi dan berikrar setia kepada NKRI datang mengurus izin usaha mikro, namun beberapa warga sekitar memprotes agar berkasnya ditolak. Sikap Anda sebagai petugas pelayanan publik adalah:",
+    options: [
+      { id: "a", text: "Menolak berkasnya untuk menghindari protes warga sekitar." },
+      { id: "b", text: "Menunda proses berkas tanpa batas waktu sambil menunggu situasi mereda." },
+      { id: "c", text: "Tetap melayani permohonan sesuai persyaratan hukum yang berlaku secara objektif, berkoordinasi dengan aparat/pemuka setempat untuk mengedukasi warga tentang reintegrasi sosial resmi, dan menjaga keamanan layanan." },
+      { id: "d", text: "Memproses berkasnya sesuai syarat hukum tetapi tidak peduli pada keresahan warga di luar loket." },
+      { id: "e", text: "Meminta warga yang memprotes untuk ikut memverifikasi kelayakan pribadi pemohon." },
+    ],
+    correct: "c",
+    scores: { a: 1, b: 2, c: 5, d: 4, e: 3 },
+    discussion:
+      "Poin 5 (C): Menegakkan hak warga negara yang telah menjalani reintegrasi resmi sesuai hukum sekaligus berperan aktif sebagai perekat sosial lewat koordinasi dan edukasi masyarakat agar reintegrasi berhasil dan tidak memicu residivisme. Poin 4 (D): Patuh aturan pelayanan, namun kurang peka meredam potensi konflik sosial. Poin 3 (E): Melibatkan warga dalam verifikasi izin menyalahi kewenangan. Poin 2 (B) & Poin 1 (A): Diskriminatif terhadap warga yang sudah menempuh jalur deradikalisasi resmi.",
+  },
+  {
+    id: "cpns26_tkp_rad_24",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Ajakan Menghindari Lagu Kebangsaan di Acara Resmi",
+    question:
+      "Sebelum membuka forum koordinasi lintas instansi daerah, seorang rekan panitia berbisik agar sesi menyanyikan lagu Indonesia Raya dilewati saja karena menurutnya tidak penting dan dianggap bertentangan dengan pandangan sebagian rekannya. Respons terbaik Anda adalah:",
+    options: [
+      { id: "a", text: "Menyetujui usulan itu agar acara bisa dimulai 5 menit lebih cepat." },
+      { id: "b", text: "Memarahi rekan tersebut dengan nada tinggi di depan tamu undangan." },
+      { id: "c", text: "Mengalihkan keputusan ke pembawa acara tanpa menyatakan sikap tegas." },
+      { id: "d", text: "Tetap memasukkan sesi Indonesia Raya sesuai protokol resmi acara kenegaraan, lalu mengajak rekan tersebut berdialog secara tenang seusai acara tentang makna kebangsaan dan kewajiban ASN." },
+      { id: "e", text: "Tetap memutar lagu Indonesia Raya sesuai susunan acara tanpa pernah menindaklanjuti ucapan rekan tersebut." },
+    ],
+    correct: "d",
+    scores: { a: 1, b: 2, c: 3, d: 5, e: 4 },
+    discussion:
+      "Poin 5 (D): Menjaga kehormatan simbol negara sesuai UU No. 24 Tahun 2009 secara tertib tanpa kericuhan, lalu melakukan pendekatan dialogis-pembinaan seusai acara. Poin 4 (E): Patuh protokol acara, tetapi melewatkan sinyal dini potensi penolakan simbol negara pada rekan kerja. Poin 3 (C): Menghindari tanggung jawab. Poin 2 (B): Mempermalukan rekan di depan tamu undangan. Poin 1 (A): Menyetujui pengabaian lagu kebangsaan di forum resmi negara.",
+  },
+  {
+    id: "cpns26_tkp_rad_25",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Konflik Penggunaan Ruang Publik saat Hari Besar Keagamaan",
+    question:
+      "Dua kelompok masyarakat di kecamatan tempat Anda bertugas berselisih terkait jadwal penggunaan lapangan kecamatan untuk kegiatan keagamaan dan festival budaya pada akhir pekan yang sama, dan tensi mulai memanas di media sosial lokal. Langkah terbaik Anda sebagai aparatur wilayah adalah:",
+    options: [
+      { id: "a", text: "Membiarkan kedua kelompok menyelesaikan sendiri siapa yang lebih dulu datang ke lapangan." },
+      { id: "b", text: "Membatalkan kedua kegiatan sekaligus tanpa berdiskusi dengan perwakilan warga." },
+      { id: "c", text: "Menyetujui kelompok yang jumlah massanya lebih besar supaya tidak terjadi keributan." },
+      { id: "d", text: "Mengumumkan jadwal baru sepihak melalui papan pengumuman kecamatan." },
+      { id: "e", text: "Segera memfasilitasi musyawarah bersama tokoh kedua kelompok dan FKUB/aparat wilayah untuk menyepakati pembagian waktu atau lokasi alternatif yang adil, serta menyampaikan hasil kesepakatan secara menyejukkan di kanal resmi." },
+    ],
+    correct: "e",
+    scores: { a: 1, b: 3, c: 2, d: 4, e: 5 },
+    discussion:
+      "Poin 5 (E): Mengedepankan musyawarah inklusif, melibatkan FKUB/tokoh masyarakat, menghasilkan solusi adil bagi semua pihak, dan memadamkan provokasi digital lewat komunikasi resmi yang menenangkan. Poin 4 (D): Berusaha menengahi, namun keputusan sepihak rawan diprotes. Poin 3 (B): Membatalkan sepihak tidak menyelesaikan akar gesekan. Poin 2 (C): Tidak adil dan rentan diskriminasi mayoritas-minoritas. Poin 1 (A): Membiarkan potensi bentrok horizontal terjadi.",
+  },
+  {
+    id: "cpns26_tkp_rad_26",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Penyebaran Hoaks Penculikan Bermuatan SARA di Lingkungan Kerja",
+    question:
+      "Beredar pesan suara anonim yang mengklaim adanya aksi penyerangan bermotif SARA di dekat kantor instansi sehingga beberapa pegawai panik dan ingin menyebarkannya ke grup warga sekitar. Tindakan paling tepat yang Anda ambil adalah:",
+    options: [
+      { id: "a", text: "Meminta rekan-rekan menahan penyebaran pesan yang belum terverifikasi, segera mengecek kebenaran informasi ke aparat kepolisian/humas resmi daerah, lalu membagikan klarifikasi faktual agar situasi tetap kondusif." },
+      { id: "b", text: "Mengingatkan rekan kerja untuk tidak langsung percaya tanpa sempat memeriksa kebenarannya ke pihak berwenang." },
+      { id: "c", text: "Tidak ikut berkomentar karena belum tahu mana berita yang benar." },
+      { id: "d", text: "Meneruskan pesan suara itu dengan tambahan kalimat 'mohon dicek kebenarannya' ke grup keluarga." },
+      { id: "e", text: "Langsung membagikan pesan itu ke media sosial pribadi supaya warga segera siaga." },
+    ],
+    correct: "a",
+    scores: { a: 5, b: 4, c: 3, d: 2, e: 1 },
+    discussion:
+      "Poin 5 (A): Memutus rantai kepanikan dan hoaks SARA secara aktif, melakukan tabayyun/verifikasi ke otoritas resmi, dan menyebarkan informasi akurat yang menenangkan. Poin 4 (B): Sudah mengingatkan dengan baik, namun belum menutup ruang ketidakpastian lewat verifikasi resmi. Poin 3 (C): Pasif membiarkan kepanikan berkembang. Poin 2 (D) & Poin 1 (E): Tetap menjadi bagian dari penyebar hoaks provokatif meski memakai kalimat kehati-hatian.",
+  },
+  {
+    id: "cpns26_tkp_rad_27",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Pelibatan Pemuda Lokal dalam Moderasi Digital",
+    question:
+      "Anda mengelola program literasi masyarakat di dinas komunikasi daerah dan mendapati pelajar lokal kerap terpapar konten kebencian identitas melalui algoritma video pendek. Inisiatif terbaik yang dapat Anda usulkan adalah:",
+    options: [
+      { id: "a", text: "Mengusulkan pelarangan total penggunaan ponsel bagi seluruh pelajar di daerah." },
+      { id: "b", text: "Menggandeng sekolah, komunitas kreatif pemuda, dan tokoh lintas iman untuk membuat lokakarya cek fakta serta konten positif kebinekaan yang relevan dengan gaya komunikasi anak muda." },
+      { id: "c", text: "Membuat poster imbauan standar lalu menempelkannya di papan pengumuman kantor dinas." },
+      { id: "d", text: "Menyerahkan masalah itu sepenuhnya kepada orang tua masing-masing pelajar." },
+      { id: "e", text: "Mengabaikannya karena algoritma platform digital berada di luar kendali dinas." },
+    ],
+    correct: "b",
+    scores: { a: 2, b: 5, c: 4, d: 3, e: 1 },
+    discussion:
+      "Poin 5 (B): Menggunakan strategi kolaboratif dan kontra-narasi kreatif bersama komunitas pemuda serta tokoh lintas iman sehingga pesan moderasi dan literasi digital benar-benar menjangkau generasi muda. Poin 4 (C): Ada inisiatif edukasi tetapi jangkauannya sangat terbatas. Poin 3 (D): Melepas peran pembinaan instansi. Poin 2 (A): Solusi tidak realistis dan represif. Poin 1 (E): Apatis terhadap kerentanan radikalisasi generasi muda.",
+  },
+  {
+    id: "cpns26_tkp_rad_28",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Sikap Saat Menerima Ucapan Merendahkan Keyakinan Sendiri",
+    question:
+      "Saat Anda sedang membantu seorang warga mengurus bantuan sosial, warga tersebut tiba-tiba melontarkan ucapan sinis yang merendahkan latar belakang keyakinan Anda karena ia sedang kesal antreannya lama. Sikap profesional paling tepat yang Anda tunjukkan adalah:",
+    options: [
+      { id: "a", text: "Membalas ucapannya dengan komentar serupa tentang latar belakang warga tersebut." },
+      { id: "b", text: "Langsung menolak melayani berkasnya dan menyuruhnya pulang." },
+      { id: "c", text: "Tetap tenang mengendalikan emosi, menyelesaikan layanan berkasnya secara adil sesuai prosedur, lalu menyampaikan secara sopan bahwa seluruh warga dilayani setara tanpa memandang latar belakang." },
+      { id: "d", text: "Melayani berkasnya dengan wajah masam tanpa berbicara sepatah kata pun." },
+      { id: "e", text: "Merekam wajah warga tersebut dengan ponsel pribadi lalu mengunggahnya agar diberi sanksi sosial." },
+    ],
+    correct: "c",
+    scores: { a: 1, b: 2, c: 5, d: 4, e: 3 },
+    discussion:
+      "Poin 5 (C): Menunjukkan kematangan emosi, profesionalisme pelayanan publik tanpa diskriminasi, dan keteladanan sikap moderat yang meredam provokasi SARA secara bermartabat. Poin 4 (D): Tetap melayani namun respons non-verbal masih terbawa emosi. Poin 3 (E): Memperbesar konflik di ruang digital dan melanggar privasi warga. Poin 2 (B): Mengabaikan kewajiban layanan publik. Poin 1 (A): Terpancing membalas ujaran intoleran.",
+  },
+  {
+    id: "cpns26_tkp_rad_29",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Penolakan Kerja Sama dengan Mitra Lintas Budaya",
+    question:
+      "Instansi Anda menjalin kemitraan pelatihan pemberdayaan ekonomi dengan lembaga sosial yang pengurusnya berasal dari beragam latar belakang agama dan daerah. Seorang rekan mengusulkan agar kerja sama dibatalkan saja karena khawatir terjadi perbedaan nilai. Tanggapan terbaik Anda adalah:",
+    options: [
+      { id: "a", text: "Mendukung pembatalan kemitraan supaya kantor tidak perlu repot menyesuaikan diri." },
+      { id: "b", text: "Menyarankan rekan tersebut memprotes pimpinan secara terbuka agar kerja sama dihentikan." },
+      { id: "c", text: "Diam saja dan membiarkan pimpinan mengambil keputusan sendiri tanpa memberi masukan." },
+      { id: "d", text: "Menjelaskan bahwa kemitraan dinilai dari legalitas, akuntabilitas, dan manfaatnya bagi warga, serta mengajak rekan tetap berkolaborasi profesional dalam kerangka Bhinneka Tunggal Ika." },
+      { id: "e", text: "Tetap mendukung kerja sama tersebut tetapi menyarankan rekan yang keberatan tidak usah dilibatkan sama sekali." },
+    ],
+    correct: "d",
+    scores: { a: 1, b: 2, c: 3, d: 5, e: 4 },
+    discussion:
+      "Poin 5 (D): Meluruskan cara pandang rekan kerja secara objektif berdasarkan legalitas dan manfaat publik, sekaligus menumbuhkan semangat kolaborasi inklusif dalam bingkai kebinekaan. Poin 4 (E): Menjaga kerja sama tetap berjalan, namun belum mengedukasi rekan agar keluar dari prasangka eksklusif. Poin 3 (C): Pasif. Poin 2 (B) & Poin 1 (A): Menghambat pelayanan publik karena prasangka identitas.",
+  },
+  {
+    id: "cpns26_tkp_rad_30",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Pengawasan Konten Papan Pengumuman & Kanal Internal",
+    question:
+      "Anda ditunjuk menjadi admin portal intranet pegawai dan menemukan sebuah artikel kiriman unit tertentu yang menyisipkan kalimat merendahkan sistem demokrasi Pancasila serta menganjurkan pegawai tidak percaya kepada konstitusi. Langkah terbaik yang Anda ambil adalah:",
+    options: [
+      { id: "a", text: "Tetap menayangkan artikel itu demi menjaga kebebasan berpendapat internal." },
+      { id: "b", text: "Menghapus bagian kalimat tersebut diam-diam lalu menayangkan sisanya tanpa memberi tahu siapa pun." },
+      { id: "c", text: "Menunda penayangan tanpa memberi klarifikasi kepada pengirim maupun atasan." },
+      { id: "d", text: "Menolak penayangan artikel melalui pesan singkat tanpa membuat laporan ke pimpinan." },
+      { id: "e", text: "Menahan penayangan konten tersebut, mencatat bukti sumber pengiriman, melaporkan kepada pimpinan/pengelola kehumasan untuk pembinaan penulis, serta memperjelas pedoman editorial berbasis nilai Pancasila." },
+    ],
+    correct: "e",
+    scores: { a: 1, b: 2, c: 3, d: 4, e: 5 },
+    discussion:
+      "Poin 5 (E): Mencegah penyebaran paham anti-Pancasila di kanal resmi instansi, mendokumentasikan bukti untuk pembinaan berjenjang, dan memperkuat standar editorial agar kasus serupa tidak terulang. Poin 4 (D): Menahan konten sudah tepat, tetapi belum disertai langkah pembinaan kelembagaan. Poin 3 (C): Menggantung tanpa kejelasan. Poin 2 (B): Mengedit diam-diam tidak menyelesaikan indikasi paparan ideologi pada penulisnya. Poin 1 (A): Memfasilitasi konten anti-konstitusi di portal negara.",
+  },
+  {
+    id: "cpns26_tkp_rad_31",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Pembagian Tugas Saat Perayaan Hari Besar Agama Lain",
+    question:
+      "Menjelang hari besar keagamaan yang dirayakan beberapa rekan di unit layanan Anda, jadwal piket layanan publik masih memerlukan petugas jaga pada hari cuti bersama. Sikap paling tepat yang mencerminkan toleransi dan soliditas ASN adalah:",
+    options: [
+      { id: "a", text: "Secara sukarela menawarkan diri mengisi jadwal piket terlebih dahulu agar rekan yang merayakan hari besar dapat beribadah bersama keluarga dengan tenang, lalu mengatur rotasi piket yang adil sepanjang tahun." },
+      { id: "b", text: "Mengikuti jadwal piket yang sudah ditetapkan koordinator tanpa keberatan." },
+      { id: "c", text: "Bersedia menggantikan piket hanya jika rekan tersebut memberikan uang pengganti tambahan." },
+      { id: "d", text: "Menolak membantu piket karena merasa jatah libur bersama adalah hak pribadi." },
+      { id: "e", text: "Mengusulkan agar semua rekan yang merayakan tetap wajib piket seperti biasa tanpa pengecualian." },
+    ],
+    correct: "a",
+    scores: { a: 5, b: 4, c: 2, d: 3, e: 1 },
+    discussion:
+      "Poin 5 (A): Menginisiasi solidaritas lintas iman secara tulus sekaligus menciptakan sistem rotasi piket yang adil bagi seluruh pegawai sepanjang tahun. Poin 4 (B): Kooperatif mengikuti aturan, tetapi belum menunjukkan inisiatif empati aktif. Poin 3 (D): Kurang toleran secara sosial. Poin 2 (C): Mengomersialkan semangat toleransi di tim kerja. Poin 1 (E): Tidak peka terhadap kebebasan beribadah rekan kerja.",
+  },
+  {
+    id: "cpns26_tkp_rad_32",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Merespons Ajakan Donasi untuk Kelompok Terlarang",
+    question:
+      "Seorang kenalan mengirimkan tautan penggalangan dana berkedok bantuan kemanusiaan ke beberapa pegawai, namun saat Anda cek ternyata rekening tujuan dikelola oleh organisasi yang telah resmi dilarang pemerintah karena terafiliasi jaringan ekstremisme. Tindakan terbaik Anda adalah:",
+    options: [
+      { id: "a", text: "Ikut menyumbang sedikit saja dengan niat membantu korban kemanusiaan." },
+      { id: "b", text: "Menolak menyumbang, mengingatkan rekan-rekan kantor secara objektif untuk menyalurkan donasi hanya melalui lembaga kemanusiaan resmi yang terdaftar, serta melaporkan temuan tautan tersebut kepada pimpinan/saluran resmi." },
+      { id: "c", text: "Menolak menyumbang dan menghapus pesan itu tanpa memberi tahu rekan-rekan lain." },
+      { id: "d", text: "Membalas kenalan tersebut dengan caci maki lalu memblokir nomornya." },
+      { id: "e", text: "Meneruskan tautan tersebut kepada rekan lain agar mereka menilai sendiri." },
+    ],
+    correct: "b",
+    scores: { a: 1, b: 5, c: 4, d: 3, e: 2 },
+    discussion:
+      "Poin 5 (B): Melindungi diri dan rekan kantor dari risiko pendanaan kelompok terlarang, mengarahkan semangat kepedulian ke lembaga resmi yang akuntabel, dan melapor lewat saluran berwenang. Poin 4 (C): Aman secara pribadi, tetapi rekan lain berisiko tertipu. Poin 3 (D): Emosional dan tidak menyentuh perlindungan rekan kerja. Poin 2 (E) & Poin 1 (A): Berpotensi memfasilitasi pendanaan jaringan ekstremisme.",
+  },
+  {
+    id: "cpns26_tkp_rad_33",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Stereotip Daerah dalam Penilaian Usulan Program",
+    question:
+      "Dalam rapat pembahasan program bantuan desa, seorang peserta rapat menyepelekan usulan dari desa wilayah timur dengan komentar stereotip bahwa warganya dianggap sulit diajak maju. Sikap terbaik Anda dalam rapat tersebut adalah:",
+    options: [
+      { id: "a", text: "Ikut tertawa kecil agar suasana rapat tidak menjadi canggung." },
+      { id: "b", text: "Membiarkan komentar itu berlalu karena fokus Anda hanya pada proposal wilayah Anda." },
+      { id: "c", text: "Meluruskan secara sopan dan berbasis data capaian objektif bahwa setiap wilayah memiliki potensi setara, lalu mengajak forum menilai seluruh proposal berdasarkan indikator kebutuhan dan kelayakan teknis." },
+      { id: "d", text: "Tetap menilai proposal secara objektif di lembar penilaian sendiri tanpa menanggapi komentar stereotip itu." },
+      { id: "e", text: "Menegur pembicara itu dengan kalimat sinis yang menyinggung asal daerahnya pula." },
+    ],
+    correct: "c",
+    scores: { a: 1, b: 3, c: 5, d: 4, e: 2 },
+    discussion:
+      "Poin 5 (C): Berani meluruskan stereotip kedaerahan secara elegan berbasis data objektif dan mengembalikan forum pada standar penilaian adil bagi seluruh wilayah NKRI. Poin 4 (D): Objektif secara pribadi, namun membiarkan bias stereotip memengaruhi anggota rapat lain. Poin 3 (B): Kurang peduli pada keadilan antarwilayah. Poin 2 (E): Membalas stereotip dengan stereotip memperburuk polarisasi. Poin 1 (A): Menormalisasi diskriminasi daerah.",
+  },
+  {
+    id: "cpns26_tkp_rad_34",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Rekan Baru Terpapar Konten Konspirasi Anti-Pemerintah",
+    question:
+      "Seorang CPNS baru di ruangan Anda sering menonton video teori konspirasi yang menuduh seluruh program pemerintah termasuk vaksinasi dan sensus penduduk sebagai agenda jahat, lalu mulai ragu menjalankan tugas pendataan lapangan. Sikap terbaik Anda sebagai senior adalah:",
+    options: [
+      { id: "a", text: "Menjauhinya dan meminta pimpinan membatalkan status kepegawaiannya segera." },
+      { id: "b", text: "Membiarkannya saja asalkan ia tetap datang ke kantor tepat waktu." },
+      { id: "c", text: "Berdebat sengit dengannya setiap pagi sampai ia mengakui kesalahannya." },
+      { id: "d", text: "Mengajaknya berdiskusi santai dengan data resmi dan bukti manfaat nyata program pemerintah bagi warga, mendampinginya saat turun lapangan, serta berkoordinasi dengan pembina/mentor bila keraguannya tetap menghambat tugas." },
+      { id: "e", text: "Langsung melaporkan perilaku menonton videonya ke atasan tanpa pernah mengajaknya berdialog." },
+    ],
+    correct: "d",
+    scores: { a: 2, b: 1, c: 3, d: 5, e: 4 },
+    discussion:
+      "Poin 5 (D): Mengombinasikan pembinaan persuasif berbasis fakta lapangan, pendampingan kerja langsung, dan koordinasi mentor secara proporsional. Poin 4 (E): Langkah pengawasan tepat, tetapi lebih efektif bila didahului dialog pembinaan rekan kerja. Poin 3 (C): Debat konfrontatif sering memicu sikap defensif. Poin 2 (A): Menjauhi pegawai baru berisiko mendorong isolasi. Poin 1 (B): Membiarkan pegawai gagal menjalankan tugas pelayanan negara.",
+  },
+  {
+    id: "cpns26_tkp_rad_35",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Etika Menyikapi Perbedaan Tradisi Lokal saat Dinas Luar",
+    question:
+      "Saat bertugas menyosialisasikan program pemerintah di sebuah kabupaten dengan tradisi adat yang kuat, seorang anggota tim Anda mencela ritual penyambutan adat setempat sebagai hal kuno di hadapan panitia daerah. Tindakan cepat terbaik Anda adalah:",
+    options: [
+      { id: "a", text: "Ikut mengkritik ritual penyambutan itu supaya acara cepat masuk ke materi inti." },
+      { id: "b", text: "Pura-pura tidak mendengar karena merasa tidak enak menegur teman sendiri." },
+      { id: "c", text: "Menegur rekan itu dengan keras di depan tokoh adat agar mereka tahu tim Anda tidak sependapat." },
+      { id: "d", text: "Mengucapkan terima kasih kepada tokoh adat tanpa pernah mengingatkan rekan Anda soal ucapannya." },
+      { id: "e", text: "Segera menyampaikan apresiasi tulus atas sambutan hangat dan kearifan lokal masyarakat untuk menjaga keharmonisan, lalu mengingatkan rekan secara pribadi mengenai etika menghormati budaya daerah." },
+    ],
+    correct: "e",
+    scores: { a: 1, b: 2, c: 3, d: 4, e: 5 },
+    discussion:
+      "Poin 5 (E): Langsung memulihkan kehormatan dan kepercayaan tokoh adat secara santun serta membina rekan secara personal agar memahami peran ASN sebagai perekat kebinekaan budaya. Poin 4 (D): Menjaga situasi sesaat, tetapi rekan bisa mengulangi kesalahan serupa di tempat lain. Poin 3 (C): Menegur keras di depan umum menciptakan suasana canggung. Poin 2 (B): Membiarkan penghinaan budaya lokal. Poin 1 (A): Ikut merendahkan kearifan lokal.",
+  },
+  {
+    id: "cpns26_tkp_rad_36",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Penolakan Menggunakan Fasilitas Bersama Lintas Kelompok",
+    question:
+      "Di ruang makan kantor, sekelompok kecil pegawai mulai menempelkan catatan buatan sendiri yang membatasi penggunaan peralatan makan tertentu hanya bagi kelompok mereka dengan alasan perbedaan keyakinan secara berlebihan, sehingga menimbulkan rasa tersinggung pegawai lain. Sikap terbaik Anda adalah:",
+    options: [
+      { id: "a", text: "Mengusulkan kepada pengelola fasilitas kantor untuk menertibkan aturan ruang bersama secara inklusif, mengajak dialog kedua pihak dengan penuh empati, dan menyediakan penanda standar higienis yang menghormati kebutuhan semua pegawai tanpa eksklusivisme." },
+      { id: "b", text: "Melaporkan kejadian tersebut kepada bagian umum agar catatan itu segera dicabut." },
+      { id: "c", text: "Langsung merobek catatan tersebut sambil memarahi kelompok yang menempelkannya." },
+      { id: "d", text: "Memilih makan di luar kantor setiap hari agar tidak terlibat persoalan itu." },
+      { id: "e", text: "Membuat catatan balasan serupa di meja lain untuk kelompok sendiri." },
+    ],
+    correct: "a",
+    scores: { a: 5, b: 4, c: 2, d: 3, e: 1 },
+    discussion:
+      "Poin 5 (A): Menyelesaikan gesekan secara sistemik dan empatik melalui pengelola fasilitas, membuka dialog agar tidak ada pihak merasa terdiskriminasi, dan menerapkan standar kebersihan bersama yang inklusif. Poin 4 (B): Tertib prosedural, namun belum memulihkan keharmonisan antarpegawai. Poin 3 (D): Menghindar dari masalah. Poin 2 (C) & Poin 1 (E): Memperuncing polarisasi kelompok di tempat kerja.",
+  },
+  {
+    id: "cpns26_tkp_rad_37",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Konten Ekstremisme di Grup Alumni Pelatihan ASN",
+    question:
+      "Di grup pesan alumni pelatihan dasar CPNS yang beranggotakan ratusan ASN muda lintas kementerian, seseorang mengirimkan tautan artikel yang menghasut kebencian terhadap pemerintah sah dan menyerukan pembangkangan aturan negara. Sebagai anggota grup, sikap paling tepat Anda adalah:",
+    options: [
+      { id: "a", text: "Keluar dari grup secara diam-diam supaya akun Anda tidak dikaitkan dengan kiriman itu." },
+      { id: "b", text: "Mengingatkan secara tenang di grup mengenai komitmen sumpah ASN dan etika komunikasi digital, meminta admin menertibkan konten provokatif, serta meluruskan dengan prinsip kesetiaan pada Pancasila dan UUD NRI 1945." },
+      { id: "c", text: "Menghubungi admin grup secara pribadi agar menghapus tautan tersebut tanpa menyampaikan pengingat di grup." },
+      { id: "d", text: "Membalas dengan komentar ejekan keras agar pengirimnya keluar dari grup." },
+      { id: "e", text: "Membaca dan meneruskan tautan itu ke grup lain untuk menanyakan pendapat teman." },
+    ],
+    correct: "b",
+    scores: { a: 3, b: 5, c: 4, d: 2, e: 1 },
+    discussion:
+      "Poin 5 (B): Memberikan kontra-narasi kebangsaan yang menyejukkan langsung di ruang publik grup agar anggota lain tidak terpengaruh, sekaligus mengaktifkan peran moderasi admin secara tertib. Poin 4 (C): Menjaga kebersihan grup lewat admin, tetapi belum memberi edukasi kolektif kepada anggota lain. Poin 3 (A): Menyelamatkan diri sendiri tanpa mencegah penyebaran. Poin 2 (D): Memicu keributan. Poin 1 (E): Memperluas jangkauan propaganda pembangkangan.",
+  },
+  {
+    id: "cpns26_tkp_rad_38",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Menyikapi Perbedaan Pendapat dalam Forum Kebijakan Publik",
+    question:
+      "Dalam rapat dengar pendapat bersama masyarakat, seorang perwakilan warga mengkritik keras kebijakan instansi Anda dengan nada tinggi. Beberapa rekan mulai melabeli warga tersebut sebagai kelompok radikal tanpa dasar bukti. Tindakan paling bijak Anda adalah:",
+    options: [
+      { id: "a", text: "Ikut melabeli warga tersebut supaya kritiknya tidak perlu ditanggapi dalam notulen rapat." },
+      { id: "b", text: "Meminta petugas keamanan mengusir warga tersebut begitu ia mulai mengkritik." },
+      { id: "c", text: "Membedakan secara objektif antara kritik kebijakan yang sah dalam demokrasi dan tindakan radikalisme, mendengarkan substansi masukan warga secara tenang, serta meluruskan rekan agar tidak gegabah memberi stigma." },
+      { id: "d", text: "Tetap mencatat masukan warga di notulen tanpa menegur rekan yang melontarkan stigma." },
+      { id: "e", text: "Menghentikan rapat lebih awal supaya tidak terjadi perdebatan lanjutan." },
+    ],
+    correct: "c",
+    scores: { a: 1, b: 2, c: 5, d: 4, e: 3 },
+    discussion:
+      "Poin 5 (C): Memahami secara matang perbedaan antara kritik demokratis yang konstitusional dengan radikalisme/ekstremisme kekerasan, tetap melayani aspirasi warga, dan mencegah stigmatisasi sepihak yang justru merusak kepercayaan publik. Poin 4 (D): Profesional dalam pencatatan, tetapi belum meluruskan bias rekan. Poin 3 (E): Menghindari dialog publik. Poin 2 (B) & Poin 1 (A): Bersikap otoriter dan menyalahgunakan label radikalisme untuk membungkam kritik.",
+  },
+  {
+    id: "cpns26_tkp_rad_39",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Kolaborasi Sosial Bersama Komunitas Lintas Agama",
+    question:
+      "Saat terjadi bencana banjir di wilayah kerja instansi Anda, relawan dari berbagai organisasi keagamaan dan komunitas adat turut membuka dapur umum bersama. Seorang staf mengusulkan agar penyaluran bantuan instansi hanya bekerja sama dengan satu kelompok tertentu yang seiman dengannya. Sikap terbaik Anda adalah:",
+    options: [
+      { id: "a", text: "Menyetujui usulan staf itu agar koordinasi lapangan terasa lebih singkat." },
+      { id: "b", text: "Menyerahkan bantuan ke satu kelompok dulu, sementara kelompok lain dibantu bila masih ada sisa." },
+      { id: "c", text: "Menyalurkan bantuan sendiri secara terpisah tanpa berkoordinasi dengan relawan mana pun." },
+      { id: "d", text: "Menegaskan bahwa penanggulangan bencana bersifat kemanusiaan dan non-diskriminatif, lalu mengoordinasikan distribusi bantuan secara merata bersama seluruh relawan lintas kelompok sesuai data kebutuhan korban." },
+      { id: "e", text: "Tetap menyalurkan ke semua posko relawan tetapi tanpa mengajak staf tersebut berdiskusi soal prinsip non-diskriminasi." },
+    ],
+    correct: "d",
+    scores: { a: 1, b: 2, c: 3, d: 5, e: 4 },
+    discussion:
+      "Poin 5 (D): Menjadikan nilai kemanusiaan yang adil dan beradab sebagai kompas utama, membangun kolaborasi lintas iman di situasi darurat, dan memastikan distribusi bantuan berbasis kebutuhan riil korban. Poin 4 (E): Praktik penyalurannya adil, tetapi melewatkan momen pembinaan nilai kepada staf. Poin 3 (C): Kurang kolaboratif di saat darurat. Poin 2 (B) & Poin 1 (A): Diskriminatif dalam misi kemanusiaan.",
+  },
+  {
+    id: "cpns26_tkp_rad_40",
+    type: "TKP Anti-Radikalisme",
+    category: "Anti-Radikalisme - Komitmen Pancasila dalam Kegiatan Pembinaan Pegawai",
+    question:
+      "Instansi Anda diminta merancang kegiatan penguatan wawasan kebangsaan tahunan bagi pegawai agar tidak sekadar menjadi ceramah satu arah yang cepat dilupakan. Gagasan paling efektif yang Anda tawarkan adalah:",
+    options: [
+      { id: "a", text: "Menghapus kegiatan tersebut karena semua ASN dianggap sudah paham Pancasila sejak sekolah." },
+      { id: "b", text: "Cukup meminta pegawai menandatangani pakta integritas tertulis setiap tahun tanpa kegiatan diskusi." },
+      { id: "c", text: "Mengadakan seminar panjang seharian yang hanya berisi pembacaan peraturan oleh satu pembicara." },
+      { id: "d", text: "Membagikan modul PDF wawasan kebangsaan lewat email untuk dibaca masing-masing pegawai." },
+      { id: "e", text: "Merancang lokakarya studi kasus dilema pelayanan inklusif, dialog lintas budaya, dan aksi sosial kolaboratif di masyarakat sehingga nilai Pancasila dipraktikkan langsung dalam kerja sehari-hari." },
+    ],
+    correct: "e",
+    scores: { a: 1, b: 2, c: 3, d: 4, e: 5 },
+    discussion:
+      "Poin 5 (E): Membumikan Pancasila secara kontekstual melalui studi kasus kerja nyata, dialog inklusif, dan praktik pengabdian masyarakat agar benar-benar membentuk ketahanan ideologi pegawai. Poin 4 (D): Ada upaya literasi tetapi pasif dan minim interaksi. Poin 3 (C): Formalistis dan kurang membekas. Poin 2 (B): Sekadar simbol administratif. Poin 1 (A): Mengabaikan pentingnya pembinaan kebangsaan berkelanjutan.",
+  },
 ];
