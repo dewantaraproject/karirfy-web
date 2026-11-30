@@ -37,8 +37,19 @@ import { useModalDialog } from "../../hooks/useModalDialog";
 import { QuestionDiscussion } from "./QuestionDiscussion";
 import { QuestionReportModal } from "./QuestionReportModal";
 import { QuestionVisual } from "./QuestionVisual";
-import { cn, formatDurationSeconds } from "../../lib/utils";
+import { cn } from "../../lib/utils";
 import type { CpnsQuotaTrack, QuestionItem, QuizFontSize } from "../../types";
+
+function formatCatCountdown(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(safe / 3600);
+  const m = Math.floor((safe % 3600) / 60);
+  const s = safe % 60;
+  if (h > 0) {
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
 
 function isSkdSessionConfig(
   config: { category: string; title?: string } | null | undefined,
@@ -1315,17 +1326,6 @@ export const WebQuizRunner: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            {activeQuiz.source === "assessment" && (
-              <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full apple-sub-box text-[11px] font-semibold amount text-[var(--text-secondary)] whitespace-nowrap">
-                <span>
-                  Dijawab <strong className="text-[var(--text-primary)]">{answeredCount}/{questions.length}</strong>
-                </span>
-                <span className="opacity-40">·</span>
-                <span>
-                  Kosong <strong className="text-[var(--text-primary)]">{unansweredCount}</strong>
-                </span>
-              </span>
-            )}
             {activeQuiz.timeLimit > 0 && (
               <div
                 className={cn(
@@ -1338,7 +1338,7 @@ export const WebQuizRunner: React.FC = () => {
                 )}
               >
                 <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                <span>{formatDurationSeconds(secondsLeft)}</span>
+                <span>{formatCatCountdown(secondsLeft)}</span>
               </div>
             )}
 
@@ -1539,6 +1539,17 @@ export const WebQuizRunner: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {activeQuiz.source === "assessment" && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full apple-sub-box text-[11px] font-semibold amount text-[var(--text-secondary)] whitespace-nowrap">
+                      <span>
+                        Dijawab <strong className="text-[var(--text-primary)]">{answeredCount}/{questions.length}</strong>
+                      </span>
+                      <span className="opacity-40">·</span>
+                      <span>
+                        Kosong <strong className="text-[var(--text-primary)]">{unansweredCount}</strong>
+                      </span>
+                    </span>
+                  )}
                   {activeQuiz.challengeMeta && (
                     <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent)]/12 border border-[var(--glass-border)] text-[11px] font-bold text-[var(--text-primary)] whitespace-nowrap">
                       Target {activeQuiz.challengeMeta.challengerName}:{" "}
@@ -1753,8 +1764,8 @@ export const WebQuizRunner: React.FC = () => {
               <span>Sebelumnya</span>
             </button>
 
-            <div className="text-[11px] text-[var(--text-tertiary)] hidden md:block">
-              Pintasan: A-E memilih · Klik kanan coret opsi · N coretan · F buka/tutup peta
+            <div className="text-[11px] text-[var(--text-tertiary)] hidden xl:block whitespace-nowrap truncate">
+              A-E pilih · N coretan · F peta · ? pintasan
             </div>
 
             <div className="flex items-center gap-2 flex-nowrap">
