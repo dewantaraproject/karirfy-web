@@ -1,0 +1,241 @@
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import { describe, expect, it } from "vitest";
+import {
+  EXERCISE_DOMAINS,
+  TOTAL_EXERCISE_TOPICS,
+  getOrderedExerciseDomains,
+  getPrimaryDomainKeysForGoal,
+} from "../../data/curriculum";
+import {
+  ALL_CPNS_2026_VERIFIED_QUESTIONS,
+  CPNS_2026_VERIFIED_BANK_BY_TYPE,
+} from "../../data/questionBank/cpns2026VerifiedBank";
+import {
+  TIU_QUANTITATIVE_COMPARE_QUESTIONS,
+  TIU_QUANT_TRUTH_CHECKS,
+} from "../../data/questionBank/tiuQuantitativeCompare";
+import {
+  TIU_FIGURAL_SPATIAL_QUESTIONS,
+  solveCubeNetOpposites,
+} from "../../data/questionBank/tiuFiguralSpatial";
+import { fetchQuizQuestions } from "../questionService";
+import { getSkdSubtestKey } from "../quizGrading";
+import { QuestionVisual } from "../../components/quiz/QuestionVisual";
+
+describe("Exam-first 9-domain curriculum architecture", () => {
+  it("organizes 44 unique topics across 9 exam-first domains with track-aware ordering", () => {
+    expect(EXERCISE_DOMAINS.length).toBe(9);
+    expect(TOTAL_EXERCISE_TOPICS).toBe(44);
+
+    const seenTypes = new Set<string>();
+    for (const dom of EXERCISE_DOMAINS) {
+      for (const topic of dom.topics) {
+        const key = topic.type.toLowerCase();
+        expect(seenTypes.has(key)).toBe(false);
+        seenTypes.add(key);
+      }
+    }
+
+    expect(getOrderedExerciseDomains("CPNS").slice(0, 3).map((d) => d.key)).toEqual([
+      "CPNS_TWK",
+      "CPNS_TIU",
+      "CPNS_TKP",
+    ]);
+    expect(getOrderedExerciseDomains("BUMN")[0].key).toBe("BUMN_AKHLAK");
+    expect(getOrderedExerciseDomains("Beasiswa LPDP")[0].key).toBe("LPDP_Scholastic");
+    expect(getOrderedExerciseDomains("Bank Indonesia")[0].key).toBe("PCPM_BI");
+    expect(getPrimaryDomainKeysForGoal("CPNS")).toEqual(["CPNS_TWK", "CPNS_TIU", "CPNS_TKP"]);
+  });
+
+  it("maps every new CPNS topic to the right SKD subtest bucket", () => {
+    expect(getSkdSubtestKey("TWK Integritas")).toBe("TWK");
+    expect(getSkdSubtestKey("TIU Perbandingan Kuantitatif")).toBe("TIU");
+    expect(getSkdSubtestKey("TIU Figural Spasial")).toBe("TIU");
+    expect(getSkdSubtestKey("TKP Anti-Radikalisme")).toBe("TKP");
+    expect(getSkdSubtestKey("TKP TIK & Layanan Digital")).toBe("TKP");
+    expect(getSkdSubtestKey("Core Values AKHLAK")).toBeNull();
+  });
+});
+
+describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (124 items)", () => {
+  it("enforces universal structural, zero-dash, zero-overclaim, and explanation quality gates", () => {
+    expect(ALL_CPNS_2026_VERIFIED_QUESTIONS.length).toBe(124);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TWK Integritas"].length).toBe(20);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TKP Anti-Radikalisme"].length).toBe(20);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TKP TIK & Layanan Digital"].length).toBe(20);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["Core Values AKHLAK"].length).toBe(15);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TIU Perbandingan Kuantitatif"].length).toBe(25);
+    expect(CPNS_2026_VERIFIED_BANK_BY_TYPE["TIU Figural Spasial"].length).toBe(24);
+
+    const seenIds = new Set<string>();
+    for (const q of ALL_CPNS_2026_VERIFIED_QUESTIONS) {
+      expect(seenIds.has(q.id)).toBe(false);
+      seenIds.add(q.id);
+
+      expect(q.options.length).toBe(5);
+      expect(q.options.map((o) => o.id)).toEqual(["a", "b", "c", "d", "e"]);
+      expect(new Set(q.options.map((o) => o.text.trim())).size).toBe(5);
+      expect(q.options.some((o) => o.id === q.correct)).toBe(true);
+
+      const discussion = q.discussion ?? "";
+      expect(discussion.length).toBeGreaterThanOrEqual(80);
+
+      const fullText = `${q.question} ${q.options.map((o) => o.text).join(" ")} ${discussion}`;
+      expect(fullText).not.toMatch(/[\u2013\u2014]/);
+      expect(fullText).not.toMatch(/\b(Wait|TODO|FIXME)\b/);
+      expect(fullText).not.toMatch(/Soal Asli|CAT BKN Resmi/i);
+    }
+  });
+
+  it("mathematically proves 100% of TIU Perbandingan Kuantitatif items (25/25)", () => {
+    for (const q of TIU_QUANTITATIVE_COMPARE_QUESTIONS) {
+      const verifier = TIU_QUANT_TRUTH_CHECKS[q.id];
+      expect(verifier, `Missing math verifier for ${q.id}`).toBeDefined();
+      expect(verifier(), `Math mismatch on ${q.id}`).toBe(q.correct);
+    }
+  });
+
+  it("psychometrically verifies all 55 weighted TKP & AKHLAK items have unique 1..5 scores matching discussion", () => {
+    const weightedTypes = [
+      "TKP Anti-Radikalisme",
+      "TKP TIK & Layanan Digital",
+      "Core Values AKHLAK",
+    ];
+    for (const type of weightedTypes) {
+      for (const q of CPNS_2026_VERIFIED_BANK_BY_TYPE[type]) {
+        expect(q.scores, `Missing scores on ${q.id}`).toBeDefined();
+        const scoreVals = ["a", "b", "c", "d", "e"].map((k) => q.scores![k]).sort((x, y) => x - y);
+        expect(scoreVals, `Scores must be permutation 1..5 on ${q.id}`).toEqual([1, 2, 3, 4, 5]);
+        expect(q.scores![q.correct], `Correct key must carry score 5 on ${q.id}`).toBe(5);
+        expect(q.discussion).toContain(`Poin 5 (${q.correct.toUpperCase()})`);
+      }
+    }
+  });
+
+  it("geometrically verifies all 12 Figural Odd-One-Out items and 3D-folds all 12 Cube Nets", () => {
+    const oddItems = TIU_FIGURAL_SPATIAL_QUESTIONS.filter(
+      (q) => q.visual?.kind === "figural-odd-one",
+    );
+    const cubeItems = TIU_FIGURAL_SPATIAL_QUESTIONS.filter(
+      (q) => q.visual?.kind === "figural-cube-net",
+    );
+    expect(oddItems.length).toBe(12);
+    expect(cubeItems.length).toBe(12);
+
+    // 1. Verify each Odd-One-Out has exactly 1 unique outlier matching q.correct
+    for (const q of oddItems) {
+      const visual = q.visual!;
+      if (visual.kind !== "figural-odd-one") continue;
+      expect(visual.panels.map((p) => p.label)).toEqual(["A", "B", "C", "D", "E"]);
+      const firstMotif = visual.panels[0].motif;
+      let oddLabels: string[] = [];
+
+      if (firstMotif === "l-hook" || firstMotif === "flag-arrow" || firstMotif === "t-notch") {
+        oddLabels = visual.panels.filter((p) => Boolean(p.mirrored)).map((p) => p.label);
+      } else if (firstMotif === "polygon-dots") {
+        const diffs = visual.panels.map((p) => (p.sides ?? 0) - (p.dots ?? 0));
+        const counts = new Map<number, number>();
+        diffs.forEach((d) => counts.set(d, (counts.get(d) ?? 0) + 1));
+        const majorityDiff = [...counts.entries()].find(([, c]) => c === 4)?.[0];
+        if (majorityDiff !== undefined) {
+          oddLabels = visual.panels
+            .filter((p) => (p.sides ?? 0) - (p.dots ?? 0) !== majorityDiff)
+            .map((p) => p.label);
+        } else {
+          // Parity rule: (sides + dots) % 2
+          const parities = visual.panels.map((p) => ((p.sides ?? 0) + (p.dots ?? 0)) % 2);
+          const pCounts = new Map<number, number>();
+          parities.forEach((par) => pCounts.set(par, (pCounts.get(par) ?? 0) + 1));
+          const majParity = [...pCounts.entries()].find(([, c]) => c === 4)?.[0];
+          expect(majParity, `Ambiguous polygon-dots rule on ${q.id}`).toBeDefined();
+          oddLabels = visual.panels
+            .filter((p) => ((p.sides ?? 0) + (p.dots ?? 0)) % 2 !== majParity)
+            .map((p) => p.label);
+        }
+      } else if (firstMotif === "dual-markers") {
+        const deltas = visual.panels.map(
+          (p) => ((p.secondaryPos ?? 0) - (p.primaryPos ?? 0) + 4) % 4,
+        );
+        const dCounts = new Map<number, number>();
+        deltas.forEach((d) => dCounts.set(d, (dCounts.get(d) ?? 0) + 1));
+        const majDelta = [...dCounts.entries()].find(([, c]) => c === 4)?.[0];
+        expect(majDelta, `Ambiguous dual-markers rule on ${q.id}`).toBeDefined();
+        oddLabels = visual.panels
+          .filter((p) => ((p.secondaryPos ?? 0) - (p.primaryPos ?? 0) + 4) % 4 !== majDelta)
+          .map((p) => p.label);
+      }
+
+      expect(oddLabels.length, `Expected exactly 1 outlier on ${q.id}`).toBe(1);
+      expect(oddLabels[0].toLowerCase(), `Wrong answer key on ${q.id}`).toBe(q.correct);
+    }
+
+    // 2. Fold every Cube Net in 3D and assert opposite-face truth
+    for (const q of cubeItems) {
+      const visual = q.visual!;
+      if (visual.kind !== "figural-cube-net") continue;
+      const opposites = solveCubeNetOpposites(visual.cells);
+      expect(opposites.size).toBe(6);
+
+      const correctText = q.options.find((o) => o.id === q.correct)!.text;
+      if (visual.highlightFace) {
+        expect(correctText).toBe(`Sisi ${opposites.get(visual.highlightFace)}`);
+      } else {
+        // Non-adjacent pair question: exactly 1 option is an opposite pair and it must be q.correct
+        const oppositeOptionIds = q.options
+          .filter((opt) => {
+            const m = opt.text.match(/^Sisi (\S+) dan Sisi (\S+)$/);
+            if (!m) return false;
+            return opposites.get(m[1]) === m[2];
+          })
+          .map((o) => o.id);
+        expect(oppositeOptionIds, `Expected exactly 1 opposite pair on ${q.id}`).toEqual([q.correct]);
+      }
+    }
+  });
+
+  it("fetches verified exercises cleanly via fetchQuizQuestions and renders new Figural SVG components", async () => {
+    for (const topicType of Object.keys(CPNS_2026_VERIFIED_BANK_BY_TYPE)) {
+      const qs = await fetchQuizQuestions({
+        category: topicType,
+        title: topicType,
+        totalQuestions: 10,
+        timeLimit: 10,
+        source: "exercise",
+      });
+      expect(qs.length).toBe(10);
+      expect(qs.every((q) => q.type === topicType)).toBe(true);
+    }
+
+    const oddSample = TIU_FIGURAL_SPATIAL_QUESTIONS.find((q) => q.visual?.kind === "figural-odd-one")!;
+    const cubeSample = TIU_FIGURAL_SPATIAL_QUESTIONS.find((q) => q.visual?.kind === "figural-cube-net")!;
+
+    (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
+    const host1 = document.createElement("div");
+    document.body.appendChild(host1);
+    const root1 = createRoot(host1);
+    await act(async () => {
+      root1.render(<QuestionVisual question={oddSample} theme="dark" />);
+    });
+    expect(host1.textContent).toContain("A");
+    expect(host1.textContent).toContain("E");
+    expect(host1.querySelectorAll("svg.q-fig-svg").length).toBe(5);
+    await act(async () => {
+      root1.unmount();
+    });
+    host1.remove();
+
+    const host2 = document.createElement("div");
+    document.body.appendChild(host2);
+    const root2 = createRoot(host2);
+    await act(async () => {
+      root2.render(<QuestionVisual question={cubeSample} theme="light" />);
+    });
+    expect(host2.textContent).toContain("Fokus");
+    expect(host2.querySelectorAll(".q-cube-cell").length).toBe(6);
+    await act(async () => {
+      root2.unmount();
+    });
+    host2.remove();
+  });
+});

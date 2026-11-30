@@ -174,7 +174,7 @@ describe("CPNS SKD CAT runner, blank-TKP warning, results, and 5->1 TKP discussi
     });
 
     const tkpViewText = document.body.textContent || "";
-    expect(tkpViewText).toContain("TKP · Pelayanan & Profesionalisme");
+    expect(tkpViewText).toContain("TKP · Pelayanan & Sosial Budaya");
     expect(tkpViewText).toContain("Skala 1-5 · Kosong 0");
 
     // Pick option D (4 points) on TKP Q3, leave TKP Q4 blank!

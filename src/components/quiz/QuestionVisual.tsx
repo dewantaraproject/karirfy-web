@@ -2,6 +2,7 @@ import { useId, useMemo } from "react";
 import type { AlgebraShape, QuestionItem, QuestionVisual as VisualData, ThemeMode } from "../../types";
 import { themeQuestionSvg } from "../../lib/questionSvg";
 import { QuestionMatrix } from "./QuestionMatrix";
+import { FiguralCubeNetVisual, FiguralOddOneVisual } from "./FiguralSpatialVisuals";
 import "../../styles/questionVisual.css";
 
 const shapeLabels: Record<AlgebraShape, string> = {
@@ -898,6 +899,29 @@ export function QuestionVisual({
           </table>
         </div>
       </figure>
+    );
+  }
+
+  if (visual?.kind === "figural-odd-one") {
+    return (
+      <FiguralOddOneVisual
+        caption={visual.caption}
+        panels={visual.panels}
+        theme={theme}
+        selected={selected}
+        onSelect={onSelect}
+      />
+    );
+  }
+
+  if (visual?.kind === "figural-cube-net") {
+    return (
+      <FiguralCubeNetVisual
+        caption={visual.caption}
+        cells={visual.cells}
+        highlightFace={visual.highlightFace}
+        theme={theme}
+      />
     );
   }
 

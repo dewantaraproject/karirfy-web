@@ -7,6 +7,7 @@ import type {
   QuizResultPayload,
 } from "../types";
 import {
+  AKHLAK_TYPES,
   areAnswersEqual,
   BI_BANKING_TYPES,
   ECON_TYPES,
@@ -33,20 +34,26 @@ export function getSkdSubtestKey(type: string | undefined | null): SkdSubtestKey
 
 const SKD_TOPIC_LABELS: Record<string, string> = {
   "national foundation": "TWK · Pancasila & Pilar Negara",
-  "government & public administration": "TWK · UUD 1945 & Bela Negara",
-  "indonesian history": "TWK · Sejarah & Nasionalisme",
+  "government & public administration": "TWK · UUD 1945 & Administrasi Publik",
+  "indonesian history": "TWK · Sejarah & Bela Negara",
   "bahasa indonesia": "TWK · Bahasa Indonesia",
+  "twk integritas": "TWK · Integritas & Anti-Korupsi",
   "verbal reasoning": "TIU · Kemampuan Verbal",
   "quantitative reasoning": "TIU · Kemampuan Numerik",
+  "tiu perbandingan kuantitatif": "TIU · Perbandingan Kuantitatif (X vs Y)",
   "logical reasoning": "TIU · Penalaran Logis",
   "abstract reasoning": "TIU · Penalaran Figural",
+  "tiu figural spasial": "TIU · Figural Ketidaksamaan & Spasial",
   "numerical matrix": "TIU · Matriks Numerik",
   aljabar: "TIU · Aljabar Visual",
   "penalaran analitis & data": "TIU · Penalaran Analitis",
   "analisis visual": "TIU · Penalaran Analitis",
-  "work personality": "TKP · Pelayanan & Profesionalisme",
-  "behavioral competencies": "TKP · Jejaring Kerja & TIK",
-  "situational judgement": "TKP · Sosial Budaya & Anti Radikalisme",
+  "work personality": "TKP · Pelayanan & Sosial Budaya",
+  "behavioral competencies": "TKP · Profesionalisme & Jejaring Kerja",
+  "situational judgement": "TKP · Dilema Situasional ASN",
+  "tkp anti-radikalisme": "TKP · Anti-Radikalisme",
+  "tkp tik & layanan digital": "TKP · TIK & Layanan Digital",
+  "core values akhlak": "BUMN · Core Values AKHLAK",
 };
 
 export function getSkdTopicDisplayLabel(type: string): string {
@@ -97,7 +104,7 @@ export function getRunnerSubtestMeta(
         topicDisplayLabel: `BUMN Learning Agility · ${raw}`,
       };
     }
-    if (TKP_TYPES.has(key) || key === "attention to detail") {
+    if (TKP_TYPES.has(key) || AKHLAK_TYPES.has(key) || key === "attention to detail") {
       return { key: "AKHLAK", label: "AKHLAK", topicDisplayLabel: "BUMN · Core Values AKHLAK & Sikap Kerja" };
     }
     if (TWK_TYPES.has(key)) {

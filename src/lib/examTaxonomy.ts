@@ -5,14 +5,17 @@ export const TWK_TYPES = new Set([
   "government & public administration",
   "indonesian history",
   "bahasa indonesia",
+  "twk integritas",
   "twk",
 ]);
 
 export const TIU_TYPES = new Set([
   "verbal reasoning",
   "quantitative reasoning",
+  "tiu perbandingan kuantitatif",
   "logical reasoning",
   "abstract reasoning",
+  "tiu figural spasial",
   "numerical matrix",
   "aljabar",
   "analisis visual",
@@ -24,7 +27,13 @@ export const TKP_TYPES = new Set([
   "work personality",
   "behavioral competencies",
   "situational judgement",
+  "tkp anti-radikalisme",
+  "tkp tik & layanan digital",
   "tkp",
+]);
+
+export const AKHLAK_TYPES = new Set([
+  "core values akhlak",
 ]);
 
 export const ENGLISH_TYPES = new Set([

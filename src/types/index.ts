@@ -130,6 +130,28 @@ export interface QuestionOption {
 
 export type AlgebraShape = "circle" | "triangle" | "square";
 
+export type FiguralMotif = "l-hook" | "flag-arrow" | "t-notch" | "polygon-dots" | "dual-markers";
+
+export interface FiguralOddPanel {
+  label: "A" | "B" | "C" | "D" | "E";
+  motif: FiguralMotif;
+  rotation: number;
+  mirrored?: boolean;
+  sides?: number;
+  dots?: number;
+  primaryPos?: 0 | 1 | 2 | 3;
+  secondaryPos?: 0 | 1 | 2 | 3;
+  tone?: "navy" | "red" | "pearl";
+}
+
+export interface FiguralCubeCell {
+  row: number;
+  col: number;
+  faceLabel: string;
+  symbol?: "circle" | "triangle" | "square" | "diamond" | "star" | "cross";
+  tone?: "navy" | "red" | "pearl";
+}
+
 export type QuestionVisual =
   | {
       kind: "algebra";
@@ -213,6 +235,17 @@ export type QuestionVisual =
       caption: string;
       criteria: { name: string; weight: string }[];
       candidates: { name: string; scores: number[] }[];
+    }
+  | {
+      kind: "figural-odd-one";
+      caption: string;
+      panels: FiguralOddPanel[];
+    }
+  | {
+      kind: "figural-cube-net";
+      caption: string;
+      cells: FiguralCubeCell[];
+      highlightFace?: string;
     };
 
 export interface QuestionItem {
@@ -350,13 +383,14 @@ export interface SavedQuestionEntry {
 }
 
 export type ExerciseDomainKey =
+  | "CPNS_TWK"
+  | "CPNS_TIU"
+  | "CPNS_TKP"
+  | "BUMN_AKHLAK"
   | "LPDP_Scholastic"
-  | "Cognitive_Aptitude"
+  | "PCPM_BI"
   | "English_Proficiency"
   | "Business_Economics"
-  | "Civic_Knowledge"
-  | "Banking_Monetary"
-  | "Psychometric"
   | "General_Knowledge";
 
 export interface ExerciseTopic {

@@ -905,3 +905,119 @@
   background: rgba(248, 113, 113, 0.2);
   color: #fca5a5;
 }
+
+/* Figural Odd-One-Out (5-panel SVG grid) */
+.q-fig-odd-card figcaption,
+.q-cube-card figcaption {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+.q-fig-odd-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .q-fig-odd-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.q-fig-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 6px 8px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
+  cursor: pointer;
+}
+.q-fig-panel:hover {
+  border-color: var(--accent);
+}
+.q-fig-panel.is-selected {
+  border-color: var(--accent);
+  background: var(--ctrl);
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.28);
+}
+.q-fig-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: var(--ctrl);
+  color: var(--text-primary);
+  border: 1px solid var(--line);
+}
+.q-fig-panel.is-selected .q-fig-badge {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+.q-fig-svg {
+  width: 100%;
+  max-width: 78px;
+  height: auto;
+  display: block;
+}
+
+/* Figural 3D Cube Net Grid */
+.q-cube-grid {
+  display: grid;
+  gap: 4px;
+  justify-content: center;
+  margin: 4px auto;
+  overflow-x: auto;
+  padding: 4px 2px;
+}
+.q-cube-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--line-strong, var(--line));
+  color: var(--text-primary);
+}
+.q-cube-cell.is-target {
+  border-style: solid;
+  border-width: 2px;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25);
+}
+.q-cube-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+.q-cube-label {
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.q-cube-target-dot {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 0.56rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: var(--accent-ink);
+}

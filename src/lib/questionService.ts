@@ -27,6 +27,9 @@ let fallbackQuestionsBankPromise:
 let visualBankPromise:
   | Promise<typeof import("../data/questionBank/visualExercises")["visualExerciseBank"]>
   | undefined;
+let cpnsVerifiedBankPromise:
+  | Promise<typeof import("../data/questionBank/cpns2026VerifiedBank")["CPNS_2026_VERIFIED_BANK_BY_TYPE"]>
+  | undefined;
 
 function loadNumericalMatrixBank() {
   if (!numericalMatrixBankPromise) {
@@ -87,6 +90,27 @@ function loadVisualExerciseBank() {
   }
   return visualBankPromise;
 }
+
+function loadCpnsVerifiedBank() {
+  if (!cpnsVerifiedBankPromise) {
+    cpnsVerifiedBankPromise = import("../data/questionBank/cpns2026VerifiedBank")
+      .then((m) => m.CPNS_2026_VERIFIED_BANK_BY_TYPE)
+      .catch((error) => {
+        cpnsVerifiedBankPromise = undefined;
+        throw error;
+      });
+  }
+  return cpnsVerifiedBankPromise;
+}
+
+const VERIFIED_LOCAL_TOPIC_KEYS = new Set([
+  "twk integritas",
+  "tkp anti-radikalisme",
+  "tkp tik & layanan digital",
+  "core values akhlak",
+  "tiu perbandingan kuantitatif",
+  "tiu figural spasial",
+]);
 
 export function prioritizeUnseenQuestions(
   pool: QuestionItem[],
@@ -241,6 +265,19 @@ export async function fetchQuizQuestions(
   const catLower = cleanCategory.toLowerCase();
   const seenIds = loadSeenQuestionIds();
   const excluded = new Set([...(config.excludeQuestionIds ?? []), ...(options?.excludeQuestionIds ?? [])]);
+  if (config.source === "exercise" && VERIFIED_LOCAL_TOPIC_KEYS.has(catLower)) {
+    const verifiedBank = await loadCpnsVerifiedBank();
+    const builtInTopic = Object.entries(verifiedBank).find(
+      ([type]) => type.toLowerCase() === catLower,
+    )?.[1];
+    if (builtInTopic) {
+      return prioritizeUnseenQuestions(
+        builtInTopic.filter(({ id }) => !excluded.has(id)),
+        config.totalQuestions,
+        seenIds,
+      );
+    }
+  }
   if (
     config.source === "exercise" &&
     (catLower === "aljabar" ||
@@ -331,6 +368,19 @@ export async function fetchQuizQuestions(
         combined.push(...(await getLocalNumericalMatrixQuestions(target)));
       } else if (cat.toLowerCase().includes("attention to detail")) {
         combined.push(...(await getLocalAttentionDetailQuestions(target)));
+      } else if (VERIFIED_LOCAL_TOPIC_KEYS.has(cat.toLowerCase())) {
+        const verifiedBank = await loadCpnsVerifiedBank();
+        const items =
+          Object.entries(verifiedBank).find(
+            ([type]) => type.toLowerCase() === cat.toLowerCase(),
+          )?.[1] ?? [];
+        combined.push(
+          ...prioritizeUnseenQuestions(
+            items.filter((q) => !excluded.has(q.id)),
+            target,
+            seenIds,
+          ),
+        );
       } else if (
         cat.toLowerCase() === "aljabar" ||
         cat.toLowerCase() === "penalaran analitis & data"
@@ -394,6 +444,11 @@ export async function fetchQuizQuestions(
 
 async function localTopicQuestions(category: string, count: number): Promise<QuestionItem[]> {
   const catLower = category.toLowerCase();
+  if (VERIFIED_LOCAL_TOPIC_KEYS.has(catLower)) {
+    const verifiedBank = await loadCpnsVerifiedBank();
+    const match = Object.entries(verifiedBank).find(([type]) => type.toLowerCase() === catLower)?.[1];
+    return match ? [...match] : [];
+  }
   if (catLower.includes("numerical matrix") || catLower === "numerik") {
     const generatedNumerik = await loadNumericalMatrixBank();
     return getLocalNumericalMatrixQuestions(generatedNumerik.length);

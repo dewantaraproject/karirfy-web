@@ -10,25 +10,32 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
-import { EXERCISE_DOMAINS } from "../../data/curriculum";
+import {
+  EXERCISE_DOMAINS,
+  getOrderedExerciseDomains,
+  getPrimaryDomainKeysForGoal,
+} from "../../data/curriculum";
+import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { SavedQuizDraftBanner } from "../quiz/SavedQuizDraftBanner";
 import { cn } from "../../lib/utils";
 import type { ExerciseDomainKey, ExerciseTopic } from "../../types";
 
 const DOMAIN_VARIANT_MAP: Record<ExerciseDomainKey, string> = {
+  CPNS_TWK: "c-red",
+  CPNS_TIU: "c-navy",
+  CPNS_TKP: "c-pearl",
+  BUMN_AKHLAK: "c-red",
   LPDP_Scholastic: "c-navy",
-  Cognitive_Aptitude: "c-navy",
+  PCPM_BI: "c-navy",
   English_Proficiency: "c-milk",
   Business_Economics: "c-milk",
-  Civic_Knowledge: "c-red",
-  Banking_Monetary: "c-navy",
-  Psychometric: "c-pearl",
   General_Knowledge: "c-pearl",
 };
 
 const VISUAL_TOPIC_TYPES = new Set([
   "Abstract Reasoning",
+  "TIU Figural Spasial",
   "Aljabar",
   "Penalaran Analitis & Data",
   "Numerical Matrix",
@@ -45,48 +52,52 @@ const VISUAL_TOPIC_TYPES = new Set([
   "World Geography & Events",
 ]);
 
-const TOPIC_INDONESIAN_LABELS: Record<string, string> = {
-  "Verbal Reasoning": "Penalaran Verbal & Sinonim/Antonim",
-  "Quantitative Reasoning": "Kemampuan Numerik & Berhitung",
-  "Logical Reasoning": "Silogisme & Penalaran Logis",
-  "Abstract Reasoning": "Penalaran Figural & Pola Gambar",
-  "Numerical Matrix": "Matriks Angka 3x3",
-  "Attention to Detail": "Ketelitian & Verifikasi Data",
-  "National Foundation": "Pancasila & Pilar Kebangsaan",
-  "Government & Public Administration": "UUD 1945 & Administrasi Publik",
-  "Work Personality": "Kepribadian Kerja & TKP",
-  "Behavioral Competencies": "Kompetensi Perilaku & AKHLAK",
-  "Situational Judgement": "Dilema Situasi Kerja (SJT)",
-  "Grammar & Structure": "Tata Bahasa Inggris",
-  "Vocabulary & Usage": "Kosakata Akademik Inggris",
-  "Reading Comprehension": "Pemahaman Bacaan Inggris",
-  "Writing & Expression": "Struktur & Ekspresi Tertulis",
-  "Business English": "Bahasa Inggris Bisnis",
-  "BI Essential": "Dasar Kebanksentralan BI",
-  "BI Institutional Framework": "Kelembagaan & Mandat BI",
-  "Monetary Policy": "Kebijakan Moneter & Inflasi",
-  "Macroprudential Policy": "Kebijakan Makroprudensial",
-  "Payment Systems": "Sistem Pembayaran (QRIS & BI-FAST)",
-  "BI Strategic Role": "Peran Strategis Bank Indonesia",
-  "Fundamental Economics": "Ekonomi Mikro & Makro",
-  "Accounting Principles": "Dasar Akuntansi & Laporan",
-  "Corporate Governance": "Tata Kelola Perusahaan (GCG)",
-  "Business Law": "Hukum Bisnis & Korporasi",
-  "Contemporary Issues": "Isu Ekonomi & Publik Terkini",
-  "Indonesian History": "Sejarah Indonesia",
-  "World Geography & Events": "Geografi & Geopolitik Dunia",
-  "Science & Technology Basics": "Sains Terapan & Teknologi",
-  "Problem Solving": "Pemecahan Masalah Terstruktur",
-  "Case Reasoning": "Analisis Kasus Manajerial",
+const TOPIC_SEARCH_ALIASES: Record<string, string> = {
+  "Verbal Reasoning": "Penalaran Verbal Sinonim Antonim Analogi TIU CPNS",
+  "Quantitative Reasoning": "Kemampuan Numerik Berhitung Deret Angka TIU CPNS",
+  "TIU Perbandingan Kuantitatif": "Perbandingan Kuantitatif X vs Y Soal Cerita Produktivitas Peluang TIU CPNS",
+  "Logical Reasoning": "Silogisme Penalaran Logis Deduktif TIU CPNS",
+  "Abstract Reasoning": "Penalaran Figural Pola Gambar Serial TIU CPNS",
+  "TIU Figural Spasial": "Ketidaksamaan Odd One Out Jaring Kubus Spasial 3D Rotasi Cermin TIU CPNS",
+  "Numerical Matrix": "Matriks Angka 3x3 TIU CPNS",
+  "Aljabar": "Aljabar Visual Sistem Persamaan TIU CPNS",
+  "Penalaran Analitis & Data": "Jadwal Rapat Meja Bundar Grafik Tabel TIU CPNS",
+  "National Foundation": "Pancasila Pilar Kebangsaan Nasionalisme TWK CPNS",
+  "TWK Integritas": "Integritas Anti Korupsi Gratifikasi KPK Tipikor Netralitas ASN BerAKHLAK TWK CPNS",
+  "Government & Public Administration": "UUD 1945 Pilar Negara Administrasi Publik TWK CPNS",
+  "Indonesian History": "Sejarah Indonesia Bela Negara TWK CPNS",
+  "Bahasa Indonesia": "EYD V Kalimat Efektif Wacana TWK CPNS",
+  "Work Personality": "Pelayanan Publik Sosial Budaya Kepribadian Kerja TKP CPNS",
+  "Behavioral Competencies": "Profesionalisme Jejaring Kerja TKP CPNS",
+  "Situational Judgement": "Dilema Situasi Kerja SJT TKP CPNS",
+  "TKP Anti-Radikalisme": "Anti Radikalisme Toleransi Hoaks SARA Kebinekaan TKP CPNS",
+  "TKP TIK & Layanan Digital": "TIK Layanan Digital SPBE UU PDP Phishing TTE Siber TKP CPNS",
+  "Core Values AKHLAK": "Amanah Kompeten Harmonis Loyal Adaptif Kolaboratif RBB BUMN",
+  "Attention to Detail": "Ketelitian Verifikasi Data TKD BUMN",
+  "Problem Solving": "Learning Agility Pemecahan Masalah BUMN",
+  "Case Reasoning": "Studi Kasus Bisnis Manajerial BUMN",
 };
 
 type ExerciseSmartFilter = "ALL" | "UNTESTED" | "NEEDS_WORK" | "VISUAL";
+type DomainSelection = "ALL" | "MY_TRACK" | ExerciseDomainKey;
 
 export const ExercisesView: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const topicParam = (searchParams.get("topic") || "").trim();
+  const { profile } = useAuth();
   const { trends, quotaStatus, startQuizSession } = useKarirfyData();
-  const [selectedDomain, setSelectedDomain] = useState<"ALL" | ExerciseDomainKey>("ALL");
+  const activeGoal = profile?.careerGoal || "CPNS";
+
+  const orderedDomains = useMemo(
+    () => getOrderedExerciseDomains(activeGoal),
+    [activeGoal],
+  );
+  const primaryDomainKeys = useMemo(
+    () => new Set(getPrimaryDomainKeysForGoal(activeGoal)),
+    [activeGoal],
+  );
+
+  const [selectedDomain, setSelectedDomain] = useState<DomainSelection>("ALL");
   const [smartFilter, setSmartFilter] = useState<ExerciseSmartFilter>("ALL");
   const [search, setSearch] = useState(topicParam);
   const [customCount, setCustomCount] = useState<number | null>(null);
@@ -104,20 +115,20 @@ export const ExercisesView: React.FC = () => {
   const challengedTopic = useMemo(() => {
     if (!topicParam) return null;
     const q = topicParam.toLowerCase();
-    for (const dom of EXERCISE_DOMAINS) {
+    for (const dom of orderedDomains) {
       const exact = dom.topics.find(
         (t) => t.type.toLowerCase() === q || t.title.toLowerCase() === q,
       );
       if (exact) return exact;
     }
-    for (const dom of EXERCISE_DOMAINS) {
+    for (const dom of orderedDomains) {
       const partial = dom.topics.find(
         (t) => t.type.toLowerCase().includes(q) || t.title.toLowerCase().includes(q),
       );
       if (partial) return partial;
     }
     return null;
-  }, [topicParam]);
+  }, [topicParam, orderedDomains]);
 
   const trendByType = useMemo(() => {
     const map = new Map<string, (typeof trends)[number]>();
@@ -127,19 +138,23 @@ export const ExercisesView: React.FC = () => {
 
   const visibleDomains = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return EXERCISE_DOMAINS.filter(
-      (dom) => selectedDomain === "ALL" || dom.key === selectedDomain,
-    )
+    return orderedDomains
+      .filter((dom) => {
+        if (selectedDomain === "ALL") return true;
+        if (selectedDomain === "MY_TRACK") return primaryDomainKeys.has(dom.key);
+        return dom.key === selectedDomain;
+      })
       .map((dom) => ({
         ...dom,
         topics: dom.topics.filter((t) => {
-          const idLabel = (TOPIC_INDONESIAN_LABELS[t.type] ?? "").toLowerCase();
+          const aliasText = (TOPIC_SEARCH_ALIASES[t.type] ?? "").toLowerCase();
           const matchesQuery =
             !q ||
             t.title.toLowerCase().includes(q) ||
             t.desc.toLowerCase().includes(q) ||
             t.type.toLowerCase().includes(q) ||
-            idLabel.includes(q);
+            dom.label.toLowerCase().includes(q) ||
+            aliasText.includes(q);
           if (!matchesQuery) return false;
           const tr = trendByType.get(t.type.toLowerCase());
           if (smartFilter === "UNTESTED") return !tr;
@@ -149,7 +164,7 @@ export const ExercisesView: React.FC = () => {
         }),
       }))
       .filter((dom) => dom.topics.length > 0);
-  }, [selectedDomain, smartFilter, search, trendByType]);
+  }, [orderedDomains, primaryDomainKeys, selectedDomain, smartFilter, search, trendByType]);
 
   const getScaledMinutes = (topic: ExerciseTopic) => {
     const totalQuestions = customCount ?? topic.defaultQuestions;
@@ -299,9 +314,21 @@ export const ExercisesView: React.FC = () => {
                 : "inner-pseudo-glass text-[var(--text-tertiary)]",
             )}
           >
-            Semua Domain ({EXERCISE_DOMAINS.length})
+            Semua Domain ({orderedDomains.length})
           </button>
-          {EXERCISE_DOMAINS.map((dom) => (
+          <button
+            type="button"
+            onClick={() => setSelectedDomain("MY_TRACK")}
+            className={cn(
+              "px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all",
+              selectedDomain === "MY_TRACK"
+                ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                : "inner-pseudo-glass text-[var(--text-tertiary)]",
+            )}
+          >
+            Fokus {activeGoal} ({primaryDomainKeys.size})
+          </button>
+          {orderedDomains.map((dom) => (
             <button
               key={dom.key}
               type="button"
@@ -380,7 +407,6 @@ export const ExercisesView: React.FC = () => {
                 {dom.topics.map((topic) => {
                   const trend = trendByType.get(topic.type.toLowerCase());
                   const hasVisual = VISUAL_TOPIC_TYPES.has(topic.type);
-                  const idLabel = TOPIC_INDONESIAN_LABELS[topic.type];
                   const displayMinutes = getScaledMinutes(topic);
                   return (
                     <article
@@ -410,11 +436,6 @@ export const ExercisesView: React.FC = () => {
                           )}
                         </div>
                         <h3 className="text-base font-bold mt-2 leading-snug">{topic.title}</h3>
-                        {idLabel && (
-                          <div className="text-[11px] font-semibold opacity-75 mt-0.5">
-                            {idLabel}
-                          </div>
-                        )}
                         <p className="text-xs opacity-80 mt-1.5 line-clamp-2">{topic.desc}</p>
                       </div>
 
