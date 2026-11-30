@@ -6,7 +6,7 @@ const CHUNK_RELOAD_COOLDOWN_MS = 15_000;
 
 export function isChunkLoadError(error: unknown): boolean {
   const msg = error instanceof Error ? error.message : String(error ?? "");
-  return /dynamically imported module|importing a module script failed|Failed to fetch|Loading chunk|MIME type/i.test(
+  return /dynamically imported module|importing a module script failed|Failed to fetch|Loading chunk|MIME type|Unable to preload CSS|error loading dynamically imported module/i.test(
     msg,
   );
 }
@@ -31,14 +31,22 @@ export function triggerGuardedChunkReload(): boolean {
 export function lazyWithRetry<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T }>,
 ): React.LazyExoticComponent<T> {
+  const loadModule = async (): Promise<{ default: T }> => {
+    const mod = await factory();
+    if (!mod || !mod.default) {
+      throw new Error("Failed to fetch dynamically imported module");
+    }
+    return mod;
+  };
+
   return React.lazy(async () => {
     try {
-      return await factory();
+      return await loadModule();
     } catch (firstError) {
       if (isChunkLoadError(firstError)) {
         await new Promise((resolve) => window.setTimeout(resolve, 250));
         try {
-          return await factory();
+          return await loadModule();
         } catch (secondError) {
           if (triggerGuardedChunkReload()) {
             return new Promise<{ default: T }>(() => {

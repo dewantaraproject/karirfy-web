@@ -1,11 +1,12 @@
-import React, { Suspense, lazy } from "react";
+import React, { Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { KarirfyDataProvider } from "./contexts/KarirfyDataContext";
 import { LoginPage } from "./components/auth/LoginPage";
+import { lazyWithRetry } from "./components/layout/WorkstationErrorBoundary";
 
-const WebShell = lazy(() =>
+const WebShell = lazyWithRetry(() =>
   import("./components/layout/WebShell").then((m) => ({ default: m.WebShell })),
 );
 

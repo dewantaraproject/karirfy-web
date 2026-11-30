@@ -13,6 +13,7 @@ import { ArtifactsLibraryView } from "../../components/artifacts/ArtifactsLibrar
 import { SpatialPopupSheet } from "../../components/layout/SpatialPopupSheet";
 import {
   isChunkLoadError,
+  lazyWithRetry,
   WorkstationErrorBoundary,
 } from "../../components/layout/WorkstationErrorBoundary";
 import { KIPRAH_STORAGE_KEYS } from "../sessionCleanup";
@@ -210,7 +211,42 @@ describe("Route resilience and single-session statistics regression", () => {
   it("identifies dynamic chunk load errors accurately", () => {
     expect(isChunkLoadError(new TypeError("Failed to fetch dynamically imported module"))).toBe(true);
     expect(isChunkLoadError(new Error("Expected a JavaScript module script MIME type"))).toBe(true);
+    expect(isChunkLoadError(new Error("Unable to preload CSS for /assets/app-abc.css"))).toBe(true);
     expect(isChunkLoadError(new Error("Cannot read properties of null"))).toBe(false);
+  });
+
+  it("retries transient chunk/CSS preload failures cleanly inside lazyWithRetry without crashing", async () => {
+    let calls = 0;
+    const RecoveredView: React.FC = () => <div>Recovered Lazy Module</div>;
+    const LazyView = lazyWithRetry(async () => {
+      calls += 1;
+      if (calls === 1) {
+        throw new Error("Unable to preload CSS for /assets/app-test.css");
+      }
+      return { default: RecoveredView };
+    });
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <React.Suspense fallback={<div>Loading...</div>}>
+          <LazyView />
+        </React.Suspense>,
+      );
+    });
+
+    await act(async () => {
+      await new Promise((r) => window.setTimeout(r, 400));
+    });
+
+    expect(calls).toBe(2);
+    expect(container.textContent).toContain("Recovered Lazy Module");
+
+    act(() => root.unmount());
+    container.remove();
   });
 
   it("portals SpatialPopupSheet directly to document.body with wide near-full-viewport container", () => {
