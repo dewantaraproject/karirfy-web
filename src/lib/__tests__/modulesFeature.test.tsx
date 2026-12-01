@@ -15,12 +15,31 @@ import {
 import {
   loadModuleProgress,
   markModuleCompleted,
+  mergeModuleProgressStates,
+  MODULE_PROGRESS_EVENT,
   MODULE_PROGRESS_STORAGE_KEY,
   recordModuleQuizScore,
+  saveModuleProgress,
   setModuleLastViewed,
   setModuleReaderFontSize,
   toggleModuleCompleted,
+  type ModuleProgressState,
 } from "../moduleProgressService";
+import {
+  EMPTY_PREPARATION,
+  loadPreparation,
+  savePreparation,
+  type PreparationState,
+} from "../studyPreparation";
+import {
+  mergePreparationStates,
+  pullStudyVault,
+  pushStudyVault,
+  setStudyVaultOwner,
+  VAULT_DIRTY_EVENT,
+  VAULT_PULLED_EVENT,
+} from "../studyVaultSyncService";
+import { supabase } from "../supabase";
 import { loadSavedQuestions } from "../mistakeBankService";
 import { KIPRAH_STORAGE_KEYS } from "../sessionCleanup";
 import {
@@ -367,6 +386,298 @@ describe("ModuleProgressService persistence", () => {
     expect(reloaded.readerFontSize).toBe("lg");
     expect(reloaded.completedModuleIds).toEqual(["mod-02-pecahan-desimal"]);
     expect(reloaded.bestScores["mod-02-pecahan-desimal"]).toBe(100);
+    expect(reloaded.completedMeta?.["mod-01-operasi-hitung"]?.done).toBe(false);
+    expect(reloaded.completedMeta?.["mod-02-pecahan-desimal"]?.done).toBe(true);
+    expect(reloaded.updatedAt).toBeTruthy();
+  });
+
+  it("merges module progress across devices with LWW unmark, max bestScores, and newer metadata", () => {
+    const local: ModuleProgressState = {
+      completedModuleIds: ["mod-01-operasi-hitung", "mod-03-persentase-diskon"],
+      completedMeta: {
+        "mod-01-operasi-hitung": { done: true, updatedAt: "2026-12-01T08:00:00.000Z" },
+        "mod-03-persentase-diskon": { done: true, updatedAt: "2026-12-01T08:30:00.000Z" },
+      },
+      lastViewedModuleId: "mod-03-persentase-diskon",
+      bestScores: {
+        "mod-01-operasi-hitung": 80,
+        "mod-03-persentase-diskon": 60,
+      },
+      readerFontSize: "md",
+      updatedAt: "2026-12-01T08:30:00.000Z",
+    };
+
+    const remote: ModuleProgressState = {
+      completedModuleIds: ["mod-02-pecahan-desimal"],
+      completedMeta: {
+        "mod-01-operasi-hitung": { done: false, updatedAt: "2026-12-01T09:00:00.000Z" },
+        "mod-02-pecahan-desimal": { done: true, updatedAt: "2026-12-01T09:05:00.000Z" },
+      },
+      lastViewedModuleId: "mod-02-pecahan-desimal",
+      bestScores: {
+        "mod-01-operasi-hitung": 60,
+        "mod-02-pecahan-desimal": 100,
+        "mod-03-persentase-diskon": 95,
+      },
+      readerFontSize: "lg",
+      updatedAt: "2026-12-01T09:05:00.000Z",
+    };
+
+    const merged = mergeModuleProgressStates(local, remote);
+    // Remote newer unmark overrides local done on mod-01, while mod-02 & mod-03 merge cleanly
+    expect(merged.completedModuleIds).toEqual([
+      "mod-02-pecahan-desimal",
+      "mod-03-persentase-diskon",
+    ]);
+    expect(merged.completedMeta?.["mod-01-operasi-hitung"]).toEqual({
+      done: false,
+      updatedAt: "2026-12-01T09:00:00.000Z",
+    });
+    expect(merged.completedMeta?.["mod-02-pecahan-desimal"]?.done).toBe(true);
+    expect(merged.completedMeta?.["mod-03-persentase-diskon"]?.done).toBe(true);
+    // Per-module max bestScores never downgrades a higher score
+    expect(merged.bestScores).toEqual({
+      "mod-01-operasi-hitung": 80,
+      "mod-02-pecahan-desimal": 100,
+      "mod-03-persentase-diskon": 95,
+    });
+    // Newer remote lastViewedModuleId, readerFontSize, and updatedAt win
+    expect(merged.lastViewedModuleId).toBe("mod-02-pecahan-desimal");
+    expect(merged.readerFontSize).toBe("lg");
+    expect(merged.updatedAt).toBe("2026-12-01T09:05:00.000Z");
+
+    // Never overwrite a non-null lastViewedModuleId with null from a newer remote state
+    const newerWithNullView = mergeModuleProgressStates(merged, {
+      ...merged,
+      lastViewedModuleId: null,
+      readerFontSize: "sm",
+      updatedAt: "2026-12-01T10:00:00.000Z",
+    });
+    expect(newerWithNullView.lastViewedModuleId).toBe("mod-02-pecahan-desimal");
+    expect(newerWithNullView.readerFontSize).toBe("sm");
+    expect(newerWithNullView.updatedAt).toBe("2026-12-01T10:00:00.000Z");
+
+    // Legacy completedModuleIds fallback when one or neither side has completedMeta
+    const legacyUnion = mergeModuleProgressStates(
+      {
+        completedModuleIds: ["mod-04-pangkat-akar"],
+        lastViewedModuleId: null,
+        bestScores: {},
+        readerFontSize: "md",
+      },
+      {
+        completedModuleIds: ["mod-05-perbandingan"],
+        lastViewedModuleId: "mod-05-perbandingan",
+        bestScores: {},
+        readerFontSize: "md",
+      },
+    );
+    expect(legacyUnion.completedModuleIds).toEqual([
+      "mod-04-pangkat-akar",
+      "mod-05-perbandingan",
+    ]);
+    expect(legacyUnion.lastViewedModuleId).toBe("mod-05-perbandingan");
+
+    // Newer legacy state updatedAt overrides older done=false meta when present in legacy completedModuleIds
+    const newerLegacyWins = mergeModuleProgressStates(
+      {
+        completedModuleIds: [],
+        completedMeta: {
+          "mod-06-jarak-kecepatan-waktu": { done: false, updatedAt: "2026-12-01T07:00:00.000Z" },
+        },
+        lastViewedModuleId: null,
+        bestScores: {},
+        readerFontSize: "md",
+        updatedAt: "2026-12-01T07:00:00.000Z",
+      },
+      {
+        completedModuleIds: ["mod-06-jarak-kecepatan-waktu"],
+        lastViewedModuleId: null,
+        bestScores: {},
+        readerFontSize: "md",
+        updatedAt: "2026-12-01T08:00:00.000Z",
+      },
+    );
+    expect(newerLegacyWins.completedModuleIds).toEqual(["mod-06-jarak-kecepatan-waktu"]);
+  });
+
+  it("emits karirfy:vault-dirty on non-silent saveModuleProgress and skips it when silent", () => {
+    const onVaultDirty = vi.fn();
+    const onProgressUpdated = vi.fn();
+    window.addEventListener(VAULT_DIRTY_EVENT, onVaultDirty);
+    window.addEventListener(MODULE_PROGRESS_EVENT, onProgressUpdated);
+
+    try {
+      saveModuleProgress({
+        completedModuleIds: ["mod-01-operasi-hitung"],
+        lastViewedModuleId: "mod-01-operasi-hitung",
+        bestScores: { "mod-01-operasi-hitung": 80 },
+        readerFontSize: "md",
+      });
+      expect(onProgressUpdated).toHaveBeenCalledTimes(1);
+      expect(onVaultDirty).toHaveBeenCalledTimes(1);
+      expect(loadModuleProgress().updatedAt).toBeTruthy();
+
+      saveModuleProgress(
+        {
+          completedModuleIds: ["mod-01-operasi-hitung", "mod-02-pecahan-desimal"],
+          lastViewedModuleId: "mod-02-pecahan-desimal",
+          bestScores: { "mod-01-operasi-hitung": 80 },
+          readerFontSize: "lg",
+          updatedAt: "2026-12-01T11:00:00.000Z",
+        },
+        { silent: true },
+      );
+      expect(onProgressUpdated).toHaveBeenCalledTimes(2);
+      expect(onVaultDirty).toHaveBeenCalledTimes(1);
+      expect(loadModuleProgress().updatedAt).toBe("2026-12-01T11:00:00.000Z");
+    } finally {
+      window.removeEventListener(VAULT_DIRTY_EVENT, onVaultDirty);
+      window.removeEventListener(MODULE_PROGRESS_EVENT, onProgressUpdated);
+    }
+  });
+
+  it("preserves and merges moduleProgress inside Study Preparation state", () => {
+    const localPrep: PreparationState = {
+      ...EMPTY_PREPARATION,
+      moduleProgress: {
+        completedModuleIds: ["mod-01-operasi-hitung"],
+        completedMeta: {
+          "mod-01-operasi-hitung": { done: true, updatedAt: "2026-12-01T08:00:00.000Z" },
+        },
+        lastViewedModuleId: "mod-01-operasi-hitung",
+        bestScores: { "mod-01-operasi-hitung": 80 },
+        readerFontSize: "md",
+        updatedAt: "2026-12-01T08:00:00.000Z",
+      },
+    };
+    savePreparation(localPrep);
+    expect(loadPreparation().moduleProgress).toEqual(localPrep.moduleProgress);
+
+    const remotePrep: Partial<PreparationState> = {
+      plans: {},
+      skills: {},
+      targets: {},
+      stage: {},
+      moduleProgress: {
+        completedModuleIds: ["mod-17-pancasila-nasionalisme"],
+        completedMeta: {
+          "mod-17-pancasila-nasionalisme": { done: true, updatedAt: "2026-12-01T09:30:00.000Z" },
+        },
+        lastViewedModuleId: "mod-17-pancasila-nasionalisme",
+        bestScores: { "mod-01-operasi-hitung": 100, "mod-17-pancasila-nasionalisme": 80 },
+        readerFontSize: "lg",
+        updatedAt: "2026-12-01T09:30:00.000Z",
+      },
+    };
+
+    const mergedPrep = mergePreparationStates(localPrep, remotePrep);
+    expect(mergedPrep.moduleProgress?.completedModuleIds).toEqual([
+      "mod-01-operasi-hitung",
+      "mod-17-pancasila-nasionalisme",
+    ]);
+    expect(mergedPrep.moduleProgress?.bestScores).toEqual({
+      "mod-01-operasi-hitung": 100,
+      "mod-17-pancasila-nasionalisme": 80,
+    });
+    expect(mergedPrep.moduleProgress?.lastViewedModuleId).toBe("mod-17-pancasila-nasionalisme");
+    expect(mergedPrep.moduleProgress?.readerFontSize).toBe("lg");
+
+    // Remote-only moduleProgress is preserved when local preparation has none yet
+    const remoteOnlyMerged = mergePreparationStates(EMPTY_PREPARATION, remotePrep);
+    expect(remoteOnlyMerged.moduleProgress?.completedModuleIds).toEqual([
+      "mod-17-pancasila-nasionalisme",
+    ]);
+    expect(remoteOnlyMerged.moduleProgress?.readerFontSize).toBe("lg");
+  });
+
+  it("embeds moduleProgress in pushStudyVault and silently merges cloud moduleProgress in pullStudyVault", async () => {
+    const userId = "user-vault-mod-test";
+    setStudyVaultOwner(userId);
+    const capturedUpsertPayloads: Array<Record<string, unknown>> = [];
+    const remoteRow = {
+      user_id: userId,
+      cv_collection: null,
+      cv_updated_at: null,
+      study_preparation: {
+        ...EMPTY_PREPARATION,
+        moduleProgress: {
+          completedModuleIds: ["mod-02-pecahan-desimal"],
+          completedMeta: {
+            "mod-01-operasi-hitung": { done: false, updatedAt: "2099-01-01T12:00:00.000Z" },
+            "mod-02-pecahan-desimal": { done: true, updatedAt: "2099-01-01T12:00:00.000Z" },
+          },
+          lastViewedModuleId: "mod-02-pecahan-desimal",
+          bestScores: { "mod-02-pecahan-desimal": 100 },
+          readerFontSize: "lg" as const,
+          updatedAt: "2099-01-01T12:00:00.000Z",
+        },
+      },
+      preparation_updated_at: "2099-01-01T12:00:00.000Z",
+      star_studio: null,
+      star_updated_at: null,
+      saved_questions: null,
+      saved_questions_updated_at: null,
+    };
+
+    const fromSpy = vi.spyOn(supabase, "from").mockImplementation(
+      () =>
+        ({
+          upsert: (payload: Record<string, unknown>) => {
+            capturedUpsertPayloads.push(payload);
+            return {
+              abortSignal: () => Promise.resolve({ error: null }),
+            };
+          },
+          select: () => ({
+            eq: () => ({
+              abortSignal: () => ({
+                maybeSingle: () => Promise.resolve({ data: remoteRow, error: null }),
+              }),
+            }),
+          }),
+        }) as unknown as ReturnType<typeof supabase.from>,
+    );
+
+    const onDirty = vi.fn();
+    const onPulled = vi.fn();
+    const onProgressUpdated = vi.fn();
+
+    try {
+      markModuleCompleted("mod-01-operasi-hitung");
+      recordModuleQuizScore("mod-01-operasi-hitung", 80);
+
+      const pushed = await pushStudyVault(userId);
+      expect(pushed).toBe(true);
+      const pushedPrep = capturedUpsertPayloads[0]?.study_preparation as PreparationState | undefined;
+      expect(pushedPrep?.moduleProgress?.completedModuleIds).toEqual(["mod-01-operasi-hitung"]);
+      expect(pushedPrep?.moduleProgress?.bestScores["mod-01-operasi-hitung"]).toBe(80);
+
+      window.addEventListener(VAULT_DIRTY_EVENT, onDirty);
+      window.addEventListener(VAULT_PULLED_EVENT, onPulled);
+      window.addEventListener(MODULE_PROGRESS_EVENT, onProgressUpdated);
+
+      const pulled = await pullStudyVault(userId);
+      expect(pulled).toBe(true);
+      expect(onDirty).not.toHaveBeenCalled();
+      expect(onPulled).toHaveBeenCalledTimes(1);
+      expect(onProgressUpdated).toHaveBeenCalledTimes(1);
+
+      const mergedLocal = loadModuleProgress();
+      expect(mergedLocal.completedModuleIds).toEqual(["mod-02-pecahan-desimal"]);
+      expect(mergedLocal.bestScores).toEqual({
+        "mod-01-operasi-hitung": 80,
+        "mod-02-pecahan-desimal": 100,
+      });
+      expect(mergedLocal.lastViewedModuleId).toBe("mod-02-pecahan-desimal");
+      expect(mergedLocal.readerFontSize).toBe("lg");
+    } finally {
+      window.removeEventListener(VAULT_DIRTY_EVENT, onDirty);
+      window.removeEventListener(VAULT_PULLED_EVENT, onPulled);
+      window.removeEventListener(MODULE_PROGRESS_EVENT, onProgressUpdated);
+      fromSpy.mockRestore();
+      setStudyVaultOwner(null);
+    }
   });
 });
 

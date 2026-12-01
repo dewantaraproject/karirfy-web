@@ -4,6 +4,12 @@ import type {
 } from "./cv";
 import type { StarStudioSavedState } from "./interviewStar";
 import { loadSavedQuestions, saveSavedQuestions } from "./mistakeBankService";
+import {
+  DEFAULT_MODULE_PROGRESS,
+  loadModuleProgress,
+  mergeModuleProgressStates,
+  saveModuleProgress,
+} from "./moduleProgressService";
 import type { AgendaItem } from "./selectionCalendar";
 import {
   EMPTY_PREPARATION,
@@ -218,6 +224,13 @@ export function mergePreparationStates(
     remote.applications ?? [],
     120,
   );
+  const moduleProgress =
+    local.moduleProgress || remote.moduleProgress
+      ? mergeModuleProgressStates(
+          local.moduleProgress ?? DEFAULT_MODULE_PROGRESS,
+          remote.moduleProgress,
+        )
+      : undefined;
   return {
     plans,
     skills,
@@ -225,6 +238,7 @@ export function mergePreparationStates(
     stage,
     ...(agenda.length ? { agenda } : {}),
     ...(applications.length ? { applications } : {}),
+    ...(moduleProgress ? { moduleProgress } : {}),
   };
 }
 
@@ -399,6 +413,16 @@ export async function pullStudyVault(
       callbacks?.onPreparationMerged?.(mergedPrep);
     }
 
+    const remoteMod = remote.study_preparation?.moduleProgress;
+    if (remoteMod) {
+      const localMod = loadModuleProgress();
+      const mergedMod = mergeModuleProgressStates(localMod, remoteMod);
+      if (JSON.stringify(mergedMod) !== JSON.stringify(localMod)) {
+        saveModuleProgress(mergedMod, { silent: true });
+        updatedAuxiliaryVault = true;
+      }
+    }
+
     const localStar = loadStarStudioState();
     const remoteStar = remote.star_studio
       ? {
@@ -450,7 +474,10 @@ export async function pushStudyVault(userId: string): Promise<boolean> {
       user_id: userId,
       cv_collection: sanitizeCvCollectionForCloud(loadCvCollection()),
       cv_updated_at: now,
-      study_preparation: loadPreparation() ?? EMPTY_PREPARATION,
+      study_preparation: {
+        ...(loadPreparation() ?? EMPTY_PREPARATION),
+        moduleProgress: loadModuleProgress(),
+      },
       preparation_updated_at: now,
       star_studio: loadStarStudioState(),
       star_updated_at: now,

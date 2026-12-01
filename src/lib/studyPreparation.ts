@@ -2,6 +2,7 @@ import type { CategoryBreakdownItem, QuestionItem, QuizSessionConfig, SkillId, S
 import { resolveTrackKey, toLocalISO } from "./curriculumRoadmap";
 import { KIPRAH_STORAGE_KEYS } from "./sessionCleanup";
 import type { AgendaItem } from "./selectionCalendar";
+import type { ModuleProgressState } from "./moduleProgressService";
 
 export const STUDY_TRACKS: StudyTrack[] = ["CPNS", "BUMN", "Bank Indonesia", "PPPK", "Kedinasan", "Beasiswa LPDP"];
 const WEEKEND_FALLBACK_TRACKS: WeekendTrack[] = ["CPNS", "BUMN", "Bank Indonesia", "Beasiswa LPDP"];
@@ -172,6 +173,7 @@ export interface PreparationState {
   stage: Partial<Record<StudyTrack, Record<number, StagePractice>>>;
   agenda?: AgendaItem[];
   applications?: JobApplicationEntry[];
+  moduleProgress?: ModuleProgressState;
 }
 
 export function createApplicationId(existing: JobApplicationEntry[] = []): string {
