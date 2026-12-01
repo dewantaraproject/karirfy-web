@@ -526,6 +526,10 @@
 }
 
 /* Crisp Inline Math & Logic Chips (Upword .ipa-pill aesthetic for numeric/logic formulas) */
+.math-chip-wrap {
+  white-space: nowrap;
+}
+
 .math-chip {
   display: inline-block;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "SF Pro Text", monospace;
@@ -541,6 +545,10 @@
   border: 1px solid var(--phase-border, var(--line));
   line-height: 1.45;
   vertical-align: baseline;
+}
+
+.math-chip-wrap .math-chip {
+  margin: 0;
 }
 
 .hero-chip-scope .math-chip,

@@ -14,6 +14,7 @@ import {
   GitBranch,
   Moon,
   RotateCcw,
+  Search,
   Sparkles,
   Stethoscope,
   Sun,
@@ -159,6 +160,8 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
   const [loadingModule, setLoadingModule] = useState(false);
   const [activeTab, setActiveTab] = useState<ModuleReaderTab>("quick");
   const [isSelectorOpen, setIsSelectorOpen] = useState(false);
+  const [selectorQuery, setSelectorQuery] = useState("");
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [selfTestMode, setSelfTestMode] = useState(false);
   const [revealedExamples, setRevealedExamples] = useState<Record<string, boolean>>({});
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
@@ -219,7 +222,26 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
     }
+    setScrollProgress(0);
   }, [open, currentMeta?.id, activeTab]);
+
+  // Clear selector quick-search when selector or reader closes
+  useEffect(() => {
+    if (!open || !isSelectorOpen) {
+      setSelectorQuery("");
+    }
+  }, [open, isSelectorOpen]);
+
+  const handleReaderScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    if (maxScroll <= 0) {
+      setScrollProgress((prev) => (prev === 0 ? prev : 0));
+      return;
+    }
+    const pct = Math.min(100, Math.max(0, Math.round((el.scrollTop / maxScroll) * 1000) / 10));
+    setScrollProgress((prev) => (prev === pct ? prev : pct));
+  }, []);
 
   // Escape key closes nested selector first, then reader modal
   useEffect(() => {
@@ -333,6 +355,29 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
         .filter((m): m is NonNullable<typeof m> => Boolean(m)),
     }));
   }, []);
+
+  const normalizedSelectorQuery = selectorQuery.trim().toLowerCase();
+
+  const filteredPhaseGroups = useMemo(() => {
+    if (!normalizedSelectorQuery) return phaseGroups;
+    return phaseGroups
+      .map(({ phase, modules }) => ({
+        phase,
+        modules: modules.filter((m) => {
+          const numStr = String(m.moduleNumber);
+          const numPadded = numStr.padStart(2, "0");
+          return (
+            numStr.includes(normalizedSelectorQuery) ||
+            numPadded.includes(normalizedSelectorQuery) ||
+            m.title.toLowerCase().includes(normalizedSelectorQuery) ||
+            m.subtitle.toLowerCase().includes(normalizedSelectorQuery) ||
+            m.phaseName.toLowerCase().includes(normalizedSelectorQuery) ||
+            m.tags.some((tag) => tag.toLowerCase().includes(normalizedSelectorQuery))
+          );
+        }),
+      }))
+      .filter((group) => group.modules.length > 0);
+  }, [phaseGroups, normalizedSelectorQuery]);
 
   if (!open || !currentMeta) return null;
 
@@ -529,45 +574,93 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
           </button>
         </header>
 
-        <div className="spatial-popup-well flex-1 min-h-0 rounded-[20px] slab-scroll p-4 sm:p-6">
-          <div className="space-y-6">
-            {phaseGroups.map(({ phase, modules }) => (
-              <div key={phase.phaseNumber} className="space-y-2" data-phase-tone={phase.tone}>
-                <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-tertiary)] block">
-                  {phase.fullName}
-                </span>
-                <div className="border-t border-[var(--line)] grid grid-cols-1 md:grid-cols-2 gap-x-6">
-                  {modules.map((m) => {
-                    const isSelected = m.id === currentMeta.id;
-                    const isDone = progress.completedModuleIds.includes(m.id);
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => handleSelectModule(m.id)}
-                        className={cn(
-                          "w-full py-3 px-2.5 border-b border-[var(--line)] text-left text-xs sm:text-[13px] transition-all flex items-center justify-between gap-2 cursor-pointer",
-                          isSelected
-                            ? "bg-black/[0.05] dark:bg-white/[0.08] text-[var(--text-primary)] font-bold"
-                            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/[0.025] dark:hover:bg-white/[0.04]",
-                        )}
-                      >
-                        <div className="truncate">
-                          <span className="opacity-65 mr-2 font-semibold amount">
-                            {String(m.moduleNumber).padStart(2, "0")}
-                          </span>
-                          <span>{m.title}</span>
-                        </div>
-                        {isDone && (
-                          <CheckCircle2 className="w-3.5 h-3.5 gm-accent-text shrink-0" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+        <div className="shrink-0 px-2">
+          <div className="relative flex items-center">
+            <Search
+              className="w-3.5 h-3.5 absolute left-3 pointer-events-none text-[var(--text-tertiary)]"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              inputMode="search"
+              enterKeyHint="search"
+              role="searchbox"
+              aria-label="Cari modul belajar"
+              placeholder="Cari modul (JKW, Silogisme, AKHLAK...)"
+              value={selectorQuery}
+              onChange={(e) => setSelectorQuery(e.target.value)}
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className="w-full h-9 pl-8 pr-9 rounded-full text-base sm:text-xs placeholder:text-xs bg-[var(--ctrl)] border border-[var(--line)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--line-strong)] transition"
+            />
+            {selectorQuery.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectorQuery("")}
+                aria-label="Hapus pencarian"
+                className="w-7 h-7 rounded-full absolute right-1 inline-flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
+        </div>
+
+        <div className="spatial-popup-well flex-1 min-h-0 rounded-[20px] slab-scroll p-4 sm:p-6">
+          {filteredPhaseGroups.length === 0 ? (
+            <div className="py-10 px-4 text-center space-y-3">
+              <p className="text-xs sm:text-[13px] font-semibold text-[var(--text-secondary)]">
+                Modul tidak ditemukan untuk &ldquo;{selectorQuery.trim()}&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSelectorQuery("")}
+                className="spatial-popup-btn h-8 px-4 rounded-full text-xs font-bold inline-flex items-center justify-center cursor-pointer"
+              >
+                Reset Pencarian
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {filteredPhaseGroups.map(({ phase, modules }) => (
+                <div key={phase.phaseNumber} className="space-y-2" data-phase-tone={phase.tone}>
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-tertiary)] block">
+                    {phase.fullName}
+                  </span>
+                  <div className="border-t border-[var(--line)] grid grid-cols-1 md:grid-cols-2 gap-x-6">
+                    {modules.map((m) => {
+                      const isSelected = m.id === currentMeta.id;
+                      const isDone = progress.completedModuleIds.includes(m.id);
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => handleSelectModule(m.id)}
+                          className={cn(
+                            "w-full py-3 px-2.5 border-b border-[var(--line)] text-left text-xs sm:text-[13px] transition-all flex items-center justify-between gap-2 cursor-pointer",
+                            isSelected
+                              ? "bg-black/[0.05] dark:bg-white/[0.08] text-[var(--text-primary)] font-bold"
+                              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/[0.025] dark:hover:bg-white/[0.04]",
+                          )}
+                        >
+                          <div className="truncate">
+                            <span className="opacity-65 mr-2 font-semibold amount">
+                              {String(m.moduleNumber).padStart(2, "0")}
+                            </span>
+                            <span>{m.title}</span>
+                          </div>
+                          {isDone && (
+                            <CheckCircle2 className="w-3.5 h-3.5 gm-accent-text shrink-0" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -586,9 +679,25 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
         {centerNav}
       </div>
 
+      {/* 2px Scroll Reading Progress Bar flush below the fixed reader header */}
+      <div
+        aria-hidden="true"
+        data-phase-tone={heroTone}
+        className="pointer-events-none shrink-0 w-full h-[2px]"
+      >
+        <div
+          className="h-full transition-[width] duration-100 ease-out"
+          style={{
+            width: `${scrollProgress}%`,
+            background: "var(--phase-grad)",
+          }}
+        />
+      </div>
+
       {/* Scrollable Inner Paper */}
       <div
         ref={scrollContainerRef}
+        onScroll={handleReaderScroll}
         className="flex-1 min-h-0 slab-scroll px-4 sm:px-8 lg:px-10 py-5 sm:py-7"
       >
         <div

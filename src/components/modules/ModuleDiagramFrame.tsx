@@ -1525,7 +1525,7 @@ function RatioScaleDiagram({ title }: { title: string }) {
           ? "Bila besaran pertama naik dan besaran kedua ikut naik (bensin-jarak, harga-unit), pakai KALI SILANG."
           : focus === "berbalik"
             ? "Bila pekerja bertambah sehingga durasi turun (pekerja-hari, kecepatan-waktu, ternak-pakan), pakai KALI SEJAJAR."
-            : "Tentukan arah panah dulu sebelum menghitung: panah SEARAH -> Kali Silang; panah BERLAWANAN -> Kali Sejajar."}
+            : "Tentukan arah panah dulu sebelum menghitung: panah SEARAH → Kali Silang; panah BERLAWANAN → Kali Sejajar."}
       </InsightBox>
     </div>
   );
@@ -1540,19 +1540,19 @@ const JKW_INFO: Record<JkwVar, { name: string; formula: string; desc: string; un
   J: {
     name: "Jarak (J)",
     formula: "J = K x W",
-    desc: "Tutup J di puncak -> tersisa K dan W sejajar di bawah, artinya dikalikan.",
+    desc: "Tutup J di puncak → tersisa K dan W sejajar di bawah, artinya dikalikan.",
     unit: "Satuan umum: km atau meter",
   },
   K: {
     name: "Kecepatan (K)",
     formula: "K = J : W",
-    desc: "Tutup K di kiri bawah -> tersisa J di atas W, artinya J dibagi W.",
+    desc: "Tutup K di kiri bawah → tersisa J di atas W, artinya J dibagi W.",
     unit: "Satuan umum: km/jam atau m/detik",
   },
   W: {
     name: "Waktu (W)",
     formula: "W = J : K",
-    desc: "Tutup W di kanan bawah -> tersisa J di atas K, artinya J dibagi K.",
+    desc: "Tutup W di kanan bawah → tersisa J di atas K, artinya J dibagi K.",
     unit: "Satuan umum: jam, menit, atau detik",
   },
 };
@@ -1750,10 +1750,10 @@ function JkwTriangleDiagram({ title }: { title: string }) {
         </text>
         <text x={314} y={124} fill={C.sec} fontSize={11.2} fontWeight={600}>
           {selectedVar === "J"
-            ? "K dan W berdampingan di bawah -> dikalikan."
+            ? "K dan W berdampingan di bawah → dikalikan."
             : selectedVar === "K"
-              ? "J berada tepat di atas W -> J dibagi W."
-              : "J berada tepat di atas K -> J dibagi K."}
+              ? "J berada tepat di atas W → J dibagi W."
+              : "J berada tepat di atas K → J dibagi K."}
         </text>
         <text x={314} y={144} fill={C.mut} fontSize={10} fontWeight={600}>
           {activeVar.unit} (wajib seragam)
@@ -1845,8 +1845,8 @@ function JkwTriangleDiagram({ title }: { title: string }) {
 
       <InsightBox badge={trackMode === "papasan" ? "Kunci Berpapasan" : "Kunci Menyusul"}>
         {trackMode === "papasan"
-          ? "Saling mendekat mempercepat penutupan jarak -> kecepatan DIJUMLAHKAN (v1 + v2). Jika jam berangkat beda, kurangi dulu jarak yang sudah ditempuh pihak pertama."
-          : "Searah mengejar -> kecepatan DIKURANGKAN (v_pengejar - v_dikejar). Pengejar hanya menutup selisih jarak sebesar selisih kecepatannya per jam."}
+          ? "Saling mendekat mempercepat penutupan jarak → kecepatan DIJUMLAHKAN (v1 + v2). Jika jam berangkat beda, kurangi dulu jarak yang sudah ditempuh pihak pertama."
+          : "Searah mengejar → kecepatan DIKURANGKAN (v_pengejar - v_dikejar). Pengejar hanya menutup selisih jarak sebesar selisih kecepatannya per jam."}
       </InsightBox>
     </div>
   );
@@ -2293,7 +2293,7 @@ const BALANCE_STEPS: BalanceStep[] = [
   {
     id: "1",
     label: "2. Kurangi 4",
-    equation: "2x + 4 - 4 = 10 - 4  ->  2x = 6",
+    equation: "2x + 4 - 4 = 10 - 4  →  2x = 6",
     note: "Ambil 4 beban satuan dari KEDUA piringan sekaligus agar neraca tetap horizontal.",
   },
   {
@@ -2629,7 +2629,7 @@ function NumberSeriesDiagram({ title }: { title: string }) {
             })}
 
             <text x={320} y={236} fill={C.sec} fontSize={11} fontWeight={700} textAnchor="middle" style={TABULAR_STYLE}>
-              Tingkat-1: +3, +5, +7, +9, +11 (beda tingkat-2 selalu +2)  -&gt;  26 + 11 = 37
+              Tingkat-1: +3, +5, +7, +9, +11 (beda tingkat-2 selalu +2)  →  26 + 11 = 37
             </text>
           </>
         ) : (
@@ -3008,7 +3008,7 @@ function XyCompareDiagram({ title }: { title: string }) {
           Kesimpulan zona: {active.verdict}
         </text>
         <text x={598} y={236} fill={C.mut} fontSize={10} fontWeight={700} textAnchor="end">
-          Tanpa batas x -&gt; Hubungan tidak dapat ditentukan!
+          Tanpa batas x → Hubungan tidak dapat ditentukan!
         </text>
       </svg>
 
@@ -3264,7 +3264,7 @@ const VENN_CONFIG: Record<
   },
   transitive: {
     tabLabel: "Transitif (A ⊂ B ⊂ C)",
-    premise: "Semua A adalah B, dan semua B adalah C -> lingkaran bersarang 3 lapis.",
+    premise: "Semua A adalah B, dan semua B adalah C → lingkaran bersarang 3 lapis.",
     valid: "Semua A adalah C",
     validDetail: "Sifat transitif otomatis berlaku searah dari dalam ke luar (juga: sebagian C adalah A).",
     trap: "Semua C adalah A",
@@ -3386,7 +3386,7 @@ function VennSyllogismDiagram({ title }: { title: string }) {
               ? "Irisan A dan B berlaku bolak-balik."
               : tab === "none"
                 ? "Saling lepas selalu berlaku simetris."
-                : "A di dalam B, B di dalam C -> A di dalam C."}
+                : "A di dalam B, B di dalam C → A di dalam C."}
         </text>
         <text x={364} y={106} fill={C.mut} fontSize={10} fontWeight={700}>
           Gunakan gambar himpunan untuk uji cepat!
@@ -3451,21 +3451,21 @@ const LOGIC_RULES: Record<
   ponens: {
     title: "Modus Ponens",
     badge: "VALID",
-    formula: "p -> q,  p benar  =>  q benar",
-    example: "Jika hujan maka jalan basah. Hari ini hujan -> Maka jalan pasti basah.",
+    formula: "p → q,  p benar  ⇒  q benar",
+    example: "Jika hujan maka jalan basah. Hari ini hujan → Maka jalan pasti basah.",
     tone: "ok",
   },
   tollens: {
     title: "Modus Tollens",
     badge: "VALID",
-    formula: "p -> q,  ~q benar  =>  ~p benar",
-    example: "Jika hujan maka jalan basah. Jalan tidak basah -> Maka pasti tidak hujan.",
+    formula: "p → q,  ~q benar  ⇒  ~p benar",
+    example: "Jika hujan maka jalan basah. Jalan tidak basah → Maka pasti tidak hujan.",
     tone: "ok",
   },
   kontra: {
     title: "Kontraposisi",
-    badge: "EKUIVALEN (===)",
-    formula: "p -> q  ===  ~q -> ~p",
+    badge: "EKUIVALEN (≡)",
+    formula: "p → q  ≡  ~q → ~p",
     example: "Pernyataan 'Jika hujan maka jalan basah' 100% setara dengan 'Jika jalan tidak basah maka tidak hujan'.",
     tone: "phase",
   },
@@ -3485,7 +3485,7 @@ function LogicImplicationDiagram({ title }: { title: string }) {
   const cards: Array<{ key: LogicRuleKey; x: number; y: number; sub1: string; sub2: string }> = [
     { key: "ponens", x: 18, y: 84, sub1: "Premis 2: p benar", sub2: "Simpulan: q benar" },
     { key: "tollens", x: 330, y: 84, sub1: "Premis 2: ~q benar", sub2: "Simpulan: ~p benar" },
-    { key: "kontra", x: 18, y: 184, sub1: "Balik + Negasikan keduanya", sub2: "p -> q  ===  ~q -> ~p" },
+    { key: "kontra", x: 18, y: 184, sub1: "Balik + Negasikan keduanya", sub2: "p → q  ≡  ~q → ~p" },
     { key: "trap", x: 330, y: 184, sub1: "Konvers: q !=> p (SALAH)", sub2: "Invers: ~p !=> ~q (SALAH)" },
   ];
 
@@ -3515,7 +3515,7 @@ function LogicImplicationDiagram({ title }: { title: string }) {
         {/* Master Premise Node */}
         <rect x={136} y={10} width={368} height={46} rx={14} fill={C.phase} />
         <text x={320} y={30} fill={C.card} fontSize={13.5} fontWeight={800} textAnchor="middle">
-          Premis Utama:  p  -&gt;  q  (Jika p, maka q)
+          Premis Utama:  p  →  q  (Jika p, maka q)
         </text>
         <text x={320} y={46} fill={C.card} fillOpacity={0.85} fontSize={10} fontWeight={700} textAnchor="middle">
           Contoh: Jika hujan (p), maka jalan basah (q)
@@ -3830,7 +3830,7 @@ function CircularSeatingDiagram({ title }: { title: string }) {
               BERHADAPAN (+3 LANGKAH)
             </text>
             <text x={378} y={91} fill={C.ink} fontSize={12.5} fontWeight={800} style={TABULAR_STYLE}>
-              Kursi {seat} &lt;-&gt; Kursi {oppositeSeat}
+              Kursi {seat} ↔ Kursi {oppositeSeat}
             </text>
 
             <rect x={366} y={110} width={242} height={44} rx={10} fill="currentColor" fillOpacity={0.11} stroke="currentColor" strokeOpacity={0.4} className="text-emerald-600 dark:text-emerald-400" />
@@ -4231,7 +4231,7 @@ function SpatialCubeRotDiagram({ title }: { title: string }) {
 
             <rect x={394} y={52} width={216} height={58} rx={11} fill="currentColor" fillOpacity={0.11} stroke="currentColor" strokeOpacity={0.45} className="text-rose-600 dark:text-rose-400" />
             <text x={502} y={74} fill={C.ink} fontSize={16} fontWeight={800} textAnchor="middle" style={TABULAR_STYLE}>
-              Sisi {faceObj.id} &lt;-&gt; Sisi {oppObj.id}
+              Sisi {faceObj.id} ↔ Sisi {oppObj.id}
             </text>
             <text x={502} y={96} fontSize={10} fontWeight={800} textAnchor="middle" className="fill-rose-700 dark:fill-rose-300">
               BERHADAPAN (TIDAK BISA BERSEBELAHAN)
@@ -4246,13 +4246,13 @@ function SpatialCubeRotDiagram({ title }: { title: string }) {
               3 PASANGAN LAWAN WAJIB HAPAL:
             </text>
             <text x={396} y={190} fill={C.ink} fontSize={11.5} fontWeight={800} style={TABULAR_STYLE}>
-              - Sisi 1 (Atas)  &lt;-&gt;  Sisi 6 (Bawah)
+              - Sisi 1 (Atas)  ↔  Sisi 6 (Bawah)
             </text>
             <text x={396} y={208} fill={C.ink} fontSize={11.5} fontWeight={800} style={TABULAR_STYLE}>
-              - Sisi 2 (Kiri)  &lt;-&gt;  Sisi 4 (Kanan)
+              - Sisi 2 (Kiri)  ↔  Sisi 4 (Kanan)
             </text>
             <text x={396} y={226} fill={C.ink} fontSize={11.5} fontWeight={800} style={TABULAR_STYLE}>
-              - Sisi 3 (Depan) &lt;-&gt;  Sisi 5 (Belakang)
+              - Sisi 3 (Depan) ↔  Sisi 5 (Belakang)
             </text>
           </>
         )}
@@ -5537,7 +5537,7 @@ const PARAGRAPH_PATTERNS: ParagraphPatternItem[] = [
       { label: "Kalimat Penjelas 2", isMain: false },
       { label: "Kalimat Penjelas 3", isMain: false },
     ],
-    cue1: "Pola: Umum -> Khusus",
+    cue1: "Pola: Umum → Khusus",
     cue2: "(Paling sering di TWK)",
     insight:
       "Paragraf deduktif meletakkan pernyataan umum di kalimat pertama, lalu diikuti bukti, rincian, atau contoh pada kalimat berikutnya.",
@@ -5567,7 +5567,7 @@ const PARAGRAPH_PATTERNS: ParagraphPatternItem[] = [
       { label: "Penjelas / Contoh 2", isMain: false },
       { label: "Penegasan Ulang", isMain: true },
     ],
-    cue1: "Umum -> Khusus -> Umum",
+    cue1: "Umum → Khusus → Umum",
     cue2: "(Akhir menegaskan awal)",
     insight:
       "Paragraf campuran membuka dengan kalimat utama dan menegaskan kembali inti yang sama dengan redaksi berbeda di kalimat penutup.",
@@ -7326,7 +7326,7 @@ export const ModuleDiagramFrame: React.FC<{ diagram: ModuleDiagramSpec }> = ({ d
             style={{ background: "var(--phase-ink, var(--accent))" }}
             aria-hidden="true"
           />
-          <span className="text-xs sm:text-[13px] font-bold text-[var(--text-primary)] truncate">
+          <span className="text-xs sm:text-[13px] font-bold text-[var(--text-primary)] leading-snug">
             {diagram.title}
           </span>
         </div>

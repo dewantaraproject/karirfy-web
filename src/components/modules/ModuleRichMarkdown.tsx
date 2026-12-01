@@ -26,7 +26,7 @@ export function renderInlineMarkdown(text: string, depth = 0): React.ReactNode {
 
   const nodes: React.ReactNode[] = [];
   const tokenRe =
-    /(`[^`]+`|\*\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*\*|\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*|\*(?=\S)([^*\n]+?)(?<=\S)\*)/g;
+    /(([(\[]?)`([^`]+)`([.,;:!?)\]]*)|\*\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*\*|\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*|\*(?=\S)([^*\n]+?)(?<=\S)\*)/g;
 
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -38,28 +38,45 @@ export function renderInlineMarkdown(text: string, depth = 0): React.ReactNode {
     }
 
     const full = match[0];
-    if (full.startsWith("`")) {
-      nodes.push(
+    if (match[3] !== undefined) {
+      const leadingPunct = match[2] ?? "";
+      const chipText = match[3];
+      const trailingPunct = match[4] ?? "";
+      const chipEl = (
         <code key={`c-${depth}-${keyIdx++}`} className="math-chip">
-          {full.slice(1, -1)}
-        </code>,
+          {chipText}
+        </code>
       );
-    } else if (match[2] !== undefined) {
+
+      if ((leadingPunct || trailingPunct) && chipText.length <= 26) {
+        nodes.push(
+          <span key={`cw-${depth}-${keyIdx++}`} className="math-chip-wrap">
+            {leadingPunct}
+            {chipEl}
+            {trailingPunct}
+          </span>,
+        );
+      } else {
+        if (leadingPunct) nodes.push(leadingPunct);
+        nodes.push(chipEl);
+        if (trailingPunct) nodes.push(trailingPunct);
+      }
+    } else if (match[5] !== undefined) {
       nodes.push(
         <strong key={`bi-${depth}-${keyIdx++}`} className="md-strong">
-          <em>{renderInlineMarkdown(match[2], depth + 1)}</em>
+          <em>{renderInlineMarkdown(match[5], depth + 1)}</em>
         </strong>,
       );
-    } else if (match[3] !== undefined) {
+    } else if (match[6] !== undefined) {
       nodes.push(
         <strong key={`b-${depth}-${keyIdx++}`} className="md-strong">
-          {renderInlineMarkdown(match[3], depth + 1)}
+          {renderInlineMarkdown(match[6], depth + 1)}
         </strong>,
       );
-    } else if (match[4] !== undefined) {
+    } else if (match[7] !== undefined) {
       nodes.push(
         <em key={`i-${depth}-${keyIdx++}`} className="md-em">
-          {renderInlineMarkdown(match[4], depth + 1)}
+          {renderInlineMarkdown(match[7], depth + 1)}
         </em>,
       );
     }

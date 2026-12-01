@@ -870,6 +870,31 @@ describe("ModuleRichMarkdown & FormulaDisplay interactive matrix", () => {
     mounted.unmount();
   });
 
+  it("glues short math-chips with adjacent punctuation inside .math-chip-wrap", () => {
+    const mounted = mountUi(
+      <p>
+        {renderInlineMarkdown(
+          "Nilai akhir `1.000`. Bagi `10`, lalu cek (`x = 5`) dan rumus panjang `a + b + c + d + e + f + g = 100`.",
+        )}
+      </p>,
+    );
+
+    const wraps = Array.from(mounted.container.querySelectorAll("span.math-chip-wrap"));
+    expect(wraps).toHaveLength(3);
+    expect(wraps[0].textContent).toBe("1.000.");
+    expect(wraps[0].querySelector("code.math-chip")?.textContent).toBe("1.000");
+    expect(wraps[1].textContent).toBe("10,");
+    expect(wraps[1].querySelector("code.math-chip")?.textContent).toBe("10");
+    expect(wraps[2].textContent).toBe("(x = 5)");
+    expect(wraps[2].querySelector("code.math-chip")?.textContent).toBe("x = 5");
+
+    const chips = Array.from(mounted.container.querySelectorAll("code.math-chip"));
+    expect(chips).toHaveLength(4);
+    expect(chips[3].parentElement?.className).not.toContain("math-chip-wrap");
+
+    mounted.unmount();
+  });
+
   it("updates active tile and focus panel when clicking tiles in FormulaDisplay interactiveMatrix", () => {
     const formula =
       "Jarak: `J = K × W` | Kecepatan: `K = J / W` | Waktu: `W = J / K` | Konversi: `× 5/18`";
@@ -908,8 +933,21 @@ describe("ModuleDiagramFrame rendering & interactive states", () => {
       const svg = mounted.container.querySelector("svg");
       expect(svg, `Missing <svg> for kind ${kind}`).not.toBeNull();
       expect(svg?.getAttribute("viewBox")).toBeTruthy();
-      expect(mounted.container.textContent).toContain(`Judul Diagram ${kind}`);
-      expect(mounted.container.textContent).toContain(`Keterangan ${kind}`);
+      const html = mounted.container.innerHTML;
+      const text = mounted.container.textContent || "";
+      expect(html, `ASCII arrow found in ${kind}`).not.toContain(" -> ");
+      expect(html, `Encoded ASCII arrow found in ${kind}`).not.toContain(" -&gt; ");
+      expect(text, `ASCII arrow text found in ${kind}`).not.toContain(" -> ");
+      expect(text, `ASCII double arrow text found in ${kind}`).not.toContain(" => ");
+      expect(text, `ASCII equiv text found in ${kind}`).not.toContain(" === ");
+      expect(text, `ASCII bidir arrow text found in ${kind}`).not.toContain("<->");
+      const titleEl = Array.from(mounted.container.querySelectorAll("span")).find(
+        (el) => el.textContent === `Judul Diagram ${kind}`,
+      );
+      expect(titleEl?.className).toContain("leading-snug");
+      expect(titleEl?.className).not.toContain("truncate");
+      expect(text).toContain(`Judul Diagram ${kind}`);
+      expect(text).toContain(`Keterangan ${kind}`);
       mounted.unmount();
     }
   });
@@ -1542,5 +1580,112 @@ describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () =>
     expect(onOpenModule).toHaveBeenCalledWith("mod-06-jarak-kecepatan-waktu");
 
     resultsMounted.unmount();
+  });
+
+  it("tracks reader scroll progress with reset on tab/module change and filters selector via quick-search", async () => {
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+
+    const Harness: React.FC = () => {
+      const [moduleId, setModuleId] = React.useState("mod-01-operasi-hitung");
+      const [progress, setProgress] = React.useState(() => loadModuleProgress());
+      return (
+        <ModuleReaderModal
+          open={true}
+          moduleId={moduleId}
+          onClose={() => {}}
+          onSelectModuleId={setModuleId}
+          progress={progress}
+          onProgressChange={setProgress}
+        />
+      );
+    };
+
+    const mounted = mountUi(<Harness />, true);
+    await waitForCondition(() =>
+      Boolean(
+        document.body
+          .querySelector('[role="dialog"]')
+          ?.textContent?.includes("Prolog Modul"),
+      ),
+    );
+
+    const dialog = document.body.querySelector('[role="dialog"]')!;
+    const progressFill = Array.from(dialog.querySelectorAll<HTMLDivElement>("div")).find((el) =>
+      el.style.background.includes("--phase-grad"),
+    );
+    expect(progressFill).toBeDefined();
+    expect(progressFill?.style.width).toBe("0%");
+
+    const scrollPaper = dialog.querySelector<HTMLDivElement>(".slab-scroll");
+    expect(scrollPaper).not.toBeNull();
+    Object.defineProperty(scrollPaper!, "scrollHeight", { value: 1000, configurable: true });
+    Object.defineProperty(scrollPaper!, "clientHeight", { value: 200, configurable: true });
+    Object.defineProperty(scrollPaper!, "scrollTop", { value: 400, writable: true, configurable: true });
+    act(() => {
+      scrollPaper!.dispatchEvent(new Event("scroll", { bubbles: true }));
+    });
+    expect(progressFill?.style.width).toBe("50%");
+
+    // Switching tab resets scroll reading progress to 0%
+    const tab2 = Array.from(dialog.querySelectorAll('[role="tab"]')).find((b) =>
+      (b.textContent || "").includes("Analisis & Penerapan"),
+    );
+    clickElement(tab2);
+    expect(progressFill?.style.width).toBe("0%");
+
+    // Scroll again then switch module via selector quick-search
+    scrollPaper!.scrollTop = 600;
+    act(() => {
+      scrollPaper!.dispatchEvent(new Event("scroll", { bubbles: true }));
+    });
+    expect(progressFill?.style.width).toBe("75%");
+
+    const selectorTrigger = dialog.querySelector('button[aria-label="Pilih Modul Belajar (24 Modul)"]');
+    clickElement(selectorTrigger);
+
+    const getSelector = () =>
+      document.body.querySelector('[role="dialog"][aria-label="Katalog Modul Belajar Karirfy"]')!;
+    expect(getSelector()).not.toBeNull();
+
+    const searchInput = getSelector().querySelector<HTMLInputElement>('input[role="searchbox"]');
+    expect(searchInput).not.toBeNull();
+    expect(searchInput?.type).toBe("text");
+    expect(searchInput?.getAttribute("inputmode")).toBe("search");
+    expect(searchInput?.getAttribute("enterkeyhint")).toBe("search");
+    expect(getSelector().querySelector('button[aria-label="Hapus pencarian"]')).toBeNull();
+
+    // Filter by tag/title ("AKHLAK")
+    setInputValue(searchInput!, "AKHLAK");
+    expect(getSelector().textContent).toContain("Core Values AKHLAK BUMN");
+    expect(getSelector().textContent).not.toContain("Urutan Operasi");
+    const clearBtn = getSelector().querySelector<HTMLButtonElement>('button[aria-label="Hapus pencarian"]');
+    expect(clearBtn).not.toBeNull();
+    clickElement(clearBtn);
+    expect(getSelector().textContent).toContain("Urutan Operasi");
+    expect(getSelector().querySelector('button[aria-label="Hapus pencarian"]')).toBeNull();
+
+    // Filter by zero-padded module number ("06") and select module -> resets progress and clears query
+    setInputValue(searchInput!, "06");
+    expect(getSelector().textContent).toContain("Berpapasan & Menyusul");
+    const mod06Btn = Array.from(getSelector().querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Berpapasan & Menyusul"),
+    );
+    clickElement(mod06Btn);
+
+    await waitForCondition(() =>
+      Boolean(
+        document.body
+          .querySelector('[role="dialog"]')
+          ?.textContent?.includes("Berpapasan & Menyusul"),
+      ),
+    );
+    expect(progressFill?.style.width).toBe("0%");
+
+    // Reopening selector shows cleared search query
+    clickElement(dialog.querySelector('button[aria-label="Pilih Modul Belajar (24 Modul)"]'));
+    const reopenedInput = getSelector().querySelector<HTMLInputElement>('input[role="searchbox"]');
+    expect(reopenedInput?.value).toBe("");
+
+    mounted.unmount();
   });
 });
