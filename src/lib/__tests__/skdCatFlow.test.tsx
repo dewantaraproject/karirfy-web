@@ -481,4 +481,119 @@ describe("CPNS SKD CAT runner, blank-TKP warning, results, and 5->1 TKP discussi
     act(() => root.unmount());
     container.remove();
   });
+
+  it("hides question.category spoiler pill before answer lock and reveals Sub-topik only in QuestionDiscussion and WebQuizResults", async () => {
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+    const spoilerQuestion: QuestionItem = {
+      id: "twk-spoiler-guard-1",
+      type: "National Foundation",
+      category: "Gratifikasi & Pelaporan KPK (Pasal 12C)",
+      question:
+        "Seorang pejabat pengadaan menerima bingkisan bernilai tinggi dari rekanan setelah kontrak ditandatangani. Langkah paling tepat sesuai etika aparatur adalah:",
+      options: [
+        { id: "a", text: "Menyimpan bingkisan tersebut di ruang arsip unit tanpa pencatatan." },
+        { id: "b", text: "Menolak secara santun atau melaporkannya melalui saluran resmi sesuai batas waktu ketentuan." },
+        { id: "c", text: "Membagikan bingkisan kepada seluruh anggota tim agar tidak dinikmati sendiri." },
+        { id: "d", text: "Mengembalikan bingkisan secara pribadi tanpa berita acara penerimaan." },
+        { id: "e", text: "Menunggu evaluasi tahunan inspektorat sebelum menentukan status bingkisan." },
+      ],
+      correct: "b",
+      discussion: "Pelaporan melalui saluran resmi sesuai tenggat menjaga integritas dan akuntabilitas pejabat publik.",
+    };
+
+    const SpoilerHarness: React.FC = () => {
+      const { startQuizSession } = useKarirfyData();
+      return (
+        <div>
+          <button
+            type="button"
+            data-testid="launch-spoiler-study"
+            onClick={() =>
+              startQuizSession({
+                category: "Latihan TWK Integritas",
+                title: "Latihan TWK Integritas",
+                totalQuestions: 1,
+                timeLimit: 10,
+                source: "exercise",
+                instantFeedback: true,
+                customQuestions: [spoilerQuestion],
+              })
+            }
+          >
+            Launch Spoiler Guard
+          </button>
+          <WebQuizRunner />
+          <WebQuizResults />
+        </div>
+      );
+    };
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <ThemeProvider>
+          <AuthProvider>
+            <KarirfyDataProvider>
+              <SpoilerHarness />
+            </KarirfyDataProvider>
+          </AuthProvider>
+        </ThemeProvider>,
+      );
+    });
+
+    const launchBtn = container.querySelector('[data-testid="launch-spoiler-study"]') as HTMLButtonElement;
+    await act(async () => {
+      launchBtn.click();
+    });
+
+    // Before answer lock: displayTopicLabel is shown, but sub-topic/statute category pill MUST NOT leak
+    const beforeLockText = document.body.textContent || "";
+    expect(beforeLockText).toContain("TWK · Pancasila & Pilar Negara");
+    expect(beforeLockText).not.toContain("Pasal 12C");
+    expect(beforeLockText).not.toContain("Gratifikasi & Pelaporan KPK");
+
+    // Lock answer in Mode Belajar -> QuestionDiscussion renders Sub-topik pill
+    const optB = Array.from(document.body.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Menolak secara santun"),
+    );
+    expect(optB).toBeTruthy();
+    await act(async () => {
+      optB!.click();
+    });
+
+    const afterLockText = document.body.textContent || "";
+    expect(afterLockText).toContain("Sub-topik: Gratifikasi & Pelaporan KPK (Pasal 12C)");
+    expect(afterLockText).toContain("Pasal 12C");
+    expect(afterLockText).toContain("Gratifikasi & Pelaporan KPK");
+
+    // Finish session -> WebQuizResults shows Sub-topik inside expanded QuestionDiscussion
+    const finishBtn = Array.from(document.body.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Selesaikan & Nilai"),
+    );
+    expect(finishBtn).toBeTruthy();
+    await act(async () => {
+      finishBtn!.click();
+    });
+
+    const confirmBtn = Array.from(document.body.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Ya, Nilai Sekarang"),
+    );
+    if (confirmBtn) {
+      await act(async () => {
+        confirmBtn.click();
+      });
+    }
+
+    const resultsText = document.body.textContent || "";
+    expect(resultsText).toContain("Pembahasan & Review");
+    expect(resultsText).toContain("Sub-topik: Gratifikasi & Pelaporan KPK (Pasal 12C)");
+    expect(resultsText).toContain("Pasal 12C");
+    expect(resultsText).toContain("Gratifikasi & Pelaporan KPK");
+
+    act(() => root.unmount());
+    container.remove();
+  });
 });

@@ -456,13 +456,13 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
   const recommendedModules = (() => {
     const wrongPromptText = wrongOrEmptyQuestions
       .slice(0, 6)
-      .map((q) => q.question)
+      .map((q) => [q.category, q.question].filter(Boolean).join(" "))
       .join(" ");
     const samplePromptText =
       wrongPromptText ||
       lastQuizResult.questions
         .slice(0, 4)
-        .map((q) => q.question)
+        .map((q) => [q.category, q.question].filter(Boolean).join(" "))
         .join(" ");
 
     const merged = new Map<
@@ -474,7 +474,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
       const weakestWrongPrompt = wrongOrEmptyQuestions
         .filter((q) => q.type === weakestCategory.type)
         .slice(0, 6)
-        .map((q) => q.question)
+        .map((q) => [q.category, q.question].filter(Boolean).join(" "))
         .join(" ");
       for (const mod of findRecommendedModulesForTopic(
         weakestCategory.type,

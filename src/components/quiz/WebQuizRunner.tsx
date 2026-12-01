@@ -2315,12 +2315,6 @@ export const WebQuizRunner: React.FC = () => {
                         : "Benar +5 · Salah 0"}
                     </span>
                   )}
-                  {currentQuestion.category &&
-                    currentQuestion.category.toLowerCase() !== currentQuestion.type.toLowerCase() && (
-                      <span className="px-2.5 py-0.5 rounded-full border border-[var(--glass-border)] text-[11px] font-medium text-[var(--text-tertiary)]">
-                        {currentQuestion.category}
-                      </span>
-                    )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">

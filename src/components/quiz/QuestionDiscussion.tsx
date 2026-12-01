@@ -55,10 +55,24 @@ export function QuestionDiscussion({
         .sort((a, b) => b.pts - a.pts)
     : [];
 
+  const subTopicLabel =
+    question.category &&
+    question.category.trim() &&
+    question.category.trim().toLowerCase() !== (question.type || "").trim().toLowerCase()
+      ? question.category.trim()
+      : null;
+
   return (
     <section className="expl question-discussion" aria-label="Pembahasan">
       <div className="question-discussion-heading">
-        <h3>Pembahasan</h3>
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <h3>Pembahasan</h3>
+          {subTopicLabel && (
+            <span className="!bg-transparent !font-medium !text-[var(--text-tertiary)]">
+              Sub-topik: {subTopicLabel}
+            </span>
+          )}
+        </div>
         {best.length > 0 && <span>{weighted ? "Poin tertinggi" : "Kunci"} · {best.map((option) => optionLabel(question.options.indexOf(option))).join(", ")}</span>}
       </div>
       {typeof points === "number" && (

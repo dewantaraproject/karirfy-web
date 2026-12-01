@@ -12,6 +12,7 @@ import {
   ALL_CPNS_2026_VERIFIED_QUESTIONS,
   CPNS_2026_VERIFIED_BANK_BY_TYPE,
 } from "../../data/questionBank/cpns2026VerifiedBank";
+import { CPNS_2026_QUESTIONS } from "../../data/questionBank/cpns2026Questions";
 import {
   TIU_QUANTITATIVE_COMPARE_QUESTIONS,
   TIU_QUANT_TRUTH_CHECKS,
@@ -300,5 +301,162 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (475 items)", () => {
         expect(`${b.title} ${b.desc}`).not.toMatch(/terverifikasi/i);
       }
     }
+  });
+
+  it("enforces CI psychometric & HOTS anti-bias gates across TWK/TKP/AKHLAK verified banks and cpns26_bi_01..22", () => {
+    const CARICATURE_PHRASES = [
+      "diam-diam",
+      "tanpa laporan",
+      "tanpa melapor",
+      "secara keseluruhan",
+      "mengabaikan",
+      "tidak peduli",
+      "menolak mentah",
+      "pura-pura",
+      "menghapus semua",
+    ];
+    const EM_EN_DASH_RE = /[\u2013\u2014]/;
+
+    interface PsychometricItem {
+      id: string;
+      category?: string;
+      question: string;
+      options: { id: string; text: string }[];
+      correct: string;
+      scores?: Record<string, number>;
+      discussion?: string;
+    }
+
+    const extractDiscussionCitations = (discussion: string) => {
+      const found: { score: number; letter: string; match: string }[] = [];
+      for (const m of discussion.matchAll(/\bpoin\s+([1-5])\s*\(\s*([A-Ea-e])\s*\)/gi)) {
+        found.push({ score: Number(m[1]), letter: m[2].toLowerCase(), match: m[0] });
+      }
+      for (const m of discussion.matchAll(
+        /\b(?:opsi|pilihan|jawaban)\s+([A-Ea-e])\s*\(\s*(?:poin\s+)?([1-5])(?:\s*(?:poin|pt))?\s*\)/gi,
+      )) {
+        found.push({ score: Number(m[2]), letter: m[1].toLowerCase(), match: m[0] });
+      }
+      for (const m of discussion.matchAll(
+        /\bpoin\s+([1-5])\s*:\s*(?:(?:opsi|pilihan)\s+)?([A-E])\b/gi,
+      )) {
+        found.push({ score: Number(m[1]), letter: m[2].toLowerCase(), match: m[0] });
+      }
+      return found;
+    };
+
+    const assertPsychometricGates = (label: string, items: PsychometricItem[], isWeighted: boolean) => {
+      expect(items.length, `${label} must not be empty`).toBeGreaterThan(0);
+
+      let strictLongestCount = 0;
+      const itemAvgRatios: number[] = [];
+      const outlierAvg: string[] = [];
+      const outlierMax: string[] = [];
+      const caricatureHits: string[] = [];
+      const dashHits: string[] = [];
+      const citationMismatches: string[] = [];
+      const len5List: number[] = [];
+      const len4List: number[] = [];
+      let s5LongerThanS4 = 0;
+      let s5S4Pairs = 0;
+
+      for (const q of items) {
+        const textFields = [
+          q.question,
+          q.category ?? "",
+          q.discussion ?? "",
+          ...q.options.map((o) => o.text),
+        ];
+        if (textFields.some((t) => EM_EN_DASH_RE.test(t))) {
+          dashHits.push(q.id);
+        }
+
+        const corrOpt = q.options.find((o) => o.id.toLowerCase() === q.correct.toLowerCase());
+        expect(corrOpt, `${label} ${q.id} missing correct option`).toBeDefined();
+
+        const distractors = q.options.filter((o) =>
+          isWeighted && q.scores ? q.scores[o.id] < 5 : o.id.toLowerCase() !== q.correct.toLowerCase(),
+        );
+        expect(distractors.length, `${label} ${q.id} missing distractors`).toBeGreaterThan(0);
+
+        const corrLen = corrOpt!.text.length;
+        const distLens = distractors.map((d) => d.text.length);
+        const avgDistLen = distLens.reduce((a, b) => a + b, 0) / distLens.length;
+        const maxDistLen = Math.max(...distLens);
+
+        if (corrLen > maxDistLen) strictLongestCount += 1;
+
+        const avgRatio = corrLen / avgDistLen;
+        itemAvgRatios.push(avgRatio);
+        if (avgRatio > 1.45) {
+          outlierAvg.push(`${q.id}(${avgRatio.toFixed(2)}x)`);
+        }
+
+        const maxRatio = corrLen / maxDistLen;
+        if (maxRatio > 1.25) {
+          outlierMax.push(`${q.id}(${maxRatio.toFixed(2)}x)`);
+        }
+
+        for (const d of distractors) {
+          const lower = d.text.toLowerCase();
+          for (const phrase of CARICATURE_PHRASES) {
+            if (lower.includes(phrase)) {
+              caricatureHits.push(`${q.id}.${d.id}("${phrase}")`);
+            }
+          }
+        }
+
+        if (isWeighted) {
+          expect(q.scores, `${label} ${q.id} missing scores`).toBeDefined();
+          const scores = q.scores!;
+          const opt5 = q.options.find((o) => scores[o.id] === 5);
+          const opt4 = q.options.find((o) => scores[o.id] === 4);
+          if (opt5) len5List.push(opt5.text.length);
+          if (opt4) len4List.push(opt4.text.length);
+          if (opt5 && opt4) {
+            s5S4Pairs += 1;
+            if (opt5.text.length > opt4.text.length) s5LongerThanS4 += 1;
+          }
+
+          const cites = extractDiscussionCitations(q.discussion ?? "");
+          for (const c of cites) {
+            if (scores[c.letter] !== c.score) {
+              citationMismatches.push(`${q.id}("${c.match}" vs scores[${c.letter}]=${scores[c.letter]})`);
+            }
+          }
+        }
+      }
+
+      const strictLongestPct = (strictLongestCount / items.length) * 100;
+      const avgLenRatio = itemAvgRatios.reduce((a, b) => a + b, 0) / itemAvgRatios.length;
+
+      expect(dashHits, `${label}: em/en dashes found`).toEqual([]);
+      expect(caricatureHits, `${label}: banned caricature phrases found`).toEqual([]);
+      expect(outlierAvg, `${label}: items with corrLen/avgDistLen > 1.45`).toEqual([]);
+      expect(outlierMax, `${label}: items with corrLen/maxDistLen > 1.25`).toEqual([]);
+      expect(strictLongestPct, `${label}: strictLongestIsCorrectPct <= 35%`).toBeLessThanOrEqual(35);
+      expect(avgLenRatio, `${label}: avgLenRatio >= 0.85`).toBeGreaterThanOrEqual(0.85);
+      expect(avgLenRatio, `${label}: avgLenRatio <= 1.18`).toBeLessThanOrEqual(1.18);
+
+      if (isWeighted) {
+        const meanLen5 = len5List.reduce((a, b) => a + b, 0) / len5List.length;
+        const meanLen4 = len4List.reduce((a, b) => a + b, 0) / len4List.length;
+        const ratio54 = meanLen5 / meanLen4;
+        const pct5Gt4 = (s5LongerThanS4 / s5S4Pairs) * 100;
+
+        expect(ratio54, `${label}: meanLen(5)/meanLen(4) <= 1.20`).toBeLessThanOrEqual(1.2);
+        expect(pct5Gt4, `${label}: score5 > score4 <= 60%`).toBeLessThanOrEqual(60);
+        expect(citationMismatches, `${label}: Poin [1-5] discussion sync mismatches`).toEqual([]);
+      }
+    };
+
+    const cpns26Bi = CPNS_2026_QUESTIONS.filter((q) => /^cpns26_bi_\d+$/.test(q.id));
+    expect(cpns26Bi.length).toBe(22);
+
+    assertPsychometricGates("TWK Integritas", CPNS_2026_VERIFIED_BANK_BY_TYPE["TWK Integritas"], false);
+    assertPsychometricGates("TKP Anti-Radikalisme", CPNS_2026_VERIFIED_BANK_BY_TYPE["TKP Anti-Radikalisme"], true);
+    assertPsychometricGates("TKP TIK & Layanan Digital", CPNS_2026_VERIFIED_BANK_BY_TYPE["TKP TIK & Layanan Digital"], true);
+    assertPsychometricGates("Core Values AKHLAK", CPNS_2026_VERIFIED_BANK_BY_TYPE["Core Values AKHLAK"], true);
+    assertPsychometricGates("Bahasa Indonesia (cpns26_bi_01..22)", cpns26Bi, false);
   });
 });

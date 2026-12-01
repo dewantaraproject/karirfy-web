@@ -122,8 +122,12 @@ const MistakeCard = memo(function MistakeCard({
 
   const topicLabel = useMemo(() => studyTopicName(entry.question.type || "Umum"), [entry.question.type]);
   const primaryModule = useMemo(
-    () => findPrimaryModuleForMistake(entry.question.type, entry.question.question),
-    [entry.question.type, entry.question.question],
+    () =>
+      findPrimaryModuleForMistake(
+        [entry.question.type, entry.question.category].filter(Boolean).join(" "),
+        entry.question.question,
+      ),
+    [entry.question.type, entry.question.category, entry.question.question],
   );
 
   const overdueDays = isDueNow ? getOverdueDays(entry.nextReviewAt, todayISO) : 0;
@@ -598,6 +602,7 @@ export const MistakeBankView: React.FC<MistakeBankViewProps> = ({ onOpenModule }
       return (
         (entry.question.question || "").toLowerCase().includes(q) ||
         (entry.question.type || "").toLowerCase().includes(q) ||
+        (entry.question.category || "").toLowerCase().includes(q) ||
         typeDisplay.includes(q) ||
         (entry.userNote || "").toLowerCase().includes(q)
       );
