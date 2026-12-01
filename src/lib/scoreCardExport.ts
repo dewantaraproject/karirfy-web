@@ -16,6 +16,7 @@ export interface ScoreCardSpec {
   title: string;
   scoreLabel: string;
   scoreValue: string;
+  scoreSuffix?: string;
   statusBadge: string;
   highlightTone: "crimson" | "navy";
   metrics: ScoreCardMetric[];
@@ -23,6 +24,60 @@ export interface ScoreCardSpec {
   format?: "portrait" | "story";
   footerNote: string;
   filename: string;
+}
+
+const CARD_FONT_FAMILY =
+  '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+function cardFont(weight: number, sizePx: number): string {
+  return `${weight} ${sizePx}px ${CARD_FONT_FAMILY}`;
+}
+
+export function fillTruncatedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+): void {
+  const raw = String(text ?? "").trim();
+  if (!raw || maxWidth <= 0) return;
+  if (ctx.measureText(raw).width <= maxWidth) {
+    ctx.fillText(raw, x, y);
+    return;
+  }
+
+  const ellipsis = "...";
+  if (ctx.measureText(ellipsis).width >= maxWidth) {
+    ctx.fillText(ellipsis, x, y, maxWidth);
+    return;
+  }
+
+  let low = 0;
+  let high = raw.length;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    const candidate = `${raw.slice(0, mid).trimEnd()}${ellipsis}`;
+    if (ctx.measureText(candidate).width <= maxWidth) {
+      low = mid;
+    } else {
+      high = mid - 1;
+    }
+  }
+
+  let cut = raw.slice(0, low).trimEnd();
+  const isMidWord = low < raw.length && !/\s/.test(raw[low]);
+  if (isMidWord) {
+    const lastSpace = cut.lastIndexOf(" ");
+    if (lastSpace >= Math.floor(cut.length * 0.55) && lastSpace > 0) {
+      const wholeWord = cut.slice(0, lastSpace).trimEnd();
+      if (wholeWord.length >= 3) {
+        cut = wholeWord;
+      }
+    }
+  }
+
+  ctx.fillText(`${cut}${ellipsis}`, x, y);
 }
 
 function drawRoundedRect(
@@ -40,9 +95,12 @@ function drawRoundedRect(
 
 export function renderScoreCardCanvas(spec: ScoreCardSpec): HTMLCanvasElement {
   const isStory = spec.format === "story";
+  const subs = (spec.subtests ?? []).slice(0, 4);
+  const compactPortrait = !isStory && subs.length > 0;
   const W = 1080;
   const H = isStory ? 1920 : 1350;
   const padX = isStory ? 72 : 108;
+  const contentW = W - padX * 2;
   const panelInset = isStory ? 44 : 56;
   const topOffset = isStory ? 140 : 0;
 
@@ -76,16 +134,18 @@ export function renderScoreCardCanvas(spec: ScoreCardSpec): HTMLCanvasElement {
 
   if (isStory) {
     ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-    ctx.font = "700 28px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("KARIRFY BY DEWANTARA PROJECT", padX, 132);
+    ctx.font = cardFont(700, 28);
+    fillTruncatedText(ctx, "KARIRFY BY DEWANTARA PROJECT", padX, 132, contentW);
   }
 
+  const eyebrowY = compactPortrait ? 122 : 138 + topOffset;
   ctx.fillStyle = "rgba(243, 245, 248, 0.72)";
-  ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(spec.eyebrow.toUpperCase(), padX, 138 + topOffset);
+  ctx.font = cardFont(600, 22);
+  fillTruncatedText(ctx, spec.eyebrow.toUpperCase(), padX, eyebrowY, contentW);
 
-  const heroY = 176 + topOffset;
-  const heroH = isStory ? 500 : 470;
+  const heroY = compactPortrait ? 152 : 176 + topOffset;
+  const heroH = isStory ? 500 : compactPortrait ? 398 : 470;
+  const heroInnerW = contentW - 84;
   const heroGrad = ctx.createLinearGradient(padX, heroY, W - padX, heroY + heroH);
   if (spec.highlightTone === "crimson") {
     heroGrad.addColorStop(0, "#D31818");
@@ -94,75 +154,136 @@ export function renderScoreCardCanvas(spec: ScoreCardSpec): HTMLCanvasElement {
     heroGrad.addColorStop(0, "#2C4786");
     heroGrad.addColorStop(1, "#16264B");
   }
-  drawRoundedRect(ctx, padX, heroY, W - padX * 2, heroH, 38);
+  drawRoundedRect(ctx, padX, heroY, contentW, heroH, 38);
   ctx.fillStyle = heroGrad;
   ctx.fill();
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
   ctx.stroke();
 
-  ctx.font = "600 24px -apple-system, BlinkMacSystemFont, sans-serif";
-  drawRoundedRect(
-    ctx,
-    padX + 42,
-    heroY + 44,
-    Math.min(W - padX * 2 - 84, ctx.measureText(spec.statusBadge).width + 72),
-    52,
-    26,
-  );
+  const badgeY = heroY + (compactPortrait ? 32 : 44);
+  const badgeH = compactPortrait ? 48 : 52;
+  ctx.font = cardFont(600, compactPortrait ? 22 : 24);
+  const badgeW = Math.min(heroInnerW, ctx.measureText(spec.statusBadge).width + 64);
+  drawRoundedRect(ctx, padX + 42, badgeY, badgeW, badgeH, badgeH / 2);
   ctx.fillStyle = "rgba(0, 0, 0, 0.26)";
   ctx.fill();
   ctx.fillStyle = "#FFFFFF";
-  ctx.fillText(spec.statusBadge, padX + 74, heroY + 79);
+  fillTruncatedText(
+    ctx,
+    spec.statusBadge,
+    padX + 74,
+    badgeY + (compactPortrait ? 32 : 35),
+    Math.max(40, badgeW - 64),
+  );
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-  ctx.font = "600 38px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(spec.title.slice(0, 38), padX + 42, heroY + 160);
+  ctx.font = cardFont(600, compactPortrait ? 36 : 38);
+  fillTruncatedText(
+    ctx,
+    spec.title,
+    padX + 42,
+    heroY + (compactPortrait ? 136 : 160),
+    heroInnerW,
+  );
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.74)";
-  ctx.font = "500 24px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(spec.scoreLabel, padX + 42, heroY + 230);
+  ctx.font = cardFont(500, compactPortrait ? 23 : 24);
+  fillTruncatedText(
+    ctx,
+    spec.scoreLabel,
+    padX + 42,
+    heroY + (compactPortrait ? 194 : 230),
+    heroInnerW,
+  );
 
+  const scoreY = heroY + (compactPortrait ? 328 : 372);
   ctx.fillStyle = "#FFFFFF";
-  ctx.font = "700 138px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(spec.scoreValue, padX + 38, heroY + 372);
+  ctx.font = cardFont(700, compactPortrait ? 124 : 138);
+  const valueText = String(spec.scoreValue ?? "").trim();
+  const suffixText = spec.scoreSuffix ? String(spec.scoreSuffix).trim() : "";
+  const suffixGap = 18;
+  let valueMaxW = heroInnerW;
+  let suffixW = 0;
+  if (suffixText) {
+    ctx.font = cardFont(600, compactPortrait ? 40 : 44);
+    suffixW = Math.min(260, ctx.measureText(suffixText).width);
+    valueMaxW = Math.max(220, heroInnerW - suffixW - suffixGap);
+    ctx.font = cardFont(700, compactPortrait ? 124 : 138);
+  }
+  fillTruncatedText(ctx, valueText, padX + 38, scoreY, valueMaxW);
+  if (suffixText) {
+    const renderedValW = Math.min(valueMaxW, ctx.measureText(valueText).width);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.font = cardFont(600, compactPortrait ? 40 : 44);
+    fillTruncatedText(
+      ctx,
+      suffixText,
+      padX + 38 + renderedValW + suffixGap,
+      scoreY - 4,
+      Math.max(60, heroInnerW - renderedValW - suffixGap),
+    );
+  }
 
-  let nextSectionY = heroY + heroH + 40;
+  let nextSectionY = heroY + heroH + (compactPortrait ? 24 : 40);
 
-  if (isStory && spec.subtests?.length) {
-    const subs = spec.subtests.slice(0, 3);
-    const gap = 18;
-    const subW = (W - padX * 2 - gap * (subs.length - 1)) / subs.length;
+  if (subs.length > 0) {
+    const isFour = subs.length >= 4;
+    const gap = isStory ? (isFour ? 14 : 18) : isFour ? 14 : 16;
+    const subH = isStory ? 152 : 132;
+    const subPadX = isFour ? 18 : 22;
+    const subW = (contentW - gap * (subs.length - 1)) / subs.length;
+    const subTextMaxW = Math.max(40, subW - subPadX * 2);
+
     subs.forEach((sub, idx) => {
       const sx = padX + idx * (subW + gap);
-      drawRoundedRect(ctx, sx, nextSectionY, subW, 152, 28);
+      drawRoundedRect(ctx, sx, nextSectionY, subW, subH, 26);
       ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
       ctx.fill();
       ctx.lineWidth = 1.5;
       ctx.strokeStyle =
-        sub.passed === false ? "rgba(248, 113, 113, 0.45)" : "rgba(255, 255, 255, 0.16)";
+        sub.passed === false
+          ? "rgba(248, 113, 113, 0.45)"
+          : sub.passed === true
+            ? "rgba(52, 211, 153, 0.35)"
+            : "rgba(255, 255, 255, 0.16)";
       ctx.stroke();
 
       ctx.fillStyle = "rgba(243, 245, 248, 0.68)";
-      ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(sub.label.slice(0, 14), sx + 24, nextSectionY + 52);
+      ctx.font = cardFont(600, isFour ? 19 : 21);
+      fillTruncatedText(
+        ctx,
+        sub.label,
+        sx + subPadX,
+        nextSectionY + (isStory ? 50 : 46),
+        subTextMaxW,
+      );
 
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "700 36px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(sub.value, sx + 24, nextSectionY + 110);
+      ctx.font = cardFont(700, isStory ? (isFour ? 32 : 36) : isFour ? 28 : 34);
+      fillTruncatedText(
+        ctx,
+        sub.value,
+        sx + subPadX,
+        nextSectionY + (isStory ? 108 : 98),
+        subTextMaxW,
+      );
     });
-    nextSectionY += 188;
+    nextSectionY += subH + (compactPortrait ? 24 : 36);
   }
 
   const items = spec.metrics.slice(0, 4);
-  const colW = (W - padX * 2 - 24) / 2;
+  const colW = (contentW - 24) / 2;
+  const metricH = compactPortrait ? 158 : 170;
+  const metricRowStep = compactPortrait ? 180 : 196;
+  const metricTextMaxW = colW - 60;
   items.forEach((m, idx) => {
     const col = idx % 2;
     const row = Math.floor(idx / 2);
     const x = padX + col * (colW + 24);
-    const y = nextSectionY + row * 196;
+    const y = nextSectionY + row * metricRowStep;
 
-    drawRoundedRect(ctx, x, y, colW, 170, 28);
+    drawRoundedRect(ctx, x, y, colW, metricH, 28);
     ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
     ctx.fill();
     ctx.lineWidth = 1.5;
@@ -170,17 +291,17 @@ export function renderScoreCardCanvas(spec: ScoreCardSpec): HTMLCanvasElement {
     ctx.stroke();
 
     ctx.fillStyle = "rgba(243, 245, 248, 0.65)";
-    ctx.font = "500 23px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText(m.label, x + 30, y + 58);
+    ctx.font = cardFont(500, 23);
+    fillTruncatedText(ctx, m.label, x + 30, y + (compactPortrait ? 52 : 58), metricTextMaxW);
 
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = "600 44px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText(m.value, x + 30, y + 124);
+    ctx.font = cardFont(600, compactPortrait ? 40 : 44);
+    fillTruncatedText(ctx, m.value, x + 30, y + (compactPortrait ? 114 : 124), metricTextMaxW);
   });
 
   if (isStory) {
-    const ctaY = nextSectionY + 412;
-    drawRoundedRect(ctx, padX, ctaY, W - padX * 2, 118, 32);
+    const ctaY = nextSectionY + metricRowStep * 2 + 20;
+    drawRoundedRect(ctx, padX, ctaY, contentW, 118, 32);
     ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
     ctx.fill();
     ctx.lineWidth = 1.5;
@@ -188,25 +309,49 @@ export function renderScoreCardCanvas(spec: ScoreCardSpec): HTMLCanvasElement {
     ctx.stroke();
 
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = "700 28px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("Siapkan CPNS 2026, BUMN & LPDP di App Store", padX + 34, ctaY + 54);
+    ctx.font = cardFont(700, 28);
+    fillTruncatedText(
+      ctx,
+      "Siapkan CPNS 2026, BUMN & LPDP di Karirfy",
+      padX + 34,
+      ctaY + 54,
+      contentW - 68,
+    );
 
     ctx.fillStyle = "rgba(243, 245, 248, 0.72)";
-    ctx.font = "500 22px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("karirfy-web.dewantaraproject-id.workers.dev", padX + 34, ctaY + 92);
+    ctx.font = cardFont(500, 22);
+    fillTruncatedText(
+      ctx,
+      "Simulasi CAT CBT, Bank Evaluasi SRS & Kalkulator 40/60",
+      padX + 34,
+      ctaY + 92,
+      contentW - 68,
+    );
   }
 
-  const footerLineY = H - (isStory ? 210 : 196);
+  const footerLineY = H - (isStory ? 210 : compactPortrait ? 178 : 196);
   ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
-  ctx.fillRect(padX, footerLineY, W - padX * 2, 1.5);
+  ctx.fillRect(padX, footerLineY, contentW, 1.5);
 
   ctx.fillStyle = "#FFFFFF";
-  ctx.font = "600 30px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("Karirfy · Persiapan Seleksi Karier", padX, footerLineY + 62);
+  ctx.font = cardFont(600, 30);
+  fillTruncatedText(
+    ctx,
+    "Karirfy · Persiapan Seleksi Karier",
+    padX,
+    footerLineY + (compactPortrait ? 56 : 62),
+    contentW,
+  );
 
   ctx.fillStyle = "rgba(243, 245, 248, 0.64)";
-  ctx.font = "500 22px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(spec.footerNote, padX, footerLineY + 100);
+  ctx.font = cardFont(500, 22);
+  fillTruncatedText(
+    ctx,
+    spec.footerNote,
+    padX,
+    footerLineY + (compactPortrait ? 92 : 100),
+    contentW,
+  );
 
   return canvas;
 }
@@ -215,6 +360,24 @@ export async function shareScoreCardPng(
   spec: ScoreCardSpec,
   isCurrent: () => boolean = () => true,
 ): Promise<void> {
+  if (typeof document !== "undefined" && document.fonts?.ready) {
+    try {
+      await Promise.race([
+        document.fonts.ready,
+        new Promise<void>((resolve) => {
+          if (typeof window !== "undefined") {
+            window.setTimeout(resolve, 600);
+          } else {
+            resolve();
+          }
+        }),
+      ]);
+    } catch {
+      // Proceed with fallback system font
+    }
+  }
+  if (!isCurrent()) return;
+
   const canvas = renderScoreCardCanvas(spec);
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
@@ -223,5 +386,38 @@ export async function shareScoreCardPng(
       0.96,
     );
   });
+  if (!isCurrent()) return;
+
+  const isMobileLike =
+    typeof navigator !== "undefined" &&
+    ((typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches) ||
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || ""));
+
+  if (
+    isMobileLike &&
+    typeof navigator !== "undefined" &&
+    typeof navigator.share === "function" &&
+    typeof File !== "undefined"
+  ) {
+    const file = new File([blob], spec.filename, { type: "image/png" });
+    const shareData: ShareData = {
+      files: [file],
+      title: spec.title,
+    };
+    const canShareFiles =
+      typeof navigator.canShare !== "function" || navigator.canShare(shareData);
+    if (canShareFiles) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        // Fall back to direct file download
+      }
+    }
+  }
+
   await deliverCvFile(blob, spec.filename, isCurrent);
 }

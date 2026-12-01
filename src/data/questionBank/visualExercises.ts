@@ -530,14 +530,15 @@ function circularSeating(i: number): QuestionItem {
     ["Gita", "Hadi", "Intan", "Joko", "Kiki", "Lina"],
     ["Maya", "Naufal", "Oki", "Putri", "Raka", "Sari"],
   ];
-  const people = sets[i % sets.length];
-  const rot = i % 6;
+  const cycle = Math.floor(i / 4);
+  const people = sets[(i + cycle) % sets.length];
+  const rot = (i + cycle * 2) % 6;
   const arranged = Array.from({ length: 6 }, (_, k) => people[(k + rot) % 6]);
   // Show seats 0, 2, 4 on the SVG diagram; hide seats 1, 3, 5 with clear logical clues.
   // Clue 1: arranged[1] sits directly opposite arranged[4] (already seated at Kursi 5 -> so arranged[1] must be Kursi 2)
   // Clue 2: arranged[3] sits right next to arranged[2] (Kursi 3) and arranged[4] (Kursi 5) -> must be Kursi 4
   // Remaining seat Kursi 6 must be arranged[5]!
-  const askSeatIdx = i % 2 === 0 ? 5 : 1; // ask Kursi 6 or Kursi 2
+  const askSeatIdx = [5, 1, 3][(i + cycle) % 3]; // ask Kursi 6, Kursi 2, or Kursi 4
   const answer = arranged[askSeatIdx];
   const distractors = people.filter((p) => p !== answer).slice(0, 4);
 
@@ -556,7 +557,7 @@ function circularSeating(i: number): QuestionItem {
         { position: "Kursi 1", label: arranged[0] },
         { position: "Kursi 2", label: askSeatIdx === 1 ? "?" : "Kosong", highlight: askSeatIdx === 1 },
         { position: "Kursi 3", label: arranged[2] },
-        { position: "Kursi 4", label: "Kosong" },
+        { position: "Kursi 4", label: askSeatIdx === 3 ? "?" : "Kosong", highlight: askSeatIdx === 3 },
         { position: "Kursi 5", label: arranged[4] },
         { position: "Kursi 6", label: askSeatIdx === 5 ? "?" : "Kosong", highlight: askSeatIdx === 5 },
       ],
@@ -567,19 +568,25 @@ function circularSeating(i: number): QuestionItem {
 
 // 4. Penalaran Analitis & Data: Matriks Deduksi Divisi & Kota
 function logicGrid(i: number): QuestionItem {
+  const cycle = Math.floor(i / 4);
   const people = [
     ["Rina", "Tomi", "Wulan", "Yusuf"],
     ["Dian", "Farhan", "Laras", "Reza"],
-  ][i % 2];
-  const cities = ["Bandung", "Surabaya", "Medan", "Makassar"];
-  const shift = i % 4;
+    ["Bima", "Nadia", "Surya", "Tiara"],
+  ][(i + cycle) % 3];
+  const cities = [
+    ["Bandung", "Surabaya", "Medan", "Makassar"],
+    ["Semarang", "Yogyakarta", "Denpasar", "Balikpapan"],
+    ["Palembang", "Malang", "Manado", "Pontianak"],
+  ][cycle % 3];
+  const shift = (i + cycle) % 4;
   const assigned = people.map((_, idx) => cities[(idx + shift) % 4]);
   // Clues uniquely pin everyone:
   // person[0] -> assigned[0] directly
   // person[1] NOT assigned[2] and NOT assigned[3] -> must be assigned[1]
   // person[2] NOT assigned[3] -> must be assigned[2]
   // person[3] -> remaining assigned[3]
-  const askIdx = i % 2 === 0 ? 3 : 2;
+  const askIdx = [3, 2, 1][(i + cycle) % 3];
   const answer = assigned[askIdx];
 
   return item(
@@ -665,36 +672,42 @@ function growthTable(i: number): QuestionItem {
 
 // 7. Penalaran Analitis & Data: Penjadwalan Shift dengan Syarat Larangan
 function multiConstraintShift(i: number): QuestionItem {
+  const cycle = Math.floor(i / 4);
   const staff = [
     ["Andi", "Budi", "Citra", "Dodi"],
     ["Eka", "Fajar", "Gina", "Hendra"],
-  ][i % 2];
-  const days = ["Senin", "Selasa", "Rabu", "Kamis"];
+    ["Ilham", "Jihan", "Kamil", "Lutfi"],
+  ][(i + cycle) % 3];
+  const days = [
+    ["Senin", "Selasa", "Rabu", "Kamis"],
+    ["Selasa", "Rabu", "Kamis", "Jumat"],
+    ["Rabu", "Kamis", "Jumat", "Sabtu"],
+  ][cycle % 3];
   const perm = [
     [0, 2, 1, 3],
     [1, 3, 0, 2],
     [2, 0, 3, 1],
     [3, 1, 2, 0],
-  ][i % 4];
+  ][(i + cycle) % 4];
   const order = perm.map((idx) => staff[idx]); // order[d] = staff on day d
-  const askDayIdx = i % 2 === 0 ? 2 : 1; // Rabu or Selasa
+  const askDayIdx = (i + cycle) % 2 === 0 ? 2 : 1;
   const answer = order[askDayIdx];
 
   return item(
     ANALYTICAL_DATA_TOPIC,
     `local-analytical-shift-v2-${i}`,
-    `Setiap hari dari Senin sampai Kamis hanya dijaga oleh satu petugas jaga berbeda. Berdasarkan tabel aturan piket, siapa yang bertugas pada hari ${days[askDayIdx]}?`,
+    `Setiap hari dari ${days[0]} sampai ${days[3]} hanya dijaga oleh satu petugas jaga berbeda. Berdasarkan tabel aturan piket, siapa yang bertugas pada hari ${days[askDayIdx]}?`,
     answer,
     staff.filter((s) => s !== answer),
     i + 3,
-    `1. Hari Senin sudah dipastikan dijaga oleh ${order[0]}.\n2. ${order[3]} selalu bertugas tepat satu hari setelah ${order[2]}, dan ${order[3]} bertugas pada hari Kamis -> maka ${order[2]} bertugas pada hari Rabu.\n3. Tersisa hari Selasa yang otomatis diisi oleh ${order[1]}.\n4. Urutan piket: Senin ${order[0]}, Selasa ${order[1]}, Rabu ${order[2]}, Kamis ${order[3]}. Jadi petugas hari ${days[askDayIdx]} adalah ${answer}.`,
+    `1. Hari ${days[0]} sudah dipastikan dijaga oleh ${order[0]}.\n2. ${order[3]} selalu bertugas tepat satu hari setelah ${order[2]}, dan ${order[3]} bertugas pada hari ${days[3]} -> maka ${order[2]} bertugas pada hari ${days[2]}.\n3. Tersisa hari ${days[1]} yang otomatis diisi oleh ${order[1]}.\n4. Urutan piket: ${days[0]} ${order[0]}, ${days[1]} ${order[1]}, ${days[2]} ${order[2]}, ${days[3]} ${order[3]}. Jadi petugas hari ${days[askDayIdx]} adalah ${answer}.`,
     {
       kind: "table",
       caption: "Aturan Jadwal Piket Loket",
       headings: ["Aturan", "Keterangan"],
       rows: [
-        ["Aturan 1", `${order[0]} bertugas pada hari Senin`],
-        ["Aturan 2", `${order[3]} bertugas pada hari Kamis`],
+        ["Aturan 1", `${order[0]} bertugas pada hari ${days[0]}`],
+        ["Aturan 2", `${order[3]} bertugas pada hari ${days[3]}`],
         ["Aturan 3", `${order[2]} bertugas tepat satu hari sebelum ${order[3]}`],
         ["Aturan 4", `${order[1]} mengisi hari yang masih tersisa`],
       ],
@@ -705,13 +718,14 @@ function multiConstraintShift(i: number): QuestionItem {
 
 // 8. Penalaran Analitis & Data: Diagram Lingkaran / Proporsi Anggaran SVG
 function pieProportionChart(i: number): QuestionItem {
-  const unit = [10, 15, 20, 25][i % 4];
+  const cycle = Math.floor(i / 4);
+  const unit = [10, 15, 20, 25][i % 4] + cycle * 4;
   const parts = [
     [4, 3, 2, 1], // 40%, 30%, 20%, 10%
     [5, 2, 2, 1], // 50%, 20%, 20%, 10%
     [3, 3, 2, 2], // 30%, 30%, 20%, 20%
     [4, 4, 1, 1], // 40%, 40%, 10%, 10%
-  ][i % 4];
+  ][(i + cycle) % 4];
   const labels = ["Infrastruktur", "SDM", "Operasional", "Cadangan"];
   const tones: ("navy" | "red" | "pearl" | "slate")[] = ["navy", "red", "pearl", "slate"];
   const entries = labels.map((label, idx) => ({
@@ -720,7 +734,7 @@ function pieProportionChart(i: number): QuestionItem {
     tone: tones[idx],
   }));
   const total = entries.reduce((sum, e) => sum + e.value, 0);
-  const idxA = i % 2 === 0 ? 0 : 1;
+  const idxA = (i + cycle) % 3;
   const idxB = idxA + 1;
   const combinedPct = Math.round(((entries[idxA].value + entries[idxB].value) / total) * 100);
 
@@ -729,7 +743,7 @@ function pieProportionChart(i: number): QuestionItem {
     `local-analytical-pie-v2-${i}`,
     `Diagram menunjukkan pembagian anggaran tahunan (dalam miliar rupiah). Berapa persen gabungan porsi ${labels[idxA]} dan ${labels[idxB]} terhadap total anggaran?`,
     `${combinedPct}%`,
-    [30, 40, 45, 50, 55, 60, 70, 75, 80]
+    [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80]
       .filter((p) => p !== combinedPct)
       .sort((a, b) => Math.abs(a - combinedPct) - Math.abs(b - combinedPct))
       .slice(0, 4)
@@ -795,7 +809,8 @@ function lineTrendData(i: number): QuestionItem {
 
 // 10. Penalaran Analitis & Data: Grafik Batang Bertumpuk Multi-Segmen
 function stackedBarsData(i: number): QuestionItem {
-  const mult = 1 + (i % 3); // 1, 2, 3 -> row totals 100*mult or 200*mult
+  const cycle = Math.floor(i / 4);
+  const mult = 1 + (i % 4); // 1, 2, 3, 4 -> row totals 100*mult
   const configs = [
     [
       { label: "Barat", values: [40 * mult, 35 * mult, 25 * mult] },
@@ -807,11 +822,16 @@ function stackedBarsData(i: number): QuestionItem {
       { label: "Tengah", values: [35 * mult, 45 * mult, 20 * mult] },
       { label: "Timur", values: [60 * mult, 25 * mult, 15 * mult] },
     ],
+    [
+      { label: "Barat", values: [45 * mult, 30 * mult, 25 * mult] },
+      { label: "Tengah", values: [25 * mult, 50 * mult, 25 * mult] },
+      { label: "Timur", values: [55 * mult, 20 * mult, 25 * mult] },
+    ],
   ];
-  const rows = configs[i % 2];
+  const rows = configs[cycle % configs.length];
   const segNames = ["Daring", "Loket", "Mitra"];
   const targetRow = rows[i % 3];
-  const targetSegIdx = i % 2; // Daring or Loket
+  const targetSegIdx = (i + cycle) % 3; // Daring, Loket, or Mitra
   const rowTotal = targetRow.values.reduce((a, b) => a + b, 0);
   const answerPct = Math.round((targetRow.values[targetSegIdx] / rowTotal) * 100);
 
@@ -879,17 +899,20 @@ function floorPlanLogic(i: number): QuestionItem {
 
 // 12. Penalaran Analitis & Data: Matriks Skor Berbobot Multi-Kriteria
 function matrixHeatmapData(i: number): QuestionItem {
+  const cycle = Math.floor(i / 4);
   const names = [
     ["Arga", "Bening", "Cakra", "Damar"],
     ["Elang", "Farah", "Galih", "Hana"],
-  ][i % 2];
+    ["Indra", "Juwita", "Kemas", "Lestari"],
+  ][cycle % 3];
   const winnerIdx = i % 4;
+  const offset = cycle * 2;
   // Weights: 50%, 30%, 20%
   const baseProfiles: [number, number, number][] = [
-    [80, 70, 80], // 40 + 21 + 16 = 77
-    [70, 90, 70], // 35 + 27 + 14 = 76
-    [80, 80, 70], // 40 + 24 + 14 = 78
-    [90, 80, 80], // 45 + 24 + 16 = 85 (strict unique winner!)
+    [80 + offset, 70 + offset, 80 + offset], // 77 + offset
+    [70 + offset, 90 + offset, 70 + offset], // 76 + offset
+    [80 + offset, 80 + offset, 70 + offset], // 78 + offset
+    [90 + offset, 80 + offset, 80 + offset], // 85 + offset (strict unique winner!)
   ];
   // Rotate so winnerIdx receives the 85-point profile
   const candidates = names.map((name, idx) => {

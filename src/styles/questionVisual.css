@@ -560,7 +560,10 @@
 }
 .q-tkp-pts-3 {
   background: rgba(245, 158, 11, 0.16);
-  color: #f59e0b;
+  color: #92400e;
+}
+.dark .q-tkp-pts-3 {
+  color: #fbbf24;
 }
 .q-tkp-pts-2,
 .q-tkp-pts-1 {
@@ -584,6 +587,74 @@
   white-space: nowrap;
 }
 
+/* Compact binary options recap inside discussion */
+.q-bin-options {
+  margin: 10px 0 12px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--surface);
+}
+.q-bin-options ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 5px;
+}
+.q-bin-options li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+.q-bin-options li.is-correct {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  color: var(--text-primary);
+}
+.q-bin-options li.is-wrong {
+  background: rgba(239, 68, 68, 0.11);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  color: var(--text-primary);
+}
+.q-bin-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.q-bin-tag {
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.q-bin-tag.is-correct {
+  background: rgba(16, 185, 129, 0.18);
+  color: #065f46;
+}
+.dark .q-bin-tag.is-correct {
+  color: #6ee7b7;
+}
+.q-bin-tag.is-wrong {
+  background: rgba(239, 68, 68, 0.16);
+  color: #991b1b;
+}
+.dark .q-bin-tag.is-wrong {
+  color: #fca5a5;
+}
+.q-bin-tag.is-chosen-ok {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
 /* Wave 2 Visual Components */
 .q-pyramid-card figcaption,
 .q-machine-card figcaption,
@@ -605,22 +676,25 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 2px;
 }
 .q-pyramid-row {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  gap: clamp(4px, 1.5vw, 8px);
 }
 .q-pyramid-brick {
-  min-width: 68px;
+  min-width: clamp(44px, 14vw, 68px);
   min-height: 44px;
-  padding: 6px 12px;
+  padding: 6px clamp(6px, 2vw, 12px);
   border-radius: 13px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 1rem;
+  font-size: clamp(0.85rem, 2.8vw, 1rem);
   font-variant-numeric: tabular-nums;
 }
 

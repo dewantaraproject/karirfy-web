@@ -5,6 +5,7 @@ interface KeywordCue {
   term: string;
   weight: number;
   exactWord?: boolean;
+  numericOnly?: boolean;
 }
 
 interface CompiledCue extends KeywordCue {
@@ -58,9 +59,9 @@ const MODULE_KEYWORD_CUES: Record<string, CompiledCue[]> = {
     { term: "persen", weight: 5 },
     { term: "diskon", weight: 6 },
     { term: "potongan harga", weight: 6 },
-    { term: "untung", weight: 5 },
-    { term: "rugi", weight: 5 },
-    { term: "bunga", weight: 5 },
+    { term: "untung", weight: 5, exactWord: true },
+    { term: "rugi", weight: 5, exactWord: true },
+    { term: "bunga", weight: 5, exactWord: true },
     { term: "bruto", weight: 6 },
     { term: "neto", weight: 6 },
     { term: "tara", weight: 5, exactWord: true },
@@ -107,13 +108,13 @@ const MODULE_KEYWORD_CUES: Record<string, CompiledCue[]> = {
     { term: "pengurasan", weight: 5 },
     { term: "kran", weight: 5, exactWord: true },
     { term: "keran", weight: 5, exactWord: true },
-    { term: "bersama", weight: 3, exactWord: true },
+    { term: "kerja bersama", weight: 4, exactWord: true },
   ]),
   "mod-08-statistika-rata-rata": compileCues([
     { term: "rata-rata", weight: 6 },
     { term: "median", weight: 6 },
     { term: "modus", weight: 6 },
-    { term: "mean", weight: 5, exactWord: true },
+    { term: "mean", weight: 5, exactWord: true, numericOnly: true },
     { term: "statistika", weight: 6 },
     { term: "grafik", weight: 5 },
     { term: "diagram batang", weight: 6 },
@@ -316,6 +317,11 @@ const TOPIC_ALIAS_RULES: Array<TopicAliasRule & { regex?: RegExp }> = [
     weight: 4,
   },
   {
+    match: "situational judgement",
+    moduleIds: ["mod-21-tkp-pelayanan-jejaring", "mod-22-tkp-tik-antiradikalisme"],
+    weight: 3,
+  },
+  {
     match: "abstract reasoning",
     moduleIds: ["mod-16-figural-spasial"],
     weight: 4,
@@ -389,6 +395,22 @@ const TOPIC_ALIAS_RULES: Array<TopicAliasRule & { regex?: RegExp }> = [
     : undefined,
 }));
 
+function isNumericTopic(cleanTopic: string): boolean {
+  if (!cleanTopic) return false;
+  return (
+    cleanTopic.includes("quant") ||
+    cleanTopic.includes("kuantitatif") ||
+    cleanTopic.includes("numer") ||
+    cleanTopic.includes("aljabar") ||
+    cleanTopic.includes("analitis") ||
+    cleanTopic.includes("visual") ||
+    cleanTopic.includes("statist") ||
+    cleanTopic.includes("pemecahan masalah") ||
+    cleanTopic.includes("matemat") ||
+    cleanTopic.includes("mod-08")
+  );
+}
+
 export function findRecommendedModulesForTopic(
   topicOrCategory: string,
   questionText?: string,
@@ -400,6 +422,7 @@ export function findRecommendedModulesForTopic(
   const cleanQuestion = (questionText ?? "").trim().toLowerCase();
   const haystack = [cleanTopic, cleanQuestion].filter(Boolean).join(" ");
   if (!haystack) return [];
+  const numericTopic = isNumericTopic(cleanTopic);
 
   // Detect explicit module number reference such as "Modul 06: ..." or "mod-06-..."
   const directNumberMatch = cleanTopic.match(/\bmod(?:ul)?[\s-]*0?(\d{1,2})\b/);
@@ -431,6 +454,7 @@ export function findRecommendedModulesForTopic(
 
     const cues = MODULE_KEYWORD_CUES[meta.id] ?? [];
     for (const cue of cues) {
+      if (cue.numericOnly && !numericTopic) continue;
       if (matchesCue(haystack, cue)) {
         const topicBonus = matchesCue(cleanTopic, cue) ? 1 : 0;
         const pts = cue.weight + topicBonus;

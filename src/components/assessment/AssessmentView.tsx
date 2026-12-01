@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Award, Calendar, Clock, Play, Search, Sparkles } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Award, Calendar, Clock, Lock, Play, QrCode, Search, Sparkles, X } from "lucide-react";
 import { ASSESSMENT_CATEGORIES } from "../../data/curriculum";
+import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
+import { useModalDialog } from "../../hooks/useModalDialog";
 import { SavedQuizDraftBanner } from "../quiz/SavedQuizDraftBanner";
 import {
   getWeekendReview,
@@ -39,23 +42,36 @@ const CATEGORY_VARIANT_MAP: Record<AssessmentCategoryKey, string> = {
 };
 
 export const AssessmentView: React.FC = () => {
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
   const {
     attempts,
     quotaStatus,
     cpnsQuotaTrack,
     setCpnsQuotaTrack,
+    cpnsSensoryNetra,
+    setCpnsSensoryNetra,
     startQuizSession,
     openQuizResult,
-    checkSessionAllowed,
   } = useKarirfyData();
   const [selectedCat, setSelectedCat] = useState<"ALL" | AssessmentCategoryKey>("ALL");
   const [search, setSearch] = useState("");
-  const [cpnsSensoryNetra, setCpnsSensoryNetra] = useState(false);
   const [weekendTrack, setWeekendTrack] = useState<WeekendTrack>("CPNS");
   const [weekendEvent, setWeekendEvent] = useState<WeekendTryoutEvent | null>(null);
   const [weekendLoading, setWeekendLoading] = useState(false);
   const [weekendFeedback, setWeekendFeedback] = useState<string | null>(null);
+  const [guestWeekendPromptOpen, setGuestWeekendPromptOpen] = useState(false);
+  const guestPromptRef = useModalDialog({
+    open: guestWeekendPromptOpen,
+    onClose: () => setGuestWeekendPromptOpen(false),
+  });
   const weekendWindow = useMemo(() => getWeekendWindow(), []);
+
+  const handleGoToLogin = async () => {
+    setGuestWeekendPromptOpen(false);
+    await signOut();
+    navigate("/login");
+  };
 
   useEffect(() => {
     setWeekendFeedback(null);
@@ -75,10 +91,7 @@ export const AssessmentView: React.FC = () => {
   const handleWeekendAction = async () => {
     setWeekendFeedback(null);
     if (quotaStatus.isGuest) {
-      checkSessionAllowed({
-        source: "assessment",
-        title: `Tryout Akhir Pekan (${weekendTrack})`,
-      });
+      setGuestWeekendPromptOpen(true);
       return;
     }
     if (!weekendEvent) return;
@@ -113,6 +126,11 @@ export const AssessmentView: React.FC = () => {
     );
   };
 
+  const isKedinasanBattery = (battery: AssessmentBattery) => {
+    const label = `${battery.type} ${battery.title}`.toLowerCase();
+    return label.includes("kedinasan");
+  };
+
   const getAdjustedMinutes = (battery: AssessmentBattery) => {
     if (!cpnsSensoryNetra || !isSkdBattery(battery)) return battery.defaultMinutes;
     return battery.defaultQuestions >= 100
@@ -140,6 +158,7 @@ export const AssessmentView: React.FC = () => {
   const getPassingBadgeLabel = (battery: AssessmentBattery): string | null => {
     const key = battery.type.toLowerCase();
     if (isSkdBattery(battery)) {
+      if (isKedinasanBattery(battery)) return "PG 65 · 80 · 166";
       if (cpnsQuotaTrack === "cumlaude_diaspora") return "PG 311 · TIU 85";
       if (cpnsQuotaTrack === "disabilitas_papua") return "PG 286 · TIU 60";
       return "PG 65 · 80 · 166";
@@ -155,6 +174,7 @@ export const AssessmentView: React.FC = () => {
 
   const handleLaunchBattery = (battery: AssessmentBattery) => {
     const skd = isSkdBattery(battery);
+    const effectiveTrack: CpnsQuotaTrack = isKedinasanBattery(battery) ? "umum" : cpnsQuotaTrack;
     startQuizSession({
       category: battery.type,
       title: battery.title,
@@ -163,7 +183,7 @@ export const AssessmentView: React.FC = () => {
       source: "assessment",
       assessmentCategories: battery.exerciseCategories,
       categoryQuotas: battery.categoryQuotas,
-      cpnsQuotaTrack,
+      cpnsQuotaTrack: effectiveTrack,
       cpnsSensoryNetra: skd ? cpnsSensoryNetra : undefined,
       tryoutPackageIndex: battery.tryoutPackageIndex,
     });
@@ -326,11 +346,11 @@ export const AssessmentView: React.FC = () => {
                 </div>
 
                 {cat.key === "Government_BUMN" && (
-                  <div className="apple-sub-box px-3 py-2 flex flex-wrap items-center gap-2.5">
+                  <div className="apple-sub-box px-3 py-2 flex flex-wrap items-center gap-2 max-w-full">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                       Jalur SKD
                     </span>
-                    <div className="apple-segmented-track">
+                    <div className="apple-segmented-track flex-wrap max-w-full rounded-2xl sm:rounded-full">
                       {CPNS_TRACK_OPTIONS.map((opt) => (
                         <button
                           key={opt.id}
@@ -338,7 +358,7 @@ export const AssessmentView: React.FC = () => {
                           onClick={() => setCpnsQuotaTrack(opt.id)}
                           title={opt.hint}
                           className={cn(
-                            "apple-segmented-btn text-[11px]",
+                            "apple-segmented-btn text-[11px] px-2.5 sm:px-3 whitespace-nowrap",
                             cpnsQuotaTrack === opt.id && "apple-segmented-btn-active",
                           )}
                         >
@@ -348,7 +368,7 @@ export const AssessmentView: React.FC = () => {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setCpnsSensoryNetra((prev) => !prev)}
+                      onClick={() => setCpnsSensoryNetra(!cpnsSensoryNetra)}
                       aria-pressed={cpnsSensoryNetra}
                       className={cn(
                         "px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors",
@@ -431,6 +451,72 @@ export const AssessmentView: React.FC = () => {
           );
         })}
       </div>
+
+      {guestWeekendPromptOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
+          onClick={() => setGuestWeekendPromptOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="guest-weekend-prompt-title"
+        >
+          <div
+            ref={guestPromptRef}
+            tabIndex={-1}
+            className="dynamic-island-shell relative max-w-[440px] w-full p-4 sm:p-5 space-y-3.5 focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="dynamic-island-specular-rim" />
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-8 h-8 rounded-xl apple-sub-box flex items-center justify-center shrink-0">
+                  <Lock className="w-3.5 h-3.5 text-[var(--text-primary)]" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                    Akses Akun Karirfy
+                  </div>
+                  <h3
+                    id="guest-weekend-prompt-title"
+                    className="text-sm font-bold text-[var(--text-primary)] leading-snug"
+                  >
+                    Tryout Akhir Pekan Memerlukan Akun
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGuestWeekendPromptOpen(false)}
+                aria-label="Tutup dialog akun Tryout Akhir Pekan"
+                className="inner-pseudo-glass w-7 h-7 rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)] shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              Masuk atau daftar akun Karirfy untuk mengikuti{" "}
+              <strong>Tryout Akhir Pekan ({weekendTrack})</strong>, menyimpan jawaban ke server, dan melihat peringkat persentil serta pembahasan resminya.
+            </p>
+            <div className="flex items-center justify-end gap-2 flex-nowrap pt-0.5">
+              <button
+                type="button"
+                onClick={() => setGuestWeekendPromptOpen(false)}
+                className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] whitespace-nowrap shrink-0"
+              >
+                Nanti
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleGoToLogin()}
+                className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-90"
+              >
+                <QrCode className="w-3.5 h-3.5" />
+                <span>Masuk / Scan QR</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

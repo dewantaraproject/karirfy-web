@@ -23,16 +23,26 @@ export interface QuizDraft {
   updatedAt?: number;
 }
 
-function readFallbackDraft(owner: string): QuizDraft | undefined {
+interface FallbackDraftEntry {
+  owner?: string;
+  draft?: QuizDraft;
+  deletedAt?: number;
+}
+
+function readFallbackEntry(owner: string): FallbackDraftEntry | undefined {
   try {
     const raw = localStorage.getItem(FALLBACK_STORAGE_KEY);
     if (!raw) return undefined;
-    const entry = JSON.parse(raw) as { owner?: string; draft?: QuizDraft };
-    if (entry?.owner === owner && entry.draft) return entry.draft;
+    const entry = JSON.parse(raw) as FallbackDraftEntry;
+    if (entry?.owner === owner) return entry;
   } catch {
     // ignore storage errors
   }
   return undefined;
+}
+
+function readFallbackDraft(owner: string): QuizDraft | undefined {
+  return readFallbackEntry(owner)?.draft;
 }
 
 function writeFallbackDraft(owner: string, draft: QuizDraft): void {
@@ -43,26 +53,52 @@ function writeFallbackDraft(owner: string, draft: QuizDraft): void {
   }
 }
 
-function deleteFallbackDraft(owner: string): void {
+function writeFallbackTombstone(owner: string, deletedAt: number): void {
   try {
-    const raw = localStorage.getItem(FALLBACK_STORAGE_KEY);
-    if (!raw) return;
-    const entry = JSON.parse(raw) as { owner?: string };
-    if (entry?.owner === owner) localStorage.removeItem(FALLBACK_STORAGE_KEY);
+    localStorage.setItem(FALLBACK_STORAGE_KEY, JSON.stringify({ owner, deletedAt }));
   } catch {
-    // ignore
+    // ignore storage errors
   }
 }
 
+function pickNewerDraft(a: QuizDraft, b: QuizDraft): QuizDraft {
+  if (a.sessionId && b.sessionId && a.sessionId === b.sessionId) {
+    const aRev = a.revision ?? 0;
+    const bRev = b.revision ?? 0;
+    if (aRev !== bRev) return aRev > bRev ? a : b;
+  }
+  const aUpdated = a.updatedAt ?? 0;
+  const bUpdated = b.updatedAt ?? 0;
+  if (aUpdated !== bUpdated) return aUpdated > bUpdated ? a : b;
+  return (a.revision ?? 0) >= (b.revision ?? 0) ? a : b;
+}
+
 export async function readQuizDraft(owner: string): Promise<QuizDraft | undefined> {
+  const fallbackEntry = readFallbackEntry(owner);
+  const fallbackDraft = fallbackEntry?.draft;
+  const deletedAt = fallbackEntry?.deletedAt;
+
+  let idbDraft: QuizDraft | undefined;
   try {
     const entry = await offlineTransaction(["meta"], "readonly", (store) =>
       store("meta").get<{ owner: string; draft: QuizDraft }>(QUIZ_DRAFT_KEY));
-    if (entry?.owner === owner && entry.draft) return entry.draft;
+    if (entry?.owner === owner && entry.draft) {
+      idbDraft = entry.draft;
+    }
   } catch {
     // fallback below
   }
-  return readFallbackDraft(owner);
+
+  if (typeof deletedAt === "number" && !fallbackDraft) {
+    if (idbDraft && (idbDraft.updatedAt ?? 0) <= deletedAt) {
+      idbDraft = undefined;
+    }
+  }
+
+  if (idbDraft && fallbackDraft) {
+    return pickNewerDraft(idbDraft, fallbackDraft);
+  }
+  return fallbackDraft ?? idbDraft;
 }
 
 function shouldOverwriteDraft(existing: QuizDraft | undefined, incoming: QuizDraft): boolean {
@@ -113,7 +149,7 @@ export async function writeQuizDraft(
 }
 
 export async function deleteQuizDraft(owner: string): Promise<void> {
-  deleteFallbackDraft(owner);
+  writeFallbackTombstone(owner, Date.now());
   try {
     await offlineTransaction(["meta"], "readwrite", async (store) => {
       const meta = store("meta");

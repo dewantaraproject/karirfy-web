@@ -128,8 +128,15 @@ export const WebShell: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { profile, isGuest, signOut } = useAuth();
-  const { activeQuiz, lastQuizResult, dueMistakeCount, startQuizSession, closeQuizSession } =
-    useKarirfyData();
+  const {
+    activeQuiz,
+    lastQuizResult,
+    dueMistakeCount,
+    cpnsQuotaTrack,
+    cpnsSensoryNetra,
+    startQuizSession,
+    closeQuizSession,
+  } = useKarirfyData();
   const [commandOpen, setCommandOpen] = useState(false);
   const [trackModalOpen, setTrackModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -231,7 +238,7 @@ export const WebShell: React.FC = () => {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (activeQuiz) return;
+      if (activeQuiz || lastQuizResult) return;
       const target = e.target as HTMLElement | null;
       const isEditable = Boolean(
         target &&
@@ -255,7 +262,7 @@ export const WebShell: React.FC = () => {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeQuiz, selectTab]);
+  }, [activeQuiz, lastQuizResult, selectTab]);
 
   const launchExerciseByType = (topicType: string) => {
     for (const dom of EXERCISE_DOMAINS) {
@@ -279,14 +286,29 @@ export const WebShell: React.FC = () => {
     for (const cat of ASSESSMENT_CATEGORIES) {
       const battery = cat.batteries.find((b) => b.type.toLowerCase() === batteryType.toLowerCase());
       if (battery) {
+        const label = `${battery.type} ${battery.title}`.toLowerCase();
+        const isSkd =
+          label.includes("skd") ||
+          label.includes("seleksi kompetensi dasar") ||
+          label.includes("kedinasan");
+        const isKedinasan = label.includes("kedinasan");
+        const adjustedMinutes =
+          cpnsSensoryNetra && isSkd
+            ? battery.defaultQuestions >= 100
+              ? battery.defaultMinutes + 30
+              : Math.round(battery.defaultMinutes * 1.3)
+            : battery.defaultMinutes;
         const cfg: QuizSessionConfig = {
           category: battery.type,
           title: battery.title,
           totalQuestions: battery.defaultQuestions,
-          timeLimit: battery.defaultMinutes,
+          timeLimit: adjustedMinutes,
           source: "assessment",
           assessmentCategories: battery.exerciseCategories,
           categoryQuotas: battery.categoryQuotas,
+          cpnsQuotaTrack: isKedinasan ? "umum" : cpnsQuotaTrack,
+          cpnsSensoryNetra: isSkd ? cpnsSensoryNetra : undefined,
+          tryoutPackageIndex: battery.tryoutPackageIndex,
         };
         startQuizSession(cfg);
         return;
@@ -420,7 +442,7 @@ export const WebShell: React.FC = () => {
                     {activeTab === "exercises" && <ExercisesView />}
                     {activeTab === "assessment" && <AssessmentView />}
                     {activeTab === "statistics" && <StatisticsWorkstationView />}
-                    {activeTab === "mistakes" && <MistakeBankView />}
+                    {activeTab === "mistakes" && <MistakeBankView onOpenModule={openModuleById} />}
                     {activeTab === "cv-studio" && <CvStudioWorkstationView />}
                     {activeTab === "star-studio" && <StarStudioView />}
                     {activeTab === "kraepelin" && <KraepelinLabView />}

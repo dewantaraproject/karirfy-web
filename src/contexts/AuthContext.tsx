@@ -362,6 +362,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       careerGoal,
     };
     try {
+      localStorage.setItem(STUDY_OWNER_KEY, "guest");
       localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
       localStorage.setItem(KIPRAH_STORAGE_KEYS.guestProfile, JSON.stringify(nextProfile));
     } catch {
@@ -372,11 +373,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const exitGuestMode = useCallback(() => {
-    try {
-      localStorage.removeItem(KIPRAH_STORAGE_KEYS.guestMode);
-    } catch {
-      // ignore
-    }
+    clearAllLocalUserSessionData({ preserveTheme: true });
     setIsGuest(false);
     setProfile(DEFAULT_GUEST_PROFILE);
   }, []);

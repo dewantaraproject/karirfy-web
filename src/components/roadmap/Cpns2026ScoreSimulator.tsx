@@ -41,6 +41,7 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
   const [interviewWeight, setInterviewWeight] = useState(10);
   const [copied, setCopied] = useState(false);
   const [exportingPng, setExportingPng] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!initialSkd) return;
@@ -133,12 +134,22 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
 
   const handleExportPng = async () => {
     setExportingPng(true);
+    setExportError(null);
+    const twkPassed = cpnsQuotaTrack === "umum" ? result.skd.twk >= 65 : undefined;
+    const tiuPassed =
+      cpnsQuotaTrack === "cumlaude_diaspora"
+        ? result.skd.tiu >= 85
+        : cpnsQuotaTrack === "disabilitas_papua"
+          ? result.skd.tiu >= 60
+          : result.skd.tiu >= 80;
+    const tkpPassed = cpnsQuotaTrack === "umum" ? result.skd.tkp >= 166 : undefined;
     try {
       await shareScoreCardPng({
         eyebrow: "SIMULASI INTEGRASI CPNS 2026",
         title: `Kalkulator 40% SKD + 60% SKB (${trackLabel})`,
         scoreLabel: "Estimasi Nilai Akhir Integrasi",
         scoreValue: result.finalScore100.toFixed(2),
+        scoreSuffix: "/ 100",
         statusBadge: result.skd.passedPg ? "MEMENUHI AMBANG PG" : "BELUM MEMENUHI PG",
         highlightTone: result.skd.passedPg ? "navy" : "crimson",
         metrics: [
@@ -151,9 +162,9 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
           },
         ],
         subtests: [
-          { label: "TWK", value: `${result.skd.twk}/150`, passed: result.skd.twk >= 65 },
-          { label: "TIU", value: `${result.skd.tiu}/175`, passed: result.skd.tiu >= 80 },
-          { label: "TKP", value: `${result.skd.tkp}/225`, passed: result.skd.tkp >= 166 },
+          { label: "TWK", value: `${result.skd.twk}/150`, passed: twkPassed },
+          { label: "TIU", value: `${result.skd.tiu}/175`, passed: tiuPassed },
+          { label: "TKP", value: `${result.skd.tkp}/225`, passed: tkpPassed },
           {
             label: `SKB CAT (${result.skbCatQuestionCount})`,
             value: `${result.skbCatScale100.toFixed(1)}`,
@@ -164,6 +175,8 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
         footerNote: "karirfy-web.dewantaraproject-id.workers.dev",
         filename: `karirfy-cpns2026-${Date.now()}.png`,
       });
+    } catch {
+      setExportError("Gagal mengekspor kartu skor PNG. Coba lagi beberapa saat.");
     } finally {
       setExportingPng(false);
     }
@@ -385,6 +398,11 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
               }
               className="w-full px-3 py-2 rounded-xl apple-sub-box text-xs font-bold amount text-[var(--text-primary)] disabled:opacity-50"
             />
+            <p className="text-[10px] text-[var(--text-tertiary)] mt-1 leading-snug">
+              {agencyType === "daerah"
+                ? "Dilarang di Instansi Daerah (0%)."
+                : "Sub-porsi terbatasi di dalam Bobot Tambahan."}
+            </p>
           </div>
         </div>
 
@@ -448,6 +466,9 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
               <span>{exportingPng ? "Merender..." : "Unduh PNG"}</span>
             </button>
           </div>
+          {exportError && (
+            <p className="text-[11px] text-amber-200 font-medium">{exportError}</p>
+          )}
         </div>
 
         <div className="apple-card p-5 space-y-3">
@@ -477,21 +498,35 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
 
           <div className="grid grid-cols-3 gap-2 text-center">
             {[
-              { label: "PG Minimal", val: cpnsQuotaTrack === "disabilitas_papua" ? 286 : 311 },
-              { label: "Zona Daerah", val: 395 },
-              { label: "Zona Pusat", val: 430 },
+              {
+                label: "PG Minimal",
+                val: cpnsQuotaTrack === "disabilitas_papua" ? 286 : 311,
+                isPgMinimal: true,
+              },
+              { label: "Zona Daerah", val: 395, isPgMinimal: false },
+              { label: "Zona Pusat", val: 430, isPgMinimal: false },
             ].map((bench) => {
-              const reached = result.skd.totalSkd >= bench.val;
+              const reached = bench.isPgMinimal
+                ? result.skd.passedPg
+                : result.skd.totalSkd >= bench.val;
+              const unmetLabel =
+                bench.isPgMinimal && result.skd.totalSkd >= bench.val
+                  ? "(Subtes < PG)"
+                  : `(${result.skd.totalSkd - bench.val})`;
               return (
                 <div key={bench.label} className="apple-sub-box px-2 py-2">
                   <div className="text-[10px] text-[var(--text-tertiary)]">{bench.label}</div>
                   <div
                     className={cn(
                       "text-xs font-bold amount mt-0.5",
-                      reached ? "text-emerald-600 dark:text-emerald-400" : "text-[var(--text-primary)]",
+                      reached
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : bench.isPgMinimal && result.skd.totalSkd >= bench.val
+                          ? "text-amber-700 dark:text-amber-300"
+                          : "text-[var(--text-primary)]",
                     )}
                   >
-                    {bench.val} {reached ? "✓" : `(${result.skd.totalSkd - bench.val})`}
+                    {bench.val} {reached ? "✓" : unmetLabel}
                   </div>
                 </div>
               );

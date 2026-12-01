@@ -11,6 +11,8 @@ import {
   Eraser,
   Flag,
   Keyboard,
+  Lock,
+  MoreHorizontal,
   PanelRightClose,
   PanelRightOpen,
   PencilLine,
@@ -63,6 +65,13 @@ function isSkdSessionConfig(
   );
 }
 
+function isKedinasanSessionConfig(
+  config: { category: string; title?: string } | null | undefined,
+): boolean {
+  if (!config) return false;
+  return `${config.category} ${config.title ?? ""}`.toLowerCase().includes("kedinasan");
+}
+
 function getCpnsTrackBriefingLabel(track: CpnsQuotaTrack): { name: string; rule: string } {
   if (track === "cumlaude_diaspora") {
     return { name: "Cum Laude / Diaspora", rule: "Total minimal 311 · TIU minimal 85" };
@@ -73,6 +82,372 @@ function getCpnsTrackBriefingLabel(track: CpnsQuotaTrack): { name: string; rule:
   return { name: "Formasi Umum", rule: "TWK 65 · TIU 80 · TKP 166" };
 }
 
+interface QuizCountdownBadgeProps {
+  deadlineMs: number | null;
+  initialSeconds: number;
+  active: boolean;
+  showBadge: boolean;
+  secondsLeftRef: React.MutableRefObject<number>;
+  onExpire: () => void;
+  onUnderFiveMinChange: (underFive: boolean) => void;
+}
+
+const QuizCountdownBadge = React.memo<QuizCountdownBadgeProps>(
+  ({
+    deadlineMs,
+    initialSeconds,
+    active,
+    showBadge,
+    secondsLeftRef,
+    onExpire,
+    onUnderFiveMinChange,
+  }) => {
+    const [remainingSec, setRemainingSec] = useState<number>(initialSeconds);
+    const onExpireRef = useRef(onExpire);
+    const onUnderFiveRef = useRef(onUnderFiveMinChange);
+    const lastUnderFiveRef = useRef<boolean>(false);
+    const expiredForDeadlineRef = useRef<number | null>(null);
+    onExpireRef.current = onExpire;
+    onUnderFiveRef.current = onUnderFiveMinChange;
+
+    useEffect(() => {
+      const next =
+        deadlineMs !== null
+          ? Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000))
+          : initialSeconds;
+      secondsLeftRef.current = next;
+      setRemainingSec(next);
+      const isUnderFive = next > 0 && next <= 300;
+      if (lastUnderFiveRef.current !== isUnderFive) {
+        lastUnderFiveRef.current = isUnderFive;
+        onUnderFiveRef.current(isUnderFive);
+      }
+    }, [deadlineMs, initialSeconds, secondsLeftRef]);
+
+    useEffect(() => {
+      if (!active || deadlineMs === null) return;
+      const tick = () => {
+        const rem = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+        secondsLeftRef.current = rem;
+        setRemainingSec(rem);
+        const isUnderFive = rem > 0 && rem <= 300;
+        if (lastUnderFiveRef.current !== isUnderFive) {
+          lastUnderFiveRef.current = isUnderFive;
+          onUnderFiveRef.current(isUnderFive);
+        }
+        if (rem <= 0 && expiredForDeadlineRef.current !== deadlineMs) {
+          expiredForDeadlineRef.current = deadlineMs;
+          window.clearInterval(timer);
+          onExpireRef.current();
+        }
+      };
+      const timer = window.setInterval(tick, 1000);
+      tick();
+      const onVisibility = () => {
+        if (document.visibilityState === "visible") tick();
+      };
+      document.addEventListener("visibilitychange", onVisibility);
+      return () => {
+        window.clearInterval(timer);
+        document.removeEventListener("visibilitychange", onVisibility);
+      };
+    }, [active, deadlineMs, secondsLeftRef]);
+
+    if (!showBadge) return null;
+
+    return (
+      <div
+        role="timer"
+        aria-label="Sisa waktu ujian"
+        className={cn(
+          "min-h-[36px] sm:min-h-0 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-bold amount border whitespace-nowrap",
+          remainingSec <= 300
+            ? "bg-red-500/15 border-red-500/50 text-red-500 dark:text-red-300"
+            : remainingSec <= 600
+              ? "bg-amber-500/15 border-amber-500/45 text-amber-500 dark:text-amber-300"
+              : "spatial-popup-btn",
+        )}
+      >
+        <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+        <span>{formatCatCountdown(remainingSec)}</span>
+      </div>
+    );
+  },
+);
+
+interface QuestionPacePillProps {
+  questionKey: number;
+  baseDurationSec: number;
+  switchedAtMs: number;
+  targetSecPerQuestion: number;
+  active: boolean;
+}
+
+const QuestionPacePill = React.memo<QuestionPacePillProps>(
+  ({ questionKey, baseDurationSec, switchedAtMs, targetSecPerQuestion, active }) => {
+    const computeElapsed = useCallback(() => {
+      return baseDurationSec + Math.max(0, Math.floor((Date.now() - switchedAtMs) / 1000));
+    }, [baseDurationSec, switchedAtMs]);
+
+    const [currentQuestionSec, setCurrentQuestionSec] = useState<number>(baseDurationSec);
+
+    useEffect(() => {
+      setCurrentQuestionSec(computeElapsed());
+      if (!active) return;
+      const sync = () => setCurrentQuestionSec(computeElapsed());
+      const id = window.setInterval(sync, 1000);
+      const onVisibility = () => {
+        if (document.visibilityState === "visible") sync();
+      };
+      document.addEventListener("visibilitychange", onVisibility);
+      return () => {
+        window.clearInterval(id);
+        document.removeEventListener("visibilitychange", onVisibility);
+      };
+    }, [questionKey, active, computeElapsed]);
+
+    if (targetSecPerQuestion <= 0) return null;
+    const paceOverTarget = currentQuestionSec > Math.round(targetSecPerQuestion * 1.25);
+
+    return (
+      <span
+        title="Durasi pada soal ini dibanding target rata-rata per soal"
+        className={cn(
+          "px-2.5 py-0.5 rounded-full border text-[11px] font-semibold amount inline-flex items-center gap-1",
+          paceOverTarget
+            ? "bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-300"
+            : "border-[var(--glass-border)] text-[var(--text-tertiary)]",
+        )}
+      >
+        <Timer className="w-3 h-3" />
+        <span>
+          {currentQuestionSec} dtk / target {targetSecPerQuestion} dtk
+        </span>
+      </span>
+    );
+  },
+);
+
+interface ExamSectionSummary {
+  key: string;
+  label: string;
+  indices: number[];
+  answered: number;
+}
+
+interface QuestionMapPanelProps {
+  totalQuestions: number;
+  answeredCount: number;
+  unansweredCount: number;
+  flaggedCount: number;
+  hasMultiSubtests: boolean;
+  examSections: ExamSectionSummary[];
+  mapSubtestFilter: string;
+  onSelectSubtestFilter: (key: string) => void;
+  mapStatusFilter: "ALL" | "UNANSWERED" | "FLAGGED";
+  onSelectStatusFilter: (status: "ALL" | "UNANSWERED" | "FLAGGED") => void;
+  visibleMapIndices: number[];
+  currentIndex: number;
+  userAnswers: (string | null)[];
+  flaggedSet: Set<number>;
+  submitting: boolean;
+  onJump: (idx: number) => void;
+  onOpenSubmit: () => void;
+  onCloseDrawer?: () => void;
+}
+
+const QuestionMapPanel = React.memo<QuestionMapPanelProps>(
+  ({
+    totalQuestions,
+    answeredCount,
+    unansweredCount,
+    flaggedCount,
+    hasMultiSubtests,
+    examSections,
+    mapSubtestFilter,
+    onSelectSubtestFilter,
+    mapStatusFilter,
+    onSelectStatusFilter,
+    visibleMapIndices,
+    currentIndex,
+    userAnswers,
+    flaggedSet,
+    submitting,
+    onJump,
+    onOpenSubmit,
+    onCloseDrawer,
+  }) => {
+    return (
+      <>
+        <div className="shrink-0 p-4 pb-3 border-b border-[var(--glass-border)]">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+              Peta Navigasi Soal
+            </h3>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold amount text-[var(--text-primary)]">
+                {answeredCount}/{totalQuestions}
+              </span>
+              {onCloseDrawer && (
+                <button
+                  type="button"
+                  onClick={onCloseDrawer}
+                  aria-label="Tutup Peta Soal"
+                  className="inner-pseudo-glass w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {hasMultiSubtests && (
+            <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
+              <button
+                type="button"
+                onClick={() => onSelectSubtestFilter("ALL")}
+                className={cn(
+                  "px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors",
+                  mapSubtestFilter === "ALL"
+                    ? "bg-[var(--accent)] text-[var(--accent-ink)] border-transparent"
+                    : "border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+                )}
+              >
+                Semua
+              </button>
+              {examSections.map((sec) => (
+                <button
+                  key={sec.key}
+                  type="button"
+                  onClick={() => onSelectSubtestFilter(sec.key)}
+                  className={cn(
+                    "px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors amount",
+                    mapSubtestFilter === sec.key
+                      ? "bg-[var(--accent)] text-[var(--accent-ink)] border-transparent"
+                      : "border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+                  )}
+                >
+                  {sec.label} {sec.answered}/{sec.indices.length}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
+            {(
+              [
+                { id: "ALL", label: "Semua" },
+                { id: "UNANSWERED", label: `Kosong (${unansweredCount})` },
+                { id: "FLAGGED", label: `Ragu (${flaggedCount})` },
+              ] as const
+            ).map((flt) => (
+              <button
+                key={flt.id}
+                type="button"
+                onClick={() => onSelectStatusFilter(flt.id)}
+                className={cn(
+                  "px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors",
+                  mapStatusFilter === flt.id
+                    ? "bg-black/10 dark:bg-white/15 border-transparent text-[var(--text-primary)]"
+                    : "border-[var(--glass-border)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)]",
+                )}
+              >
+                {flt.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-[10px] text-[var(--text-tertiary)]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-[3px] bg-zinc-900 dark:bg-white inline-block" /> Aktif
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-[3px] bg-zinc-200 border border-zinc-400/60 dark:bg-white/20 dark:border-white/25 inline-block" /> Terjawab
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-[3px] border border-amber-500/65 ring-1 ring-amber-500/50 relative inline-block">
+                <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-amber-400" />
+              </span>{" "}
+              Ragu
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-[3px] bg-black/[0.04] border border-black/[0.12] dark:bg-white/[0.04] dark:border-white/[0.15] inline-block" /> Kosong
+            </span>
+          </div>
+        </div>
+
+        <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-4">
+          {visibleMapIndices.length === 0 ? (
+            <div className="text-center py-8 text-xs text-[var(--text-tertiary)]">
+              Tidak ada soal pada filter ini.
+            </div>
+          ) : (
+            <div className="grid grid-cols-5 gap-2">
+              {visibleMapIndices.map((idx) => {
+                const isCurrent = idx === currentIndex;
+                const isAns = Boolean(userAnswers[idx]);
+                const isFlg = flaggedSet.has(idx);
+                const statusParts: string[] = [];
+                if (isCurrent) statusParts.push("sedang dibuka");
+                statusParts.push(isAns ? "sudah dijawab" : "belum dijawab");
+                if (isFlg) statusParts.push("ditandai ragu-ragu");
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    disabled={submitting}
+                    aria-current={isCurrent ? "step" : undefined}
+                    aria-label={`Soal ${idx + 1}, ${statusParts.join(", ")}`}
+                    onClick={() => onJump(idx)}
+                    className={cn(
+                      "h-9 rounded-xl text-xs font-bold transition-colors border relative disabled:opacity-50",
+                      isCurrent
+                        ? cn(
+                            "bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 border-transparent shadow-sm",
+                            isFlg
+                              ? "ring-2 ring-amber-400"
+                              : "ring-2 ring-zinc-900/20 dark:ring-white/30",
+                          )
+                        : isAns
+                          ? cn(
+                              "bg-zinc-200 text-zinc-950 border-zinc-400/50 dark:bg-white/20 dark:text-white dark:border-white/25",
+                              isFlg && "border-amber-500/60 ring-1 ring-amber-500/70",
+                            )
+                          : isFlg
+                            ? "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/50 ring-1 ring-amber-500/55"
+                            : "bg-black/[0.04] text-zinc-500 border-black/[0.08] dark:bg-white/[0.04] dark:text-zinc-400 dark:border-white/[0.08] hover:text-zinc-900 dark:hover:text-white",
+                    )}
+                  >
+                    {idx + 1}
+                    {isFlg && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-[var(--bg-card)]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="shrink-0 p-4 border-t border-[var(--glass-border)]">
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={onOpenSubmit}
+            className="w-full py-2.5 px-4 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50"
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            <span>Selesaikan &amp; Nilai</span>
+          </button>
+        </div>
+      </>
+    );
+  },
+);
+
 export const WebQuizRunner: React.FC = () => {
   const { theme } = useTheme();
   const {
@@ -80,6 +455,7 @@ export const WebQuizRunner: React.FC = () => {
     resumedDraftSnapshot,
     persistQuizDraftProgress,
     pauseAndSaveQuizSession,
+    dismissUnstartedQuizSession,
     closeQuizSession,
     completeQuizSession,
     savedQuestionsMap,
@@ -93,15 +469,80 @@ export const WebQuizRunner: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<(string | null)[]>([]);
   const [flaggedIndices, setFlaggedIndices] = useState<number[]>([]);
-  const [secondsLeft, setSecondsLeft] = useState<number>(0);
+  const [revealedIndices, setRevealedIndices] = useState<number[]>([]);
+  const [initialTimerSeconds, setInitialTimerSeconds] = useState<number>(0);
+  const [deadlineMs, setDeadlineMs] = useState<number | null>(null);
+  const [underFiveMinutes, setUnderFiveMinutes] = useState<boolean>(false);
+  const [paceAnchor, setPaceAnchor] = useState<{ baseSec: number; switchedAtMs: number }>({
+    baseSec: 0,
+    switchedAtMs: Date.now(),
+  });
   const [fontSize, setFontSize] = useState<QuizFontSize>("md");
   const [confirmExit, setConfirmExit] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [reportingQuestion, setReportingQuestion] = useState<QuestionItem | null>(null);
+  const [liveAnnouncement, setLiveAnnouncement] = useState("");
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [mapSubtestFilter, setMapSubtestFilter] = useState<string>("ALL");
+  const [mapStatusFilter, setMapStatusFilter] = useState<"ALL" | "UNANSWERED" | "FLAGGED">("ALL");
+  const [eliminatedMap, setEliminatedMap] = useState<Record<string, string[]>>({});
+  const [scratchpadOpen, setScratchpadOpen] = useState(false);
+  const [scratchpadText, setScratchpadText] = useState("");
+  const [studyFeedbackOn, setStudyFeedbackOn] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true,
+  );
+  const [drawerOpen, setDrawerOpen] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true,
+  );
+
+  const startedAtRef = useRef<number>(Date.now());
+  const durationsRef = useRef<number[]>([]);
+  const lastSwitchRef = useRef<number>(Date.now());
+  const readingScrollRef = useRef<HTMLDivElement | null>(null);
+  const questionHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const mobileToolsRef = useRef<HTMLDivElement | null>(null);
+  const deadlineMsRef = useRef<number | null>(null);
+  const secondsLeftRef = useRef<number>(0);
+  const submittingRef = useRef<boolean>(false);
+  const questionsRef = useRef<QuestionItem[]>([]);
+  const userAnswersRef = useRef<(string | null)[]>([]);
+  const firstAnswersRef = useRef<(string | null)[]>([]);
+  const answerSwitchCountsRef = useRef<number[]>([]);
+  const flaggedIndicesRef = useRef<number[]>([]);
+  const revealedIndicesRef = useRef<number[]>([]);
+  const currentIndexRef = useRef<number>(0);
+  const studyFeedbackOnRef = useRef<boolean>(false);
+  const canUseStudyFeedbackRef = useRef<boolean>(false);
+  const historySentinelPushedRef = useRef<boolean>(false);
+  const allowExitNavigationRef = useRef<boolean>(false);
+
+  const canUseStudyFeedback = Boolean(
+    activeQuiz &&
+      activeQuiz.source === "exercise" &&
+      !activeQuiz.challengeMeta &&
+      activeQuiz.studySession?.kind !== "diagnostic",
+  );
+
+  questionsRef.current = questions;
+  userAnswersRef.current = userAnswers;
+  flaggedIndicesRef.current = flaggedIndices;
+  revealedIndicesRef.current = revealedIndices;
+  currentIndexRef.current = currentIndex;
+  studyFeedbackOnRef.current = studyFeedbackOn;
+  canUseStudyFeedbackRef.current = canUseStudyFeedback;
+
+  const handleCloseConfirmSubmit = useCallback(() => {
+    if (submittingRef.current) return;
+    setConfirmSubmit(false);
+  }, []);
+
   const confirmSubmitRef = useModalDialog({
     open: confirmSubmit,
-    onClose: () => setConfirmSubmit(false),
+    onClose: handleCloseConfirmSubmit,
   });
   const confirmExitRef = useModalDialog({
     open: confirmExit,
@@ -111,44 +552,62 @@ export const WebQuizRunner: React.FC = () => {
     open: showShortcuts,
     onClose: () => setShowShortcuts(false),
   });
-  const [mapSubtestFilter, setMapSubtestFilter] = useState<string>("ALL");
-  const [mapStatusFilter, setMapStatusFilter] = useState<"ALL" | "UNANSWERED" | "FLAGGED">("ALL");
-  const [eliminatedMap, setEliminatedMap] = useState<Record<string, string[]>>({});
-  const [scratchpadOpen, setScratchpadOpen] = useState(false);
-  const [scratchpadText, setScratchpadText] = useState("");
-  const [studyFeedbackOn, setStudyFeedbackOn] = useState(false);
-  const [currentQuestionSec, setCurrentQuestionSec] = useState(0);
-  const [submitting, setSubmitting] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState<boolean>(() =>
-    typeof window !== "undefined" ? window.innerWidth >= 1024 : true,
-  );
+  const mobileDrawerRef = useModalDialog({
+    open: drawerOpen && !isDesktop && !loading && !briefingPending,
+    onClose: () => setDrawerOpen(false),
+  });
 
-  const startedAtRef = useRef<number>(Date.now());
-  const durationsRef = useRef<number[]>([]);
-  const lastSwitchRef = useRef<number>(Date.now());
-  const readingScrollRef = useRef<HTMLDivElement | null>(null);
-  const deadlineMsRef = useRef<number | null>(null);
-  const secondsLeftRef = useRef<number>(0);
-  const submittingRef = useRef<boolean>(false);
-  const questionsRef = useRef<QuestionItem[]>([]);
-  const userAnswersRef = useRef<(string | null)[]>([]);
-  const firstAnswersRef = useRef<(string | null)[]>([]);
-  const answerSwitchCountsRef = useRef<number[]>([]);
-  const flaggedIndicesRef = useRef<number[]>([]);
-  const currentIndexRef = useRef<number>(0);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq =
+      typeof window.matchMedia === "function" ? window.matchMedia("(min-width: 1024px)") : null;
+    const update = () => {
+      setIsDesktop(mq ? mq.matches : window.innerWidth >= 1024);
+    };
+    if (mq?.addEventListener) {
+      mq.addEventListener("change", update);
+      return () => mq.removeEventListener("change", update);
+    }
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
 
-  questionsRef.current = questions;
-  userAnswersRef.current = userAnswers;
-  flaggedIndicesRef.current = flaggedIndices;
-  currentIndexRef.current = currentIndex;
+  useEffect(() => {
+    if (!mobileToolsOpen) return;
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null;
+      if (mobileToolsRef.current && target && !mobileToolsRef.current.contains(target)) {
+        setMobileToolsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("touchstart", handlePointerDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("touchstart", handlePointerDown);
+    };
+  }, [mobileToolsOpen]);
 
   useEffect(() => {
     if (!activeQuiz) return;
     let active = true;
     submittingRef.current = false;
+    allowExitNavigationRef.current = false;
     setSubmitting(false);
+    setSubmitError(null);
+    setUnderFiveMinutes(false);
+    setMobileToolsOpen(false);
+    setConfirmExit(false);
+    setConfirmSubmit(false);
     setLoading(true);
-    lastSwitchRef.current = Date.now();
+    const now = Date.now();
+    lastSwitchRef.current = now;
+
+    const allowStudyForSession =
+      activeQuiz.source === "exercise" &&
+      !activeQuiz.challengeMeta &&
+      activeQuiz.studySession?.kind !== "diagnostic";
+    const initialStudyOn = allowStudyForSession && Boolean(activeQuiz.instantFeedback);
 
     const computeInitialSeconds = (fallbackSec: number): number => {
       let rem = fallbackSec;
@@ -177,8 +636,16 @@ export const WebQuizRunner: React.FC = () => {
           resumedDraftSnapshot.durations.length === items.length
             ? [...resumedDraftSnapshot.durations]
             : items.map(() => 0);
+        const initialRevealed = initialStudyOn
+          ? safeAnswers.reduce<number[]>((acc, ans, idx) => {
+              if (ans) acc.push(idx);
+              return acc;
+            }, [])
+          : [];
         const elapsedSec = Math.max(0, resumedDraftSnapshot.elapsedSeconds ?? 0);
-        startedAtRef.current = Date.now() - elapsedSec * 1000;
+        const loadedNow = Date.now();
+        startedAtRef.current = loadedNow - elapsedSec * 1000;
+        lastSwitchRef.current = loadedNow;
         durationsRef.current = safeDurations;
         questionsRef.current = items;
         userAnswersRef.current = safeAnswers;
@@ -193,29 +660,33 @@ export const WebQuizRunner: React.FC = () => {
             ? [...resumedDraftSnapshot.answerSwitchCounts]
             : items.map(() => 0);
         flaggedIndicesRef.current = safeFlags;
+        revealedIndicesRef.current = initialRevealed;
         currentIndexRef.current = safePos;
         const baseRemaining =
           activeQuiz.timeLimit > 0
             ? Math.max(1, resumedDraftSnapshot.remainingSeconds ?? activeQuiz.timeLimit * 60)
             : 0;
         const resolvedRemaining = computeInitialSeconds(baseRemaining);
-        deadlineMsRef.current =
+        const resolvedDeadline =
           activeQuiz.timeLimit > 0 || activeQuiz.weekendDeadline
-            ? Date.now() + resolvedRemaining * 1000
+            ? loadedNow + resolvedRemaining * 1000
             : null;
+        deadlineMsRef.current = resolvedDeadline;
         secondsLeftRef.current = resolvedRemaining;
         setQuestions(items);
         setUserAnswers(safeAnswers);
         setFlaggedIndices(safeFlags);
+        setRevealedIndices(initialRevealed);
         setCurrentIndex(safePos);
         setMapSubtestFilter("ALL");
         setMapStatusFilter("ALL");
         setEliminatedMap({});
         setScratchpadOpen(false);
         setScratchpadText("");
-        setStudyFeedbackOn(activeQuiz.source === "exercise" && Boolean(activeQuiz.instantFeedback));
-        setCurrentQuestionSec(safeDurations[safePos] ?? 0);
-        setSecondsLeft(resolvedRemaining);
+        setStudyFeedbackOn(initialStudyOn);
+        setPaceAnchor({ baseSec: safeDurations[safePos] ?? 0, switchedAtMs: loadedNow });
+        setInitialTimerSeconds(resolvedRemaining);
+        setDeadlineMs(resolvedDeadline);
         setBriefingPending(false);
         setLoading(false);
         return;
@@ -227,8 +698,15 @@ export const WebQuizRunner: React.FC = () => {
           ? activeQuiz.customQuestions
           : await fetchQuizQuestions(activeQuiz);
         if (!active) return;
+        const loadedNow = Date.now();
         const safeItems = Array.isArray(items) ? items : [];
         const initial = safeItems.map((q) => activeQuiz.initialAnswers?.[q.id] ?? null);
+        const initialRevealed = initialStudyOn
+          ? initial.reduce<number[]>((acc, ans, idx) => {
+              if (ans) acc.push(idx);
+              return acc;
+            }, [])
+          : [];
         const configuredSec = activeQuiz.timeLimit > 0 ? activeQuiz.timeLimit * 60 : 0;
         const initialSeconds = computeInitialSeconds(configuredSec);
         const shouldShowBriefing =
@@ -238,10 +716,13 @@ export const WebQuizRunner: React.FC = () => {
           !activeQuiz.weekendEventId &&
           isSkdSessionConfig(activeQuiz) &&
           safeItems.length > 0;
-        deadlineMsRef.current =
+        const resolvedDeadline =
           !shouldShowBriefing && (activeQuiz.timeLimit > 0 || activeQuiz.weekendDeadline)
-            ? Date.now() + initialSeconds * 1000
+            ? loadedNow + initialSeconds * 1000
             : null;
+        startedAtRef.current = loadedNow;
+        lastSwitchRef.current = loadedNow;
+        deadlineMsRef.current = resolvedDeadline;
         secondsLeftRef.current = initialSeconds;
         durationsRef.current = safeItems.map(() => 0);
         questionsRef.current = safeItems;
@@ -249,19 +730,22 @@ export const WebQuizRunner: React.FC = () => {
         firstAnswersRef.current = [...initial];
         answerSwitchCountsRef.current = safeItems.map(() => 0);
         flaggedIndicesRef.current = [];
+        revealedIndicesRef.current = initialRevealed;
         currentIndexRef.current = 0;
         setQuestions(safeItems);
         setUserAnswers(initial);
         setFlaggedIndices([]);
+        setRevealedIndices(initialRevealed);
         setCurrentIndex(0);
         setMapSubtestFilter("ALL");
         setMapStatusFilter("ALL");
         setEliminatedMap({});
         setScratchpadOpen(false);
         setScratchpadText("");
-        setStudyFeedbackOn(activeQuiz.source === "exercise" && Boolean(activeQuiz.instantFeedback));
-        setCurrentQuestionSec(0);
-        setSecondsLeft(initialSeconds);
+        setStudyFeedbackOn(initialStudyOn);
+        setPaceAnchor({ baseSec: 0, switchedAtMs: loadedNow });
+        setInitialTimerSeconds(initialSeconds);
+        setDeadlineMs(resolvedDeadline);
         setBriefingPending(shouldShowBriefing);
         setLoading(false);
       } catch {
@@ -271,11 +755,14 @@ export const WebQuizRunner: React.FC = () => {
         durationsRef.current = [];
         questionsRef.current = [];
         userAnswersRef.current = [];
+        revealedIndicesRef.current = [];
         setQuestions([]);
         setUserAnswers([]);
         setFlaggedIndices([]);
+        setRevealedIndices([]);
         setCurrentIndex(0);
-        setSecondsLeft(0);
+        setInitialTimerSeconds(0);
+        setDeadlineMs(null);
         setBriefingPending(false);
         setLoading(false);
       }
@@ -287,13 +774,103 @@ export const WebQuizRunner: React.FC = () => {
     };
   }, [activeQuiz, resumedDraftSnapshot]);
 
+  // Accidental exit guard: beforeunload + history sentinel popstate
+  const exitGuardActive = Boolean(
+    activeQuiz && !loading && !briefingPending && !submitting && questions.length > 0,
+  );
+  useEffect(() => {
+    if (!exitGuardActive || typeof window === "undefined") return;
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (allowExitNavigationRef.current || submittingRef.current) return;
+      e.preventDefault();
+      e.returnValue = "";
+    };
+
+    if (!historySentinelPushedRef.current && typeof window.history?.pushState === "function") {
+      try {
+        window.history.pushState(
+          { ...(window.history.state ?? {}), karirfyQuizGuard: true },
+          "",
+          window.location.href,
+        );
+        historySentinelPushedRef.current = true;
+      } catch {
+        // ignore restricted history environments
+      }
+    }
+
+    const handlePopState = () => {
+      if (allowExitNavigationRef.current || submittingRef.current) return;
+      setConfirmExit(true);
+      if (typeof window.history?.pushState === "function") {
+        try {
+          window.history.pushState(
+            { ...(window.history.state ?? {}), karirfyQuizGuard: true },
+            "",
+            window.location.href,
+          );
+          historySentinelPushedRef.current = true;
+        } catch {
+          // ignore
+        }
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, [exitGuardActive]);
+
+  useEffect(() => {
+    return () => {
+      if (
+        historySentinelPushedRef.current &&
+        typeof window !== "undefined" &&
+        window.history?.state?.karirfyQuizGuard &&
+        typeof window.history.replaceState === "function"
+      ) {
+        try {
+          const nextState = { ...window.history.state };
+          delete nextState.karirfyQuizGuard;
+          window.history.replaceState(nextState, "", window.location.href);
+        } catch {
+          // ignore
+        }
+      }
+      historySentinelPushedRef.current = false;
+    };
+  }, []);
+
+  // Lock already-answered question if user views it with Mode Belajar active
+  useEffect(() => {
+    if (!canUseStudyFeedback || !studyFeedbackOn) return;
+    if (!userAnswers[currentIndex]) return;
+    setRevealedIndices((prev) => {
+      if (prev.includes(currentIndex)) return prev;
+      const next = [...prev, currentIndex];
+      revealedIndicesRef.current = next;
+      return next;
+    });
+  }, [canUseStudyFeedback, studyFeedbackOn, currentIndex, userAnswers]);
+
   const buildDraftSnapshot = useCallback(() => {
     if (!activeQuiz || questionsRef.current.length === 0) return null;
-    const elapsedSeconds = Math.max(0, Math.round((Date.now() - startedAtRef.current) / 1000));
+    const now = Date.now();
+    const elapsedSeconds = Math.max(0, Math.round((now - startedAtRef.current) / 1000));
     const currentRemaining =
       deadlineMsRef.current !== null
-        ? Math.max(0, Math.ceil((deadlineMsRef.current - Date.now()) / 1000))
+        ? Math.max(0, Math.ceil((deadlineMsRef.current - now) / 1000))
         : secondsLeftRef.current;
+    const liveDurations = [...durationsRef.current];
+    const activeIdx = currentIndexRef.current;
+    if (activeIdx >= 0 && activeIdx < liveDurations.length) {
+      const liveDelta = Math.max(0, Math.floor((now - lastSwitchRef.current) / 1000));
+      liveDurations[activeIdx] = (liveDurations[activeIdx] || 0) + liveDelta;
+    }
     return {
       config: activeQuiz,
       questions: questionsRef.current,
@@ -301,14 +878,14 @@ export const WebQuizRunner: React.FC = () => {
       firstAnswers: [...firstAnswersRef.current],
       answerSwitchCounts: [...answerSwitchCountsRef.current],
       flags: flaggedIndicesRef.current,
-      position: currentIndexRef.current,
+      position: activeIdx,
       startedAt: startedAtRef.current,
-      durations: [...durationsRef.current],
+      durations: liveDurations,
       fromOfflinePack: Boolean(activeQuiz.fromOfflinePack),
       remainingSeconds:
         activeQuiz.timeLimit > 0 || activeQuiz.weekendDeadline ? currentRemaining : undefined,
       elapsedSeconds,
-      updatedAt: Date.now(),
+      updatedAt: now,
     };
   }, [activeQuiz]);
 
@@ -317,14 +894,19 @@ export const WebQuizRunner: React.FC = () => {
     startedAtRef.current = now;
     lastSwitchRef.current = now;
     if (activeQuiz && (activeQuiz.timeLimit > 0 || activeQuiz.weekendDeadline)) {
-      deadlineMsRef.current = now + secondsLeftRef.current * 1000;
+      const nextDeadline = now + secondsLeftRef.current * 1000;
+      deadlineMsRef.current = nextDeadline;
+      setDeadlineMs(nextDeadline);
     }
+    setPaceAnchor({ baseSec: 0, switchedAtMs: now });
     setBriefingPending(false);
   }, [activeQuiz]);
 
   // Persist draft only when answers, flags, or question index changes (NOT every timer tick)
   useEffect(() => {
-    if (loading || briefingPending || !activeQuiz || questions.length === 0 || submittingRef.current) return;
+    if (loading || briefingPending || !activeQuiz || questions.length === 0 || submittingRef.current) {
+      return;
+    }
     const snap = buildDraftSnapshot();
     if (snap) persistQuizDraftProgress(snap);
   }, [
@@ -357,24 +939,36 @@ export const WebQuizRunner: React.FC = () => {
 
   const recordDwell = useCallback((idx: number) => {
     const now = Date.now();
-    const deltaSec = Math.max(0, Math.round((now - lastSwitchRef.current) / 1000));
+    const deltaSec = Math.max(0, Math.floor((now - lastSwitchRef.current) / 1000));
     durationsRef.current[idx] = (durationsRef.current[idx] || 0) + deltaSec;
     lastSwitchRef.current = now;
   }, []);
 
-  const handleSaveAndPauseExit = () => {
+  const handleSaveAndPauseExit = useCallback(() => {
+    if (submittingRef.current) return;
+    allowExitNavigationRef.current = true;
     recordDwell(currentIndexRef.current);
     const snap = buildDraftSnapshot();
     setConfirmExit(false);
     pauseAndSaveQuizSession(snap);
-  };
+  }, [recordDwell, buildDraftSnapshot, pauseAndSaveQuizSession]);
+
+  const handleConfirmDiscardSession = useCallback(() => {
+    if (submittingRef.current) return;
+    allowExitNavigationRef.current = true;
+    setConfirmExit(false);
+    closeQuizSession();
+  }, [closeQuizSession]);
 
   const submitQuiz = useCallback(async () => {
     const activeQuestions = questionsRef.current;
     if (submittingRef.current || !activeQuiz || activeQuestions.length === 0) return;
     submittingRef.current = true;
+    allowExitNavigationRef.current = true;
     setSubmitting(true);
-    setConfirmSubmit(false);
+    setSubmitError(null);
+    setConfirmExit(false);
+    setMobileToolsOpen(false);
     recordDwell(currentIndexRef.current);
 
     const activeAnswers = userAnswersRef.current;
@@ -415,6 +1009,10 @@ export const WebQuizRunner: React.FC = () => {
         return;
       }
 
+      const effectiveTrack: CpnsQuotaTrack = isKedinasanSessionConfig(activeQuiz)
+        ? "umum"
+        : (activeQuiz.cpnsQuotaTrack ?? cpnsQuotaTrack);
+
       const result = evaluateQuizSession(
         activeQuestions,
         activeAnswers,
@@ -425,7 +1023,7 @@ export const WebQuizRunner: React.FC = () => {
         activeQuiz.title || activeQuiz.category,
         durationsRef.current,
         {
-          cpnsQuotaTrack: activeQuiz.cpnsQuotaTrack ?? cpnsQuotaTrack,
+          cpnsQuotaTrack: effectiveTrack,
           cpnsSensoryNetra: activeQuiz.cpnsSensoryNetra,
         },
       );
@@ -438,51 +1036,65 @@ export const WebQuizRunner: React.FC = () => {
       await completeQuizSession(result);
     } catch {
       submittingRef.current = false;
+      allowExitNavigationRef.current = false;
       setSubmitting(false);
+      setSubmitError("Gagal mengirim jawaban. Periksa koneksi internet Anda lalu coba kirim ulang.");
     }
   }, [activeQuiz, recordDwell, cpnsQuotaTrack, completeQuizSession]);
 
-  const submitQuizRef = useRef(submitQuiz);
-  submitQuizRef.current = submitQuiz;
-
-  // Stable single wall-clock countdown interval (never resets on option clicks)
-  useEffect(() => {
-    if (loading || briefingPending || !activeQuiz || deadlineMsRef.current === null) return;
-    const tick = () => {
-      if (submittingRef.current || deadlineMsRef.current === null) return;
-      const remaining = Math.max(0, Math.ceil((deadlineMsRef.current - Date.now()) / 1000));
-      secondsLeftRef.current = remaining;
-      setSecondsLeft(remaining);
-      if (remaining <= 0) {
-        window.clearInterval(timer);
-        void submitQuizRef.current();
-      }
-    };
-    const timer = window.setInterval(tick, 1000);
-    tick();
-    return () => window.clearInterval(timer);
-  }, [loading, briefingPending, activeQuiz]);
-
-  useEffect(() => {
-    if (loading || briefingPending || !activeQuiz || questions.length === 0) return;
-    setCurrentQuestionSec(durationsRef.current[currentIndex] || 0);
-    const id = window.setInterval(() => {
-      setCurrentQuestionSec((prev) => prev + 1);
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [loading, briefingPending, activeQuiz, questions.length, currentIndex]);
+  const handleTimerExpire = useCallback(() => {
+    void submitQuiz();
+  }, [submitQuiz]);
 
   const jumpTo = useCallback(
     (nextIdx: number) => {
-      if (nextIdx < 0 || nextIdx >= questions.length) return;
-      recordDwell(currentIndex);
+      if (submittingRef.current) return;
+      if (nextIdx < 0 || nextIdx >= questionsRef.current.length) return;
+      recordDwell(currentIndexRef.current);
+      const switchedAt = lastSwitchRef.current;
+      currentIndexRef.current = nextIdx;
       setCurrentIndex(nextIdx);
+      setPaceAnchor({
+        baseSec: durationsRef.current[nextIdx] || 0,
+        switchedAtMs: switchedAt,
+      });
+      setLiveAnnouncement(`Soal ${nextIdx + 1} dari ${questionsRef.current.length}`);
       readingScrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      if (typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          try {
+            questionHeadingRef.current?.focus({ preventScroll: true });
+          } catch {
+            questionHeadingRef.current?.focus();
+          }
+        });
+      }
     },
-    [questions.length, recordDwell, currentIndex],
+    [recordDwell],
   );
 
+  const handleMapJump = useCallback(
+    (idx: number) => {
+      jumpTo(idx);
+      if (!isDesktop) {
+        setDrawerOpen(false);
+      }
+    },
+    [jumpTo, isDesktop],
+  );
+
+  const handleOpenSubmitModal = useCallback(() => {
+    if (submittingRef.current) return;
+    setConfirmSubmit(true);
+  }, []);
+
+  const handleCloseMobileDrawer = useCallback(() => {
+    setDrawerOpen(false);
+  }, []);
+
   const toggleEliminate = useCallback((questionId: string, optionId: string) => {
+    if (submittingRef.current) return;
+    if (revealedIndicesRef.current.includes(currentIndexRef.current)) return;
     setEliminatedMap((prev) => {
       const curr = prev[questionId] ?? [];
       const exists = curr.includes(optionId);
@@ -495,7 +1107,9 @@ export const WebQuizRunner: React.FC = () => {
 
   const selectOption = useCallback(
     (optionId: string) => {
+      if (submittingRef.current) return;
       const idx = currentIndexRef.current;
+      if (revealedIndicesRef.current.includes(idx)) return;
       const activeQuestions = questionsRef.current;
       const q = activeQuestions[idx];
       if (q) {
@@ -515,6 +1129,15 @@ export const WebQuizRunner: React.FC = () => {
       next[idx] = optionId;
       userAnswersRef.current = next;
       setUserAnswers(next);
+
+      if (canUseStudyFeedbackRef.current && studyFeedbackOnRef.current) {
+        if (!revealedIndicesRef.current.includes(idx)) {
+          const nextRevealed = [...revealedIndicesRef.current, idx];
+          revealedIndicesRef.current = nextRevealed;
+          setRevealedIndices(nextRevealed);
+        }
+      }
+
       if (activeQuiz?.weekendEventId && activeQuestions.length > 0) {
         void saveWeekendAnswers(
           activeQuiz.weekendEventId,
@@ -527,7 +1150,9 @@ export const WebQuizRunner: React.FC = () => {
   );
 
   const clearCurrentAnswer = useCallback(() => {
+    if (submittingRef.current) return;
     const idx = currentIndexRef.current;
+    if (revealedIndicesRef.current.includes(idx)) return;
     if (userAnswersRef.current[idx] == null) return;
     const next = [...userAnswersRef.current];
     next[idx] = null;
@@ -542,20 +1167,47 @@ export const WebQuizRunner: React.FC = () => {
     }
   }, [activeQuiz?.weekendEventId]);
 
-  const toggleFlag = () => {
+  const toggleFlag = useCallback(() => {
+    if (submittingRef.current) return;
+    const idx = currentIndexRef.current;
     setFlaggedIndices((prev) =>
-      prev.includes(currentIndex)
-        ? prev.filter((x) => x !== currentIndex)
-        : [...prev, currentIndex],
+      prev.includes(idx) ? prev.filter((x) => x !== idx) : [...prev, idx],
     );
-  };
+  }, []);
+
+  const toggleStudyFeedback = useCallback(() => {
+    if (submittingRef.current || !canUseStudyFeedbackRef.current) return;
+    setStudyFeedbackOn((prev) => {
+      const next = !prev;
+      studyFeedbackOnRef.current = next;
+      if (next) {
+        const idx = currentIndexRef.current;
+        if (userAnswersRef.current[idx] && !revealedIndicesRef.current.includes(idx)) {
+          const nextRevealed = [...revealedIndicesRef.current, idx];
+          revealedIndicesRef.current = nextRevealed;
+          setRevealedIndices(nextRevealed);
+        }
+      }
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (loading || briefingPending || !questions.length) return;
+      if (submittingRef.current) return;
+      if (e.repeat) return;
+      if (loading || !questions.length) return;
+      if (briefingPending) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          dismissUnstartedQuizSession();
+        }
+        return;
+      }
       if (reportingQuestion) return;
       if (confirmExit || confirmSubmit || showShortcuts) {
         if (e.key === "Escape") {
+          if (confirmSubmit && submittingRef.current) return;
           setConfirmExit(false);
           setConfirmSubmit(false);
           setShowShortcuts(false);
@@ -563,17 +1215,37 @@ export const WebQuizRunner: React.FC = () => {
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (mobileToolsOpen) {
+          setMobileToolsOpen(false);
+          return;
+        }
+        if (scratchpadOpen) {
+          setScratchpadOpen(false);
+          return;
+        }
+        if (drawerOpen && !isDesktop) {
+          setDrawerOpen(false);
+          return;
+        }
+        setConfirmExit(true);
+        return;
+      }
+
       const target = e.target as HTMLElement | null;
-      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (
+        target &&
+        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      ) {
+        return;
+      }
 
       const key = e.key.toUpperCase();
       if (e.key === "?") {
         e.preventDefault();
         setShowShortcuts((prev) => !prev);
-        return;
-      }
-      if (e.key === "Escape") {
-        setConfirmExit(true);
         return;
       }
       if (key === "F") {
@@ -584,6 +1256,11 @@ export const WebQuizRunner: React.FC = () => {
       if (key === "N") {
         e.preventDefault();
         setScratchpadOpen((prev) => !prev);
+        return;
+      }
+      if (key === "R") {
+        e.preventDefault();
+        toggleFlag();
         return;
       }
 
@@ -602,15 +1279,31 @@ export const WebQuizRunner: React.FC = () => {
       if (key in idxMap) {
         const opt = questions[currentIndex]?.options[idxMap[key]];
         if (opt) selectOption(opt.id);
-      } else if (e.key === "ArrowRight") {
-        jumpTo(currentIndex + 1);
-      } else if (e.key === "ArrowLeft") {
-        jumpTo(currentIndex - 1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        if (target?.closest('.q-visual-scroll[tabindex="0"]')) return;
+        jumpTo(e.key === "ArrowRight" ? currentIndex + 1 : currentIndex - 1);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [loading, briefingPending, questions, currentIndex, confirmExit, confirmSubmit, showShortcuts, reportingQuestion, selectOption, jumpTo]);
+  }, [
+    loading,
+    briefingPending,
+    questions,
+    currentIndex,
+    confirmExit,
+    confirmSubmit,
+    showShortcuts,
+    reportingQuestion,
+    mobileToolsOpen,
+    scratchpadOpen,
+    drawerOpen,
+    isDesktop,
+    dismissUnstartedQuizSession,
+    toggleFlag,
+    selectOption,
+    jumpTo,
+  ]);
 
   const resolvedSessionTitle = activeQuiz ? activeQuiz.title || activeQuiz.category : "";
 
@@ -651,6 +1344,18 @@ export const WebQuizRunner: React.FC = () => {
     }, 0);
   }, [questions, userAnswers]);
 
+  const flaggedSet = useMemo(() => new Set(flaggedIndices), [flaggedIndices]);
+
+  const visibleMapIndices = useMemo(() => {
+    const base =
+      hasMultiSubtests && mapSubtestFilter !== "ALL"
+        ? examSections.find((s) => s.key === mapSubtestFilter)?.indices ?? questions.map((_, i) => i)
+        : questions.map((_, i) => i);
+    if (mapStatusFilter === "UNANSWERED") return base.filter((idx) => !userAnswers[idx]);
+    if (mapStatusFilter === "FLAGGED") return base.filter((idx) => flaggedSet.has(idx));
+    return base;
+  }, [hasMultiSubtests, mapSubtestFilter, examSections, questions, mapStatusFilter, userAnswers, flaggedSet]);
+
   if (!activeQuiz) return null;
 
   const sessionTitle = activeQuiz.title || activeQuiz.category;
@@ -671,9 +1376,9 @@ export const WebQuizRunner: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={closeQuizSession}
+              onClick={dismissUnstartedQuizSession}
               aria-label="Batalkan sesi"
-              className="spatial-popup-btn w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+              className="spatial-popup-btn w-9 h-9 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -704,9 +1409,9 @@ export const WebQuizRunner: React.FC = () => {
             </h2>
             <button
               type="button"
-              onClick={closeQuizSession}
+              onClick={dismissUnstartedQuizSession}
               aria-label="Tutup"
-              className="spatial-popup-btn w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+              className="spatial-popup-btn w-9 h-9 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -722,7 +1427,7 @@ export const WebQuizRunner: React.FC = () => {
           </p>
           <button
             type="button"
-            onClick={closeQuizSession}
+            onClick={dismissUnstartedQuizSession}
             className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold"
           >
             Kembali ke Workstation
@@ -733,7 +1438,9 @@ export const WebQuizRunner: React.FC = () => {
   }
 
   if (briefingPending) {
-    const activeTrack = activeQuiz.cpnsQuotaTrack ?? cpnsQuotaTrack;
+    const activeTrack: CpnsQuotaTrack = isKedinasanSessionConfig(activeQuiz)
+      ? "umum"
+      : (activeQuiz.cpnsQuotaTrack ?? cpnsQuotaTrack);
     const trackMeta = getCpnsTrackBriefingLabel(activeTrack);
     const totalMinutes = activeQuiz.timeLimit;
     const skdSections = (["TWK", "TIU", "TKP"] as const)
@@ -776,17 +1483,17 @@ export const WebQuizRunner: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={closeQuizSession}
+              onClick={dismissUnstartedQuizSession}
               aria-label="Batalkan sesi"
-              className="spatial-popup-btn w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+              className="spatial-popup-btn w-9 h-9 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
           </>
         }
       >
-        <div className="flex-1 min-h-0 slab-scroll flex items-center justify-center p-5 sm:p-8">
-          <div className="w-full max-w-2xl apple-sub-box p-5 sm:p-6 rounded-[20px] border border-[var(--glass-border)] space-y-5">
+        <div className="flex-1 min-h-0 slab-scroll flex justify-center p-4 sm:p-8">
+          <div className="my-auto w-full max-w-2xl apple-sub-box p-4 sm:p-6 rounded-[20px] border border-[var(--glass-border)] space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">
@@ -854,7 +1561,7 @@ export const WebQuizRunner: React.FC = () => {
             <div className="flex items-center justify-end gap-2 flex-nowrap pt-1 border-t border-[var(--glass-border)]">
               <button
                 type="button"
-                onClick={closeQuizSession}
+                onClick={dismissUnstartedQuizSession}
                 className="inner-pseudo-glass px-4 py-2 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
               >
                 Batal
@@ -875,7 +1582,8 @@ export const WebQuizRunner: React.FC = () => {
   }
 
   const currentAnswer = userAnswers[currentIndex] ?? null;
-  const isFlagged = flaggedIndices.includes(currentIndex);
+  const isFlagged = flaggedSet.has(currentIndex);
+  const isCurrentLocked = revealedIndices.includes(currentIndex);
   const isBookmarked = Boolean(savedQuestionsMap[currentQuestion.id]?.isBookmarked);
   const answeredCount = userAnswers.filter(Boolean).length;
   const unansweredCount = Math.max(0, questions.length - answeredCount);
@@ -912,177 +1620,58 @@ export const WebQuizRunner: React.FC = () => {
         sessionTitle.toLowerCase().includes("tiu") ||
         sessionTitle.toLowerCase().includes("tkp")));
 
+  const displayTopicLabel = showSkdFormatting
+    ? getSkdTopicDisplayLabel(currentQuestion.type)
+    : currentSubtestMeta
+      ? currentSubtestMeta.topicDisplayLabel
+      : currentQuestion.type;
+
   const targetSecPerQuestion =
     activeQuiz.timeLimit > 0 && questions.length > 0
       ? Math.max(15, Math.round((activeQuiz.timeLimit * 60) / questions.length))
       : 0;
-  const paceOverTarget =
-    targetSecPerQuestion > 0 && currentQuestionSec > Math.round(targetSecPerQuestion * 1.25);
 
   const isLongPassage =
     !currentQuestion.visual &&
     !currentQuestion.imageUrl &&
     currentQuestion.question.trim().length >= 340;
 
-  const canUseStudyFeedback = activeQuiz.source === "exercise";
   const showInstantDiscussion =
-    canUseStudyFeedback && studyFeedbackOn && Boolean(currentAnswer);
+    canUseStudyFeedback && Boolean(currentAnswer) && (studyFeedbackOn || isCurrentLocked);
 
   const bestScoreForCurrent = currentQuestionWeighted
     ? Math.max(0, ...Object.values(currentQuestion.scores ?? {}).map((v) => Number(v) || 0))
     : 0;
 
   const eliminatedForCurrent = eliminatedMap[currentQuestion.id] ?? [];
-
-  const baseMapIndices =
-    hasMultiSubtests && mapSubtestFilter !== "ALL"
-      ? examSections.find((s) => s.key === mapSubtestFilter)?.indices ?? questions.map((_, i) => i)
-      : questions.map((_, i) => i);
-
-  const visibleMapIndices = baseMapIndices.filter((idx) => {
-    if (mapStatusFilter === "UNANSWERED") return !userAnswers[idx];
-    if (mapStatusFilter === "FLAGGED") return flaggedIndices.includes(idx);
-    return true;
-  });
-
-  const renderQuestionMapPanel = (onAfterJump?: () => void) => (
-    <>
-      <div className="shrink-0 p-4 pb-3 border-b border-[var(--glass-border)]">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-            Peta Navigasi Soal
-          </h3>
-          <span className="text-xs font-bold amount text-[var(--text-primary)]">
-            {answeredCount}/{questions.length}
-          </span>
-        </div>
-
-        {hasMultiSubtests && (
-          <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
-            <button
-              type="button"
-              onClick={() => setMapSubtestFilter("ALL")}
-              className={cn(
-                "px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors",
-                mapSubtestFilter === "ALL"
-                  ? "bg-[var(--accent)] text-[var(--accent-ink)] border-transparent"
-                  : "border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
-              )}
-            >
-              Semua
-            </button>
-            {examSections.map((sec) => (
-              <button
-                key={sec.key}
-                type="button"
-                onClick={() => setMapSubtestFilter(sec.key)}
-                className={cn(
-                  "px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors amount",
-                  mapSubtestFilter === sec.key
-                    ? "bg-[var(--accent)] text-[var(--accent-ink)] border-transparent"
-                    : "border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
-                )}
-              >
-                {sec.label} {sec.answered}/{sec.indices.length}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
-          {(
-            [
-              { id: "ALL", label: "Semua" },
-              { id: "UNANSWERED", label: `Kosong (${unansweredCount})` },
-              { id: "FLAGGED", label: `Ragu (${flaggedIndices.length})` },
-            ] as const
-          ).map((flt) => (
-            <button
-              key={flt.id}
-              type="button"
-              onClick={() => setMapStatusFilter(flt.id)}
-              className={cn(
-                "px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors",
-                mapStatusFilter === flt.id
-                  ? "bg-black/10 dark:bg-white/15 border-transparent text-[var(--text-primary)]"
-                  : "border-[var(--glass-border)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)]",
-              )}
-            >
-              {flt.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 mt-2 text-[10px] text-[var(--text-tertiary)]">
-          <span className="inline-flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-[var(--text-primary)]" /> Terjawab
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-amber-400" /> Ragu
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full border border-[var(--glass-border)]" /> Kosong
-          </span>
-        </div>
-      </div>
-
-      <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-4">
-        {visibleMapIndices.length === 0 ? (
-          <div className="text-center py-8 text-xs text-[var(--text-tertiary)]">
-            Tidak ada soal pada filter ini.
-          </div>
-        ) : (
-        <div className="grid grid-cols-5 gap-2">
-          {visibleMapIndices.map((idx) => {
-            const isCurrent = idx === currentIndex;
-            const isAns = Boolean(userAnswers[idx]);
-            const isFlg = flaggedIndices.includes(idx);
-            return (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => {
-                  jumpTo(idx);
-                  onAfterJump?.();
-                }}
-                className={cn(
-                  "h-9 rounded-xl text-xs font-bold transition-colors border relative",
-                  isCurrent
-                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 border-transparent shadow-sm ring-2 ring-zinc-900/20 dark:ring-white/30"
-                    : isFlg
-                      ? "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/45"
-                      : isAns
-                        ? "bg-zinc-200 text-zinc-950 border-zinc-400/50 dark:bg-white/20 dark:text-white dark:border-white/25"
-                        : "bg-black/[0.04] text-zinc-500 border-black/[0.08] dark:bg-white/[0.04] dark:text-zinc-400 dark:border-white/[0.08] hover:text-zinc-900 dark:hover:text-white",
-                )}
-              >
-                {idx + 1}
-              </button>
-            );
-          })}
-        </div>
-        )}
-      </div>
-
-      <div className="shrink-0 p-4 border-t border-[var(--glass-border)]">
-        <button
-          type="button"
-          onClick={() => setConfirmSubmit(true)}
-          className="w-full py-2.5 px-4 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center justify-center gap-2 hover:opacity-90"
-        >
-          <CheckCircle2 className="w-4 h-4" />
-          <span>Selesaikan &amp; Nilai</span>
-        </button>
-      </div>
-    </>
-  );
+  const hasSecondaryActive = scratchpadOpen || studyFeedbackOn || isBookmarked;
+  const isWeekendSession = Boolean(activeQuiz.weekendEventId);
 
   const overlays = (
     <>
+      {submitting && !confirmSubmit && (
+        <div
+          className="fixed inset-0 z-[75] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
+          role="status"
+          aria-live="assertive"
+          aria-busy="true"
+        >
+          <div className="dynamic-island-shell relative max-w-[360px] w-full p-5 text-center space-y-2">
+            <div className="dynamic-island-specular-rim" />
+            <p className="text-sm font-bold text-[var(--text-primary)]">Mengirim...</p>
+            <p className="text-xs text-[var(--text-tertiary)]">
+              {isWeekendSession
+                ? "Menyimpan jawaban Tryout Akhir Pekan ke server..."
+                : "Sedang menghitung skor dan menyimpan hasil sesi Anda..."}
+            </p>
+          </div>
+        </div>
+      )}
+
       {confirmSubmit && (
         <div
           className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-          onClick={() => setConfirmSubmit(false)}
+          onClick={handleCloseConfirmSubmit}
           role="dialog"
           aria-modal="true"
           aria-labelledby="quiz-confirm-submit-title"
@@ -1158,11 +1747,22 @@ export const WebQuizRunner: React.FC = () => {
               </div>
             )}
 
+            {submitError && (
+              <div
+                role="alert"
+                className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2.5 flex items-start gap-2 text-xs text-red-600 dark:text-red-300"
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{submitError}</span>
+              </div>
+            )}
+
             <div className="flex items-center justify-end gap-2 flex-nowrap pt-0.5">
               <button
                 type="button"
-                onClick={() => setConfirmSubmit(false)}
-                className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
+                disabled={submitting}
+                onClick={handleCloseConfirmSubmit}
+                className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0 disabled:opacity-40"
               >
                 Periksa Lagi
               </button>
@@ -1174,9 +1774,11 @@ export const WebQuizRunner: React.FC = () => {
               >
                 {submitting
                   ? "Mengirim..."
-                  : activeQuiz.weekendEventId
-                    ? "Kirim ke Server"
-                    : "Ya, Nilai Sekarang"}
+                  : submitError
+                    ? "Coba Kirim Ulang"
+                    : isWeekendSession
+                      ? "Kirim ke Server"
+                      : "Ya, Nilai Sekarang"}
               </button>
             </div>
           </div>
@@ -1194,46 +1796,86 @@ export const WebQuizRunner: React.FC = () => {
           <div
             ref={confirmExitRef}
             tabIndex={-1}
-            className="dynamic-island-shell relative max-w-[440px] w-full p-4 sm:p-5 space-y-3.5 focus:outline-none"
+            className="dynamic-island-shell relative max-w-[460px] w-full p-4 sm:p-5 space-y-3.5 focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="dynamic-island-specular-rim" />
             <div>
               <h4 id="quiz-confirm-exit-title" className="text-sm font-bold text-[var(--text-primary)]">
-                Keluar dari sesi ujian?
+                {isWeekendSession
+                  ? "Keluar sementara dari Tryout Akhir Pekan?"
+                  : "Keluar dari sesi ujian?"}
               </h4>
               <p className="text-xs text-[var(--text-tertiary)] leading-relaxed mt-1">
-                Simpan draf untuk lanjut nanti, atau hapus sesi untuk mengulang dari awal.
+                {isWeekendSession
+                  ? "Timer Tryout Akhir Pekan berjalan mengikuti jadwal server dan tidak pernah dijeda. Jawaban Anda tetap tersimpan dan bisa dilanjutkan sebelum batas waktu berakhir."
+                  : "Simpan draf untuk lanjut nanti, atau hapus sesi untuk mengulang dari awal."}
               </p>
             </div>
-            <div className="flex items-center justify-between gap-2 flex-nowrap pt-0.5">
-              <button
-                type="button"
-                onClick={closeQuizSession}
-                className="px-3 py-1.5 rounded-full border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-semibold whitespace-nowrap shrink-0 hover:bg-red-500/15 transition-colors"
-              >
-                Hapus Sesi
-              </button>
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-nowrap">
+            {isWeekendSession ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                 <button
                   type="button"
-                  onClick={() => setConfirmExit(false)}
-                  className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
+                  disabled={submitting}
+                  onClick={() => {
+                    setConfirmExit(false);
+                    setConfirmSubmit(true);
+                  }}
+                  className="px-3 py-1.5 rounded-full border border-[var(--glass-border)] text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
                 >
-                  Lanjutkan
+                  Kumpulkan Sekarang
                 </button>
-                <button
-                  type="button"
-                  onClick={handleSaveAndPauseExit}
-                  className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
-                >
-                  Simpan Draf
-                </button>
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-nowrap">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmExit(false)}
+                    className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
+                  >
+                    Lanjutkan
+                  </button>
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={handleSaveAndPauseExit}
+                    className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
+                  >
+                    Keluar Sementara
+                  </button>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="flex items-center justify-between gap-2 flex-nowrap pt-0.5">
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={handleConfirmDiscardSession}
+                  className="px-3 py-1.5 rounded-full border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-semibold whitespace-nowrap shrink-0 hover:bg-red-500/15 transition-colors"
+                >
+                  Hapus Sesi
+                </button>
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-nowrap">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmExit(false)}
+                    className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
+                  >
+                    Lanjutkan
+                  </button>
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={handleSaveAndPauseExit}
+                    className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
+                  >
+                    Simpan Draf
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
+
       {showShortcuts && (
         <div
           className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
@@ -1245,7 +1887,7 @@ export const WebQuizRunner: React.FC = () => {
           <div
             ref={shortcutsRef}
             tabIndex={-1}
-            className="dynamic-island-shell relative max-w-[400px] w-full p-4 sm:p-5 space-y-3.5 focus:outline-none"
+            className="dynamic-island-shell relative max-w-[420px] w-full p-4 sm:p-5 space-y-3.5 focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="dynamic-island-specular-rim" />
@@ -1267,10 +1909,11 @@ export const WebQuizRunner: React.FC = () => {
               {[
                 ["A - E / 1 - 5", "Pilih jawaban"],
                 ["← / →", "Soal sebelum / lanjut"],
+                ["R", "Tandai ragu-ragu"],
                 ["F", "Buka / tutup peta soal"],
                 ["N", "Buka / tutup coretan"],
                 ["?", "Tampilkan pintasan"],
-                ["Esc", "Keluar / tutup dialog"],
+                ["Esc", "Tutup panel / keluar"],
               ].map(([keys, desc]) => (
                 <div
                   key={keys}
@@ -1295,6 +1938,7 @@ export const WebQuizRunner: React.FC = () => {
           </div>
         </div>
       )}
+
       <QuestionReportModal
         question={reportingQuestion}
         eventId={activeQuiz.weekendEventId ?? null}
@@ -1311,7 +1955,7 @@ export const WebQuizRunner: React.FC = () => {
       header={
         <>
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            <span className="spatial-popup-btn px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold amount shrink-0 whitespace-nowrap">
+            <span className="spatial-popup-btn min-h-[36px] sm:min-h-0 px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold amount shrink-0 whitespace-nowrap inline-flex items-center">
               <span className="hidden sm:inline">Soal </span>
               {currentIndex + 1}/{questions.length}
             </span>
@@ -1326,30 +1970,26 @@ export const WebQuizRunner: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            {activeQuiz.timeLimit > 0 && (
-              <div
-                className={cn(
-                  "px-2 sm:px-3 py-1 sm:py-1.5 rounded-full flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-bold amount border whitespace-nowrap",
-                  secondsLeft <= 300
-                    ? "bg-red-500/15 border-red-500/50 text-red-500 dark:text-red-300"
-                    : secondsLeft <= 600
-                      ? "bg-amber-500/15 border-amber-500/45 text-amber-500 dark:text-amber-300"
-                      : "spatial-popup-btn",
-                )}
-              >
-                <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                <span>{formatCatCountdown(secondsLeft)}</span>
-              </div>
-            )}
+            <QuizCountdownBadge
+              deadlineMs={deadlineMs}
+              initialSeconds={initialTimerSeconds}
+              active={!loading && !briefingPending && !submitting}
+              showBadge={activeQuiz.timeLimit > 0 || Boolean(activeQuiz.weekendDeadline)}
+              secondsLeftRef={secondsLeftRef}
+              onExpire={handleTimerExpire}
+              onUnderFiveMinChange={setUnderFiveMinutes}
+            />
 
+            {/* Desktop secondary controls (>= sm); on < sm these collapse into MoreHorizontal menu */}
             {canUseStudyFeedback && (
               <button
                 type="button"
-                onClick={() => setStudyFeedbackOn((prev) => !prev)}
+                disabled={submitting}
+                onClick={toggleStudyFeedback}
                 aria-pressed={studyFeedbackOn}
-                title="Mode Belajar: tampilkan pembahasan langsung setelah memilih jawaban"
+                title="Pembahasan Langsung: tampilkan kunci dan penjelasan setelah memilih jawaban"
                 className={cn(
-                  "spatial-popup-btn w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1",
+                  "spatial-popup-btn hidden sm:flex w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1.5 rounded-full text-xs font-semibold items-center justify-center gap-1",
                   studyFeedbackOn
                     ? "border-emerald-500/50 text-emerald-600 dark:text-emerald-300"
                     : "text-[var(--text-secondary)]",
@@ -1357,19 +1997,20 @@ export const WebQuizRunner: React.FC = () => {
               >
                 <BookOpenCheck className="w-3.5 h-3.5" />
                 <span className="hidden md:inline">
-                  {studyFeedbackOn ? "Belajar: Aktif" : "Mode Belajar"}
+                  {studyFeedbackOn ? "Pembahasan: Aktif" : "Pembahasan Langsung"}
                 </span>
               </button>
             )}
 
             <button
               type="button"
+              disabled={submitting}
               onClick={() => setScratchpadOpen((prev) => !prev)}
               aria-expanded={scratchpadOpen}
               title="Buka/tutup catatan coretan (Pintasan: N)"
               aria-label="Catatan coretan"
               className={cn(
-                "spatial-popup-btn w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1",
+                "spatial-popup-btn hidden sm:flex w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1.5 rounded-full text-xs font-semibold items-center justify-center gap-1",
                 scratchpadOpen
                   ? "border-blue-500/50 text-blue-600 dark:text-blue-300"
                   : "text-[var(--text-secondary)]",
@@ -1384,19 +2025,21 @@ export const WebQuizRunner: React.FC = () => {
               onClick={cycleFontSize}
               title="Ubah ukuran teks soal"
               aria-label={`Ukuran teks ${fontSize.toUpperCase()}`}
-              className="spatial-popup-btn w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1"
+              className="spatial-popup-btn hidden sm:flex sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full text-xs font-semibold items-center justify-center gap-1"
             >
               <Type className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline uppercase">{fontSize}</span>
+              <span className="uppercase">{fontSize}</span>
             </button>
 
             <button
               type="button"
+              disabled={submitting}
               onClick={() => toggleBookmark(currentQuestion)}
+              aria-pressed={isBookmarked}
               title={isBookmarked ? "Hapus dari tersimpan" : "Simpan soal"}
               aria-label={isBookmarked ? "Hapus dari tersimpan" : "Simpan soal"}
               className={cn(
-                "spatial-popup-btn w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1",
+                "spatial-popup-btn hidden sm:flex w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1.5 rounded-full text-xs font-semibold items-center justify-center gap-1",
                 !isBookmarked && "text-[var(--text-secondary)]",
               )}
             >
@@ -1406,11 +2049,13 @@ export const WebQuizRunner: React.FC = () => {
 
             <button
               type="button"
+              disabled={submitting}
               onClick={toggleFlag}
-              title="Tandai ragu-ragu"
+              aria-pressed={isFlagged}
+              title="Tandai ragu-ragu (Pintasan: R)"
               aria-label="Tandai ragu-ragu"
               className={cn(
-                "spatial-popup-btn w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1",
+                "spatial-popup-btn w-9 h-9 sm:w-8 sm:h-8 md:w-auto md:h-auto md:px-3 md:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1",
                 isFlagged
                   ? "border-amber-500/50 text-amber-500 dark:text-amber-300"
                   : "text-[var(--text-secondary)]",
@@ -1422,11 +2067,12 @@ export const WebQuizRunner: React.FC = () => {
 
             <button
               type="button"
+              disabled={submitting}
               onClick={() => setDrawerOpen((prev) => !prev)}
               aria-expanded={drawerOpen}
               aria-label={drawerOpen ? "Tutup Panel Peta" : "Buka Peta Soal"}
               title={drawerOpen ? "Tutup Panel Peta (Pintasan: F)" : "Buka Peta Soal (Pintasan: F)"}
-              className="spatial-popup-btn w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5"
+              className="spatial-popup-btn w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5"
             >
               {drawerOpen ? (
                 <PanelRightClose className="w-3.5 h-3.5" />
@@ -1435,6 +2081,113 @@ export const WebQuizRunner: React.FC = () => {
               )}
               <span className="hidden sm:inline">{drawerOpen ? "Tutup Panel" : "Buka Peta"}</span>
             </button>
+
+            {/* Mobile overflow menu (< sm) */}
+            <div ref={mobileToolsRef} className="relative sm:hidden">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => setMobileToolsOpen((prev) => !prev)}
+                aria-expanded={mobileToolsOpen}
+                aria-haspopup="menu"
+                aria-label="Alat tambahan"
+                className="spatial-popup-btn w-9 h-9 rounded-full flex items-center justify-center relative text-[var(--text-secondary)]"
+              >
+                <MoreHorizontal className="w-4 h-4" />
+                {hasSecondaryActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[var(--accent)]"
+                  />
+                )}
+              </button>
+
+              {mobileToolsOpen && (
+                <div
+                  role="menu"
+                  aria-label="Alat tambahan sesi"
+                  className="absolute right-0 top-full mt-2 w-56 rounded-2xl bg-[var(--bg-card)] border border-[var(--glass-border)] shadow-2xl p-1.5 z-40 space-y-1"
+                >
+                  {canUseStudyFeedback && (
+                    <button
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={studyFeedbackOn}
+                      onClick={() => {
+                        toggleStudyFeedback();
+                        setMobileToolsOpen(false);
+                      }}
+                      className="w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 text-[var(--text-primary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <BookOpenCheck className="w-3.5 h-3.5" />
+                        <span>Pembahasan Langsung</span>
+                      </span>
+                      <span
+                        className={cn(
+                          "text-[10px] font-bold",
+                          studyFeedbackOn
+                            ? "text-emerald-600 dark:text-emerald-300"
+                            : "text-[var(--text-tertiary)]",
+                        )}
+                      >
+                        {studyFeedbackOn ? "Aktif" : "Mati"}
+                      </span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={scratchpadOpen}
+                    onClick={() => {
+                      setScratchpadOpen((prev) => !prev);
+                      setMobileToolsOpen(false);
+                    }}
+                    className="w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 text-[var(--text-primary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <PencilLine className="w-3.5 h-3.5" />
+                      <span>Coretan</span>
+                    </span>
+                    <span className="text-[10px] text-[var(--text-tertiary)]">
+                      {scratchpadOpen ? "Buka" : "Tutup"}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={cycleFontSize}
+                    className="w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 text-[var(--text-primary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Type className="w-3.5 h-3.5" />
+                      <span>Ukuran Teks</span>
+                    </span>
+                    <span className="text-[10px] font-bold uppercase text-[var(--text-tertiary)]">
+                      {fontSize}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={isBookmarked}
+                    onClick={() => {
+                      toggleBookmark(currentQuestion);
+                      setMobileToolsOpen(false);
+                    }}
+                    className="w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 text-[var(--text-primary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Bookmark className={cn("w-3.5 h-3.5", isBookmarked && "fill-current")} />
+                      <span>{isBookmarked ? "Soal Tersimpan" : "Simpan Soal"}</span>
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
@@ -1448,10 +2201,14 @@ export const WebQuizRunner: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setConfirmExit(true)}
+              disabled={submitting}
+              onClick={() => {
+                if (submittingRef.current) return;
+                setConfirmExit(true);
+              }}
               aria-label="Keluar Sesi"
               title="Keluar Sesi (Esc)"
-              className="spatial-popup-btn w-8 h-8 rounded-full flex items-center justify-center"
+              className="spatial-popup-btn w-9 h-9 sm:w-8 sm:h-8 rounded-full flex items-center justify-center disabled:opacity-40"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1459,13 +2216,18 @@ export const WebQuizRunner: React.FC = () => {
         </>
       }
     >
+      {/* Screen-reader live region for question navigation announcements */}
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {liveAnnouncement}
+      </div>
+
       {/* Recessed Split Body inside the Wide Pop-up */}
       <div className="relative flex-1 min-h-0 flex overflow-hidden">
         {/* Left / Main Spacious Exam Canvas */}
         <section className="flex-1 min-w-0 flex flex-col overflow-hidden">
           <div
             ref={readingScrollRef}
-            className="flex-1 min-h-0 slab-scroll scroll-gpu-layer px-5 sm:px-8 lg:px-10 py-6 lg:py-8"
+            className="flex-1 min-h-0 slab-scroll scroll-gpu-layer px-4 sm:px-8 lg:px-10 py-5 sm:py-6 lg:py-8"
           >
             <div
               className={cn(
@@ -1479,8 +2241,35 @@ export const WebQuizRunner: React.FC = () => {
                     : "max-w-5xl",
               )}
             >
-              {activeQuiz.timeLimit >= 10 && secondsLeft > 0 && secondsLeft <= 300 && (
-                <div className="rounded-2xl border border-red-500/40 bg-red-500/10 px-3.5 py-2 flex items-center justify-between gap-3 flex-nowrap text-xs text-red-600 dark:text-red-300">
+              <h3 ref={questionHeadingRef} tabIndex={-1} className="sr-only focus:outline-none">
+                Soal {currentIndex + 1} dari {questions.length}: {displayTopicLabel}
+              </h3>
+
+              {submitError && !confirmSubmit && (
+                <div
+                  role="alert"
+                  className="rounded-2xl border border-red-500/45 bg-red-500/12 px-3.5 py-2.5 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap text-xs text-red-600 dark:text-red-300"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    <span className="font-medium">{submitError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => void submitQuiz()}
+                    className="px-3 py-1 rounded-full bg-red-500 text-white text-[11px] font-bold whitespace-nowrap shrink-0 hover:opacity-90 disabled:opacity-50"
+                  >
+                    {submitting ? "Mengirim..." : "Kirim Ulang"}
+                  </button>
+                </div>
+              )}
+
+              {activeQuiz.timeLimit >= 10 && underFiveMinutes && (
+                <div
+                  role="alert"
+                  className="rounded-2xl border border-red-500/40 bg-red-500/10 px-3.5 py-2 flex items-center justify-between gap-3 flex-nowrap text-xs text-red-600 dark:text-red-300"
+                >
                   <div className="flex items-center gap-2 min-w-0">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate font-medium">
@@ -1517,11 +2306,7 @@ export const WebQuizRunner: React.FC = () => {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="px-3 py-1 rounded-full apple-sub-box text-xs font-bold text-[var(--text-primary)]">
-                    {showSkdFormatting
-                      ? getSkdTopicDisplayLabel(currentQuestion.type)
-                      : currentSubtestMeta
-                        ? currentSubtestMeta.topicDisplayLabel
-                        : currentQuestion.type}
+                    {displayTopicLabel}
                   </span>
                   {showSkdFormatting && currentQuestionSubtest && (
                     <span className="px-2.5 py-0.5 rounded-full border border-[var(--glass-border)] text-[11px] font-semibold text-[var(--text-secondary)]">
@@ -1556,22 +2341,13 @@ export const WebQuizRunner: React.FC = () => {
                       {activeQuiz.challengeMeta.targetScorePct}%
                     </span>
                   )}
-                  {targetSecPerQuestion > 0 && (
-                    <span
-                      title="Durasi pada soal ini dibanding target rata-rata per soal"
-                      className={cn(
-                        "px-2.5 py-0.5 rounded-full border text-[11px] font-semibold amount inline-flex items-center gap-1",
-                        paceOverTarget
-                          ? "bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-300"
-                          : "border-[var(--glass-border)] text-[var(--text-tertiary)]",
-                      )}
-                    >
-                      <Timer className="w-3 h-3" />
-                      <span>
-                        {currentQuestionSec} dtk / target {targetSecPerQuestion} dtk
-                      </span>
-                    </span>
-                  )}
+                  <QuestionPacePill
+                    questionKey={currentIndex}
+                    baseDurationSec={paceAnchor.baseSec}
+                    switchedAtMs={paceAnchor.switchedAtMs}
+                    targetSecPerQuestion={targetSecPerQuestion}
+                    active={!loading && !briefingPending && !submitting}
+                  />
                   {isFlagged && (
                     <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-500 dark:text-amber-300 text-[11px] font-semibold">
                       Ditandai Ragu-ragu
@@ -1621,7 +2397,7 @@ export const WebQuizRunner: React.FC = () => {
                 question={currentQuestion}
                 theme={theme}
                 selected={currentAnswer}
-                onSelect={selectOption}
+                onSelect={isCurrentLocked || submitting ? undefined : selectOption}
               />
 
               <div
@@ -1642,7 +2418,11 @@ export const WebQuizRunner: React.FC = () => {
                   {currentQuestion.question}
                 </div>
 
-                <div className="space-y-2.5 pt-1">
+                <div
+                  role="radiogroup"
+                  aria-label={`Pilihan jawaban soal ${currentIndex + 1}`}
+                  className="space-y-2.5 pt-1"
+                >
                   {currentQuestion.options.map((opt, idx) => {
                     const selected = currentAnswer === opt.id;
                     const eliminated = !selected && eliminatedForCurrent.includes(opt.id);
@@ -1668,7 +2448,9 @@ export const WebQuizRunner: React.FC = () => {
                         key={opt.id}
                         onContextMenu={(e) => {
                           e.preventDefault();
-                          if (!selected) toggleEliminate(currentQuestion.id, opt.id);
+                          if (!selected && !isCurrentLocked && !submitting) {
+                            toggleEliminate(currentQuestion.id, opt.id);
+                          }
                         }}
                         className={cn(
                           "w-full rounded-2xl flex items-stretch border transition-all",
@@ -1678,8 +2460,14 @@ export const WebQuizRunner: React.FC = () => {
                       >
                         <button
                           type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          disabled={isCurrentLocked || submitting}
                           onClick={() => selectOption(opt.id)}
-                          className="flex-1 min-w-0 p-3.5 sm:p-4 text-left flex items-start justify-between gap-3 cursor-pointer"
+                          className={cn(
+                            "flex-1 min-w-0 p-3.5 sm:p-4 text-left flex items-start justify-between gap-3",
+                            isCurrentLocked || submitting ? "cursor-default" : "cursor-pointer",
+                          )}
                         >
                           <div className="flex items-start gap-3.5 min-w-0">
                             <span
@@ -1709,9 +2497,10 @@ export const WebQuizRunner: React.FC = () => {
                           {selected && <Check className="w-4 h-4 shrink-0 mt-1" />}
                         </button>
 
-                        {!selected && !showInstantDiscussion && (
+                        {!selected && !showInstantDiscussion && !isCurrentLocked && (
                           <button
                             type="button"
+                            disabled={submitting}
                             onClick={() => toggleEliminate(currentQuestion.id, opt.id)}
                             title={
                               eliminated
@@ -1738,11 +2527,17 @@ export const WebQuizRunner: React.FC = () => {
               {showInstantDiscussion && (
                 <div className="pt-2 space-y-2.5">
                   <QuestionDiscussion question={currentQuestion} userAnswer={currentAnswer} />
-                  <div className="flex justify-end">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    {isCurrentLocked && (
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-tertiary)]">
+                        <Lock className="w-3 h-3" />
+                        <span>Jawaban terkunci setelah pembahasan dibuka</span>
+                      </span>
+                    )}
                     <button
                       type="button"
                       onClick={() => setReportingQuestion(currentQuestion)}
-                      className="inner-pseudo-glass px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-tertiary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5"
+                      className="inner-pseudo-glass px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-tertiary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 ml-auto"
                     >
                       <Flag className="w-3 h-3" />
                       <span>Laporkan Soal</span>
@@ -1753,39 +2548,46 @@ export const WebQuizRunner: React.FC = () => {
             </div>
           </div>
 
-          <footer className="shrink-0 px-5 sm:px-8 py-3 border-t border-[var(--glass-border)] flex items-center justify-between gap-3">
+          <footer className="shrink-0 px-3 sm:px-8 py-2.5 sm:py-3 border-t border-[var(--glass-border)] flex items-center justify-between gap-2 sm:gap-3">
             <button
               type="button"
-              disabled={currentIndex === 0}
+              disabled={currentIndex === 0 || submitting}
               onClick={() => jumpTo(currentIndex - 1)}
-              className="spatial-popup-btn px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1 disabled:opacity-40"
+              className="spatial-popup-btn min-h-[38px] sm:min-h-0 px-3 sm:px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1 disabled:opacity-40 whitespace-nowrap shrink-0"
             >
-              <ChevronLeft className="w-4 h-4" />
-              <span>Sebelumnya</span>
+              <ChevronLeft className="w-4 h-4 shrink-0" />
+              <span className="sm:hidden">Prev</span>
+              <span className="hidden sm:inline">Sebelumnya</span>
             </button>
 
             <div className="text-[11px] text-[var(--text-tertiary)] hidden xl:block whitespace-nowrap truncate">
-              A-E pilih · N coretan · F peta · ? pintasan
+              A-E pilih · R ragu · N coretan · F peta · ? pintasan
             </div>
 
-            <div className="flex items-center gap-2 flex-nowrap">
-              {activeQuiz.source === "assessment" && currentAnswer && !showInstantDiscussion && (
-                <button
-                  type="button"
-                  onClick={clearCurrentAnswer}
-                  className="spatial-popup-btn px-3 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] whitespace-nowrap shrink-0"
-                  title="Kosongkan jawaban pada soal ini"
-                >
-                  <Eraser className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Hapus Pilihan</span>
-                </button>
-              )}
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap">
+              {activeQuiz.source === "assessment" &&
+                currentAnswer &&
+                !showInstantDiscussion &&
+                !isCurrentLocked && (
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={clearCurrentAnswer}
+                    aria-label="Hapus Pilihan"
+                    className="spatial-popup-btn min-h-[38px] sm:min-h-0 px-2.5 sm:px-3 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 disabled:opacity-40"
+                    title="Kosongkan jawaban pada soal ini"
+                  >
+                    <Eraser className="w-3.5 h-3.5 shrink-0" />
+                    <span className="hidden sm:inline">Hapus Pilihan</span>
+                  </button>
+                )}
 
               {!drawerOpen && (
                 <button
                   type="button"
-                  onClick={() => setConfirmSubmit(true)}
-                  className="spatial-popup-btn px-3.5 py-2 rounded-full text-xs font-semibold hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  disabled={submitting}
+                  onClick={handleOpenSubmitModal}
+                  className="spatial-popup-btn px-3.5 py-2 rounded-full text-xs font-semibold hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Selesaikan</span>
@@ -1795,49 +2597,105 @@ export const WebQuizRunner: React.FC = () => {
               {currentIndex < questions.length - 1 ? (
                 <button
                   type="button"
+                  disabled={submitting}
                   onClick={() => jumpTo(currentIndex + 1)}
-                  className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1 hover:opacity-90 whitespace-nowrap shrink-0"
+                  className="min-h-[38px] sm:min-h-0 px-3.5 sm:px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1 hover:opacity-90 whitespace-nowrap shrink-0 disabled:opacity-50"
                 >
-                  <span>
-                    {activeQuiz.source === "assessment"
-                      ? currentAnswer
-                        ? "Simpan & Lanjutkan"
-                        : "Lewati"
-                      : "Berikutnya"}
-                  </span>
-                  <ChevronRight className="w-4 h-4" />
+                  {activeQuiz.source === "assessment" ? (
+                    currentAnswer ? (
+                      <>
+                        <span className="sm:hidden">Simpan</span>
+                        <span className="hidden sm:inline">Simpan &amp; Lanjutkan</span>
+                      </>
+                    ) : (
+                      <span>Lewati</span>
+                    )
+                  ) : (
+                    <>
+                      <span className="sm:hidden">Lanjut</span>
+                      <span className="hidden sm:inline">Berikutnya</span>
+                    </>
+                  )}
+                  <ChevronRight className="w-4 h-4 shrink-0" />
                 </button>
               ) : (
                 <button
                   type="button"
-                  onClick={() => setConfirmSubmit(true)}
-                  className="px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1.5 hover:opacity-90 whitespace-nowrap shrink-0"
+                  disabled={submitting}
+                  onClick={handleOpenSubmitModal}
+                  className="min-h-[38px] sm:min-h-0 px-3.5 sm:px-5 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center gap-1.5 hover:opacity-90 whitespace-nowrap shrink-0 disabled:opacity-50"
                 >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>Kumpulkan Jawaban</span>
+                  <Send className="w-3.5 h-3.5 shrink-0" />
+                  <span className="sm:hidden">Kumpulkan</span>
+                  <span className="hidden sm:inline">Kumpulkan Jawaban</span>
                 </button>
               )}
             </div>
           </footer>
         </section>
 
-        {/* Right Collapsible Peta Soal Drawer (Desktop Inline) */}
-        {drawerOpen && (
-          <aside className="hidden lg:flex w-[276px] xl:w-[304px] shrink-0 border-l border-[var(--glass-border)] flex-col overflow-hidden">
-            {renderQuestionMapPanel()}
+        {/* Single responsive Peta Soal panel (Desktop inline OR Mobile modal drawer, never both) */}
+        {drawerOpen && isDesktop && (
+          <aside className="flex w-[276px] xl:w-[304px] shrink-0 border-l border-[var(--glass-border)] flex-col overflow-hidden">
+            <QuestionMapPanel
+              totalQuestions={questions.length}
+              answeredCount={answeredCount}
+              unansweredCount={unansweredCount}
+              flaggedCount={flaggedIndices.length}
+              hasMultiSubtests={hasMultiSubtests}
+              examSections={examSections}
+              mapSubtestFilter={mapSubtestFilter}
+              onSelectSubtestFilter={setMapSubtestFilter}
+              mapStatusFilter={mapStatusFilter}
+              onSelectStatusFilter={setMapStatusFilter}
+              visibleMapIndices={visibleMapIndices}
+              currentIndex={currentIndex}
+              userAnswers={userAnswers}
+              flaggedSet={flaggedSet}
+              submitting={submitting}
+              onJump={handleMapJump}
+              onOpenSubmit={handleOpenSubmitModal}
+            />
           </aside>
         )}
 
-        {/* Right Slide-Over Peta Soal Drawer (Mobile & Tablet < lg) */}
-        {drawerOpen && (
-          <div className="lg:hidden absolute inset-0 z-20 flex justify-end">
+        {drawerOpen && !isDesktop && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Peta Navigasi Soal"
+            className="absolute inset-0 z-20 flex justify-end"
+          >
             <div
               className="flex-1 bg-black/45 backdrop-blur-[2px]"
-              onClick={() => setDrawerOpen(false)}
+              onClick={handleCloseMobileDrawer}
               aria-hidden="true"
             />
-            <aside className="w-[280px] max-w-[85%] h-full bg-[var(--bg-card)] border-l border-[var(--glass-border)] flex flex-col overflow-hidden shadow-2xl">
-              {renderQuestionMapPanel(() => setDrawerOpen(false))}
+            <aside
+              ref={mobileDrawerRef}
+              tabIndex={-1}
+              className="w-[280px] max-w-[85%] h-full bg-[var(--bg-card)] border-l border-[var(--glass-border)] flex flex-col overflow-hidden shadow-2xl focus:outline-none"
+            >
+              <QuestionMapPanel
+                totalQuestions={questions.length}
+                answeredCount={answeredCount}
+                unansweredCount={unansweredCount}
+                flaggedCount={flaggedIndices.length}
+                hasMultiSubtests={hasMultiSubtests}
+                examSections={examSections}
+                mapSubtestFilter={mapSubtestFilter}
+                onSelectSubtestFilter={setMapSubtestFilter}
+                mapStatusFilter={mapStatusFilter}
+                onSelectStatusFilter={setMapStatusFilter}
+                visibleMapIndices={visibleMapIndices}
+                currentIndex={currentIndex}
+                userAnswers={userAnswers}
+                flaggedSet={flaggedSet}
+                submitting={submitting}
+                onJump={handleMapJump}
+                onOpenSubmit={handleOpenSubmitModal}
+                onCloseDrawer={handleCloseMobileDrawer}
+              />
             </aside>
           </div>
         )}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Flag, LogIn, X } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useModalDialog } from "../../hooks/useModalDialog";
@@ -27,10 +27,23 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
   const [reason, setReason] = useState<QuestionReportReason>("answer");
   const [note, setNote] = useState("");
   const [status, setStatus] = useState<"idle" | "saving" | "sent" | "error">("idle");
+  const activeQuestionIdRef = useRef<string | null>(question?.id ?? null);
+  activeQuestionIdRef.current = question?.id ?? null;
 
   const open = Boolean(question);
   const signedIn = Boolean(user && !isGuest);
-  const dialogRef = useModalDialog({ open, onClose });
+  const isSaving = status === "saving";
+  const handleRequestClose = () => {
+    if (status === "saving") return;
+    onClose();
+  };
+  const dialogRef = useModalDialog({ open, onClose: handleRequestClose });
+
+  useEffect(() => {
+    return () => {
+      activeQuestionIdRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     if (!question?.id) return;
@@ -42,6 +55,7 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
   if (!question) return null;
 
   const handleGoToLogin = () => {
+    if (isSaving) return;
     onClose();
     if (onNavigateLogin) {
       onNavigateLogin();
@@ -58,20 +72,27 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!signedIn || status === "saving") return;
+    const submittedQuestionId = question.id;
     setStatus("saving");
-    const result = await submitQuestionReport({
-      question,
-      reason,
-      note,
-      eventId,
-    });
-    setStatus(result.ok ? "sent" : "error");
+    try {
+      const result = await submitQuestionReport({
+        question,
+        reason,
+        note,
+        eventId,
+      });
+      if (activeQuestionIdRef.current !== submittedQuestionId) return;
+      setStatus(result.ok ? "sent" : "error");
+    } catch {
+      if (activeQuestionIdRef.current !== submittedQuestionId) return;
+      setStatus("error");
+    }
   };
 
   return (
     <div
       className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
-      onClick={onClose}
+      onClick={handleRequestClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="question-report-modal-title"
@@ -98,9 +119,10 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            disabled={isSaving}
+            onClick={handleRequestClose}
             aria-label="Tutup dialog laporan soal"
-            className="inner-pseudo-glass w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="inner-pseudo-glass w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -214,8 +236,8 @@ export const QuestionReportModal: React.FC<QuestionReportModalProps> = ({
             <div className="flex items-center justify-end gap-2 flex-nowrap pt-0.5">
               <button
                 type="button"
-                onClick={onClose}
-                disabled={status === "saving"}
+                onClick={handleRequestClose}
+                disabled={isSaving}
                 className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0"
               >
                 Batal

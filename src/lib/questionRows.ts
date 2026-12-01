@@ -36,15 +36,16 @@ export function normalizeSupabaseQuestionRow(raw: any): QuestionItem {
   }
 
   const rawCorrect = raw?.correct_answer ?? raw?.correct ?? null;
-  let finalCorrect = rawCorrect ? String(rawCorrect).replace(/"/g, "").toLowerCase() : "";
+  let finalCorrect = rawCorrect ? String(rawCorrect).replace(/"/g, "").trim().toLowerCase() : "";
   let finalOptions: QuestionOption[] = [];
   let scoresMap: Record<string, number> | undefined;
+  let maxScore = -Infinity;
 
   if (Array.isArray(optionsData) && optionsData.length > 0) {
     const first = optionsData[0];
     if (first && typeof first === "object" && "id" in first) {
       finalOptions = optionsData.map((opt: any) => ({
-        id: String(opt.id).toLowerCase(),
+        id: String(opt.id).trim().toLowerCase(),
         text: String(opt.text ?? ""),
       }));
     } else {
@@ -57,12 +58,11 @@ export function normalizeSupabaseQuestionRow(raw: any): QuestionItem {
     const firstVal = Object.values(optionsData)[0];
     if (firstVal && typeof firstVal === "object" && "text" in firstVal) {
       scoresMap = {};
-      let maxScore = -Infinity;
       let bestKey = "";
 
       finalOptions = Object.entries(optionsData).map(([key, value]) => {
         const optVal = value as { text: string; score?: number };
-        const lowerKey = String(key).toLowerCase();
+        const lowerKey = String(key).trim().toLowerCase();
         const scoreNum = Number(optVal.score) || 0;
         scoresMap![lowerKey] = scoreNum;
 
@@ -85,9 +85,26 @@ export function normalizeSupabaseQuestionRow(raw: any): QuestionItem {
       }
     } else {
       finalOptions = Object.entries(optionsData).map(([key, value]) => ({
-        id: String(key).toLowerCase(),
+        id: String(key).trim().toLowerCase(),
         text: String(value ?? ""),
       }));
+    }
+  }
+
+  if (!scoresMap && raw?.scores && typeof raw.scores === "object") {
+    scoresMap = {};
+    let bestKey = "";
+    for (const [key, val] of Object.entries(raw.scores)) {
+      const lowerKey = String(key).trim().toLowerCase();
+      const scoreNum = Number(val) || 0;
+      scoresMap[lowerKey] = scoreNum;
+      if (scoreNum > maxScore) {
+        maxScore = scoreNum;
+        bestKey = lowerKey;
+      }
+    }
+    if (!finalCorrect && bestKey) {
+      finalCorrect = bestKey;
     }
   }
 
@@ -102,13 +119,13 @@ export function normalizeSupabaseQuestionRow(raw: any): QuestionItem {
     type: String(raw?.type ?? "Umum"),
     category: raw?.category ? String(raw.category) : undefined,
     question_format: raw?.question_format ? String(raw.question_format) : undefined,
-    scores: scoresMap,
+    scores: maxScore > 1 ? scoresMap : undefined,
     verifiedAt: raw?.verifiedAt ?? raw?.verified_at ?? null,
     matrixData: Array.isArray(raw?.matrixData) ? raw.matrixData : undefined,
     visual: raw?.visual && typeof raw.visual === "object" ? raw.visual : undefined,
     digitSymbolData: raw?.digitSymbolData ?? undefined,
   });
-  return rawCorrect ? applyReviewedQuestion(item) : item;
+  return finalCorrect ? applyReviewedQuestion(item) : item;
 }
 
 export const QUESTION_SELECT =

@@ -1,11 +1,37 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useTheme } from "../../contexts/ThemeContext";
 import { areAnswersEqual } from "../../lib/quizGrading";
 import { getDiscussionForOptions, optionLabel } from "../../lib/questionOptions";
-import type { QuestionItem } from "../../types";
+import { themeQuestionSvg } from "../../lib/questionSvg";
+import type { QuestionItem, ThemeMode } from "../../types";
 
-export function QuestionDiscussion({ question, userAnswer }: { question: QuestionItem; userAnswer: string | null }) {
+function readOptionScore(scores: Record<string, number>, id: string): number | undefined {
+  const raw = scores[id];
+  if (raw !== undefined) return Number(raw);
+  const lower = scores[id.toLowerCase()];
+  if (lower !== undefined) return Number(lower);
+  const upper = scores[id.toUpperCase()];
+  if (upper !== undefined) return Number(upper);
+  return undefined;
+}
+
+export function QuestionDiscussion({
+  question,
+  userAnswer,
+  theme: themeProp,
+}: {
+  question: QuestionItem;
+  userAnswer: string | null;
+  theme?: ThemeMode;
+}) {
+  const { theme: contextTheme } = useTheme();
+  const activeTheme = themeProp ?? contextTheme;
   const [failedUrl, setFailedUrl] = useState<string>();
-  const image = question.explanationUrl !== failedUrl ? question.explanationUrl : undefined;
+  const rawImage = question.explanationUrl !== failedUrl ? question.explanationUrl : undefined;
+  const image = useMemo(
+    () => (rawImage ? themeQuestionSvg(rawImage, activeTheme) : undefined),
+    [rawImage, activeTheme],
+  );
   const { text, sourceLabels } = getDiscussionForOptions(question);
   const blocks = text ? text.split(/\n\s*\n/) : [];
   const scores = question.scores ?? {};
@@ -13,15 +39,17 @@ export function QuestionDiscussion({ question, userAnswer }: { question: Questio
   const weighted = bestScore > 1;
   const chosen = question.options.find(({ id }) => areAnswersEqual(id, userAnswer));
   const key = question.options.find(({ id }) => areAnswersEqual(id, question.correct));
-  const points = chosen && weighted ? scores[chosen.id.toLowerCase()] : undefined;
-  const bestOptions = weighted ? question.options.filter(({ id }) => scores[id.toLowerCase()] === bestScore) : [];
+  const points = chosen && weighted ? readOptionScore(scores, chosen.id) : undefined;
+  const bestOptions = weighted
+    ? question.options.filter(({ id }) => readOptionScore(scores, id) === bestScore)
+    : [];
   const best = weighted ? bestOptions : key ? [key] : [];
   const rankedOptions = weighted
     ? question.options
         .map((option, idx) => ({
           option,
           label: optionLabel(idx),
-          pts: Number(scores[option.id.toLowerCase()] ?? 0),
+          pts: readOptionScore(scores, option.id) ?? 0,
           isChosen: areAnswersEqual(option.id, userAnswer),
         }))
         .sort((a, b) => b.pts - a.pts)
@@ -53,6 +81,37 @@ export function QuestionDiscussion({ question, userAnswer }: { question: Questio
           </ul>
         </div>
       )}
+      {!weighted && question.options.length > 0 && (
+        <div className="q-bin-options" aria-label="Ringkasan opsi jawaban">
+          <ul>
+            {question.options.map((option, idx) => {
+              const isCorrectOpt = areAnswersEqual(option.id, question.correct);
+              const isChosenOpt = areAnswersEqual(option.id, userAnswer);
+              const statusClass = isCorrectOpt
+                ? "is-correct"
+                : isChosenOpt
+                  ? "is-wrong"
+                  : undefined;
+              return (
+                <li key={option.id} className={statusClass}>
+                  <span className="q-tkp-opt-letter">{optionLabel(idx)}</span>
+                  <span className="q-tkp-opt-text">{option.text}</span>
+                  {(isCorrectOpt || isChosenOpt) && (
+                    <span className="q-bin-tags">
+                      {isCorrectOpt && <span className="q-bin-tag is-correct">Kunci</span>}
+                      {isChosenOpt && (
+                        <span className={`q-bin-tag ${isCorrectOpt ? "is-chosen-ok" : "is-wrong"}`}>
+                          Pilihanmu
+                        </span>
+                      )}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
       {sourceLabels.length > 0 && <p className="mut">
         Padanan huruf pembahasan ke opsi soal · {sourceLabels.map(([original, label]) => `${original} → ${label}`).join(" · ")}
       </p>}
@@ -62,7 +121,7 @@ export function QuestionDiscussion({ question, userAnswer }: { question: Questio
           ? <ol key={index}>{rows.map((row, step) => <li key={step}>{row.replace(/^\d+[.)]\s+/, "")}</li>)}</ol>
           : <p key={index}>{block}</p>;
       })}
-      {image && <img src={image} alt="Ilustrasi pembahasan soal" loading="lazy" onError={() => setFailedUrl(image)} />}
+      {image && <img src={image} alt="Ilustrasi pembahasan soal" loading="lazy" onError={() => setFailedUrl(rawImage)} />}
       {!blocks.length && !image && <p className="mut">Pembahasan belum tersedia untuk soal ini.</p>}
     </section>
   );

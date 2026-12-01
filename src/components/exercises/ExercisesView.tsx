@@ -74,9 +74,13 @@ const TOPIC_SEARCH_ALIASES: Record<string, string> = {
   "TKP Anti-Radikalisme": "Anti Radikalisme Toleransi Hoaks SARA Kebinekaan TKP CPNS",
   "TKP TIK & Layanan Digital": "TIK Layanan Digital SPBE UU PDP Phishing TTE Siber TKP CPNS",
   "Core Values AKHLAK": "Amanah Kompeten Harmonis Loyal Adaptif Kolaboratif RBB BUMN",
-  "Attention to Detail": "Ketelitian Verifikasi Data TKD BUMN",
+  "Attention to Detail": "Ketelitian Verifikasi Data TKD BUMN Digit Symbol",
   "Problem Solving": "Learning Agility Pemecahan Masalah BUMN",
   "Case Reasoning": "Studi Kasus Bisnis Manajerial BUMN",
+};
+
+const CHALLENGE_TOPIC_ALIASES: Record<string, string> = {
+  "digit symbol": "Attention to Detail",
 };
 
 type ExerciseSmartFilter = "ALL" | "UNTESTED" | "NEEDS_WORK" | "VISUAL";
@@ -119,7 +123,8 @@ export const ExercisesView: React.FC = () => {
 
   const challengedTopic = useMemo(() => {
     if (!topicParam) return null;
-    const q = topicParam.toLowerCase();
+    const rawQuery = topicParam.toLowerCase();
+    const q = (CHALLENGE_TOPIC_ALIASES[rawQuery] ?? topicParam).toLowerCase();
     for (const dom of orderedDomains) {
       const exact = dom.topics.find(
         (t) => t.type.toLowerCase() === q || t.title.toLowerCase() === q,
@@ -338,15 +343,19 @@ export const ExercisesView: React.FC = () => {
             )}
           >
             <BookOpenCheck className="w-3.5 h-3.5" />
-            <span>{studyMode ? "Pembahasan Langsung" : "Mode Latihan"}</span>
+            <span>{studyMode ? "Pembahasan Langsung: Aktif" : "Pembahasan Langsung"}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setUntimed((u) => !u)}
+            aria-pressed={untimed}
+            title="Aktifkan untuk mengerjakan latihan tanpa batas waktu"
             className={cn(
-              "inner-pseudo-glass px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5",
-              untimed ? "text-[var(--text-primary)]" : "text-[var(--text-tertiary)]",
+              "px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all",
+              untimed
+                ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                : "inner-pseudo-glass text-[var(--text-tertiary)] hover:text-[var(--text-primary)]",
             )}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />

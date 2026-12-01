@@ -146,6 +146,7 @@ export function isQuotaExemptAttempt(
     cat.startsWith("diagnostik ") ||
     cat.startsWith("evaluasi") ||
     cat.startsWith("latihan ulang") ||
+    cat.startsWith("review jatuh tempo") ||
     cat.startsWith("tryout akhir pekan") ||
     cat.startsWith("drill") ||
     cat.startsWith("ketahanan fokus kraepelin · sprint")

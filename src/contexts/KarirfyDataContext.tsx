@@ -37,9 +37,11 @@ import {
   getDueMistakes,
   getSavedQuestionId,
   loadSavedQuestions,
+  loadSavedQuestionTombstones,
   reconcileQuizResultWithMistakeBank,
   removeMistakeInMap,
   saveSavedQuestions,
+  saveSavedQuestionTombstones,
   toggleBookmarkInMap,
   updateQuestionNoteInMap,
 } from "../lib/mistakeBankService";
@@ -138,12 +140,23 @@ function readStoredSkdSnapshot(): SkdScoreSnapshot | null {
 }
 
 function extractSkdSnapshot(result: QuizResultPayload): SkdScoreSnapshot | null {
+  if (result.isMistakeDrill) return null;
+  if (
+    result.studySession?.track === "Kedinasan" ||
+    /kedinasan/i.test(result.quizName || "") ||
+    /kedinasan/i.test(result.officialSummary?.examLabel || "")
+  ) {
+    return null;
+  }
   const subs = result.officialSummary?.subtests;
   if (!subs || subs.length < 3) return null;
   const twk = subs.find((s) => s.label.toUpperCase() === "TWK");
   const tiu = subs.find((s) => s.label.toUpperCase() === "TIU");
   const tkp = subs.find((s) => s.label.toUpperCase() === "TKP");
   if (!twk || !tiu || !tkp) return null;
+  if (twk.maxPoints !== 150 || tiu.maxPoints !== 175 || tkp.maxPoints !== 225) {
+    return null;
+  }
   return {
     twk: Math.max(0, Math.min(150, Math.round(twk.points))),
     tiu: Math.max(0, Math.min(175, Math.round(tiu.points))),
@@ -194,9 +207,12 @@ interface KarirfyDataContextValue {
   preparation: PreparationState;
   topicSessions: TopicSession[];
   examPlan: ExamPlan;
+  todayISO: string;
   dailyProgress: DailyProgressState;
   cpnsQuotaTrack: CpnsQuotaTrack;
   setCpnsQuotaTrack: (track: CpnsQuotaTrack) => void;
+  cpnsSensoryNetra: boolean;
+  setCpnsSensoryNetra: (v: boolean) => void;
   quotaStatus: DailyQuotaStatus;
   roadmap: EvaluatedCurriculumRoadmap;
   missions: SmartDailyMission[];
@@ -222,6 +238,7 @@ interface KarirfyDataContextValue {
   discardSavedQuizDraft: () => void;
   persistQuizDraftProgress: (draft: QuizDraft) => void;
   pauseAndSaveQuizSession: (draft?: QuizDraft | null) => void;
+  dismissUnstartedQuizSession: () => void;
   closeQuizSession: () => void;
   completeQuizSession: (result: QuizResultPayload) => Promise<void>;
   recordKraepelinAttempt: (
@@ -245,6 +262,7 @@ interface KarirfyDataContextValue {
 const KarirfyDataContext = createContext<KarirfyDataContextValue | null>(null);
 
 const CPNS_QUOTA_KEY = "karirfy_cpns_quota_track";
+const CPNS_SENSORY_NETRA_KEY = "karirfy_cpns_sensory_netra";
 
 export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { userId, isGuest, profile } = useAuth();
@@ -285,9 +303,9 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       return DEFAULT_EXAM_PLAN;
     }
   });
-  const todayISO = toLocalISO(new Date());
+  const [todayISO, setTodayISO] = useState<string>(() => toLocalISO(new Date()));
   const [dailyProgress, setDailyProgress] = useState<DailyProgressState>(() =>
-    loadDailyProgressState(todayISO),
+    loadDailyProgressState(toLocalISO(new Date())),
   );
   const [cpnsQuotaTrack, setCpnsQuotaTrackState] = useState<CpnsQuotaTrack>(() => {
     try {
@@ -297,6 +315,13 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       // ignore
     }
     return "umum";
+  });
+  const [cpnsSensoryNetra, setCpnsSensoryNetraState] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(CPNS_SENSORY_NETRA_KEY) === "true";
+    } catch {
+      return false;
+    }
   });
 
   const [activeQuiz, setActiveQuiz] = useState<QuizSessionConfig | null>(null);
@@ -309,11 +334,73 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [quotaPrompt, setQuotaPrompt] = useState<QuotaPromptState | null>(null);
 
   const draftOwner = userId ?? "guest";
+  const sessionOwnerKey = userId ?? (isGuest ? "guest" : "anon");
+  const prevSessionOwnerRef = useRef(sessionOwnerKey);
   const refreshSeqRef = useRef(0);
   const readArtifactIdsRef = useRef<string[]>(readArtifactIds);
   const savedQuestionsMapRef = useRef<Record<string, SavedQuestionEntry>>(savedQuestionsMap);
   const activeSessionIdRef = useRef<string | null>(null);
   const draftRevisionRef = useRef(0);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let timerId: number | undefined;
+    const syncToday = () => {
+      const current = toLocalISO(new Date());
+      setTodayISO((prev) => {
+        if (prev === current) return prev;
+        setDailyProgress(loadDailyProgressState(current));
+        return current;
+      });
+    };
+    const scheduleMidnight = () => {
+      const now = new Date();
+      const nextMidnight = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + 1,
+        0,
+        0,
+        1,
+        0,
+      );
+      const delay = Math.max(1000, nextMidnight.getTime() - now.getTime());
+      timerId = window.setTimeout(() => {
+        syncToday();
+        scheduleMidnight();
+      }, delay);
+    };
+    scheduleMidnight();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        syncToday();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      if (timerId !== undefined) window.clearTimeout(timerId);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (prevSessionOwnerRef.current === sessionOwnerKey) return;
+    prevSessionOwnerRef.current = sessionOwnerKey;
+    const freshSaved = loadSavedQuestions();
+    savedQuestionsMapRef.current = freshSaved;
+    setSavedQuestionsMap(freshSaved);
+    setPreparation(loadPreparation());
+    setTopicSessions(loadTopicSessions());
+    setLastSkdSnapshot(readStoredSkdSnapshot());
+    setDailyProgress(loadDailyProgressState(todayISO));
+    try {
+      const rawAttempts = localStorage.getItem(KIPRAH_STORAGE_KEYS.guestAttempts);
+      const parsedAttempts = rawAttempts ? JSON.parse(rawAttempts) : [];
+      setAttempts(Array.isArray(parsedAttempts) ? (parsedAttempts as AttemptRecord[]) : []);
+    } catch {
+      setAttempts([]);
+    }
+  }, [sessionOwnerKey, todayISO]);
 
   useEffect(() => {
     readArtifactIdsRef.current = readArtifactIds;
@@ -392,6 +479,16 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   }, []);
 
+  const setCpnsSensoryNetra = useCallback((v: boolean) => {
+    const next = Boolean(v);
+    setCpnsSensoryNetraState(next);
+    try {
+      localStorage.setItem(CPNS_SENSORY_NETRA_KEY, next ? "true" : "false");
+    } catch {
+      // ignore
+    }
+  }, []);
+
   const refreshAllData = useCallback(async () => {
     const seq = ++refreshSeqRef.current;
     if (!userId) {
@@ -429,7 +526,10 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
             if (seq === refreshSeqRef.current) setPreparation(next);
           },
           onSavedQuestionsMerged: (next) => {
-            if (seq === refreshSeqRef.current) setSavedQuestionsMap(next);
+            if (seq === refreshSeqRef.current) {
+              savedQuestionsMapRef.current = next;
+              setSavedQuestionsMap(next);
+            }
           },
         }),
       ]);
@@ -493,7 +593,10 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         () => {
           void pullStudyVault(userId, {
             onPreparationMerged: (next) => setPreparation(next),
-            onSavedQuestionsMerged: (next) => setSavedQuestionsMap(next),
+            onSavedQuestionsMerged: (next) => {
+              savedQuestionsMapRef.current = next;
+              setSavedQuestionsMap(next);
+            },
           });
         },
       )
@@ -625,6 +728,17 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [draftOwner],
   );
 
+  const dismissUnstartedQuizSession = useCallback(() => {
+    activeSessionIdRef.current = null;
+    setActiveQuiz(null);
+    setResumedDraftSnapshot(null);
+    try {
+      sessionStorage.removeItem(ACTIVE_QUIZ_SESSION_FLAG);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   const closeQuizSession = useCallback(() => {
     const wasActive = Boolean(activeQuiz);
     activeSessionIdRef.current = null;
@@ -641,6 +755,34 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       void deleteQuizDraft(draftOwner);
     }
   }, [activeQuiz, draftOwner]);
+
+  const commitSavedQuestions = useCallback(
+    (prev: Record<string, SavedQuestionEntry>, next: Record<string, SavedQuestionEntry>) => {
+      if (next === prev) return;
+      const nowISO = new Date().toISOString();
+      const tombstones = loadSavedQuestionTombstones();
+      let tombstonesChanged = false;
+      for (const id of Object.keys(prev)) {
+        if (!(id in next)) {
+          tombstones[id] = nowISO;
+          tombstonesChanged = true;
+        }
+      }
+      for (const id of Object.keys(next)) {
+        if (id in tombstones) {
+          delete tombstones[id];
+          tombstonesChanged = true;
+        }
+      }
+      if (tombstonesChanged) {
+        saveSavedQuestionTombstones(tombstones);
+      }
+      savedQuestionsMapRef.current = next;
+      saveSavedQuestions(next);
+      setSavedQuestionsMap(next);
+    },
+    [],
+  );
 
   const completeQuizSession = useCallback(
     async (result: QuizResultPayload) => {
@@ -659,6 +801,10 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         if (result.weekendSubmissionStatus !== "retry") {
           setSavedQuizDraft(null);
           void deleteQuizDraft(draftOwner);
+        } else {
+          void readQuizDraft(draftOwner).then((draft) => {
+            setSavedQuizDraft(draft ?? null);
+          });
         }
         setLastQuizResult(result);
         markQuestionsAsSeen(result.questions.map((q) => q.id));
@@ -668,15 +814,15 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setSavedQuizDraft(null);
       void deleteQuizDraft(draftOwner);
 
-      const { nextMap, graduatedCount, advancedCount } = reconcileQuizResultWithMistakeBank(
-        savedQuestionsMapRef.current,
-        result,
-        Boolean(result.isMistakeDrill),
-        todayISO,
-      );
-      savedQuestionsMapRef.current = nextMap;
-      setSavedQuestionsMap(nextMap);
-      saveSavedQuestions(nextMap);
+      const prevSaved = savedQuestionsMapRef.current;
+      const { nextMap, graduatedCount, advancedCount, dueReviewedCount } =
+        reconcileQuizResultWithMistakeBank(
+          prevSaved,
+          result,
+          Boolean(result.isMistakeDrill),
+          todayISO,
+        );
+      commitSavedQuestions(prevSaved, nextMap);
 
       const enrichedResult: QuizResultPayload = {
         ...result,
@@ -727,7 +873,7 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         return next;
       });
 
-      if (result.isMistakeDrill) {
+      if (result.isMistakeDrill && dueReviewedCount > 0) {
         setDailyProgress((prev) => {
           const next = { ...prev, mistakeEvaluatedToday: true };
           saveDailyProgressState(todayISO, next);
@@ -777,7 +923,7 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         scheduleStudyVaultPush(userId, 600);
       }
     },
-    [userId, todayISO, draftOwner],
+    [userId, todayISO, draftOwner, commitSavedQuestions],
   );
 
   const recordKraepelinAttempt = useCallback(
@@ -843,73 +989,65 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const toggleBookmark = useCallback(
     (q: QuestionItem) => {
-      setSavedQuestionsMap((prev) => {
-        const next = toggleBookmarkInMap(prev, q);
-        saveSavedQuestions(next);
-        return next;
-      });
+      const prev = savedQuestionsMapRef.current;
+      const next = toggleBookmarkInMap(prev, q);
+      commitSavedQuestions(prev, next);
       if (userId) scheduleStudyVaultPush(userId, 800);
     },
-    [userId],
+    [commitSavedQuestions, userId],
   );
 
   const updateQuestionNote = useCallback(
     (id: string, note: string, question?: QuestionItem) => {
-      setSavedQuestionsMap((prev) => {
-        const target = prev[id]?.question ?? question;
-        if (!target) return prev;
-        const next = updateQuestionNoteInMap(prev, target, note);
-        saveSavedQuestions(next);
-        return next;
-      });
+      const prev = savedQuestionsMapRef.current;
+      const target = prev[id]?.question ?? question;
+      if (!target) return;
+      const next = updateQuestionNoteInMap(prev, target, note);
+      commitSavedQuestions(prev, next);
       if (userId) scheduleStudyVaultPush(userId, 800);
     },
-    [userId],
+    [commitSavedQuestions, userId],
   );
 
   const removeMistake = useCallback(
     (id: string) => {
-      setSavedQuestionsMap((prev) => {
-        const next = removeMistakeInMap(prev, id);
-        saveSavedQuestions(next);
-        return next;
-      });
+      const prev = savedQuestionsMapRef.current;
+      const next = removeMistakeInMap(prev, id);
+      commitSavedQuestions(prev, next);
       if (userId) scheduleStudyVaultPush(userId, 800);
     },
-    [userId],
+    [commitSavedQuestions, userId],
   );
 
   const recordModuleQuizMistakes = useCallback(
     (items: Array<{ question: QuestionItem; userAnswer: string }>) => {
       if (!items.length) return;
       const nowISO = new Date().toISOString();
-      setSavedQuestionsMap((prev) => {
-        const next = { ...prev };
-        for (const { question, userAnswer } of items) {
-          const id = getSavedQuestionId(question);
-          const existing = next[id];
-          next[id] = {
-            id,
-            question,
-            isMistake: true,
-            isBookmarked: existing?.isBookmarked ?? false,
-            lastUserAnswer: userAnswer,
-            failureReason: "wrong",
-            wrongCount: (existing?.wrongCount ?? 0) + 1,
-            userNote: existing?.userNote,
-            updatedAt: nowISO,
-            srsStage: 0,
-            nextReviewAt: todayISO,
-            lastReviewedAt: todayISO,
-          };
-        }
-        savedQuestionsMapRef.current = next;
-        saveSavedQuestions(next);
-        return next;
-      });
+      const prev = savedQuestionsMapRef.current;
+      const next = { ...prev };
+      for (const { question, userAnswer } of items) {
+        const id = getSavedQuestionId(question);
+        const existing = next[id];
+        next[id] = {
+          id,
+          question,
+          isMistake: true,
+          isBookmarked: existing?.isBookmarked ?? false,
+          lastUserAnswer: userAnswer,
+          failureReason: "wrong",
+          wrongCount: (existing?.wrongCount ?? 0) + 1,
+          userNote: existing?.userNote,
+          graduatedAt: undefined,
+          updatedAt: nowISO,
+          srsStage: 0,
+          nextReviewAt: todayISO,
+          lastReviewedAt: todayISO,
+        };
+      }
+      commitSavedQuestions(prev, next);
       if (userId) scheduleStudyVaultPush(userId, 800);
     },
-    [todayISO, userId],
+    [commitSavedQuestions, todayISO, userId],
   );
 
   const toggleMissionDone = useCallback(
@@ -1016,9 +1154,12 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         preparation: preparation ?? EMPTY_PREPARATION,
         topicSessions,
         examPlan,
+        todayISO,
         dailyProgress,
         cpnsQuotaTrack,
         setCpnsQuotaTrack,
+        cpnsSensoryNetra,
+        setCpnsSensoryNetra,
         quotaStatus,
         roadmap,
         missions,
@@ -1044,6 +1185,7 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         discardSavedQuizDraft,
         persistQuizDraftProgress,
         pauseAndSaveQuizSession,
+        dismissUnstartedQuizSession,
         closeQuizSession,
         completeQuizSession,
         recordKraepelinAttempt,

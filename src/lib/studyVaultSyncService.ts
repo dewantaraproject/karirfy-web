@@ -3,7 +3,14 @@ import type {
   SavedCvVersion,
 } from "./cv";
 import type { StarStudioSavedState } from "./interviewStar";
-import { loadSavedQuestions, saveSavedQuestions } from "./mistakeBankService";
+import {
+  loadSavedQuestions,
+  loadSavedQuestionTombstones,
+  pruneSavedQuestionTombstones,
+  saveSavedQuestions,
+  saveSavedQuestionTombstones,
+  type SavedQuestionTombstones,
+} from "./mistakeBankService";
 import {
   DEFAULT_MODULE_PROGRESS,
   loadModuleProgress,
@@ -28,11 +35,15 @@ const MAX_SYNC_CV_VERSIONS = 8;
 export const VAULT_DIRTY_EVENT = "karirfy:vault-dirty";
 export const VAULT_PULLED_EVENT = "karirfy:vault-pulled";
 
+type VaultPreparationRecord = PreparationState & {
+  savedQuestionTombstones?: SavedQuestionTombstones;
+};
+
 interface VaultRow {
   user_id: string;
   cv_collection: CvCollectionState | null;
   cv_updated_at: string | null;
-  study_preparation: PreparationState | null;
+  study_preparation: VaultPreparationRecord | null;
   preparation_updated_at: string | null;
   star_studio: StarStudioSavedState | null;
   star_updated_at: string | null;
@@ -242,6 +253,38 @@ export function mergePreparationStates(
   };
 }
 
+function savedEntryPriority(entry: SavedQuestionEntry): number {
+  const saved = Boolean(entry.isBookmarked) || Boolean(entry.userNote);
+  const mistake = Boolean(entry.isMistake);
+  if (saved && mistake) return 3;
+  if (saved) return 2;
+  if (mistake) return 1;
+  return 0;
+}
+
+export function mergeSavedQuestionTombstones(
+  local?: SavedQuestionTombstones | null,
+  remote?: SavedQuestionTombstones | null,
+  nowMs = Date.now(),
+): SavedQuestionTombstones {
+  const combined: SavedQuestionTombstones = {};
+  const apply = (source?: SavedQuestionTombstones | null) => {
+    if (!source || typeof source !== "object" || Array.isArray(source)) return;
+    for (const [id, deletedAt] of Object.entries(source)) {
+      if (!id || typeof deletedAt !== "string") continue;
+      const nextTs = toEpochMs(deletedAt);
+      if (nextTs <= 0) continue;
+      const prevTs = combined[id] ? toEpochMs(combined[id]) : 0;
+      if (nextTs >= prevTs) {
+        combined[id] = deletedAt;
+      }
+    }
+  };
+  apply(remote);
+  apply(local);
+  return pruneSavedQuestionTombstones(combined, nowMs);
+}
+
 export function sanitizeSavedQuestionsForCloud(
   map: Record<string, SavedQuestionEntry>,
 ): Record<string, SavedQuestionEntry> {
@@ -262,9 +305,8 @@ export function sanitizeSavedQuestionsForCloud(
   if (JSON.stringify(stripped).length <= MAX_BYTES) return stripped;
 
   const sorted = Object.entries(stripped).sort(([, a], [, b]) => {
-    if (Boolean(a.isBookmarked) !== Boolean(b.isBookmarked)) {
-      return a.isBookmarked ? -1 : 1;
-    }
+    const prioDiff = savedEntryPriority(b) - savedEntryPriority(a);
+    if (prioDiff !== 0) return prioDiff;
     return toEpochMs(b.updatedAt) - toEpochMs(a.updatedAt);
   });
 
@@ -324,9 +366,13 @@ export function mergeStarStudioStates(
 export function mergeSavedQuestionMaps(
   local: Record<string, SavedQuestionEntry>,
   remote?: Record<string, SavedQuestionEntry> | null,
+  mergedTombstones?: SavedQuestionTombstones | null,
 ): Record<string, SavedQuestionEntry> {
-  if (!remote || typeof remote !== "object") return local;
-  const merged: Record<string, SavedQuestionEntry> = { ...remote };
+  const hasRemote = Boolean(remote && typeof remote === "object");
+  const hasTombstones = Boolean(mergedTombstones && Object.keys(mergedTombstones).length > 0);
+  if (!hasRemote && !hasTombstones) return local;
+
+  const merged: Record<string, SavedQuestionEntry> = hasRemote ? { ...remote } : {};
   for (const [id, entry] of Object.entries(local)) {
     if (!entry) continue;
     const prev = merged[id];
@@ -342,8 +388,25 @@ export function mergeSavedQuestionMaps(
       isBookmarked: Boolean(chosen.isBookmarked),
     };
   }
+
+  if (mergedTombstones) {
+    for (const [id, deletedAt] of Object.entries(mergedTombstones)) {
+      const entry = merged[id];
+      if (!entry) continue;
+      const deletedMs = toEpochMs(deletedAt);
+      const updatedMs = toEpochMs(entry.updatedAt);
+      if (deletedMs > 0 && deletedMs > updatedMs) {
+        delete merged[id];
+      }
+    }
+  }
+
   const ordered = Object.entries(merged)
-    .sort(([, a], [, b]) => toEpochMs(b.updatedAt) - toEpochMs(a.updatedAt))
+    .sort(([, a], [, b]) => {
+      const prioDiff = savedEntryPriority(b) - savedEntryPriority(a);
+      if (prioDiff !== 0) return prioDiff;
+      return toEpochMs(b.updatedAt) - toEpochMs(a.updatedAt);
+    })
     .slice(0, 250);
   return Object.fromEntries(ordered);
 }
@@ -436,11 +499,50 @@ export async function pullStudyVault(
       updatedAuxiliaryVault = true;
     }
 
+    const localTombstones = loadSavedQuestionTombstones();
+    const remoteTombstones = remote.study_preparation?.savedQuestionTombstones;
+    const mergedTombstones = mergeSavedQuestionTombstones(localTombstones, remoteTombstones);
+    if (JSON.stringify(mergedTombstones) !== JSON.stringify(localTombstones)) {
+      saveSavedQuestionTombstones(mergedTombstones);
+    }
+
     const localSaved = loadSavedQuestions();
-    const mergedSaved = mergeSavedQuestionMaps(localSaved, remote.saved_questions);
+    const remoteSaved = remote.saved_questions ?? {};
+    const mergedSaved = mergeSavedQuestionMaps(localSaved, remote.saved_questions, mergedTombstones);
     if (JSON.stringify(mergedSaved) !== JSON.stringify(localSaved)) {
       saveSavedQuestions(mergedSaved);
       callbacks?.onSavedQuestionsMerged?.(mergedSaved);
+    }
+
+    const sanitizedMergedSaved = sanitizeSavedQuestionsForCloud(mergedSaved);
+    let localSavedAheadOfRemote = false;
+    for (const [id, entry] of Object.entries(sanitizedMergedSaved)) {
+      const rem = remoteSaved[id];
+      if (!rem || toEpochMs(entry.updatedAt) > toEpochMs(rem.updatedAt)) {
+        localSavedAheadOfRemote = true;
+        break;
+      }
+    }
+    if (!localSavedAheadOfRemote) {
+      for (const id of Object.keys(remoteSaved)) {
+        if (!(id in mergedSaved)) {
+          localSavedAheadOfRemote = true;
+          break;
+        }
+      }
+    }
+    if (!localSavedAheadOfRemote) {
+      const remoteTombstoneMap = remoteTombstones ?? {};
+      for (const [id, deletedAt] of Object.entries(mergedTombstones)) {
+        const remDeleted = remoteTombstoneMap[id];
+        if (!remDeleted || toEpochMs(deletedAt) > toEpochMs(remDeleted)) {
+          localSavedAheadOfRemote = true;
+          break;
+        }
+      }
+    }
+    if (localSavedAheadOfRemote) {
+      scheduleStudyVaultPush(userId, 1000);
     }
 
     if (updatedAuxiliaryVault) {
@@ -470,6 +572,7 @@ export async function pushStudyVault(userId: string): Promise<boolean> {
     const [{ loadCvCollection }, { loadStarStudioState }] =
       await Promise.all([import("./cv"), import("./interviewStar")]);
     const now = new Date().toISOString();
+    const prunedTombstones = pruneSavedQuestionTombstones(loadSavedQuestionTombstones());
     const payload = {
       user_id: userId,
       cv_collection: sanitizeCvCollectionForCloud(loadCvCollection()),
@@ -477,6 +580,9 @@ export async function pushStudyVault(userId: string): Promise<boolean> {
       study_preparation: {
         ...(loadPreparation() ?? EMPTY_PREPARATION),
         moduleProgress: loadModuleProgress(),
+        ...(Object.keys(prunedTombstones).length > 0
+          ? { savedQuestionTombstones: prunedTombstones }
+          : {}),
       },
       preparation_updated_at: now,
       star_studio: loadStarStudioState(),

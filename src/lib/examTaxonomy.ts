@@ -78,7 +78,9 @@ export function areAnswersEqual(
 }
 
 export function isWeightedQuestion(q: Pick<QuestionItem, "scores">): boolean {
-  return Boolean(q.scores && Object.keys(q.scores).length > 0);
+  if (!q.scores) return false;
+  const values = Object.values(q.scores).map((v) => Number(v) || 0);
+  return values.length > 0 && Math.max(0, ...values) > 1;
 }
 
 export interface GradedQuestionAnswer {

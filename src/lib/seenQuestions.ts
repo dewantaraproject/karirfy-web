@@ -27,7 +27,9 @@ export function markQuestionsAsSeen(ids: string[]): void {
     const mergedSet = new Set(existing);
     ids.forEach((raw) => {
       const clean = String(raw || "").trim();
-      if (clean) mergedSet.add(clean);
+      if (!clean) return;
+      mergedSet.delete(clean);
+      mergedSet.add(clean);
     });
     const list = Array.from(mergedSet);
     const trimmed =

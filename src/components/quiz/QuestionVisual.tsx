@@ -244,7 +244,7 @@ export function QuestionVisual({
     );
   }
 
-  if (question.digitSymbolData && question.id.startsWith("digsym-v2-")) {
+  if (question.digitSymbolData?.testSequence?.length) {
     const { symbolMap, testSequence } = question.digitSymbolData;
     return (
       <div className="glass q-visual q-symbols">
@@ -868,7 +868,7 @@ export function QuestionVisual({
     return (
       <figure className="glass q-visual q-heatmap-card">
         <figcaption>{visual.caption}</figcaption>
-        <div className="q-table-scroll">
+        <div className="q-visual-scroll" role="region" tabIndex={0} aria-label={visual.caption}>
           <table className="q-heatmap-table">
             <thead>
               <tr>

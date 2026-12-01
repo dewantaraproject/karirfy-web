@@ -2,8 +2,9 @@ import { supabase, withTimeout } from "./supabase";
 import { getOfflineQuestionsByTypes } from "./offlinePackService";
 import { normalizeSupabaseQuestionRow, QUESTION_SELECT } from "./questionRows";
 import { loadSeenQuestionIds, markQuestionsAsSeen } from "./seenQuestions";
+import { shuffleQuestionOptions } from "./questionOptions";
 import { applyReviewedQuestion } from "../data/questionBank/questionCorrections";
-import { hashQuestionSeed } from "../data/questionBank/questionRandom";
+import { createQuestionRandom, hashQuestionSeed } from "../data/questionBank/questionRandom";
 import type {
   QuestionItem,
   QuizSessionConfig,
@@ -27,9 +28,7 @@ let fallbackQuestionsBankPromise:
 let visualBankPromise:
   | Promise<typeof import("../data/questionBank/visualExercises")["visualExerciseBank"]>
   | undefined;
-let cpnsVerifiedBankPromise:
-  | Promise<typeof import("../data/questionBank/cpns2026VerifiedBank")["CPNS_2026_VERIFIED_BANK_BY_TYPE"]>
-  | undefined;
+const verifiedTopicBankPromises = new Map<string, Promise<QuestionItem[]>>();
 
 function loadNumericalMatrixBank() {
   if (!numericalMatrixBankPromise) {
@@ -91,16 +90,53 @@ function loadVisualExerciseBank() {
   return visualBankPromise;
 }
 
-function loadCpnsVerifiedBank() {
-  if (!cpnsVerifiedBankPromise) {
-    cpnsVerifiedBankPromise = import("../data/questionBank/cpns2026VerifiedBank")
-      .then((m) => m.CPNS_2026_VERIFIED_BANK_BY_TYPE)
-      .catch((error) => {
-        cpnsVerifiedBankPromise = undefined;
-        throw error;
-      });
+function loadVerifiedTopicBank(topicKey: string): Promise<QuestionItem[]> {
+  const key = topicKey.trim().toLowerCase();
+  const cached = verifiedTopicBankPromises.get(key);
+  if (cached) return cached;
+
+  let loader: Promise<QuestionItem[]>;
+  switch (key) {
+    case "twk integritas":
+      loader = import("../data/questionBank/cpnsTwkIntegritas").then(
+        (m) => m.CPNS_TWK_INTEGRITAS_QUESTIONS,
+      );
+      break;
+    case "tkp anti-radikalisme":
+      loader = import("../data/questionBank/cpnsTkpAntiRadikalisme").then(
+        (m) => m.CPNS_TKP_ANTIRADIKALISME_QUESTIONS,
+      );
+      break;
+    case "tkp tik & layanan digital":
+      loader = import("../data/questionBank/cpnsTkpTikDigital").then(
+        (m) => m.CPNS_TKP_TIK_DIGITAL_QUESTIONS,
+      );
+      break;
+    case "core values akhlak":
+      loader = import("../data/questionBank/bumnAkhlakQuestions").then(
+        (m) => m.BUMN_AKHLAK_QUESTIONS,
+      );
+      break;
+    case "tiu perbandingan kuantitatif":
+      loader = import("../data/questionBank/tiuQuantitativeCompare").then(
+        (m) => m.TIU_QUANTITATIVE_COMPARE_QUESTIONS,
+      );
+      break;
+    case "tiu figural spasial":
+      loader = import("../data/questionBank/tiuFiguralSpatial").then(
+        (m) => m.TIU_FIGURAL_SPATIAL_QUESTIONS,
+      );
+      break;
+    default:
+      return Promise.resolve([]);
   }
-  return cpnsVerifiedBankPromise;
+
+  const tracked = loader.catch((error) => {
+    verifiedTopicBankPromises.delete(key);
+    throw error;
+  });
+  verifiedTopicBankPromises.set(key, tracked);
+  return tracked;
 }
 
 const VERIFIED_LOCAL_TOPIC_KEYS = new Set([
@@ -111,6 +147,20 @@ const VERIFIED_LOCAL_TOPIC_KEYS = new Set([
   "tiu perbandingan kuantitatif",
   "tiu figural spasial",
 ]);
+
+function applySafeOptionOrder(
+  questions: QuestionItem[],
+  tryoutPackageIndex?: number,
+): QuestionItem[] {
+  return questions.map((question) =>
+    tryoutPackageIndex && tryoutPackageIndex >= 1
+      ? shuffleQuestionOptions(
+          question,
+          createQuestionRandom(hashQuestionSeed(`pkg:${tryoutPackageIndex}:${question.id}`)),
+        )
+      : shuffleQuestionOptions(question),
+  );
+}
 
 export function prioritizeUnseenQuestions(
   pool: QuestionItem[],
@@ -299,6 +349,18 @@ async function loadQuestionPool(
   return deduplicateQuestionContent(cached.map(applyReviewedQuestion));
 }
 
+async function loadVisualTopicQuestions(catLower: string): Promise<QuestionItem[] | null> {
+  const resolvedKey = catLower === "analisis visual" ? "penalaran analitis & data" : catLower;
+  if (resolvedKey !== "aljabar" && resolvedKey !== "penalaran analitis & data") {
+    return null;
+  }
+  const visualExerciseBank = await loadVisualExerciseBank();
+  const builtInTopic = Object.entries(visualExerciseBank).find(
+    ([type]) => type.toLowerCase() === resolvedKey,
+  )?.[1];
+  return builtInTopic ? deduplicateQuestionContent(builtInTopic) : [];
+}
+
 export async function fetchQuizQuestions(
   config: QuizSessionConfig,
   options?: QuestionFetchOptions,
@@ -313,16 +375,17 @@ export async function fetchQuizQuestions(
       catLower === "analisis visual" ||
       catLower === "penalaran analitis & data")
   ) {
-    const visualExerciseBank = await loadVisualExerciseBank();
-    const resolvedKey = catLower === "analisis visual" ? "penalaran analitis & data" : catLower;
-    const builtInTopic = Object.entries(visualExerciseBank).find(
-      ([type]) => type.toLowerCase() === resolvedKey,
-    )?.[1];
-    if (builtInTopic) {
-      return prioritizeUnseenQuestions(
-        builtInTopic.filter(({ id }) => !excluded.has(id)),
-        config.totalQuestions,
-        seenIds,
+    const builtInTopic = await loadVisualTopicQuestions(catLower);
+    if (builtInTopic && builtInTopic.length > 0) {
+      return applySafeOptionOrder(
+        prioritizeUnseenQuestions(
+          builtInTopic.filter(
+            ({ id }) => !excluded.has(id) && (!config.requireFreshQuestions || !seenIds.has(id)),
+          ),
+          config.totalQuestions,
+          seenIds,
+        ),
+        config.tryoutPackageIndex,
       );
     }
   }
@@ -345,7 +408,13 @@ export async function fetchQuizQuestions(
         ? (await Promise.all(categories
         .filter((type) => config.categoryQuotas?.[type] !== 0)
         .map((type) => loadQuestionPool(
-          () => supabase.from("questions").select(QUESTION_SELECT).eq("type", type).limit(200), [type], 5500, options,
+          () => {
+            const query = supabase.from("questions").select(QUESTION_SELECT).eq("type", type);
+            return config.tryoutPackageIndex
+              ? query.order("id", { ascending: true }).limit(200)
+              : query.limit(200);
+          },
+          [type], 5500, options,
         )))).flat()
         : await loadQuestionPool(
         () => supabase.from("questions").select(QUESTION_SELECT)
@@ -368,29 +437,19 @@ export async function fetchQuizQuestions(
       );
       if (config.tryoutPackageIndex && config.tryoutPackageIndex >= 1) {
         let candidates = matching;
-        if (candidates.length < target * config.tryoutPackageIndex) {
-          const catKey = cat.toLowerCase();
-          if (VERIFIED_LOCAL_TOPIC_KEYS.has(catKey)) {
-            const verifiedBank = await loadCpnsVerifiedBank();
-            const items =
-              Object.entries(verifiedBank).find(
-                ([type]) => type.toLowerCase() === catKey,
-              )?.[1] ?? [];
-            candidates = deduplicateQuestionContent([
-              ...candidates,
-              ...items.filter((q) => !excluded.has(q.id)),
-            ]);
-          } else if (candidates.length === 0) {
-            candidates = (await localTopicQuestions(cat, target * config.tryoutPackageIndex)).filter(
-              (q) => !excluded.has(q.id),
-            );
-          }
+        const desiredCount = target * config.tryoutPackageIndex;
+        if (candidates.length < desiredCount) {
+          const localItems = await localTopicQuestions(cat, desiredCount + excluded.size);
+          candidates = deduplicateQuestionContent([
+            ...candidates,
+            ...localItems.filter((q) => !excluded.has(q.id)),
+          ]);
         }
         const picked = pickTryoutPackageSlice(candidates, target, config.tryoutPackageIndex);
         combined.push(...picked);
         if (picked.length < target) {
           const pickedIds = new Set(picked.map((q) => q.id));
-          const extra = (await normalizeFallbackList(cat, target)).filter(
+          const extra = (await localTopicQuestions(cat, target + picked.length + excluded.size)).filter(
             (q) => !excluded.has(q.id) && !pickedIds.has(q.id),
           );
           combined.push(...extra.slice(0, target - picked.length));
@@ -406,8 +465,18 @@ export async function fetchQuizQuestions(
         );
         if (picked.length < target) {
           if (!config.sessionMode) return [];
-          const local = (await normalizeFallbackList(cat, target)).filter((q) => q.type === cat);
-          const full = prioritizeUnseenQuestions([...eligible, ...local], target, seenIds);
+          const pickedIds = new Set(picked.map((q) => q.id));
+          const local = (await localTopicQuestions(cat, target + picked.length + excluded.size)).filter(
+            (q) =>
+              !excluded.has(q.id) &&
+              !pickedIds.has(q.id) &&
+              (!config.requireFreshQuestions || !seenIds.has(q.id)),
+          );
+          const full = prioritizeUnseenQuestions(
+            deduplicateQuestionContent([...eligible, ...local]),
+            target,
+            seenIds,
+          );
           if (full.length < target) return [];
           combined.push(...full);
           continue;
@@ -415,55 +484,47 @@ export async function fetchQuizQuestions(
         combined.push(...picked);
         continue;
       }
-      if (matching.length > 0) {
-        const picked = prioritizeUnseenQuestions(matching, target, seenIds);
-        combined.push(...picked);
-        if (picked.length < target) {
-          const extra =
-            cat.toLowerCase().includes("numerical matrix")
-              ? await getLocalNumericalMatrixQuestions(target - picked.length)
-              : await normalizeFallbackList(cat, target - picked.length);
+
+      const picked = prioritizeUnseenQuestions(matching, target, seenIds);
+      combined.push(...picked);
+      if (picked.length < target) {
+        const pickedIds = new Set(picked.map((q) => q.id));
+        const needed = target - picked.length;
+        const local = (await localTopicQuestions(cat, target + picked.length + excluded.size)).filter(
+          (q) =>
+            !excluded.has(q.id) &&
+            !pickedIds.has(q.id) &&
+            (!config.requireFreshQuestions || !seenIds.has(q.id)),
+        );
+        const extra = prioritizeUnseenQuestions(
+          deduplicateQuestionContent(local),
+          needed,
+          seenIds,
+        );
+        if (extra.length > 0) {
           combined.push(...extra);
+        } else if (picked.length === 0) {
+          const fb = (await normalizeFallbackList(cat, target + excluded.size)).filter(
+            (q) =>
+              !excluded.has(q.id) &&
+              !pickedIds.has(q.id) &&
+              (!config.requireFreshQuestions || !seenIds.has(q.id)),
+          );
+          combined.push(...prioritizeUnseenQuestions(fb, needed, seenIds));
         }
-      } else if (cat.toLowerCase().includes("numerical matrix")) {
-        combined.push(...(await getLocalNumericalMatrixQuestions(target)));
-      } else if (cat.toLowerCase().includes("attention to detail")) {
-        combined.push(...(await getLocalAttentionDetailQuestions(target)));
-      } else if (VERIFIED_LOCAL_TOPIC_KEYS.has(cat.toLowerCase())) {
-        const verifiedBank = await loadCpnsVerifiedBank();
-        const items =
-          Object.entries(verifiedBank).find(
-            ([type]) => type.toLowerCase() === cat.toLowerCase(),
-          )?.[1] ?? [];
-        combined.push(
-          ...prioritizeUnseenQuestions(
-            items.filter((q) => !excluded.has(q.id)),
-            target,
-            seenIds,
-          ),
-        );
-      } else if (
-        cat.toLowerCase() === "aljabar" ||
-        cat.toLowerCase() === "penalaran analitis & data"
-      ) {
-        const vb = await loadVisualExerciseBank();
-        const items = vb[cat] ?? [];
-        combined.push(
-          ...prioritizeUnseenQuestions(
-            items.filter((q) => !excluded.has(q.id)),
-            target,
-            seenIds,
-          ),
-        );
-      } else {
-        combined.push(...(await normalizeFallbackList(cat, target)));
       }
     }
 
     if (combined.length > 0) {
-      return combined.slice(0, config.totalQuestions);
+      return applySafeOptionOrder(
+        combined.slice(0, config.totalQuestions),
+        config.tryoutPackageIndex,
+      );
     }
-    return normalizeFallbackList(cleanCategory, config.totalQuestions);
+    return applySafeOptionOrder(
+      await normalizeFallbackList(cleanCategory, config.totalQuestions),
+      config.tryoutPackageIndex,
+    );
   }
 
   // Exercise / single-topic fetch (including Numerical Matrix & Attention to Detail via Supabase first)
@@ -485,30 +546,57 @@ export async function fetchQuizQuestions(
       ]);
     }
     const picked = prioritizeUnseenQuestions(
-      enrichedPool.filter((q) => !excluded.has(q.id)),
+      enrichedPool.filter(
+        (q) => !excluded.has(q.id) && (!config.requireFreshQuestions || !seenIds.has(q.id)),
+      ),
       config.totalQuestions,
       seenIds,
     );
-    if (picked.length === config.totalQuestions || (!config.sessionMode && catLower !== "bahasa indonesia")) {
-      return picked;
+    const canSupplementLocally =
+      Boolean(config.sessionMode) ||
+      catLower === "bahasa indonesia" ||
+      VERIFIED_LOCAL_TOPIC_KEYS.has(catLower) ||
+      catLower.includes("digit symbol");
+    if (picked.length === config.totalQuestions || !canSupplementLocally) {
+      return applySafeOptionOrder(picked, config.tryoutPackageIndex);
     }
     const pickedIds = new Set(picked.map((q) => q.id));
-    const local = (await localTopicQuestions(cleanCategory, config.totalQuestions))
-      .filter(({ id }) => !excluded.has(id) && !pickedIds.has(id));
-    const extra = prioritizeUnseenQuestions(local, config.totalQuestions - picked.length, seenIds);
-    return [...picked, ...extra];
+    const local = (
+      await localTopicQuestions(cleanCategory, config.totalQuestions + picked.length + excluded.size)
+    ).filter(
+      (q) =>
+        !excluded.has(q.id) &&
+        !pickedIds.has(q.id) &&
+        (!config.requireFreshQuestions || !seenIds.has(q.id)),
+    );
+    const extra = prioritizeUnseenQuestions(
+      deduplicateQuestionContent(local),
+      config.totalQuestions - picked.length,
+      seenIds,
+    );
+    return applySafeOptionOrder([...picked, ...extra], config.tryoutPackageIndex);
   }
 
-  const local = (await localTopicQuestions(cleanCategory, config.totalQuestions)).filter(({ id }) => !excluded.has(id));
-  return prioritizeUnseenQuestions(local, config.totalQuestions, seenIds);
+  const local = (
+    await localTopicQuestions(cleanCategory, config.totalQuestions + excluded.size)
+  ).filter(
+    (q) => !excluded.has(q.id) && (!config.requireFreshQuestions || !seenIds.has(q.id)),
+  );
+  return applySafeOptionOrder(
+    prioritizeUnseenQuestions(local, config.totalQuestions, seenIds),
+    config.tryoutPackageIndex,
+  );
 }
 
 async function localTopicQuestions(category: string, count: number): Promise<QuestionItem[]> {
-  const catLower = category.toLowerCase();
+  const catLower = category.trim().toLowerCase();
   if (VERIFIED_LOCAL_TOPIC_KEYS.has(catLower)) {
-    const verifiedBank = await loadCpnsVerifiedBank();
-    const match = Object.entries(verifiedBank).find(([type]) => type.toLowerCase() === catLower)?.[1];
-    return match ? match.map((q) => ({ ...q, verifiedAt: q.verifiedAt ?? "local-verified" })) : [];
+    const items = await loadVerifiedTopicBank(catLower);
+    return items.map((q) => ({ ...q, verifiedAt: q.verifiedAt ?? "local-verified" }));
+  }
+  const visualItems = await loadVisualTopicQuestions(catLower);
+  if (visualItems !== null) {
+    return visualItems;
   }
   if (catLower.includes("numerical matrix") || catLower === "numerik") {
     const generatedNumerik = await loadNumericalMatrixBank();
@@ -525,7 +613,9 @@ async function localTopicQuestions(category: string, count: number): Promise<Que
     const generatedDigitSymbol = await loadDigitSymbolBank();
     return getLocalDigitSymbolQuestions(generatedDigitSymbol.length);
   }
-  return (await normalizeFallbackList(category, count)).filter((question) => question.type.toLowerCase() === catLower);
+  return (await normalizeFallbackList(category, Number.MAX_SAFE_INTEGER))
+    .filter((question) => question.type.toLowerCase() === catLower)
+    .slice(0, count);
 }
 
 function getDailySprintTopicsForGoal(careerGoal?: string): string[] {
@@ -578,9 +668,20 @@ export async function fetchDailySprintQuestions(
   const seenIds = loadSeenQuestionIds();
   const excluded = new Set(options?.excludeQuestionIds);
   const sprintTypes = ["Abstract Reasoning", ...getDailySprintTopicsForGoal(careerGoal)];
-  const pool = await loadQuestionPool(
-    () => supabase.from("questions").select(QUESTION_SELECT).in("type", sprintTypes).limit(250),
-    sprintTypes, 4500, options,
+  const perTopicPools = await Promise.all(
+    sprintTypes.map((topicType) =>
+      loadQuestionPool(
+        () =>
+          supabase
+            .from("questions")
+            .select(QUESTION_SELECT)
+            .eq("type", topicType)
+            .limit(60),
+        [topicType],
+        4500,
+        options,
+      ),
+    ),
   );
 
   const picked: QuestionItem[] = [];
@@ -588,9 +689,16 @@ export async function fetchDailySprintQuestions(
 
   for (let idx = 0; idx < sprintTypes.length; idx += 1) {
     const topicType = sprintTypes[idx];
-    const candidates = pool
+    let candidates = perTopicPools[idx]
       .filter((q) => q.type === topicType && !usedIds.has(q.id) && !excluded.has(q.id))
       .sort((a, b) => a.id.localeCompare(b.id));
+
+    if (candidates.length === 0) {
+      const localPool = await localTopicQuestions(topicType, 20);
+      candidates = localPool
+        .filter((q) => !usedIds.has(q.id) && !excluded.has(q.id))
+        .sort((a, b) => a.id.localeCompare(b.id));
+    }
 
     if (candidates.length > 0) {
       const unseen = candidates.filter((q) => !seenIds.has(q.id));
@@ -599,12 +707,24 @@ export async function fetchDailySprintQuestions(
         hashQuestionSeed(`${todayISO}:${careerGoal}:${topicType}:${idx}`) %
         activePool.length;
       const chosen = activePool[pickIndex];
-      picked.push(chosen);
+      picked.push(
+        shuffleQuestionOptions(
+          chosen,
+          createQuestionRandom(hashQuestionSeed(`sprint:${todayISO}:${chosen.id}`)),
+        ),
+      );
       usedIds.add(chosen.id);
     } else {
-      const fb = (await normalizeFallbackList(topicType, 5)).find((q) => !usedIds.has(q.id) && !excluded.has(q.id));
+      const fb = (await normalizeFallbackList(topicType, 5)).find(
+        (q) => !usedIds.has(q.id) && !excluded.has(q.id),
+      );
       if (fb) {
-        picked.push(fb);
+        picked.push(
+          shuffleQuestionOptions(
+            fb,
+            createQuestionRandom(hashQuestionSeed(`sprint:${todayISO}:${fb.id}`)),
+          ),
+        );
         usedIds.add(fb.id);
       }
     }

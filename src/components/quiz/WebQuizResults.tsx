@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   ArrowLeft,
@@ -27,6 +27,8 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { gradeQuestionAnswer } from "../../lib/examTaxonomy";
+import { MAX_QUESTION_NOTE_LENGTH } from "../../lib/mistakeBankService";
+import { getSkdTopicDisplayLabel } from "../../lib/quizGrading";
 import {
   computeAnswerSwitchForensics,
   computeForensicTimeSink,
@@ -56,7 +58,25 @@ function formatOptionLetter(q: QuestionItem, answerId: string): string {
   return idx >= 0 ? optionLabel(idx) : answerId.toUpperCase();
 }
 
-type ReviewFilter = "all" | "wrong" | "switched" | "rushed" | "flagged" | "slow" | "empty" | "correct";
+function normalizeChallengeTopic(rawTopic: string): string {
+  const trimmed = rawTopic.trim();
+  if (/^digit\s*symbol$/i.test(trimmed)) return "Attention to Detail";
+  return trimmed;
+}
+
+const MAX_CHALLENGE_EXERCISE_QUESTIONS = 20;
+
+type ReviewFilter =
+  | "all"
+  | "wrong"
+  | "switched"
+  | "rushed"
+  | "time_sink"
+  | "concept_gap"
+  | "flagged"
+  | "slow"
+  | "empty"
+  | "correct";
 
 interface WebQuizResultsProps {
   onOpenCpnsCalculator?: (scores: { twk: number; tiu: number; tkp: number }) => void;
@@ -75,6 +95,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
     lastQuizResult,
     openQuizResult,
     closeQuizSession,
+    discardSavedQuizDraft,
     startQuizSession,
     savedQuestionsMap,
     toggleBookmark,
@@ -84,12 +105,36 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("all");
   const [exporting, setExporting] = useState(false);
   const [challengeCopied, setChallengeCopied] = useState(false);
+  const [actionNotice, setActionNotice] = useState<{ tone: "info" | "error"; text: string } | null>(
+    null,
+  );
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
   const [reportingQuestion, setReportingQuestion] = useState<QuestionItem | null>(null);
   const [weekendPercentile, setWeekendPercentile] = useState<WeekendPercentile | null>(null);
   const [weekendActionBusy, setWeekendActionBusy] = useState(false);
   const [weekendNotice, setWeekendNotice] = useState<string | null>(null);
+  const reviewSectionRef = useRef<HTMLDivElement | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
+
+  const showActionNotice = (tone: "info" | "error", text: string) => {
+    setActionNotice({ tone, text });
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current);
+    }
+    noticeTimerRef.current = window.setTimeout(() => {
+      setActionNotice(null);
+      noticeTimerRef.current = null;
+    }, 3600);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!lastQuizResult?.weekendEventId || !user) {
@@ -115,6 +160,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
       const earnedPoints = hasScores ? graded.earnedPoints : null;
       const maxOptionPoints = hasScores ? graded.maxPoints : null;
       const isCorrect = graded.isCorrect;
+      const isMastered = graded.isMastered;
       const isEmpty = !graded.answered;
       const isWrong = Boolean(graded.answered && !isCorrect);
       const isFlagged = lastQuizResult.flaggedIndices.includes(idx);
@@ -137,6 +183,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
         earnedPoints,
         maxOptionPoints,
         isCorrect,
+        isMastered,
         isEmpty,
         isWrong,
         isFlagged,
@@ -153,12 +200,17 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         if (reportingQuestion) return;
+        if (editingNoteId) {
+          e.preventDefault();
+          setEditingNoteId(null);
+          return;
+        }
         closeQuizSession();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [lastQuizResult, reportingQuestion, closeQuizSession]);
+  }, [lastQuizResult, reportingQuestion, editingNoteId, closeQuizSession]);
 
   if (!lastQuizResult) return null;
 
@@ -176,6 +228,9 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
         rankedSelections(lastQuizResult.questions, lastQuizResult.userAnswers),
         true,
       );
+      if (status === "submitted") {
+        discardSavedQuizDraft();
+      }
       openQuizResult({
         ...lastQuizResult,
         weekendSubmissionStatus: status,
@@ -183,7 +238,9 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
       setWeekendNotice(
         status === "submitted"
           ? "Jawaban Tryout Akhir Pekan berhasil terkirim ke server."
-          : "Pengiriman belum berhasil. Periksa koneksi lalu coba kirim ulang.",
+          : status === "unavailable"
+            ? "Pengiriman tidak diterima server (batas waktu habis atau sesi sudah ditutup)."
+            : "Pengiriman belum berhasil. Periksa koneksi lalu coba kirim ulang.",
       );
     } finally {
       setWeekendActionBusy(false);
@@ -210,6 +267,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
     const answeredCount = lastQuizResult.userAnswers.filter(Boolean).length;
     const isSubmitted = lastQuizResult.weekendSubmissionStatus === "submitted";
     const needsRetry = lastQuizResult.weekendSubmissionStatus === "retry";
+    const isUnavailable = lastQuizResult.weekendSubmissionStatus === "unavailable";
     return (
       <SpatialPopupSheet
         ariaLabel={`Tanda Terima ${lastQuizResult.quizName}`}
@@ -219,6 +277,8 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
               <button
                 type="button"
                 onClick={closeQuizSession}
+                aria-label="Kembali"
+                title="Kembali"
                 className="spatial-popup-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -232,6 +292,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
               type="button"
               onClick={closeQuizSession}
               aria-label="Tutup tanda terima"
+              title="Tutup tanda terima"
               className="spatial-popup-btn w-8 h-8 rounded-full flex items-center justify-center shrink-0"
             >
               <X className="w-4 h-4" />
@@ -241,15 +302,26 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
       >
         <div className="flex-1 min-h-0 slab-scroll scroll-gpu-layer p-5 sm:p-7 lg:p-8">
           <div className="max-w-3xl mx-auto space-y-5">
-            <div className={cn(needsRetry ? "c-red" : "c-navy", "p-6 space-y-4")}>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wider">
-                <Award className="w-3 h-3" />
+            <div className={cn(needsRetry || isUnavailable ? "c-red" : "c-navy", "p-6 space-y-4")}>
+              <div
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider",
+                  isUnavailable ? "bg-amber-400/25 text-amber-100" : "bg-white/15",
+                )}
+              >
+                {needsRetry || isUnavailable ? (
+                  <ShieldAlert className="w-3 h-3" />
+                ) : (
+                  <Award className="w-3 h-3" />
+                )}
                 <span>
                   {isSubmitted
                     ? "Jawaban Tercatat di Server"
                     : needsRetry
                       ? "Menunggu Pengiriman Ulang"
-                      : "Sesi Selesai"}
+                      : isUnavailable
+                        ? "Pengiriman Tidak Diterima Server"
+                        : "Sesi Selesai"}
                 </span>
               </div>
               <h1 className="text-xl font-bold">{lastQuizResult.quizName}</h1>
@@ -258,7 +330,9 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                   ? "Jawaban Anda sudah dikunci untuk penilaian serentak. Kunci jawaban, nilai akhir, persentil peserta, dan pembahasan lengkap dibuka pada Senin pukul 00.00 WIB."
                   : needsRetry
                     ? "Koneksi sempat terputus saat mengirim jawaban. Draf jawaban Anda masih disimpan aman di perangkat ini; klik Kirim Ulang saat koneksi stabil."
-                    : "Sesi Tryout Akhir Pekan Anda telah dicatat. Hasil dan pembahasan tersedia setelah jadwal pengumuman dibuka."}
+                    : isUnavailable
+                      ? "Peringatan: server menolak atau tidak menerima pengiriman jawaban Anda (batas waktu tryout mungkin telah lewat, akses akun tidak valid, atau sesi telah ditutup). Jawaban sesi ini tidak tercatat untuk penilaian serentak."
+                      : "Sesi Tryout Akhir Pekan Anda telah dicatat. Hasil dan pembahasan tersedia setelah jadwal pengumuman dibuka."}
               </p>
 
               <div className="grid grid-cols-3 gap-2.5 pt-1">
@@ -357,8 +431,20 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
   const rushedCount = reviewEntries.filter((e) => e.isRushed).length;
 
   const wrongOrEmptyQuestions = reviewEntries
-    .filter((entry) => entry.isWrong || entry.isEmpty)
+    .filter((entry) => entry.isWrong || entry.isEmpty || !entry.isMastered)
     .map((entry) => entry.q);
+
+  const rushedIndexSet = new Set(autopsy?.rushedIndices ?? []);
+  const timeSinkIndexSet = new Set(autopsy?.timeSinkIndices ?? []);
+  const conceptGapIndexSet = new Set(autopsy?.conceptGapIndices ?? []);
+
+  const jumpToReviewFilter = (filter: ReviewFilter, firstIdx: number | null) => {
+    setReviewFilter(filter);
+    setExpandedIdx(firstIdx);
+    window.requestAnimationFrame(() => {
+      reviewSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
 
   const weakestCategory =
     lastQuizResult.categoryBreakdown.length > 0
@@ -418,7 +504,11 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
   const filteredEntries = reviewEntries.filter((entry) => {
     if (reviewFilter === "wrong") return entry.isWrong;
     if (reviewFilter === "switched") return entry.isSwitched;
-    if (reviewFilter === "rushed") return entry.isRushed;
+    if (reviewFilter === "rushed") {
+      return autopsy ? rushedIndexSet.has(entry.idx) : entry.isRushed;
+    }
+    if (reviewFilter === "time_sink") return timeSinkIndexSet.has(entry.idx);
+    if (reviewFilter === "concept_gap") return conceptGapIndexSet.has(entry.idx);
     if (reviewFilter === "flagged") return entry.isFlagged;
     if (reviewFilter === "slow") return entry.isSlow;
     if (reviewFilter === "empty") return entry.isEmpty;
@@ -428,9 +518,12 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
 
   const handleRetryWrongQuestions = () => {
     if (wrongOrEmptyQuestions.length === 0) return;
+    const baseQuizName =
+      lastQuizResult.quizName.replace(/^(Evaluasi Ulang\s*·\s*)+/i, "").trim() ||
+      lastQuizResult.quizName;
     startQuizSession({
-      category: lastQuizResult.quizName,
-      title: `Evaluasi Ulang · ${lastQuizResult.quizName}`,
+      category: baseQuizName,
+      title: `Evaluasi Ulang · ${baseQuizName}`,
       totalQuestions: wrongOrEmptyQuestions.length,
       timeLimit: Math.max(5, Math.ceil(wrongOrEmptyQuestions.length * 1.2)),
       source: "exercise",
@@ -442,22 +535,62 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
   const forensic = computeForensicTimeSink(lastQuizResult);
   const official = lastQuizResult.officialSummary;
   const passed = official ? official.passed : lastQuizResult.score >= 70;
-  const skdSubtestScores = (() => {
+  const skdCalculatorPayload = (() => {
+    if (lastQuizResult.isMistakeDrill) return null;
+    const labelLower = `${lastQuizResult.quizName} ${official?.examLabel ?? ""}`.toLowerCase();
+    if (labelLower.includes("kedinasan")) return null;
     const subs = official?.subtests;
     if (!subs || subs.length < 3) return null;
     const twk = subs.find((s) => s.label.toUpperCase() === "TWK");
     const tiu = subs.find((s) => s.label.toUpperCase() === "TIU");
     const tkp = subs.find((s) => s.label.toUpperCase() === "TKP");
     if (!twk || !tiu || !tkp) return null;
-    return { twk: twk.points, tiu: tiu.points, tkp: tkp.points };
+    if (twk.maxPoints <= 0 || tiu.maxPoints <= 0 || tkp.maxPoints <= 0) return null;
+    const isFullScale =
+      twk.maxPoints === 150 && tiu.maxPoints === 175 && tkp.maxPoints === 225;
+    const scores = isFullScale
+      ? { twk: twk.points, tiu: tiu.points, tkp: tkp.points }
+      : {
+          twk: Math.round((twk.points / twk.maxPoints) * 150),
+          tiu: Math.round((tiu.points / tiu.maxPoints) * 175),
+          tkp: Math.round((tkp.points / tkp.maxPoints) * 225),
+        };
+    return { scores, isProjected: !isFullScale };
   })();
 
   const handleCopyChallenge = async () => {
-    const topicTarget =
-      lastQuizResult.focusTopic ||
+    const rawTopicTarget =
       lastQuizResult.challengeMeta?.topicType ||
+      lastQuizResult.focusTopic ||
+      weakestCategory?.type ||
       lastQuizResult.questions[0]?.type ||
       lastQuizResult.quizName;
+    const topicTarget = normalizeChallengeTopic(rawTopicTarget);
+    const isMultiTopic =
+      !lastQuizResult.challengeMeta && lastQuizResult.categoryBreakdown.length > 1;
+    const scopedCategory = isMultiTopic
+      ? (lastQuizResult.categoryBreakdown.find(
+          (c) => c.type.toLowerCase() === rawTopicTarget.toLowerCase(),
+        ) ?? weakestCategory)
+      : null;
+
+    const rawTotal = Math.max(
+      1,
+      scopedCategory ? scopedCategory.total : lastQuizResult.questions.length,
+    );
+    const rawCorrect = scopedCategory ? scopedCategory.correct : lastQuizResult.correctAnswers;
+    const maxPlayable = lastQuizResult.challengeMeta?.targetTotal
+      ? Math.max(MAX_CHALLENGE_EXERCISE_QUESTIONS, lastQuizResult.challengeMeta.targetTotal)
+      : MAX_CHALLENGE_EXERCISE_QUESTIONS;
+    const challengeTotal = Math.min(maxPlayable, rawTotal);
+    const challengeCorrect =
+      rawTotal <= challengeTotal
+        ? Math.min(challengeTotal, rawCorrect)
+        : Math.min(challengeTotal, Math.round((rawCorrect / rawTotal) * challengeTotal));
+    const challengeScorePct = scopedCategory
+      ? Math.round(scopedCategory.percentage)
+      : lastQuizResult.score;
+
     const origin =
       typeof window !== "undefined"
         ? window.location.origin
@@ -468,23 +601,77 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
         : "Peserta Karirfy";
     const challengeUrl = buildChallengeUrl(origin, {
       topic: topicTarget,
-      scorePct: lastQuizResult.score,
-      correct: lastQuizResult.correctAnswers,
-      total: lastQuizResult.questions.length,
+      scorePct: challengeScorePct,
+      correct: challengeCorrect,
+      total: challengeTotal,
       challengerName,
     });
-    const blurb = `Saya baru menyelesaikan ${lastQuizResult.quizName} di Karirfy dengan skor ${lastQuizResult.score}% (${lastQuizResult.correctAnswers}/${lastQuizResult.questions.length} benar). Coba kalahkan skor ini lewat tautan tantangan langsung: ${challengeUrl}`;
-    try {
-      await navigator.clipboard.writeText(blurb);
+    const subjectLabel = scopedCategory
+      ? `topik ${getSkdTopicDisplayLabel(topicTarget)}`
+      : lastQuizResult.quizName;
+    const blurb = `Saya baru menyelesaikan ${subjectLabel} di Karirfy dengan skor ${challengeScorePct}% (${challengeCorrect}/${challengeTotal} benar). Coba kalahkan skor ini lewat tautan tantangan langsung: ${challengeUrl}`;
+
+    let sharedOrCopied = false;
+    let feedbackText = "Tautan tantangan tersalin ke clipboard.";
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(blurb);
+        sharedOrCopied = true;
+      } catch {
+        // Fall through to textarea/share fallback
+      }
+    }
+    if (!sharedOrCopied && typeof document !== "undefined") {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = blurb;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        sharedOrCopied = document.execCommand("copy");
+        ta.remove();
+      } catch {
+        sharedOrCopied = false;
+      }
+    }
+    if (
+      !sharedOrCopied &&
+      typeof navigator !== "undefined" &&
+      typeof navigator.share === "function"
+    ) {
+      try {
+        await navigator.share({
+          title: `Tantangan Karirfy · ${getSkdTopicDisplayLabel(topicTarget)}`,
+          text: blurb,
+          url: challengeUrl,
+        });
+        sharedOrCopied = true;
+        feedbackText = "Tautan tantangan dibagikan.";
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        sharedOrCopied = false;
+      }
+    }
+
+    if (sharedOrCopied) {
       setChallengeCopied(true);
+      showActionNotice("info", feedbackText);
       window.setTimeout(() => setChallengeCopied(false), 2400);
-    } catch {
-      // ignore clipboard restrictions
+    } else {
+      showActionNotice(
+        "error",
+        "Gagal menyalin tautan tantangan. Periksa izin clipboard pada browser Anda.",
+      );
     }
   };
 
   const handleDownloadScoreCard = async (format: "portrait" | "story") => {
     setExporting(true);
+    setActionNotice(null);
     try {
       await shareScoreCardPng({
         eyebrow: lastQuizResult.source === "assessment" ? "SIMULASI CAT CBT" : "LATIHAN KARIRFY",
@@ -493,6 +680,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
         scoreValue: official
           ? `${official.totalPoints}`
           : `${lastQuizResult.score}%`,
+        scoreSuffix: official ? `/ ${official.maxPoints}` : undefined,
         statusBadge: passed ? "MEMENUHI AMBANG" : "PERLU PENGUATAN",
         highlightTone: passed ? "navy" : "crimson",
         metrics: [
@@ -501,18 +689,28 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
             value: `${lastQuizResult.correctAnswers}/${lastQuizResult.questions.length}`,
           },
           { label: "Durasi Sesi", value: formatDurationSeconds(lastQuizResult.timeTaken) },
-          { label: "Skor Poin", value: `${lastQuizResult.rawPoints}/${lastQuizResult.maxPoints}` },
+          {
+            label: "Skor Poin",
+            value: official
+              ? `${official.totalPoints}/${official.maxPoints}`
+              : `${lastQuizResult.rawPoints}/${lastQuizResult.maxPoints}`,
+          },
           { label: "Status", value: passed ? "Lolos Target" : "Evaluasi" },
         ],
         subtests: official?.subtests?.slice(0, 4).map((s) => ({
           label: s.label,
           value: `${s.points}/${s.maxPoints}`,
-          passed: s.passed,
+          passed: s.passingPoints > 0 ? s.passed : undefined,
         })),
         format,
         footerNote: "karirfy-web.dewantaraproject-id.workers.dev",
         filename: `karirfy-${format}-${Date.now()}.png`,
       });
+    } catch {
+      showActionNotice(
+        "error",
+        "Gagal mengekspor kartu skor PNG. Coba lagi beberapa saat atau gunakan browser lain.",
+      );
     } finally {
       setExporting(false);
     }
@@ -527,6 +725,8 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
             <button
               type="button"
               onClick={closeQuizSession}
+              aria-label="Kembali"
+              title="Kembali"
               className="spatial-popup-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -542,6 +742,8 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
               <button
                 type="button"
                 onClick={handleRetryWrongQuestions}
+                aria-label={`Latih ulang ${wrongOrEmptyQuestions.length} soal belum maksimal`}
+                title={`Latih Ulang (${wrongOrEmptyQuestions.length})`}
                 className="spatial-popup-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -554,6 +756,8 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
             <button
               type="button"
               onClick={() => void handleCopyChallenge()}
+              aria-label={challengeCopied ? "Tautan tantangan tersalin" : "Salin tautan tantangan"}
+              title={challengeCopied ? "Tautan tersalin" : "Salin tautan tantangan"}
               className="spatial-popup-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5"
             >
               {challengeCopied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
@@ -566,6 +770,8 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
               type="button"
               disabled={exporting}
               onClick={() => void handleDownloadScoreCard("story")}
+              aria-label="Unduh kartu skor Story 9:16"
+              title="Unduh Kartu Skor Story 9:16 (PNG)"
               className="spatial-popup-btn px-3 py-1.5 rounded-full text-xs font-semibold hidden sm:inline-flex items-center gap-1.5"
             >
               <Download className="w-3.5 h-3.5" />
@@ -576,6 +782,8 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
               type="button"
               disabled={exporting}
               onClick={() => void handleDownloadScoreCard("portrait")}
+              aria-label="Unduh Kartu Skor PNG"
+              title="Unduh Kartu Skor Portrait (PNG)"
               className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 hover:opacity-90"
             >
               <Download className="w-3.5 h-3.5" />
@@ -586,6 +794,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
               type="button"
               onClick={closeQuizSession}
               aria-label="Tutup hasil"
+              title="Tutup hasil"
               className="spatial-popup-btn w-8 h-8 rounded-full flex items-center justify-center"
             >
               <X className="w-4 h-4" />
@@ -620,7 +829,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                 </p>
               </div>
 
-              <div className="text-right">
+              <div className="text-left md:text-right">
                 <div className="text-xs text-white/75">
                   {official ? official.examLabel : "Akurasi Total"}
                 </div>
@@ -638,8 +847,20 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
 
             {official?.subtests?.length ? (
               <div className="space-y-3 mt-4">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div
+                  className={cn(
+                    "grid grid-cols-1 gap-3",
+                    official.subtests.length === 1
+                      ? "sm:grid-cols-1"
+                      : official.subtests.length === 2
+                        ? "sm:grid-cols-2"
+                        : official.subtests.length === 4
+                          ? "sm:grid-cols-2 lg:grid-cols-4"
+                          : "sm:grid-cols-3",
+                  )}
+                >
                   {official.subtests.map((sub) => {
+                    const isCumulativeOnly = sub.passingPoints <= 0;
                     const pct =
                       sub.maxPoints > 0
                         ? Math.min(100, Math.round((sub.points / sub.maxPoints) * 100))
@@ -664,12 +885,14 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                           <span
                             className={cn(
                               "px-2 py-0.5 rounded-full text-[10px] font-bold",
-                              sub.passed
-                                ? "bg-emerald-400/20 text-emerald-200"
-                                : "bg-amber-400/20 text-amber-200",
+                              isCumulativeOnly
+                                ? "bg-white/15 text-white/85"
+                                : sub.passed
+                                  ? "bg-emerald-400/20 text-emerald-200"
+                                  : "bg-amber-400/20 text-amber-200",
                             )}
                           >
-                            {sub.passed ? "Memenuhi" : "Belum"}
+                            {isCumulativeOnly ? "Kumulatif" : sub.passed ? "Memenuhi" : "Belum"}
                           </span>
                         </div>
 
@@ -697,7 +920,11 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                           <div
                             className={cn(
                               "h-full rounded-full transition-all",
-                              sub.passed ? "bg-emerald-300" : "bg-amber-300",
+                              isCumulativeOnly
+                                ? "bg-white/65"
+                                : sub.passed
+                                  ? "bg-emerald-300"
+                                  : "bg-amber-300",
                             )}
                             style={{ width: `${pct}%` }}
                           />
@@ -718,27 +945,46 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                   <div className="rounded-2xl bg-black/20 border border-white/10 px-3.5 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2 text-[11px] text-white/80">
                     {official.scaleNote && <span>{official.scaleNote}</span>}
                     <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                      {official.tierBenchmarks?.map((tier) => (
-                        <span
-                          key={tier.label}
-                          className={cn(
-                            "px-2.5 py-0.5 rounded-full text-[10px] font-bold border",
-                            tier.reached
-                              ? "bg-emerald-400/20 border-emerald-300/35 text-emerald-100"
-                              : "bg-white/5 border-white/15 text-white/65",
-                          )}
-                        >
-                          {tier.label}: {tier.reached ? "Memenuhi" : `Min ${tier.minPoints}`}
-                        </span>
-                      ))}
-                      {skdSubtestScores && onOpenCpnsCalculator && (
+                      {official.tierBenchmarks?.map((tier) => {
+                        const subtestFailed = !tier.reached && official.totalPoints >= tier.minPoints;
+                        return (
+                          <span
+                            key={tier.label}
+                            className={cn(
+                              "px-2.5 py-0.5 rounded-full text-[10px] font-bold border",
+                              tier.reached
+                                ? "bg-emerald-400/20 border-emerald-300/35 text-emerald-100"
+                                : subtestFailed
+                                  ? "bg-amber-400/20 border-amber-300/35 text-amber-100"
+                                  : "bg-white/5 border-white/15 text-white/65",
+                            )}
+                          >
+                            {tier.label}:{" "}
+                            {tier.reached
+                              ? "Memenuhi"
+                              : subtestFailed
+                                ? "Subtes < PG"
+                                : `Min ${tier.minPoints}`}
+                          </span>
+                        );
+                      })}
+                      {skdCalculatorPayload && onOpenCpnsCalculator && (
                         <button
                           type="button"
-                          onClick={() => onOpenCpnsCalculator(skdSubtestScores)}
+                          onClick={() => onOpenCpnsCalculator(skdCalculatorPayload.scores)}
+                          title={
+                            skdCalculatorPayload.isProjected
+                              ? "Skor subtes diproyeksikan proporsional ke skala 110 soal (550 poin)"
+                              : "Simulasikan integrasi 40% SKD + 60% SKB CPNS 2026"
+                          }
                           className="px-3 py-1 rounded-full bg-white text-[#121212] hover:bg-white/90 text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
                           <Calculator className="w-3 h-3" />
-                          <span>Simulasi Peluang 40/60</span>
+                          <span>
+                            {skdCalculatorPayload.isProjected
+                              ? "Proyeksi Peluang 40/60"
+                              : "Simulasi Peluang 40/60"}
+                          </span>
                         </button>
                       )}
                     </div>
@@ -746,7 +992,70 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                 )}
               </div>
             ) : null}
+
+            {/* Mobile Responsive Action Strip (exposes Story 9:16 & Challenge with visible labels on < sm) */}
+            <div className="flex sm:hidden flex-wrap items-center gap-2 pt-3.5 mt-4 border-t border-white/15">
+              <button
+                type="button"
+                disabled={exporting}
+                onClick={() => void handleDownloadScoreCard("story")}
+                className="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{exporting ? "Merender..." : "Story 9:16"}</span>
+              </button>
+              <button
+                type="button"
+                disabled={exporting}
+                onClick={() => void handleDownloadScoreCard("portrait")}
+                className="px-3 py-1.5 rounded-full bg-white text-[#121212] text-[11px] font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{exporting ? "Merender..." : "Kartu Skor"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopyChallenge()}
+                className="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold inline-flex items-center gap-1.5"
+              >
+                {challengeCopied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+                <span>{challengeCopied ? "Tersalin" : "Tantangan"}</span>
+              </button>
+              {wrongOrEmptyQuestions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleRetryWrongQuestions}
+                  className="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold inline-flex items-center gap-1.5"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Latih Ulang ({wrongOrEmptyQuestions.length})</span>
+                </button>
+              )}
+            </div>
           </div>
+
+          {actionNotice && (
+            <div
+              role="status"
+              aria-live="polite"
+              className={cn(
+                "apple-card px-4 py-3 text-xs font-semibold flex items-center justify-between gap-2 border",
+                actionNotice.tone === "error"
+                  ? "border-rose-500/35 text-rose-700 dark:text-rose-300"
+                  : "border-emerald-500/35 text-emerald-700 dark:text-emerald-300",
+              )}
+            >
+              <span>{actionNotice.text}</span>
+              <button
+                type="button"
+                onClick={() => setActionNotice(null)}
+                aria-label="Tutup pemberitahuan"
+                className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] p-0.5"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
 
           {/* Head-to-Head 1-Link Challenge Result Banner */}
           {challengeOutcome && lastQuizResult.challengeMeta && (
@@ -789,23 +1098,91 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
             </div>
           )}
 
-          {/* SRS Graduation & Stage Advancement Banner */}
-          {lastQuizResult.isMistakeDrill &&
-            ((lastQuizResult.graduatedCount ?? 0) > 0 || (lastQuizResult.advancedCount ?? 0) > 0) && (
-              <div className="apple-card p-4 flex flex-wrap items-center justify-between gap-3 border border-emerald-500/30">
+          {/* SRS Graduation, Advancement & Reset Summary Banner */}
+          {lastQuizResult.isMistakeDrill && (() => {
+            const graduatedCount = lastQuizResult.graduatedCount ?? 0;
+            const advancedCount = lastQuizResult.advancedCount ?? 0;
+            const resetCount = reviewEntries.filter((e) => !e.isMastered).length;
+            const suboptimalCount = reviewEntries.filter(
+              (e) => e.hasScores && !e.isEmpty && !e.isMastered,
+            ).length;
+            const onlyResets = resetCount > 0 && graduatedCount === 0 && advancedCount === 0;
+            const summaryParts: string[] = [];
+            if (graduatedCount > 0) {
+              summaryParts.push(`${graduatedCount} soal lulus permanen dari Bank Evaluasi.`);
+            }
+            if (advancedCount > 0) {
+              summaryParts.push(
+                `${advancedCount} soal naik ke tahap pengulangan berikutnya (+1/+3/+7 hari).`,
+              );
+            }
+            if (resetCount > 0) {
+              if (suboptimalCount > 0 && suboptimalCount === resetCount) {
+                summaryParts.push(
+                  `${suboptimalCount} soal berbobot belum 5/5 sehingga direset ke tahap awal SRS hari ini.`,
+                );
+              } else if (suboptimalCount > 0) {
+                summaryParts.push(
+                  `${resetCount} soal direset ke tahap awal SRS hari ini (termasuk ${suboptimalCount} soal berbobot belum 5/5).`,
+                );
+              } else {
+                summaryParts.push(
+                  `${resetCount} soal masih keliru/kosong dan direset ke tahap awal SRS hari ini.`,
+                );
+              }
+            }
+            if (summaryParts.length === 0) {
+              summaryParts.push(
+                "Sesi evaluasi selesai ditinjau. Belum ada item jatuh tempo yang berpindah tahap SRS.",
+              );
+            }
+            return (
+              <div
+                className={cn(
+                  "apple-card p-4 flex flex-wrap items-center justify-between gap-3 border",
+                  onlyResets ? "border-amber-500/35" : "border-emerald-500/30",
+                )}
+              >
                 <div className="space-y-0.5">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                  <div
+                    className={cn(
+                      "text-[10px] font-bold uppercase tracking-wider",
+                      onlyResets
+                        ? "text-amber-700 dark:text-amber-300"
+                        : "text-emerald-700 dark:text-emerald-400",
+                    )}
+                  >
                     Progres Bank Evaluasi SRS
                   </div>
                   <p className="text-xs font-semibold text-[var(--text-primary)]">
-                    {(lastQuizResult.graduatedCount ?? 0) > 0 &&
-                      `${lastQuizResult.graduatedCount} soal lulus permanen dari Bank Evaluasi. `}
-                    {(lastQuizResult.advancedCount ?? 0) > 0 &&
-                      `${lastQuizResult.advancedCount} soal naik ke tahap pengulangan berikutnya (+1/+3/+7 hari).`}
+                    {summaryParts.join(" ")}
                   </p>
                 </div>
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold amount shrink-0">
+                  {graduatedCount > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                      Lulus: {graduatedCount}
+                    </span>
+                  )}
+                  {advancedCount > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                      Naik Tahap: {advancedCount}
+                    </span>
+                  )}
+                  {resetCount > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                      Reset SRS: {resetCount}
+                    </span>
+                  )}
+                  {suboptimalCount > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                      Belum 5/5: {suboptimalCount}
+                    </span>
+                  )}
+                </div>
               </div>
-            )}
+            );
+          })()}
 
           {/* Weekend Tryout National Percentile Card */}
           {lastQuizResult.weekendEventId && (
@@ -845,7 +1222,9 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                     className="apple-sub-box p-3 flex items-center justify-between text-xs"
                   >
                     <div>
-                      <div className="font-bold text-[var(--text-primary)]">{item.type}</div>
+                      <div className="font-bold text-[var(--text-primary)]">
+                        {getSkdTopicDisplayLabel(item.type)}
+                      </div>
                       <div className="text-[11px] text-[var(--text-tertiary)]">
                         {item.correct}/{item.total} benar
                         {item.avgSeconds ? ` · ${item.avgSeconds} dtk/soal` : ""}
@@ -868,7 +1247,11 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                 <div className="apple-sub-box p-4 space-y-2 text-xs">
                   <div className="font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                     <ShieldAlert className="w-4 h-4" />
-                    <span>{forensic.slowestTopic ?? "Kecepatan Merata"}</span>
+                    <span>
+                      {forensic.slowestTopic
+                        ? getSkdTopicDisplayLabel(forensic.slowestTopic)
+                        : "Kecepatan Merata"}
+                    </span>
                   </div>
                   <p className="text-[var(--text-secondary)] leading-relaxed">
                     {forensic.wrongTimeSharePct}% total waktu (
@@ -912,10 +1295,12 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                     {switchForensics.switchedCount > 0 && (
                       <button
                         type="button"
-                        onClick={() => {
-                          setReviewFilter("switched");
-                          setExpandedIdx(switchForensics.switchedIndices[0] ?? null);
-                        }}
+                        onClick={() =>
+                          jumpToReviewFilter(
+                            "switched",
+                            switchForensics.switchedIndices[0] ?? null,
+                          )
+                        }
                         className="text-[10px] font-bold text-[var(--text-primary)] underline underline-offset-2 whitespace-nowrap shrink-0"
                       >
                         Lihat {switchForensics.switchedCount} Soal
@@ -927,7 +1312,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                   </p>
                   {switchForensics.switchedCount > 0 && (
                     <div className="flex items-center gap-1.5 flex-wrap pt-0.5 text-[10px] font-bold amount">
-                      <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400">
+                      <span className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-400">
                         Benar -&gt; Salah: {switchForensics.rightToWrong}
                       </span>
                       <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
@@ -960,13 +1345,12 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                     <button
                       type="button"
                       disabled={autopsy.rushedCount === 0}
-                      onClick={() => {
-                        setReviewFilter("rushed");
-                        setExpandedIdx(autopsy.rushedIndices[0] ?? null);
-                      }}
+                      onClick={() =>
+                        jumpToReviewFilter("rushed", autopsy.rushedIndices[0] ?? null)
+                      }
                       className="rounded-xl border border-[var(--glass-border)] px-2 py-1.5 text-center disabled:opacity-60 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
                     >
-                      <div className="text-xs font-bold amount text-amber-600 dark:text-amber-300">
+                      <div className="text-xs font-bold amount text-amber-700 dark:text-amber-300">
                         {autopsy.rushedCount}
                       </div>
                       <div className="text-[10px] text-[var(--text-tertiary)] truncate">Tergesa</div>
@@ -974,13 +1358,12 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                     <button
                       type="button"
                       disabled={autopsy.timeSinkCount === 0}
-                      onClick={() => {
-                        setReviewFilter("slow");
-                        setExpandedIdx(autopsy.timeSinkIndices[0] ?? null);
-                      }}
+                      onClick={() =>
+                        jumpToReviewFilter("time_sink", autopsy.timeSinkIndices[0] ?? null)
+                      }
                       className="rounded-xl border border-[var(--glass-border)] px-2 py-1.5 text-center disabled:opacity-60 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
                     >
-                      <div className="text-xs font-bold amount text-red-600 dark:text-red-400">
+                      <div className="text-xs font-bold amount text-rose-700 dark:text-rose-400">
                         {autopsy.timeSinkCount}
                       </div>
                       <div className="text-[10px] text-[var(--text-tertiary)] truncate">Jebakan Waktu</div>
@@ -988,10 +1371,9 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                     <button
                       type="button"
                       disabled={autopsy.conceptGapCount === 0}
-                      onClick={() => {
-                        setReviewFilter("wrong");
-                        setExpandedIdx(autopsy.conceptGapIndices[0] ?? null);
-                      }}
+                      onClick={() =>
+                        jumpToReviewFilter("concept_gap", autopsy.conceptGapIndices[0] ?? null)
+                      }
                       className="rounded-xl border border-[var(--glass-border)] px-2 py-1.5 text-center disabled:opacity-60 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
                     >
                       <div className="text-xs font-bold amount text-[var(--text-primary)]">
@@ -1018,7 +1400,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                 </div>
                 <p className="text-xs text-[var(--text-secondary)]">
                   {wrongOrEmptyQuestions.length > 0 && weakestCategory
-                    ? `Perkuat pemahaman pada topik ${weakestCategory.type} lewat ringkasan rumus dan diagram interaktif.`
+                    ? `Perkuat pemahaman pada topik ${getSkdTopicDisplayLabel(weakestCategory.type)} lewat ringkasan rumus dan diagram interaktif.`
                     : "Tinjau kaidah inti dan strategi cepat untuk topik latihan ini di Modul Belajar."}
                 </p>
               </div>
@@ -1041,22 +1423,47 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
           )}
 
           {/* Pembahasan Lengkap */}
-          <div className="apple-card p-5 space-y-4">
+          <div ref={reviewSectionRef} className="apple-card p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-sm font-bold text-[var(--text-primary)]">
                 Pembahasan &amp; Review ({filteredEntries.length} dari {lastQuizResult.questions.length} Soal)
               </h2>
 
-              <div className="apple-segmented-track flex-wrap">
+              <div
+                role="tablist"
+                aria-label="Filter daftar pembahasan soal"
+                className="apple-segmented-track max-w-full overflow-x-auto no-scrollbar flex-nowrap"
+              >
                 {(
                   [
                     { id: "all", label: `Semua (${reviewEntries.length})` },
                     { id: "wrong", label: `Salah (${wrongCount})` },
+                    ...(autopsy && autopsy.conceptGapCount > 0
+                      ? ([
+                          {
+                            id: "concept_gap",
+                            label: `Gap Konsep (${autopsy.conceptGapCount})`,
+                          },
+                        ] as const)
+                      : []),
+                    ...(autopsy && autopsy.timeSinkCount > 0
+                      ? ([
+                          {
+                            id: "time_sink",
+                            label: `Jebakan Waktu (${autopsy.timeSinkCount})`,
+                          },
+                        ] as const)
+                      : []),
                     ...(switchedCount > 0
                       ? ([{ id: "switched", label: `Diganti (${switchedCount})` }] as const)
                       : []),
-                    ...(rushedCount > 0
-                      ? ([{ id: "rushed", label: `Tergesa (${rushedCount})` }] as const)
+                    ...((autopsy?.rushedCount ?? rushedCount) > 0
+                      ? ([
+                          {
+                            id: "rushed",
+                            label: `Tergesa (${autopsy?.rushedCount ?? rushedCount})`,
+                          },
+                        ] as const)
                       : []),
                     { id: "flagged", label: `Ragu (${lastQuizResult.flaggedIndices.length})` },
                     { id: "slow", label: `Lambat (${slowCount})` },
@@ -1067,12 +1474,14 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                   <button
                     key={tab.id}
                     type="button"
+                    role="tab"
+                    aria-selected={reviewFilter === tab.id}
                     onClick={() => {
                       setReviewFilter(tab.id);
                       setExpandedIdx(null);
                     }}
                     className={cn(
-                      "apple-segmented-btn",
+                      "apple-segmented-btn whitespace-nowrap shrink-0",
                       reviewFilter === tab.id && "apple-segmented-btn-active",
                     )}
                   >
@@ -1098,188 +1507,232 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                     earnedPoints,
                     maxOptionPoints,
                     isCorrect,
+                    isMastered,
                     isFlagged,
                     durationSec,
                     isSlow,
                     isSwitched,
                     isRushed,
                   }) => {
-                  const open = expandedIdx === idx;
-                  const savedEntry = savedQuestionsMap[q.id];
-                  const isBookmarked = Boolean(savedEntry?.isBookmarked);
-                  const existingNote = savedEntry?.userNote || "";
-                  return (
-                    <div key={`${q.id}-${idx}`} className="apple-sub-box overflow-hidden">
-                      <div className="p-4 flex items-center justify-between gap-3">
-                        <button
-                          type="button"
-                          onClick={() => setExpandedIdx(open ? null : idx)}
-                          className="flex-1 min-w-0 text-left"
-                        >
-                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                            <span className="text-[var(--text-tertiary)]">
-                              No. {idx + 1} · {q.type}
-                            </span>
-                            <span
+                    const open = expandedIdx === idx;
+                    const panelId = `quiz-review-panel-${idx}`;
+                    const savedEntry = savedQuestionsMap[q.id];
+                    const isBookmarked = Boolean(savedEntry?.isBookmarked);
+                    const existingNote = savedEntry?.userNote || "";
+                    const isSuboptimalWeighted = Boolean(hasScores && userAns && !isMastered);
+                    const statusBadgeTone = hasScores
+                      ? !userAns
+                        ? "bg-zinc-500/15 text-[var(--text-secondary)]"
+                        : isMastered
+                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                          : (earnedPoints ?? 0) >= 3
+                            ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                            : "bg-rose-500/15 text-rose-700 dark:text-rose-400"
+                      : isCorrect
+                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                        : userAns
+                          ? "bg-rose-500/15 text-rose-700 dark:text-rose-400"
+                          : "bg-zinc-500/15 text-[var(--text-secondary)]";
+                    const statusBadgeLabel = hasScores
+                      ? userAns
+                        ? isSuboptimalWeighted
+                          ? `${earnedPoints}/${maxOptionPoints} pt (Belum ${maxOptionPoints}/${maxOptionPoints} -> SRS)`
+                          : `${earnedPoints}/${maxOptionPoints} pt`
+                        : "Kosong (0 pt)"
+                      : isCorrect
+                        ? "Benar"
+                        : userAns
+                          ? "Salah"
+                          : "Kosong";
+
+                    return (
+                      <div key={`${q.id}-${idx}`} className="apple-sub-box overflow-hidden cv-auto-feed">
+                        <div className="p-4 flex items-start justify-between gap-3">
+                          <button
+                            type="button"
+                            aria-expanded={open}
+                            aria-controls={panelId}
+                            onClick={() => setExpandedIdx(open ? null : idx)}
+                            className="flex-1 min-w-0 text-left group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                          >
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                              <span className="text-[var(--text-tertiary)]">
+                                No. {idx + 1} · {getSkdTopicDisplayLabel(q.type)}
+                              </span>
+                              <span className={cn("px-2 py-0.5 rounded-full text-[10px] amount", statusBadgeTone)}>
+                                {statusBadgeLabel}
+                              </span>
+                              {isFlagged && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                                  Ragu
+                                </span>
+                              )}
+                              {durationSec !== null && (
+                                <span
+                                  className={cn(
+                                    "px-2 py-0.5 rounded-full text-[10px] amount",
+                                    isSlow
+                                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                                      : "bg-black/[0.05] dark:bg-white/[0.06] text-[var(--text-tertiary)]",
+                                  )}
+                                >
+                                  {durationSec} dtk
+                                </span>
+                              )}
+                              {isRushed && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                                  Tergesa &lt;20 dtk
+                                </span>
+                              )}
+                              {isSwitched && firstAns && userAns && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] border border-[var(--glass-border)] text-[var(--text-secondary)]">
+                                  Diganti {formatOptionLetter(q, firstAns)} -&gt; {formatOptionLetter(q, userAns)}
+                                </span>
+                              )}
+                              <span className="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
+                                <span>{open ? "Tutup" : "Bahas"}</span>
+                                {open ? (
+                                  <ChevronUp className="w-3.5 h-3.5" />
+                                ) : (
+                                  <ChevronDown className="w-3.5 h-3.5" />
+                                )}
+                              </span>
+                            </div>
+                            <div
                               className={cn(
-                                "px-2 py-0.5 rounded-full text-[10px] amount",
-                                isCorrect
-                                  ? "bg-emerald-500/15 text-emerald-500 dark:text-emerald-400"
-                                  : userAns
-                                    ? hasScores && (earnedPoints ?? 0) >= 3
-                                      ? "bg-amber-500/15 text-amber-500 dark:text-amber-300"
-                                      : "bg-red-500/15 text-red-500 dark:text-red-400"
-                                    : "bg-zinc-500/15 text-[var(--text-tertiary)]",
+                                "text-xs font-medium text-[var(--text-primary)] mt-1",
+                                open ? "whitespace-pre-line leading-relaxed" : "truncate",
                               )}
                             >
-                              {hasScores
-                                ? userAns
-                                  ? `${earnedPoints}/${maxOptionPoints} pt`
-                                  : "Kosong (0 pt)"
-                                : isCorrect
-                                  ? "Benar"
-                                  : userAns
-                                    ? "Salah"
-                                    : "Kosong"}
-                            </span>
-                            {isFlagged && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                                Ragu
+                              {q.question}
+                            </div>
+                          </button>
+
+                          <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => toggleBookmark(q)}
+                              aria-pressed={isBookmarked}
+                              aria-label={
+                                isBookmarked
+                                  ? `Hapus bookmark soal nomor ${idx + 1}`
+                                  : `Simpan soal nomor ${idx + 1} ke Bank Evaluasi`
+                              }
+                              title={isBookmarked ? "Hapus bookmark" : "Simpan ke Bank Evaluasi"}
+                              className={cn(
+                                "inner-pseudo-glass px-2.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1",
+                                isBookmarked
+                                  ? "text-[var(--text-primary)]"
+                                  : "text-[var(--text-tertiary)]",
+                              )}
+                            >
+                              <Bookmark className={cn("w-3 h-3", isBookmarked && "fill-current")} />
+                              <span className="hidden sm:inline">
+                                {isBookmarked ? "Tersimpan" : "Simpan"}
                               </span>
-                            )}
-                            {durationSec !== null && (
-                              <span
-                                className={cn(
-                                  "px-2 py-0.5 rounded-full text-[10px] amount",
-                                  isSlow
-                                    ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                                    : "bg-black/[0.05] dark:bg-white/[0.06] text-[var(--text-tertiary)]",
-                                )}
-                              >
-                                {durationSec} dtk
-                              </span>
-                            )}
-                            {isRushed && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                                Tergesa &lt;20 dtk
-                              </span>
-                            )}
-                            {isSwitched && firstAns && userAns && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] border border-[var(--glass-border)] text-[var(--text-secondary)]">
-                                Diganti {formatOptionLetter(q, firstAns)} -&gt; {formatOptionLetter(q, userAns)}
-                              </span>
-                            )}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => setReportingQuestion(q)}
+                              aria-label={`Laporkan soal nomor ${idx + 1}`}
+                              title="Laporkan soal bermasalah"
+                              className="inner-pseudo-glass px-2.5 py-1 rounded-full text-[11px] font-semibold text-[var(--text-tertiary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1"
+                            >
+                              <Flag className="w-3 h-3" />
+                              <span className="hidden md:inline">Laporkan</span>
+                            </button>
                           </div>
-                          <div className="text-xs font-medium text-[var(--text-primary)] truncate mt-1">
-                            {q.question}
-                          </div>
-                        </button>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => toggleBookmark(q)}
-                            title={isBookmarked ? "Hapus bookmark" : "Simpan ke Bank Evaluasi"}
-                            className={cn(
-                              "inner-pseudo-glass px-2.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1",
-                              isBookmarked
-                                ? "text-[var(--text-primary)]"
-                                : "text-[var(--text-tertiary)]",
-                            )}
-                          >
-                            <Bookmark className="w-3 h-3" />
-                            <span className="hidden sm:inline">
-                              {isBookmarked ? "Tersimpan" : "Simpan"}
-                            </span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setReportingQuestion(q)}
-                            title="Laporkan soal bermasalah"
-                            className="inner-pseudo-glass px-2.5 py-1 rounded-full text-[11px] font-semibold text-[var(--text-tertiary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1"
-                          >
-                            <Flag className="w-3 h-3" />
-                            <span className="hidden md:inline">Laporkan</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setExpandedIdx(open ? null : idx)}
-                            className="text-[11px] font-semibold text-[var(--text-secondary)] inline-flex items-center gap-1 pl-1"
-                          >
-                            <span>{open ? "Tutup" : "Bahas"}</span>
-                            {open ? (
-                              <ChevronUp className="w-3.5 h-3.5" />
-                            ) : (
-                              <ChevronDown className="w-3.5 h-3.5" />
-                            )}
-                          </button>
                         </div>
+                        {open && (
+                          <div
+                            id={panelId}
+                            className="px-4 pb-4 pt-3 border-t border-[var(--glass-border)] text-xs text-[var(--text-secondary)] space-y-3"
+                          >
+                            {(q.imageUrl || q.matrixData || q.visual || q.digitSymbolData) && (
+                              <QuestionVisual question={q} theme={theme} selected={userAns} />
+                            )}
+                            <QuestionDiscussion question={q} userAnswer={userAns} />
+
+                            {/* Inline Evaluation Note */}
+                            <div className="pt-2 border-t border-[var(--glass-border)]">
+                              {editingNoteId === q.id ? (
+                                <div className="space-y-1.5">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <input
+                                      type="text"
+                                      autoFocus
+                                      maxLength={MAX_QUESTION_NOTE_LENGTH}
+                                      value={noteDraft}
+                                      onChange={(e) => setNoteDraft(e.target.value)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                          e.preventDefault();
+                                          updateQuestionNote(q.id, noteDraft, q);
+                                          setEditingNoteId(null);
+                                        } else if (e.key === "Escape") {
+                                          e.preventDefault();
+                                          e.stopPropagation();
+                                          setEditingNoteId(null);
+                                        }
+                                      }}
+                                      placeholder="Tulis catatan evaluasi untuk pengulangan SRS..."
+                                      aria-label={`Catatan evaluasi soal nomor ${idx + 1}`}
+                                      className="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-transparent border border-[var(--glass-border)] text-xs text-[var(--text-primary)]"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        updateQuestionNote(q.id, noteDraft, q);
+                                        setEditingNoteId(null);
+                                      }}
+                                      className="px-3 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold inline-flex items-center gap-1"
+                                    >
+                                      <Check className="w-3 h-3" />
+                                      <span>Simpan Catatan</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingNoteId(null)}
+                                      className="inner-pseudo-glass px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-tertiary)]"
+                                    >
+                                      Batal
+                                    </button>
+                                  </div>
+                                  <div className="flex items-center justify-between text-[10px] text-[var(--text-tertiary)]">
+                                    <span>Enter untuk simpan, Esc untuk batal.</span>
+                                    <span className="amount">
+                                      {noteDraft.length}/{MAX_QUESTION_NOTE_LENGTH}
+                                    </span>
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="text-[11px] text-[var(--text-tertiary)]">
+                                    {existingNote
+                                      ? `Catatan Evaluasi: ${existingNote}`
+                                      : "Belum ada catatan pribadi pada soal ini."}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingNoteId(q.id);
+                                      setNoteDraft(existingNote);
+                                    }}
+                                    className="inner-pseudo-glass px-2.5 py-1 rounded-full text-[11px] font-semibold text-[var(--text-secondary)] inline-flex items-center gap-1"
+                                  >
+                                    <Pencil className="w-3 h-3" />
+                                    <span>{existingNote ? "Ubah Catatan" : "Tambah Catatan"}</span>
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </div>
-                      {open && (
-                        <div className="px-4 pb-4 pt-3 border-t border-[var(--glass-border)] text-xs text-[var(--text-secondary)] space-y-3">
-                          {(q.imageUrl || q.matrixData || q.visual) && (
-                            <QuestionVisual question={q} theme={theme} />
-                          )}
-                          <QuestionDiscussion question={q} userAnswer={userAns} />
-
-                          {/* Inline Evaluation Note */}
-                          <div className="pt-2 border-t border-[var(--glass-border)]">
-                            {editingNoteId === q.id ? (
-                              <div className="flex flex-wrap items-center gap-2">
-                                <input
-                                  type="text"
-                                  value={noteDraft}
-                                  onChange={(e) => setNoteDraft(e.target.value)}
-                                  placeholder="Tulis catatan evaluasi untuk pengulangan SRS..."
-                                  className="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-transparent border border-[var(--glass-border)] text-xs text-[var(--text-primary)]"
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    updateQuestionNote(q.id, noteDraft, q);
-                                    setEditingNoteId(null);
-                                  }}
-                                  className="px-3 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold inline-flex items-center gap-1"
-                                >
-                                  <Check className="w-3 h-3" />
-                                  <span>Simpan Catatan</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setEditingNoteId(null)}
-                                  className="inner-pseudo-glass px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-tertiary)]"
-                                >
-                                  Batal
-                                </button>
-                              </div>
-                            ) : (
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-[11px] text-[var(--text-tertiary)]">
-                                  {existingNote
-                                    ? `Catatan Evaluasi: ${existingNote}`
-                                    : "Belum ada catatan pribadi pada soal ini."}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditingNoteId(q.id);
-                                    setNoteDraft(existingNote);
-                                  }}
-                                  className="inner-pseudo-glass px-2.5 py-1 rounded-full text-[11px] font-semibold text-[var(--text-secondary)] inline-flex items-center gap-1"
-                                >
-                                  <Pencil className="w-3 h-3" />
-                                  <span>{existingNote ? "Ubah Catatan" : "Tambah Catatan"}</span>
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                    );
+                  },
+                )}
               </div>
             )}
           </div>

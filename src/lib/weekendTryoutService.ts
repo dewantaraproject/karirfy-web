@@ -138,8 +138,12 @@ export async function getWeekendReview(eventId: string): Promise<QuizResultPaylo
     const official = result.officialSummary;
     return {
       ...result, score: Number(data.score), weekendEventId: eventId, weekendTrack: data.track,
-      officialSummary: official && data.officialPoints != null
-        ? { ...official, totalPoints: Number(data.officialPoints), passed: data.passed ?? official.passed }
+      officialSummary: official
+        ? {
+            ...official,
+            ...(data.officialPoints != null ? { totalPoints: Number(data.officialPoints) } : {}),
+            passed: data.passed ?? official.passed,
+          }
         : undefined,
     };
   } catch {

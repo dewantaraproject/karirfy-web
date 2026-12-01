@@ -1,7 +1,7 @@
 // src/learning/data/questionBank/fallbackQuestions.ts
 // Bank soal darurat (offline/safety fallback) jika query Supabase lambat, timeout, atau offline.
 
-import { Question } from "./index";
+import type { QuestionItem } from "../../types";
 import generatedNumerik from "./NumericalMatrix";
 import { CPNS_2026_QUESTIONS } from "./cpns2026Questions";
 
@@ -26,12 +26,12 @@ export const FALLBACK_QUESTIONS: RawFallback[] = [
     question: "Pilih padanan kata (sinonim) yang paling tepat untuk 'KONTEMPORER':",
     options: [
       { id: "a", text: "Kuno" },
-      { id: "b", text: "Modern / Masa kini" },
+      { id: "b", text: "Lampau" },
       { id: "c", text: "Abadi" },
       { id: "d", text: "Tradisional" },
-      { id: "e", text: "Lampau" },
+      { id: "e", text: "Modern / Masa kini" },
     ],
-    correct: "b",
+    correct: "e",
     discussion: "Kontemporer bermakna pada waktu yang sama, semasa, sewaktu, atau masa kini (modern).",
   },
   {
@@ -42,11 +42,11 @@ export const FALLBACK_QUESTIONS: RawFallback[] = [
     options: [
       { id: "a", text: "Terkemuka" },
       { id: "b", text: "Menonjol" },
-      { id: "c", text: "Biasa / Tidak mencolok" },
+      { id: "c", text: "Superior" },
       { id: "d", text: "Utama" },
-      { id: "e", text: "Superior" },
+      { id: "e", text: "Biasa / Tidak mencolok" },
     ],
-    correct: "c",
+    correct: "e",
     discussion: "Prominen berarti terkemuka, menonjol, atau kondang. Lawan katanya adalah biasa atau tidak mencolok.",
   },
   {
@@ -135,12 +135,12 @@ export const FALLBACK_QUESTIONS: RawFallback[] = [
     question: "Semua anggota dewan wajib mengikuti rapat pleno. Beberapa ekonom adalah anggota dewan. Kesimpulan yang valid:",
     options: [
       { id: "a", text: "Semua ekonom wajib mengikuti rapat pleno." },
-      { id: "b", text: "Beberapa ekonom wajib mengikuti rapat pleno." },
+      { id: "b", text: "Semua yang mengikuti rapat pleno adalah ekonom." },
       { id: "c", text: "Tidak ada ekonom yang mengikuti rapat pleno." },
       { id: "d", text: "Hanya ekonom yang mengikuti rapat pleno." },
-      { id: "e", text: "Semua yang mengikuti rapat pleno adalah ekonom." },
+      { id: "e", text: "Beberapa ekonom wajib mengikuti rapat pleno." },
     ],
-    correct: "b",
+    correct: "e",
     discussion: "1. Semua anggota dewan wajib mengikuti rapat pleno.\n2. Beberapa ekonom termasuk anggota dewan. Mereka ikut memenuhi kewajiban itu.\n\nKenapa bukan semua ekonom? Premis kedua hanya menjamin kewajiban untuk ekonom yang juga anggota dewan. Status ekonom lain tidak diketahui.",
   },
   {
@@ -150,12 +150,12 @@ export const FALLBACK_QUESTIONS: RawFallback[] = [
     question: "Jika inflasi terkendali, maka daya beli masyarakat akan terjaga. Daya beli masyarakat tidak terjaga. Kesimpulan:",
     options: [
       { id: "a", text: "Inflasi terkendali." },
-      { id: "b", text: "Inflasi tidak terkendali." },
+      { id: "b", text: "Tidak dapat ditarik kesimpulan." },
       { id: "c", text: "Inflasi dan daya beli seimbang." },
-      { id: "d", text: "Tidak dapat ditarik kesimpulan." },
+      { id: "d", text: "Inflasi tidak terkendali." },
       { id: "e", text: "Kebijakan moneter diperketat." },
     ],
-    correct: "b",
+    correct: "d",
     discussion: "1. Misalkan P berarti inflasi terkendali, dan Q berarti daya beli terjaga. Premisnya adalah jika P, maka Q.\n2. Daya beli tidak terjaga, jadi Q salah. Agar premis tetap benar, P juga harus salah. Ini disebut modus tollens.\n\nPilihan “tidak dapat ditarik kesimpulan” keliru karena penyangkalan Q memberi kesimpulan langsung tentang P.",
   },
 
@@ -185,12 +185,12 @@ export const FALLBACK_QUESTIONS: RawFallback[] = [
     question: "Neither the manager nor the board members _____ satisfied with the preliminary quarterly results.",
     options: [
       { id: "a", text: "was" },
-      { id: "b", text: "were" },
+      { id: "b", text: "has" },
       { id: "c", text: "is" },
       { id: "d", text: "are being" },
-      { id: "e", text: "has" },
+      { id: "e", text: "were" },
     ],
-    correct: "b",
+    correct: "e",
     discussion: "In 'Neither... nor...', the verb agrees with the closer subject. 'The board members' is plural, so 'were' is correct.",
   },
   {
@@ -200,12 +200,12 @@ export const FALLBACK_QUESTIONS: RawFallback[] = [
     question: "The central bank decided to implement a stringent policy to _____ escalating market volatility.",
     options: [
       { id: "a", text: "aggravate" },
-      { id: "b", text: "mitigate" },
+      { id: "b", text: "deteriorate" },
       { id: "c", text: "instigate" },
-      { id: "d", text: "deteriorate" },
+      { id: "d", text: "mitigate" },
       { id: "e", text: "prolong" },
     ],
-    correct: "b",
+    correct: "d",
     discussion: "'Mitigate' means to make less severe or serious, suitable for reducing market volatility.",
   },
 
@@ -218,11 +218,11 @@ export const FALLBACK_QUESTIONS: RawFallback[] = [
     options: [
       { id: "a", text: "Menurunkan jumlah uang beredar guna meredam inflasi" },
       { id: "b", text: "Menaikkan suku bunga acuan secara agresif" },
-      { id: "c", text: "Mendorong likuiditas dan memacu pertumbuhan ekonomi" },
+      { id: "c", text: "Menaikkan rasio cadangan wajib minimum perbankan" },
       { id: "d", text: "Membatasi pemberian kredit perbankan komersial" },
-      { id: "e", text: "Menaikkan rasio cadangan wajib minimum perbankan" },
+      { id: "e", text: "Mendorong likuiditas dan memacu pertumbuhan ekonomi" },
     ],
-    correct: "c",
+    correct: "e",
     discussion: "Kebijakan ekspansif (loose monetary policy) melonggarkan likuiditas untuk merangsang investasi dan konsumsi nasional.",
   },
   {
@@ -231,13 +231,13 @@ export const FALLBACK_QUESTIONS: RawFallback[] = [
     category: "Prinsip Akuntansi",
     question: "Dalam persamaan dasar akuntansi, transaksi pembelian inventaris secara tunai akan mengakibatkan:",
     options: [
-      { id: "a", text: "Total aset meningkat dan liabilitas meningkat" },
-      { id: "b", text: "Total aset tidak berubah karena komposisi aset bertukar" },
+      { id: "a", text: "Total aset tidak berubah karena komposisi aset bertukar" },
+      { id: "b", text: "Total aset meningkat dan liabilitas meningkat" },
       { id: "c", text: "Ekuitas pemilik menurun secara signifikan" },
       { id: "d", text: "Liabilitas perusahaan meningkat seketika" },
       { id: "e", text: "Pendapatan periode berjalan langsung diakui" },
     ],
-    correct: "b",
+    correct: "a",
     discussion: "Kas (aset) berkurang dan inventaris (aset) bertambah dengan nilai yang sama. Total aset tetap sama (asset permutation).",
   },
 
@@ -249,12 +249,12 @@ export const FALLBACK_QUESTIONS: RawFallback[] = [
     question: "Pancasila sebagai dasar negara berkedudukan sebagai sumber dari segala sumber hukum negara, hal ini ditegaskan dalam:",
     options: [
       { id: "a", text: "Pasal 33 UUD NRI 1945" },
-      { id: "b", text: "Pembukaan UUD NRI 1945 alinea ke-4 dan UU No. 12 Tahun 2011" },
+      { id: "b", text: "Ketetapan MPR No. II/MPR/1978" },
       { id: "c", text: "Dekrit Presiden 5 Juli 1959" },
       { id: "d", text: "Piagam Jakarta tanggal 22 Juni 1945" },
-      { id: "e", text: "Ketetapan MPR No. II/MPR/1978" },
+      { id: "e", text: "Pembukaan UUD NRI 1945 alinea ke-4 dan UU No. 12 Tahun 2011" },
     ],
-    correct: "b",
+    correct: "e",
     discussion: "Pancasila sebagai staatsfundamentalnorm tercantum dalam Pembukaan UUD 1945 alinea ke-4 dan ditegaskan dalam Pasal 2 UU No. 12 Tahun 2011.",
   },
 
@@ -266,12 +266,12 @@ export const FALLBACK_QUESTIONS: RawFallback[] = [
     question: "Tujuan tunggal Bank Indonesia sebagaimana diamanatkan dalam undang-undang kebanksentralan adalah:",
     options: [
       { id: "a", text: "Menjamin seluruh simpanan nasabah di bank umum" },
-      { id: "b", text: "Mencapai dan memelihara kestabilan nilai Rupiah" },
+      { id: "b", text: "Menyalurkan kredit produktif kepada pelaku UMKM" },
       { id: "c", text: "Menghimpun dana masyarakat dalam bentuk giro dan deposito" },
-      { id: "d", text: "Menyalurkan kredit produktif kepada pelaku UMKM" },
+      { id: "d", text: "Mencapai dan memelihara kestabilan nilai Rupiah" },
       { id: "e", text: "Mengawasi operasional harian bursa efek Indonesia" },
     ],
-    correct: "b",
+    correct: "d",
     discussion: "Pasal 7 UU Bank Indonesia menetapkan tujuan tunggal BI adalah mencapai dan memelihara kestabilan nilai Rupiah (terhadap barang/jasa dan mata uang asing).",
   },
   {
@@ -334,11 +334,11 @@ export const FALLBACK_QUESTIONS: RawFallback[] = [
     options: [
       { id: "a", text: "Bagas dan Eka" },
       { id: "b", text: "Ayu dan Bagas" },
-      { id: "c", text: "Ayu dan Eka" },
-      { id: "d", text: "Eka dan Ayu" },
+      { id: "c", text: "Eka dan Ayu" },
+      { id: "d", text: "Ayu dan Eka" },
       { id: "e", text: "Citra dan Ayu" },
     ],
-    correct: "c",
+    correct: "d",
     discussion:
       "Dimas = sesi 1. Karena Citra = sesi 4 dan Bagas tepat sebelum Citra, maka Bagas = sesi 3. Sisa slot adalah sesi 2 dan sesi 5 untuk Ayu dan Eka. Karena Eka harus setelah Ayu (serta Ayu dilarang di sesi 5), maka Ayu = sesi 2 dan Eka = sesi 5.",
   },
@@ -349,13 +349,13 @@ export const FALLBACK_QUESTIONS: RawFallback[] = [
     question:
       "Riset di 12 kota menunjukkan daerah yang menerapkan program wajib belajar malam bagi siswa SMA mengalami kenaikan skor literasi 11% dalam dua tahun. Peneliti menyimpulkan bahwa kebijakan wajib belajar malam secara langsung meningkatkan kemampuan literasi siswa.\n\nManakah pernyataan berikut yang PALING MELEMAHKAN kesimpulan peneliti tersebut?",
     options: [
-      { id: "a", text: "Sebagian siswa di 12 kota tersebut memiliki akses internet di rumah." },
-      { id: "b", text: "Pada dua tahun yang sama, ke-12 kota tersebut menerima program pelatihan guru dan pembaruan koleksi buku teks nasional." },
+      { id: "a", text: "Pada dua tahun yang sama, ke-12 kota tersebut menerima program pelatihan guru dan pembaruan koleksi buku teks nasional." },
+      { id: "b", text: "Sebagian siswa di 12 kota tersebut memiliki akses internet di rumah." },
       { id: "c", text: "Kota di luar penelitian memiliki rasio sekolah kejuruan lebih besar." },
       { id: "d", text: "Durasi belajar malam di tiap kota berkisar antara 90 hingga 120 menit." },
       { id: "e", text: "Mayoritas komite sekolah mendukung berlanjutnya program tersebut." },
     ],
-    correct: "b",
+    correct: "a",
     discussion:
       "Program pelatihan guru dan pembaruan buku teks nasional pada periode dan wilayah yang sama merupakan variabel pengganggu (confounding variable) yang menjelaskan kenaikan literasi tanpa membuktikan efektivitas wajib belajar malam.",
   },
@@ -367,11 +367,11 @@ export const FALLBACK_QUESTIONS: RawFallback[] = [
     options: [
       { id: "a", text: "Undang-undang : Konstitusi" },
       { id: "b", text: "Tesis : Plagiarisme" },
-      { id: "c", text: "Rancangan : Uji Coba" },
-      { id: "d", text: "Simpulan : Masalah" },
+      { id: "c", text: "Simpulan : Masalah" },
+      { id: "d", text: "Rancangan : Uji Coba" },
       { id: "e", text: "Data : Kuesioner" },
     ],
-    correct: "c",
+    correct: "d",
     discussion:
       "Hipotesis diuji validitasnya melalui eksperimen, sebagaimana sebuah rancangan diuji kelaikannya melalui uji coba.",
   },
@@ -483,7 +483,7 @@ export const FALLBACK_QUESTIONS: RawFallback[] = [
 ];
 
 /** Mengambil contoh lokal yang relevan dengan kategori. */
-export function getFallbackQuestions(category: string, count: number): Question[] {
+export function getFallbackQuestions(category: string, count: number): QuestionItem[] {
   const normCat = category.toLowerCase().trim();
   if (!normCat) return [];
 

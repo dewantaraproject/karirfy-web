@@ -1,6 +1,6 @@
 import { resolveTrackKey, toLocalISO } from "./curriculumRoadmap";
 import { studyTopicName } from "./studyPreparation";
-import { gradeQuestionAnswer } from "./examTaxonomy";
+import { gradeQuestionAnswer, isWeightedQuestion } from "./examTaxonomy";
 import type { TopicSession } from "./topicTrends";
 
 function studyMinutes(seconds: number, sessions: number): number {
@@ -910,13 +910,10 @@ export function computeAnswerSwitchForensics(
     return null;
   }
 
-  const hasOfficialSkdPoints = Boolean(
-    result.officialSummary?.examLabel &&
-      /skd|cpns|kedinasan/i.test(result.officialSummary.examLabel),
-  );
-  const usesWeightedPoints =
-    hasOfficialSkdPoints ||
-    result.questions.some((q) => Boolean(q.scores && Object.keys(q.scores).length > 0));
+  const hasWeighted = result.questions.some((q) => isWeightedQuestion(q));
+  const hasBinary = result.questions.some((q) => !isWeightedQuestion(q));
+  const binaryStep = result.officialSummary || (hasWeighted && hasBinary) ? 5 : 1;
+  const usesWeightedPoints = Boolean(result.officialSummary) || hasWeighted;
   const pointUnit: "poin" | "soal" = usesWeightedPoints ? "poin" : "soal";
 
   let switchedCount = 0;
@@ -948,7 +945,7 @@ export function computeAnswerSwitchForensics(
       else if (delta > 0) wrongToRight += 1;
       else wrongToWrong += 1;
     } else {
-      const step = hasOfficialSkdPoints ? 5 : 1;
+      const step = binaryStep;
       if (firstGrade.isCorrect && !finalGrade.isCorrect) {
         rightToWrong += 1;
         netPointDelta -= step;
@@ -1035,6 +1032,7 @@ export interface MistakeAutopsySummary {
   conceptGapCount: number;
   repeatedCount: number;
   rushedIndices: number[];
+  rushErrorIndices: number[];
   timeSinkIndices: number[];
   conceptGapIndices: number[];
   topGapTopic: string | null;
@@ -1107,6 +1105,7 @@ export function computeMistakeAutopsy(
     conceptGapCount: conceptGapIndices.length,
     repeatedCount,
     rushedIndices,
+    rushErrorIndices: rushedIndices,
     timeSinkIndices,
     conceptGapIndices,
     topGapTopic,

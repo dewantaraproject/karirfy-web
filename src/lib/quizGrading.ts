@@ -104,7 +104,14 @@ export function getRunnerSubtestMeta(
         topicDisplayLabel: `BUMN Learning Agility · ${raw}`,
       };
     }
-    if (TKP_TYPES.has(key) || AKHLAK_TYPES.has(key) || key === "attention to detail") {
+    if (key === "attention to detail" || key === "digit symbol") {
+      return {
+        key: "Ketelitian",
+        label: "Ketelitian",
+        topicDisplayLabel: `BUMN Ketelitian · ${raw}`,
+      };
+    }
+    if (TKP_TYPES.has(key) || AKHLAK_TYPES.has(key)) {
       return { key: "AKHLAK", label: "AKHLAK", topicDisplayLabel: "BUMN · Core Values AKHLAK & Sikap Kerja" };
     }
     if (TWK_TYPES.has(key)) {
@@ -210,10 +217,21 @@ export function computeOfficialScoreSummary(
   const nameLower = quizName.toLowerCase();
 
   // 1. SKD CPNS / Kedinasan (KepmenPANRB 674/2026 & PermenPANRB 18/2026)
-  if (
-    nameLower.includes("skd") ||
-    nameLower.includes("seleksi kompetensi dasar")
-  ) {
+  // Exclude SKD+ (contains non-SKD Economics/Reading items) from strict SKD bucketing.
+  const isSkdPlus = nameLower.includes("skd+");
+  const isMultiSkd =
+    !isSkdPlus &&
+    (nameLower.includes("skd") || nameLower.includes("seleksi kompetensi dasar"));
+  const isStandaloneSkdSubtest =
+    !isSkdPlus &&
+    (nameLower.includes("twk pendalaman") ||
+      nameLower.includes("tes wawasan kebangsaan") ||
+      nameLower.includes("tiu lengkap") ||
+      nameLower.includes("tes intelegensia umum") ||
+      nameLower.includes("tkp 6 aspek") ||
+      nameLower.includes("tes karakteristik pribadi"));
+
+  if (isMultiSkd || isStandaloneSkdSubtest) {
     const isKedinasan = nameLower.includes("kedinasan");
     const quotaTrack: CpnsQuotaTrack = isKedinasan
       ? "umum"
@@ -319,13 +337,90 @@ export function computeOfficialScoreSummary(
             ],
       };
     }
+
+    if (isStandaloneSkdSubtest && subtests.length === 1) {
+      const sub = subtests[0];
+      const totalPoints = sub.points;
+      const maxPoints = sub.maxPoints;
+      const trackSuffix =
+        quotaTrack === "cumlaude_diaspora"
+          ? " (Cum Laude / Diaspora)"
+          : quotaTrack === "disabilitas_papua"
+            ? " (Disabilitas / Papua)"
+            : "";
+      const examLabel = `Acuan Passing Grade ${sub.label} SKD CPNS${trackSuffix}`;
+
+      if (sub.label === "TIU") {
+        const umumMin = Math.round(maxPoints * (80 / 175));
+        const cumLaudeMin = Math.round(maxPoints * (85 / 175));
+        const disabilitasMin = Math.round(maxPoints * (60 / 175));
+        const isFullSub = questions.length >= 35;
+        const scaleNote =
+          quotaTrack === "cumlaude_diaspora"
+            ? (isFullSub
+              ? "Ambang TIU Cum Laude & Diaspora 2026: >= 85/175 (5 poin/benar)."
+              : `Ambang TIU proporsional Cum Laude/Diaspora: >= ${cumLaudeMin}/${maxPoints} (setara 85/175).`)
+            : quotaTrack === "disabilitas_papua"
+              ? (isFullSub
+                ? "Ambang TIU Disabilitas & Papua 2026: >= 60/175 (5 poin/benar)."
+                : `Ambang TIU proporsional Disabilitas/Papua: >= ${disabilitasMin}/${maxPoints} (setara 60/175).`)
+              : (isFullSub
+                ? "Acuan ambang batas TIU Umum: >= 80/175 (5 poin/benar)."
+                : `Ambang batas TIU proporsional Umum: >= ${umumMin}/${maxPoints} (setara 80/175).`);
+
+        return {
+          examLabel,
+          totalPoints,
+          maxPoints,
+          passed: sub.passed,
+          scaleNote,
+          subtests,
+          tierBenchmarks: [
+            { label: "Disabilitas/Papua", minPoints: disabilitasMin, reached: totalPoints >= disabilitasMin },
+            { label: "Umum", minPoints: umumMin, reached: totalPoints >= umumMin },
+            { label: "Cum Laude/Diaspora", minPoints: cumLaudeMin, reached: totalPoints >= cumLaudeMin },
+          ],
+        };
+      }
+
+      const isTwk = sub.label === "TWK";
+      const umumRefRatio = isTwk ? 65 / 150 : 166 / 225;
+      const umumMin = Math.round(maxPoints * umumRefRatio);
+      const isFullSub = isTwk ? questions.length >= 30 : questions.length >= 45;
+      const scaleNote =
+        quotaTrack === "umum"
+          ? isTwk
+            ? (isFullSub
+              ? "Acuan ambang batas TWK Umum: >= 65/150 (5 poin/benar)."
+              : `Ambang batas TWK proporsional Umum: >= ${umumMin}/${maxPoints} (setara 65/150).`)
+            : (isFullSub
+              ? "Acuan ambang batas TKP Umum: >= 166/225 (skala 1-5 per soal)."
+              : `Ambang batas TKP proporsional Umum: >= ${umumMin}/${maxPoints} (setara 166/225).`)
+          : `Jalur ${quotaTrack === "cumlaude_diaspora" ? "Cum Laude/Diaspora" : "Disabilitas/Papua"} tidak mematok ambang batas ${sub.label} terpisah (acuan Umum >= ${umumMin}/${maxPoints}; poin tetap berkontribusi ke kumulatif SKD).`;
+
+      return {
+        examLabel,
+        totalPoints,
+        maxPoints,
+        passed: sub.passed,
+        scaleNote,
+        subtests,
+        tierBenchmarks: [
+          { label: `Umum (${sub.label})`, minPoints: umumMin, reached: totalPoints >= umumMin },
+        ],
+      };
+    }
   }
 
-  // 2. Simulasi TBS LPDP
+  // 2. Simulasi TBS LPDP (exclude 5-question Daily Sprint sessions)
+  const isSprintSession = nameLower.includes("sprint");
+  const isTbsName = nameLower.includes("tbs") || nameLower.includes("lpdp");
+  const allTbsQuestions = questions.every((q) =>
+    (q.type || "").trim().toLowerCase().startsWith("tbs "),
+  );
   const isTbsFull =
-    nameLower.includes("tbs") ||
-    nameLower.includes("lpdp") ||
-    questions.some((q) => (q.type || "").toLowerCase().startsWith("tbs "));
+    !isSprintSession &&
+    (allTbsQuestions || (isTbsName && questions.length > 5));
   if (isTbsFull && questions.length >= 3) {
     const verbalIdx: number[] = [];
     const quantIdx: number[] = [];
@@ -411,8 +506,8 @@ export function computeOfficialScoreSummary(
         else label = "Learning Agility";
       } else {
         if (ENGLISH_TYPES.has(t)) label = "Bahasa Inggris";
-        else if (t === "attention to detail") label = "Ketelitian";
-        else if (TKP_TYPES.has(t) || isWeightedQuestion(q)) {
+        else if (t === "attention to detail" || t === "digit symbol") label = "Ketelitian";
+        else if (TKP_TYPES.has(t) || AKHLAK_TYPES.has(t) || isWeightedQuestion(q)) {
           label = "AKHLAK Core Values";
         } else if (TWK_TYPES.has(t)) label = "Wawasan Kebangsaan";
         else label = "TKD Kognitif";
