@@ -1,4 +1,5 @@
 @import "./styles/questionVisual.css";
+@import "./styles/modules.css";
 
 @tailwind base;
 @tailwind components;

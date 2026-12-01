@@ -35,6 +35,7 @@ import {
 } from "../lib/curriculumRoadmap";
 import {
   getDueMistakes,
+  getSavedQuestionId,
   loadSavedQuestions,
   reconcileQuizResultWithMistakeBank,
   removeMistakeInMap,
@@ -232,6 +233,9 @@ interface KarirfyDataContextValue {
   toggleBookmark: (q: QuestionItem) => void;
   updateQuestionNote: (id: string, note: string, question?: QuestionItem) => void;
   removeMistake: (id: string) => void;
+  recordModuleQuizMistakes: (
+    items: Array<{ question: QuestionItem; userAnswer: string }>,
+  ) => void;
   toggleMissionDone: (id: string) => void;
   updatePreparation: (next: PreparationState) => void;
   updateExamPlan: (patch: Partial<ExamPlan>) => void;
@@ -875,6 +879,39 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [userId],
   );
 
+  const recordModuleQuizMistakes = useCallback(
+    (items: Array<{ question: QuestionItem; userAnswer: string }>) => {
+      if (!items.length) return;
+      const nowISO = new Date().toISOString();
+      setSavedQuestionsMap((prev) => {
+        const next = { ...prev };
+        for (const { question, userAnswer } of items) {
+          const id = getSavedQuestionId(question);
+          const existing = next[id];
+          next[id] = {
+            id,
+            question,
+            isMistake: true,
+            isBookmarked: existing?.isBookmarked ?? false,
+            lastUserAnswer: userAnswer,
+            failureReason: "wrong",
+            wrongCount: (existing?.wrongCount ?? 0) + 1,
+            userNote: existing?.userNote,
+            updatedAt: nowISO,
+            srsStage: 0,
+            nextReviewAt: todayISO,
+            lastReviewedAt: todayISO,
+          };
+        }
+        savedQuestionsMapRef.current = next;
+        saveSavedQuestions(next);
+        return next;
+      });
+      if (userId) scheduleStudyVaultPush(userId, 800);
+    },
+    [todayISO, userId],
+  );
+
   const toggleMissionDone = useCallback(
     (id: string) => {
       setDailyProgress((prev) => {
@@ -1014,6 +1051,7 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         toggleBookmark,
         updateQuestionNote,
         removeMistake,
+        recordModuleQuizMistakes,
         toggleMissionDone,
         updatePreparation,
         updateExamPlan,

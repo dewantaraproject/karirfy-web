@@ -19,6 +19,7 @@ import {
   TOTAL_ASSESSMENT_BATTERIES,
   TOTAL_EXERCISE_TOPICS,
 } from "../../data/curriculum";
+import { LEARNING_MODULE_COUNT } from "../../data/modules";
 import { cn } from "../../lib/utils";
 import type { NavTabId } from "./Sidebar";
 
@@ -108,7 +109,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         <span className="flex items-center gap-2 truncate">
           <Search className="w-3.5 h-3.5 shrink-0" />
           <span className="truncate">
-            Cari {TOTAL_EXERCISE_TOPICS} topik, {TOTAL_ASSESSMENT_BATTERIES} simulasi CAT, atau Artifact...
+            Cari {LEARNING_MODULE_COUNT} modul, {TOTAL_EXERCISE_TOPICS} topik, {TOTAL_ASSESSMENT_BATTERIES} simulasi CAT, atau Artifact...
           </span>
         </span>
         <kbd className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--glass-fill-strong)] text-[var(--text-secondary)] border border-[var(--glass-border)] shrink-0">
@@ -121,8 +122,8 @@ export const TopNav: React.FC<TopNavProps> = ({
         <button
           type="button"
           onClick={onOpenCommandPalette}
-          title="Cari topik, simulasi, atau Artifact"
-          aria-label="Cari topik atau simulasi"
+          title="Cari modul, topik, simulasi, atau Artifact"
+          aria-label="Cari modul, topik, atau simulasi"
           className="md:hidden inner-pseudo-glass w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-secondary)]"
         >
           <Search className="w-4 h-4" />

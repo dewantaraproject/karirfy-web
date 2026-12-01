@@ -10,6 +10,7 @@ import {
   Clock,
   FileText,
   FolderKanban,
+  GraduationCap,
   Home,
   Layers,
   Mic,
@@ -23,10 +24,12 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { formatTierBadge, hasEffectiveProAccess } from "../../lib/tierAccess";
 import { TOTAL_EXERCISE_TOPICS } from "../../data/curriculum";
+import { LEARNING_MODULE_COUNT } from "../../data/modules";
 
 export type NavTabId =
   | "dashboard"
   | "roadmap"
+  | "modules"
   | "exercises"
   | "assessment"
   | "statistics"
@@ -79,6 +82,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       label: "Latihan & Ujian",
       items: [
+        { id: "modules", label: `Modul Belajar (${LEARNING_MODULE_COUNT})`, icon: GraduationCap },
         { id: "exercises", label: `Exercises (${TOTAL_EXERCISE_TOPICS} Topik)`, icon: BookOpen },
         { id: "assessment", label: "Assessment", icon: Clock },
         {

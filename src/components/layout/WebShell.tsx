@@ -7,6 +7,7 @@ import {
   CalendarClock,
   Clock,
   FileText,
+  GraduationCap,
   Home,
   Layers,
   Menu,
@@ -33,12 +34,14 @@ import {
   EXERCISE_DOMAINS,
   TOTAL_EXERCISE_TOPICS,
 } from "../../data/curriculum";
+import { LEARNING_MODULE_COUNT } from "../../data/modules";
 import { cn } from "../../lib/utils";
 import type { QuizSessionConfig } from "../../types";
 
 const VALID_NAV_TABS = new Set<NavTabId>([
   "dashboard",
   "roadmap",
+  "modules",
   "exercises",
   "assessment",
   "statistics",
@@ -56,6 +59,11 @@ const DashboardView = lazyWithRetry(() =>
 const PreparationWorkstationView = lazyWithRetry(() =>
   import("../roadmap/PreparationWorkstationView").then((m) => ({
     default: m.PreparationWorkstationView,
+  })),
+);
+const ModulesCatalogView = lazyWithRetry(() =>
+  import("../modules/ModulesCatalogView").then((m) => ({
+    default: m.ModulesCatalogView,
   })),
 );
 const ExercisesView = lazyWithRetry(() =>
@@ -162,6 +170,21 @@ export const WebShell: React.FC = () => {
         artifactId !== undefined && artifactId !== null && String(artifactId).trim()
           ? `/dashboard/artifacts?open=${encodeURIComponent(String(artifactId))}`
           : "/dashboard/artifacts";
+      navigate(nextUrl);
+    },
+    [lastQuizResult, closeQuizSession, navigate],
+  );
+
+  const openModuleById = useCallback(
+    (moduleId?: string) => {
+      setMobileMenuOpen(false);
+      if (lastQuizResult) {
+        closeQuizSession();
+      }
+      const nextUrl =
+        moduleId && moduleId.trim()
+          ? `/dashboard/modules?open=${encodeURIComponent(moduleId.trim())}`
+          : "/dashboard/modules";
       navigate(nextUrl);
     },
     [lastQuizResult, closeQuizSession, navigate],
@@ -299,6 +322,7 @@ export const WebShell: React.FC = () => {
     {
       label: "Latihan & Ujian",
       items: [
+        { id: "modules", label: `Modul Belajar (${LEARNING_MODULE_COUNT})`, icon: GraduationCap },
         { id: "exercises", label: `Exercises (${TOTAL_EXERCISE_TOPICS} Topik)`, icon: BookOpen },
         { id: "assessment", label: "Assessment", icon: Clock },
         {
@@ -381,6 +405,16 @@ export const WebShell: React.FC = () => {
                         onOpenArtifact={openArtifactById}
                         initialTab={roadmapQuery.initialTab}
                         initialSkd={roadmapQuery.initialSkd}
+                      />
+                    )}
+                    {activeTab === "modules" && (
+                      <ModulesCatalogView
+                        initialModuleId={new URLSearchParams(location.search).get("open")}
+                        onInitialModuleHandled={() =>
+                          navigate("/dashboard/modules", { replace: true })
+                        }
+                        onLaunchExercise={launchExerciseByType}
+                        onOpenExercisesTab={() => selectTab("exercises")}
                       />
                     )}
                     {activeTab === "exercises" && <ExercisesView />}
@@ -550,9 +584,9 @@ export const WebShell: React.FC = () => {
         >
           {[
             { id: "dashboard" as const, label: "Beranda", icon: Home },
+            { id: "modules" as const, label: "Modul", icon: GraduationCap },
             { id: "exercises" as const, label: "Exercises", icon: BookOpen },
             { id: "assessment" as const, label: "Assessment", icon: Clock },
-            { id: "cv-studio" as const, label: "CV ATS", icon: FileText },
           ].map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -576,7 +610,7 @@ export const WebShell: React.FC = () => {
             aria-label="Semua Modul dan Pengaturan"
             onClick={() => setMobileMenuOpen(true)}
             className={`min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-full flex items-center justify-center gap-1.5 text-[11px] font-semibold transition-all ${
-              !["dashboard", "exercises", "assessment", "cv-studio"].includes(activeTab)
+              !["dashboard", "modules", "exercises", "assessment"].includes(activeTab)
                 ? "dynamic-island-tab-active"
                 : "text-[var(--text-tertiary)]"
             }`}
@@ -594,6 +628,7 @@ export const WebShell: React.FC = () => {
         onLaunchExercise={launchExerciseByType}
         onLaunchAssessment={launchAssessmentByType}
         onOpenArtifact={openArtifactById}
+        onOpenModule={openModuleById}
       />
 
       <TrackSwitcherModal

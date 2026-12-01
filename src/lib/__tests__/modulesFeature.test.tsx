@@ -1,0 +1,925 @@
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { ThemeProvider } from "../../contexts/ThemeContext";
+import { AuthProvider } from "../../contexts/AuthContext";
+import { KarirfyDataProvider } from "../../contexts/KarirfyDataContext";
+import { EXERCISE_DOMAINS } from "../../data/curriculum";
+import {
+  LEARNING_MODULE_COUNT,
+  LEARNING_MODULE_PHASES,
+  LEARNING_MODULES_META,
+  loadAllLearningModules,
+  loadLearningModuleById,
+} from "../../data/modules";
+import {
+  loadModuleProgress,
+  markModuleCompleted,
+  MODULE_PROGRESS_STORAGE_KEY,
+  recordModuleQuizScore,
+  setModuleLastViewed,
+  setModuleReaderFontSize,
+  toggleModuleCompleted,
+} from "../moduleProgressService";
+import { loadSavedQuestions } from "../mistakeBankService";
+import { KIPRAH_STORAGE_KEYS } from "../sessionCleanup";
+import {
+  FormulaDisplay,
+  ModuleRichMarkdown,
+  renderInlineMarkdown,
+} from "../../components/modules/ModuleRichMarkdown";
+import { ModuleDiagramFrame } from "../../components/modules/ModuleDiagramFrame";
+import { ModulesCatalogView } from "../../components/modules/ModulesCatalogView";
+import { ModuleReaderModal } from "../../components/modules/ModuleReaderModal";
+import type { ModuleDiagramKind } from "../../types/modules";
+
+const EXPECTED_MODULE_IDS = [
+  "mod-01-operasi-hitung",
+  "mod-02-pecahan-desimal",
+  "mod-03-persentase-diskon",
+  "mod-04-pangkat-akar",
+  "mod-05-perbandingan",
+  "mod-06-jarak-kecepatan-waktu",
+  "mod-07-laju-kerja-pipa",
+  "mod-08-statistika-rata-rata",
+  "mod-09-aljabar-linear",
+  "mod-10-deret-pola",
+  "mod-11-perbandingan-xy",
+  "mod-12-peluang-kombinatorika",
+  "mod-13-silogisme-kuantor",
+  "mod-14-logika-proposisi",
+  "mod-15-penalaran-analitis",
+  "mod-16-figural-spasial",
+  "mod-17-pancasila-nasionalisme",
+  "mod-18-uud-ketatanegaraan",
+  "mod-19-integritas-antikorupsi",
+  "mod-20-bahasa-eyd-wacana",
+  "mod-21-tkp-pelayanan-jejaring",
+  "mod-22-tkp-tik-antiradikalisme",
+  "mod-23-bumn-akhlak",
+  "mod-24-strategi-cat-pacing",
+] as const;
+
+const ALL_DIAGRAM_KINDS: ModuleDiagramKind[] = [
+  "order-of-ops",
+  "fraction-bar",
+  "percent-chain",
+  "exponent-rules",
+  "ratio-scale",
+  "jkw-triangle",
+  "work-rate-bar",
+  "weighted-mean",
+  "balance-scale",
+  "number-series",
+  "xy-compare",
+  "prob-tree",
+  "venn-syllogism",
+  "logic-implication",
+  "circular-seating",
+  "spatial-cube-rot",
+  "pancasila-pillars",
+  "uud-hierarchy",
+  "integrity-decision",
+  "eyd-sentence-xray",
+  "tkp-score-ladder",
+  "tkp-digital-shield",
+  "akhlak-hex",
+  "cat-pacing-timeline",
+];
+
+beforeAll(() => {
+  (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
+  if (typeof globalThis.ResizeObserver === "undefined") {
+    globalThis.ResizeObserver = class ResizeObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+  }
+});
+
+const activeUnmounts: Array<() => void> = [];
+
+afterEach(() => {
+  while (activeUnmounts.length > 0) {
+    const unmount = activeUnmounts.pop();
+    unmount?.();
+  }
+  localStorage.clear();
+  sessionStorage.clear();
+  document.body.innerHTML = "";
+});
+
+function mountUi(ui: React.ReactElement, withProviders = false) {
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  let unmounted = false;
+  const unmount = () => {
+    if (unmounted) return;
+    unmounted = true;
+    act(() => root.unmount());
+    container.remove();
+  };
+  activeUnmounts.push(unmount);
+  act(() => {
+    root.render(
+      withProviders ? (
+        <ThemeProvider>
+          <AuthProvider>
+            <KarirfyDataProvider>{ui}</KarirfyDataProvider>
+          </AuthProvider>
+        </ThemeProvider>
+      ) : (
+        ui
+      ),
+    );
+  });
+  return {
+    container,
+    rerender: (nextUi: React.ReactElement) => {
+      act(() => {
+        root.render(
+          withProviders ? (
+            <ThemeProvider>
+              <AuthProvider>
+                <KarirfyDataProvider>{nextUi}</KarirfyDataProvider>
+              </AuthProvider>
+            </ThemeProvider>
+          ) : (
+            nextUi
+          ),
+        );
+      });
+    },
+    unmount,
+  };
+}
+
+function clickElement(el: Element | null | undefined) {
+  expect(el).toBeTruthy();
+  act(() => {
+    el!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  });
+}
+
+function setInputValue(input: HTMLInputElement, value: string) {
+  const setter = Object.getOwnPropertyDescriptor(
+    window.HTMLInputElement.prototype,
+    "value",
+  )?.set;
+  act(() => {
+    setter?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+
+async function waitForCondition(check: () => boolean, maxAttempts = 40) {
+  for (let i = 0; i < maxAttempts; i += 1) {
+    if (check()) return;
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 15));
+    });
+  }
+  expect(check()).toBe(true);
+}
+
+function collectStrings(value: unknown, bucket: string[] = []): string[] {
+  if (typeof value === "string") {
+    bucket.push(value);
+  } else if (Array.isArray(value)) {
+    for (const item of value) collectStrings(item, bucket);
+  } else if (value && typeof value === "object") {
+    for (const entry of Object.values(value)) collectStrings(entry, bucket);
+  }
+  return bucket;
+}
+
+describe("Modul Belajar data integrity across all 24 modules", () => {
+  it("aligns all 6 phases, 24 metadata entries, lazy loaders, diagrams, MCQs, and EXERCISE_DOMAINS with zero em/en dashes", async () => {
+    expect(LEARNING_MODULE_COUNT).toBe(24);
+    expect(LEARNING_MODULE_PHASES).toHaveLength(6);
+    expect(LEARNING_MODULES_META).toHaveLength(24);
+    expect(LEARNING_MODULES_META.map((m) => m.id)).toEqual([...EXPECTED_MODULE_IDS]);
+
+    // Zero forbidden em dashes (U+2014) or en dashes (U+2013) in phase & metadata registry
+    for (const str of [
+      ...collectStrings(LEARNING_MODULE_PHASES),
+      ...collectStrings(LEARNING_MODULES_META),
+    ]) {
+      expect(str.includes("\u2014"), `Em dash found in registry: ${str.slice(0, 80)}`).toBe(false);
+      expect(str.includes("\u2013"), `En dash found in registry: ${str.slice(0, 80)}`).toBe(false);
+    }
+
+    const validExerciseTypes = new Set(
+      EXERCISE_DOMAINS.flatMap((domain) => domain.topics.map((t) => t.type)),
+    );
+
+    const phaseModuleIds = LEARNING_MODULE_PHASES.flatMap((p) => p.moduleIds);
+    expect(phaseModuleIds).toEqual([...EXPECTED_MODULE_IDS]);
+    for (const phase of LEARNING_MODULE_PHASES) {
+      expect(phase.moduleIds).toHaveLength(4);
+      expect(validExerciseTypes.has(phase.linkedExerciseType)).toBe(true);
+    }
+
+    const allModules = await loadAllLearningModules();
+    expect(allModules).toHaveLength(24);
+    expect(allModules.map((m) => m.id)).toEqual([...EXPECTED_MODULE_IDS]);
+
+    const seenDiagramKinds = new Set<ModuleDiagramKind>();
+
+    for (let idx = 0; idx < allModules.length; idx += 1) {
+      const mod = allModules[idx];
+      const meta = LEARNING_MODULES_META[idx];
+
+      // Core metadata alignment between index and lazy phase module
+      expect(mod.id).toBe(meta.id);
+      expect(mod.moduleNumber).toBe(meta.moduleNumber);
+      expect(mod.phaseNumber).toBe(meta.phaseNumber);
+      expect(mod.phaseName).toBe(meta.phaseName);
+      expect(mod.tone).toBe(meta.tone);
+      expect(mod.title).toBe(meta.title);
+      expect(mod.levelBadge).toBe(meta.levelBadge);
+      expect(mod.estimatedMinutes).toBe(meta.estimatedMinutes);
+      expect(mod.linkedExerciseType).toBe(meta.linkedExerciseType);
+      if (mod.phaseNumber >= 5) {
+        expect(mod.subtitle).toBe(meta.subtitle);
+        expect(mod.tags, `Tags mismatch between index.ts and module on ${mod.id}`).toEqual(meta.tags);
+      }
+
+      // Exercise domain linkage
+      expect(
+        validExerciseTypes.has(mod.linkedExerciseType),
+        `Invalid linkedExerciseType "${mod.linkedExerciseType}" on ${mod.id}`,
+      ).toBe(true);
+
+      // Lazy load by ID matches
+      const byId = await loadLearningModuleById(mod.id);
+      expect(byId?.id).toBe(mod.id);
+
+      // Pedagogical structure
+      expect(mod.mentalModelIntro.trim().length).toBeGreaterThan(80);
+      expect(mod.goldenRules.length).toBeGreaterThanOrEqual(3);
+      expect(mod.sections).toHaveLength(4);
+      expect(mod.sections.map((s) => s.stepNumber)).toEqual(["01", "02", "03", "04"]);
+
+      let totalExamples = 0;
+      for (const sec of mod.sections) {
+        expect(sec.title.trim().length).toBeGreaterThan(3);
+        expect(sec.explanation.trim().length).toBeGreaterThan(40);
+        expect(sec.formula?.includes("|")).toBe(true);
+        totalExamples += sec.examples?.length ?? 0;
+        if (sec.diagram) {
+          seenDiagramKinds.add(sec.diagram.kind);
+        }
+      }
+      expect(totalExamples, `Too few worked examples on ${mod.id}`).toBeGreaterThanOrEqual(4);
+
+      expect(mod.strategyLadder.basic.trim().length).toBeGreaterThan(20);
+      expect(mod.strategyLadder.standard.trim().length).toBeGreaterThan(20);
+      expect(mod.strategyLadder.shortcut.trim().length).toBeGreaterThan(20);
+      expect(mod.strategyLadder.analysis.trim().length).toBeGreaterThan(20);
+      expect(mod.decisionTree.length).toBeGreaterThanOrEqual(2);
+      expect(mod.examBridge.cpnsApplication.trim().length).toBeGreaterThan(20);
+      expect(mod.examBridge.bumnApplication.trim().length).toBeGreaterThan(20);
+      expect(mod.examBridge.lpdpScoringImpact.trim().length).toBeGreaterThan(20);
+
+      // MCQs: 5 each, 4 unique options, verbatim correctAnswer
+      expect(mod.questions, `Expected 5 MCQs on ${mod.id}`).toHaveLength(5);
+      const qIds = new Set<string>();
+      for (const q of mod.questions) {
+        expect(qIds.has(q.id)).toBe(false);
+        qIds.add(q.id);
+        expect(q.options).toHaveLength(4);
+        expect(new Set(q.options).size, `Duplicate options in ${q.id}`).toBe(4);
+        expect(
+          q.options.includes(q.correctAnswer),
+          `correctAnswer "${q.correctAnswer}" missing in options of ${q.id}`,
+        ).toBe(true);
+        expect(q.explanation.trim().length).toBeGreaterThan(20);
+      }
+
+      // Error spotting tasks: 2 each
+      expect(mod.errorSpottingTasks, `Expected 2 errorSpottingTasks on ${mod.id}`).toHaveLength(2);
+      for (const errTask of mod.errorSpottingTasks) {
+        expect(errTask.flawedWork.trim().length).toBeGreaterThan(5);
+        expect(errTask.correctedWork.trim().length).toBeGreaterThan(5);
+        expect(errTask.reason.trim().length).toBeGreaterThan(10);
+      }
+
+      // Zero forbidden em dashes (U+2014) and en dashes (U+2013) anywhere in module copy
+      const allStrings = collectStrings(mod);
+      for (const str of allStrings) {
+        expect(str.includes("\u2014"), `Em dash found in ${mod.id}: ${str.slice(0, 80)}`).toBe(
+          false,
+        );
+        expect(str.includes("\u2013"), `En dash found in ${mod.id}: ${str.slice(0, 80)}`).toBe(
+          false,
+        );
+      }
+    }
+
+    // All 24 interactive diagram kinds are used across the 24 modules
+    for (const kind of ALL_DIAGRAM_KINDS) {
+      expect(seenDiagramKinds.has(kind), `Unused diagram kind: ${kind}`).toBe(true);
+    }
+
+    // Invalid ID returns null cleanly
+    expect(await loadLearningModuleById("mod-99-tidak-ada")).toBeNull();
+  });
+});
+
+describe("ModuleProgressService persistence", () => {
+  it("handles toggle, idempotent mark complete, best score max/clamping, last viewed, and font size", () => {
+    const initial = loadModuleProgress();
+    expect(initial).toEqual({
+      completedModuleIds: [],
+      lastViewedModuleId: null,
+      bestScores: {},
+      readerFontSize: "md",
+    });
+
+    const afterToggleOn = toggleModuleCompleted("mod-01-operasi-hitung");
+    expect(afterToggleOn.completedModuleIds).toEqual(["mod-01-operasi-hitung"]);
+
+    const afterToggleOff = toggleModuleCompleted("mod-01-operasi-hitung");
+    expect(afterToggleOff.completedModuleIds).toEqual([]);
+
+    const afterMark1 = markModuleCompleted("mod-02-pecahan-desimal");
+    const afterMark2 = markModuleCompleted("mod-02-pecahan-desimal");
+    expect(afterMark1.completedModuleIds).toEqual(["mod-02-pecahan-desimal"]);
+    expect(afterMark2.completedModuleIds).toEqual(["mod-02-pecahan-desimal"]);
+
+    recordModuleQuizScore("mod-02-pecahan-desimal", 80);
+    const afterLowerScore = recordModuleQuizScore("mod-02-pecahan-desimal", 40);
+    expect(afterLowerScore.bestScores["mod-02-pecahan-desimal"]).toBe(80);
+    const afterClampedScore = recordModuleQuizScore("mod-02-pecahan-desimal", 135);
+    expect(afterClampedScore.bestScores["mod-02-pecahan-desimal"]).toBe(100);
+
+    setModuleLastViewed("mod-05-perbandingan");
+    setModuleReaderFontSize("lg");
+
+    const raw = localStorage.getItem(MODULE_PROGRESS_STORAGE_KEY);
+    expect(raw).toBeTruthy();
+    const reloaded = loadModuleProgress();
+    expect(reloaded.lastViewedModuleId).toBe("mod-05-perbandingan");
+    expect(reloaded.readerFontSize).toBe("lg");
+    expect(reloaded.completedModuleIds).toEqual(["mod-02-pecahan-desimal"]);
+    expect(reloaded.bestScores["mod-02-pecahan-desimal"]).toBe(100);
+  });
+});
+
+describe("ModuleRichMarkdown & FormulaDisplay interactive matrix", () => {
+  it("preserves fractions like 3/4 intact without IPA parsing, renders math chips, arrows, and GFM tables", () => {
+    const mdText = [
+      "### Pecahan Dasar",
+      "Nilai 3/4 sama dengan 0,75 dan `1/2 + 1/4 = 3/4` -> selalu utuh.",
+      "",
+      "| Pecahan | Desimal |",
+      "| --- | --- |",
+      "| 3/4 | 0,75 |",
+      "| 5/8 | 0,625 |",
+    ].join("\n");
+
+    const mounted = mountUi(<ModuleRichMarkdown text={mdText} />);
+    const html = mounted.container.innerHTML;
+    expect(html).not.toContain("ipa-pill");
+    expect(mounted.container.textContent).toContain("3/4");
+    expect(mounted.container.textContent).toContain("→");
+    expect(mounted.container.querySelectorAll("code.math-chip").length).toBe(1);
+    expect(mounted.container.querySelector("table.md-table")).not.toBeNull();
+    expect(mounted.container.querySelectorAll("tbody tr")).toHaveLength(2);
+
+    // Inline helper also preserves plain fractions
+    const inlineHost = mountUi(<p>{renderInlineMarkdown("Bandingkan 3/4 dan 7/8 <-> `3/4 < 7/8`")}</p>);
+    expect(inlineHost.container.textContent).toContain("3/4 dan 7/8 ↔ 3/4 < 7/8");
+    expect(inlineHost.container.querySelectorAll("code.math-chip")).toHaveLength(1);
+
+    inlineHost.unmount();
+    mounted.unmount();
+  });
+
+  it("updates active tile and focus panel when clicking tiles in FormulaDisplay interactiveMatrix", () => {
+    const formula =
+      "Jarak: `J = K × W` | Kecepatan: `K = J / W` | Waktu: `W = J / K` | Konversi: `× 5/18`";
+    const mounted = mountUi(<FormulaDisplay text={formula} interactiveMatrix />);
+
+    const tiles = mounted.container.querySelectorAll<HTMLButtonElement>('[role="option"].gm-tile');
+    expect(tiles).toHaveLength(4);
+    expect(tiles[0].getAttribute("aria-selected")).toBe("true");
+    expect(mounted.container.querySelector(".gm-focus")?.textContent).toContain("Fokus: Jarak");
+    expect(mounted.container.querySelector(".gm-focus__index")?.textContent).toBe("1/4");
+
+    clickElement(tiles[2]);
+    expect(tiles[0].getAttribute("aria-selected")).toBe("false");
+    expect(tiles[2].getAttribute("aria-selected")).toBe("true");
+    expect(tiles[2].className).toContain("gm-tile--active");
+    expect(mounted.container.querySelector(".gm-focus")?.textContent).toContain("Fokus: Waktu");
+    expect(mounted.container.querySelector(".gm-focus")?.textContent).toContain("W = J / K");
+    expect(mounted.container.querySelector(".gm-focus__index")?.textContent).toBe("3/4");
+
+    mounted.unmount();
+  });
+});
+
+describe("ModuleDiagramFrame rendering & interactive states", () => {
+  it("renders all 24 diagram kinds cleanly with responsive SVG viewBox", () => {
+    for (const kind of ALL_DIAGRAM_KINDS) {
+      const mounted = mountUi(
+        <ModuleDiagramFrame
+          diagram={{
+            kind,
+            title: `Judul Diagram ${kind}`,
+            caption: `Keterangan ${kind}`,
+          }}
+        />,
+      );
+      const svg = mounted.container.querySelector("svg");
+      expect(svg, `Missing <svg> for kind ${kind}`).not.toBeNull();
+      expect(svg?.getAttribute("viewBox")).toBeTruthy();
+      expect(mounted.container.textContent).toContain(`Judul Diagram ${kind}`);
+      expect(mounted.container.textContent).toContain(`Keterangan ${kind}`);
+      mounted.unmount();
+    }
+  });
+
+  it("supports interactive state switches across Wave 1 & all 8 Wave 2 diagrams", () => {
+    // Wave 1: 1. jkw-triangle: toggle Menyusul
+    const jkw = mountUi(
+      <ModuleDiagramFrame
+        diagram={{ kind: "jkw-triangle", title: "Segitiga JKW" }}
+      />,
+    );
+    const menyusulBtn = Array.from(jkw.container.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Menyusul"),
+    );
+    clickElement(menyusulBtn);
+    expect(jkw.container.textContent).toContain("Menyusul");
+    jkw.unmount();
+
+    // Wave 1: 2. percent-chain: toggle Naik-Turun
+    const pct = mountUi(
+      <ModuleDiagramFrame
+        diagram={{ kind: "percent-chain", title: "Rantai Persen" }}
+      />,
+    );
+    const naikTurunBtn = Array.from(pct.container.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Naik"),
+    );
+    clickElement(naikTurunBtn);
+    expect(pct.container.textContent).toContain("99%");
+    pct.unmount();
+
+    // Wave 1: 3. venn-syllogism: click Tidak Ada tab
+    const venn = mountUi(
+      <ModuleDiagramFrame
+        diagram={{ kind: "venn-syllogism", title: "Venn Silogisme" }}
+      />,
+    );
+    const tidakAdaBtn = Array.from(venn.container.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Tidak Ada"),
+    );
+    clickElement(tidakAdaBtn);
+    expect(venn.container.textContent).toContain("Tidak Ada");
+    venn.unmount();
+
+    // Wave 1: 4. spatial-cube-rot: toggle to Jaring Kubus 3D
+    const cube = mountUi(
+      <ModuleDiagramFrame
+        diagram={{ kind: "spatial-cube-rot", title: "Spasial & Kubus" }}
+      />,
+    );
+    const netBtn = Array.from(cube.container.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Jaring Kubus"),
+    );
+    clickElement(netBtn);
+    expect(cube.container.textContent).toContain("1-Lompatan");
+    cube.unmount();
+
+    // Wave 2: 5. pancasila-pillars -> switch to Sila 5
+    const panca = mountUi(
+      <ModuleDiagramFrame
+        diagram={{ kind: "pancasila-pillars", title: "Peta 5 Sila Pancasila" }}
+      />,
+    );
+    const sila5Btn = Array.from(panca.container.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Sila 5"),
+    );
+    clickElement(sila5Btn);
+    expect(panca.container.textContent).toContain("Keadilan Sosial bagi Seluruh Rakyat");
+    expect(panca.container.textContent).toContain("Kunci Sila 5");
+    panca.unmount();
+
+    // Wave 2: 6. uud-hierarchy -> switch to Uji Materi MK vs MA
+    const uud = mountUi(
+      <ModuleDiagramFrame
+        diagram={{ kind: "uud-hierarchy", title: "Hierarki UU 12/2011" }}
+      />,
+    );
+    const reviewBtn = Array.from(uud.container.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Uji Materi MK vs MA"),
+    );
+    clickElement(reviewBtn);
+    expect(uud.container.textContent).toContain("MAHKAMAH KONSTITUSI (MK)");
+    expect(uud.container.textContent).toContain("MAHKAMAH AGUNG (MA)");
+    uud.unmount();
+
+    // Wave 2: 7. integrity-decision -> switch to 9 Nilai KPK
+    const integ = mountUi(
+      <ModuleDiagramFrame
+        diagram={{ kind: "integrity-decision", title: "Alur Gratifikasi & 9 Nilai" }}
+      />,
+    );
+    const values9Btn = Array.from(integ.container.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("9 Nilai"),
+    );
+    clickElement(values9Btn);
+    expect(integ.container.textContent).toContain("NILAI INTI (3)");
+    expect(integ.container.textContent).toContain("NILAI SIKAP (3)");
+    expect(integ.container.textContent).toContain("ETOS KERJA (3)");
+    integ.unmount();
+
+    // Wave 2: 8. eyd-sentence-xray -> switch to Letak Gagasan Utama
+    const eyd = mountUi(
+      <ModuleDiagramFrame
+        diagram={{ kind: "eyd-sentence-xray", title: "Pembedah EYD V" }}
+      />,
+    );
+    const paraBtn = Array.from(eyd.container.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Letak Gagasan Utama"),
+    );
+    clickElement(paraBtn);
+    expect(eyd.container.textContent).toContain("DEDUKTIF");
+    expect(eyd.container.textContent).toContain("INDUKTIF");
+    expect(eyd.container.textContent).toContain("CAMPURAN");
+    eyd.unmount();
+
+    // Wave 2: 9. tkp-score-ladder -> switch to Skor 3
+    const tkp = mountUi(
+      <ModuleDiagramFrame
+        diagram={{ kind: "tkp-score-ladder", title: "Tangga Skor TKP" }}
+      />,
+    );
+    const skor3Btn = Array.from(tkp.container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Skor 3",
+    );
+    clickElement(skor3Btn);
+    expect(tkp.container.textContent).toContain("Formalistik Minimal");
+    expect(tkp.container.textContent).toContain("PROFIL OPSI SKOR 3 / 5");
+    tkp.unmount();
+
+    // Wave 2: 10. tkp-digital-shield -> switch to TIK, SPBE & UU PDP
+    const shield = mountUi(
+      <ModuleDiagramFrame
+        diagram={{ kind: "tkp-digital-shield", title: "Protokol TKP Digital" }}
+      />,
+    );
+    const digitalBtn = Array.from(shield.container.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("UU PDP"),
+    );
+    clickElement(digitalBtn);
+    expect(shield.container.textContent).toContain("KEAMANAN SIBER");
+    expect(shield.container.textContent).toContain("Verifikasi");
+    shield.unmount();
+
+    // Wave 2: 11. akhlak-hex -> switch to Kolaboratif
+    const akhlak = mountUi(
+      <ModuleDiagramFrame
+        diagram={{ kind: "akhlak-hex", title: "6 Pilar AKHLAK BUMN" }}
+      />,
+    );
+    const kolabBtn = Array.from(akhlak.container.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Kolaboratif"),
+    );
+    clickElement(kolabBtn);
+    expect(akhlak.container.textContent).toContain("KOLABORATIF VS HARMONIS");
+    akhlak.unmount();
+
+    // Wave 2: 12. cat-pacing-timeline -> switch to Review block
+    const cat = mountUi(
+      <ModuleDiagramFrame
+        diagram={{ kind: "cat-pacing-timeline", title: "Linimasa SKD CAT" }}
+      />,
+    );
+    const catRevBtn = Array.from(cat.container.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Review"),
+    );
+    clickElement(catRevBtn);
+    expect(cat.container.textContent).toContain("REVIEW RAGU-RAGU");
+    expect(cat.container.textContent).toContain("Buffer 8 menit terakhir");
+    cat.unmount();
+  });
+});
+
+describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () => {
+  it("renders 6 phases and 24 modules, filters by search/Fase 3/5/6/status, and opens reader modal", async () => {
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+    markModuleCompleted("mod-01-operasi-hitung");
+
+    const mounted = mountUi(<ModulesCatalogView />, true);
+
+    expect(mounted.container.textContent).toContain("Modul Belajar Karirfy");
+    expect(mounted.container.textContent).toContain("Progres Kurikulum: 1/24 Modul (4%)");
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(24);
+
+    // Search filtering (Wave 1 + Wave 2 keywords)
+    const searchInput = mounted.container.querySelector<HTMLInputElement>(
+      'input[aria-label="Cari modul belajar"]',
+    );
+    expect(searchInput).not.toBeNull();
+    setInputValue(searchInput!, "silogisme");
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(4);
+    expect(mounted.container.textContent).toContain("Silogisme Kategorik");
+
+    setInputValue(searchInput!, "kategorik");
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(1);
+    expect(mounted.container.textContent).toContain("Silogisme Kategorik");
+
+    setInputValue(searchInput!, "pancasila");
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(1);
+    expect(mounted.container.textContent).toContain("Pengamalan Pancasila, Nasionalisme & Bela Negara");
+
+    setInputValue(searchInput!, "korporasi");
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(1);
+    expect(mounted.container.textContent).toContain("Core Values AKHLAK BUMN & Dilema Korporasi");
+
+    // Non-matching search shows empty state & reset restores all 24
+    setInputValue(searchInput!, "kata-yang-tidak-ada-xyz");
+    expect(mounted.container.textContent).toContain("Tidak ada modul yang cocok");
+    const resetBtn = Array.from(mounted.container.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Reset semua filter"),
+    );
+    clickElement(resetBtn);
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(24);
+
+    // Phase filter: Fase 3 -> 4 modules
+    const fase3Btn = Array.from(mounted.container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Fase 3",
+    );
+    clickElement(fase3Btn);
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(4);
+    expect(mounted.container.textContent).toContain("Aljabar Dasar, Persamaan Linear & SPLDV");
+
+    // Phase filter: Fase 5 -> 4 TWK modules
+    const fase5Btn = Array.from(mounted.container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Fase 5",
+    );
+    clickElement(fase5Btn);
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(4);
+    expect(mounted.container.textContent).toContain("Pengamalan Pancasila, Nasionalisme & Bela Negara");
+    expect(mounted.container.textContent).toContain("Bahasa Indonesia EYD V, Kalimat Efektif & Gagasan Utama");
+
+    // Phase filter: Fase 6 -> 4 TKP/AKHLAK/CAT modules
+    const fase6Btn = Array.from(mounted.container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Fase 6",
+    );
+    clickElement(fase6Btn);
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(4);
+    expect(mounted.container.textContent).toContain("Core Values AKHLAK BUMN & Dilema Korporasi");
+    expect(mounted.container.textContent).toContain("Manajemen Waktu CAT, Pacing 54 Detik & Strategi Lulus PG");
+
+    // Reset back to Semua Fase, then test Status filter "Selesai" -> 1 module
+    const semuaFaseBtn = Array.from(mounted.container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Semua Fase",
+    );
+    clickElement(semuaFaseBtn);
+    const selesaiBtn = Array.from(mounted.container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Selesai",
+    );
+    clickElement(selesaiBtn);
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(1);
+
+    // Click card to open ModuleReaderModal
+    const card = mounted.container.querySelector("button.roadmap-module-card");
+    clickElement(card);
+
+    await waitForCondition(() =>
+      Boolean(
+        document.body
+          .querySelector('[role="dialog"]')
+          ?.textContent?.includes("Prolog Modul"),
+      ),
+    );
+    const dialog = document.body.querySelector('[role="dialog"]');
+    expect(dialog).not.toBeNull();
+    expect(dialog?.textContent).toContain("Urutan Operasi, Sifat Bilangan & Hitung Cepat");
+
+    mounted.unmount();
+  });
+
+  it("opens Phase 5 TWK and Phase 6 TKP/AKHLAK modules in ModuleReaderModal with interactive Wave 2 diagrams", async () => {
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+
+    const Wave2ReaderHarness: React.FC<{ initialModuleId: string }> = ({ initialModuleId }) => {
+      const [moduleId, setModuleId] = React.useState(initialModuleId);
+      const [progress, setProgress] = React.useState(() => loadModuleProgress());
+      return (
+        <ModuleReaderModal
+          open={true}
+          moduleId={moduleId}
+          onClose={() => {}}
+          onSelectModuleId={setModuleId}
+          onLaunchExercise={() => {}}
+          progress={progress}
+          onProgressChange={setProgress}
+        />
+      );
+    };
+
+    // Open Phase 5 module (mod-17-pancasila-nasionalisme)
+    const mountedP5 = mountUi(<Wave2ReaderHarness initialModuleId="mod-17-pancasila-nasionalisme" />, true);
+    await waitForCondition(() =>
+      Boolean(
+        document.body
+          .querySelector('[role="dialog"]')
+          ?.textContent?.includes("Prolog Modul"),
+      ),
+    );
+    const p5Dialog = document.body.querySelector('[role="dialog"]')!;
+    expect(p5Dialog.textContent).toContain("Pengamalan Pancasila, Nasionalisme & Bela Negara");
+    expect(p5Dialog.querySelector('[data-diagram-kind="pancasila-pillars"]')).not.toBeNull();
+    expect(p5Dialog.querySelector('button[aria-label="Pilih Modul Belajar (24 Modul)"]')).not.toBeNull();
+    mountedP5.unmount();
+
+    // Open Phase 6 module (mod-23-bumn-akhlak)
+    const mountedP6 = mountUi(<Wave2ReaderHarness initialModuleId="mod-23-bumn-akhlak" />, true);
+    await waitForCondition(() =>
+      Boolean(
+        document.body
+          .querySelector('[role="dialog"]')
+          ?.textContent?.includes("Prolog Modul"),
+      ),
+    );
+    const p6Dialog = document.body.querySelector('[role="dialog"]')!;
+    expect(p6Dialog.textContent).toContain("Core Values AKHLAK BUMN & Dilema Korporasi");
+    expect(p6Dialog.querySelector('[data-diagram-kind="akhlak-hex"]')).not.toBeNull();
+    const tab2 = Array.from(p6Dialog.querySelectorAll('[role="tab"]')).find((b) =>
+      (b.textContent || "").includes("Analisis & Penerapan"),
+    );
+    clickElement(tab2);
+    expect(p6Dialog.textContent).toContain("CPNS SKD (TWK, TIU & TKP)");
+    expect(p6Dialog.textContent).toContain("Rekrutmen BUMN (TKD & AKHLAK)");
+    mountedP6.unmount();
+  });
+
+  it("supports 3 tabs, Mode Uji Diri hide/reveal, quiz scoring + Mistake Bank logging, and contains zero US/UK or audio controls", async () => {
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+    const mod01 = await loadLearningModuleById("mod-01-operasi-hitung");
+    expect(mod01).not.toBeNull();
+
+    const onClose = vi.fn();
+    const onLaunchExercise = vi.fn();
+
+    const ReaderHarness: React.FC = () => {
+      const [progress, setProgress] = React.useState(() => loadModuleProgress());
+      return (
+        <ModuleReaderModal
+          open={true}
+          moduleId="mod-01-operasi-hitung"
+          onClose={onClose}
+          onSelectModuleId={() => {}}
+          onLaunchExercise={onLaunchExercise}
+          progress={progress}
+          onProgressChange={setProgress}
+        />
+      );
+    };
+
+    const mounted = mountUi(<ReaderHarness />, true);
+
+    await waitForCondition(() =>
+      Boolean(
+        document.body
+          .querySelector('[role="dialog"]')
+          ?.textContent?.includes("Prolog Modul"),
+      ),
+    );
+
+    const dialog = document.body.querySelector('[role="dialog"]')!;
+    expect(dialog).not.toBeNull();
+
+    // Assert zero US/UK toggle or audio playback buttons
+    const dialogText = dialog.textContent || "";
+    expect(dialogText).not.toContain("Dengar Judul");
+    expect(dialogText).not.toContain("Terjemahan");
+    const allButtons = Array.from(dialog.querySelectorAll("button"));
+    for (const btn of allButtons) {
+      const label = `${btn.textContent || ""} ${btn.getAttribute("aria-label") || ""}`.toLowerCase();
+      expect(label).not.toMatch(/\b(us|uk|audio|dengar|suara|speech)\b/);
+    }
+
+    // Tab 1: Mode Uji Diri hides worked example answers & per-card reveal restores one
+    expect(dialog.textContent).toContain("Jawaban:");
+    const selfTestBtn = allButtons.find((b) =>
+      (b.textContent || "").includes("Mode Uji Diri"),
+    );
+    clickElement(selfTestBtn);
+    expect(dialog.textContent).toContain("Mode Uji Diri aktif");
+    expect(dialog.textContent).toContain("Kerjakan terlebih dahulu di kertas coretan");
+
+    const revealFirstBtn = Array.from(dialog.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Lihat Pembahasan"),
+    );
+    clickElement(revealFirstBtn);
+    expect(dialog.textContent).toContain("Jawaban:");
+    expect(dialog.textContent).toContain("Sembunyikan");
+
+    // Toggle back to Tampilkan Pembahasan
+    const showAllBtn = Array.from(dialog.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Tampilkan Pembahasan"),
+    );
+    clickElement(showAllBtn);
+    expect(dialog.textContent).not.toContain("Mode Uji Diri aktif");
+
+    // Tab 2: Analisis & Penerapan
+    const tab2Btn = Array.from(dialog.querySelectorAll('[role="tab"]')).find((b) =>
+      (b.textContent || "").includes("Analisis & Penerapan"),
+    );
+    clickElement(tab2Btn);
+    expect(dialog.textContent).toContain("Tangga Strategi Penyelesaian");
+    expect(dialog.textContent).toContain("Pohon Keputusan Cepat");
+    expect(dialog.textContent).toContain("Penerapan di Ujian Karirfy");
+
+    // Tab 3: Soal & Pembahasan
+    const tab3Btn = Array.from(dialog.querySelectorAll('[role="tab"]')).find((b) =>
+      (b.textContent || "").includes("Soal & Pembahasan"),
+    );
+    clickElement(tab3Btn);
+    expect(dialog.textContent).toContain("Bedah Kesalahan Umum");
+
+    // Submit 1 wrong answer (Q1) and 4 correct answers (Q2..Q5) -> 80% score + 1 mistake logged
+    const questions = mod01!.questions;
+    for (let i = 0; i < questions.length; i += 1) {
+      const q = questions[i];
+      const chosenText =
+        i === 0
+          ? q.options.find((opt) => opt !== q.correctAnswer)!
+          : q.correctAnswer;
+      const optionIdx = q.options.indexOf(chosenText);
+      const letter = ["A", "B", "C", "D"][optionIdx];
+      const qCards = Array.from(dialog.querySelectorAll(".apple-card")).filter((card) =>
+        (card.textContent || "").includes(`Soal ${i + 1} ·`),
+      );
+      expect(qCards.length).toBeGreaterThan(0);
+      const optionBtn = Array.from(qCards[0].querySelectorAll("button")).find((btn) =>
+        (btn.textContent || "").trim().startsWith(`${letter}.`),
+      );
+      clickElement(optionBtn);
+    }
+
+    // Score card appears with 4 / 5 Benar (80%), bestScores persisted, module auto-completed
+    expect(dialog.textContent).toContain("4 / 5 Benar (80%)");
+    const persistedProgress = loadModuleProgress();
+    expect(persistedProgress.bestScores["mod-01-operasi-hitung"]).toBe(80);
+    expect(persistedProgress.completedModuleIds).toContain("mod-01-operasi-hitung");
+
+    // Wrong answer was logged into Karirfy Mistake Bank SRS
+    const savedMistakes = Object.values(loadSavedQuestions());
+    const logged = savedMistakes.find(
+      (entry) => entry.question.id === `mod-mod-01-operasi-hitung-${questions[0].id}`,
+    );
+    expect(logged).toBeDefined();
+    expect(logged?.isMistake).toBe(true);
+    expect(logged?.failureReason).toBe("wrong");
+    expect(logged?.wrongCount).toBe(1);
+
+    // Bedah Kesalahan Umum toggle reveals correctedWork
+    const revealFixBtn = Array.from(dialog.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Lihat Pembetulan"),
+    );
+    clickElement(revealFixBtn);
+    expect(dialog.textContent).toContain("Tutup");
+
+    // Aa font size cycle updates class & persists
+    const fontBtn = Array.from(dialog.querySelectorAll("button")).find((b) =>
+      (b.getAttribute("aria-label") || "").includes("Ubah ukuran teks bacaan"),
+    );
+    expect(dialog.querySelector(".reading-scale-md")).not.toBeNull();
+    clickElement(fontBtn);
+    expect(dialog.querySelector(".reading-scale-lg")).not.toBeNull();
+    expect(loadModuleProgress().readerFontSize).toBe("lg");
+
+    // Open nested Module Selector -> Escape closes selector first, then second Escape closes reader
+    const selectorTrigger = dialog.querySelector('button[aria-label="Pilih Modul Belajar (24 Modul)"]');
+    clickElement(selectorTrigger);
+    expect(
+      document.body.querySelector('[role="dialog"][aria-label="Katalog Modul Belajar Karirfy"]'),
+    ).not.toBeNull();
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(
+      document.body.querySelector('[role="dialog"][aria-label="Katalog Modul Belajar Karirfy"]'),
+    ).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    mounted.unmount();
+  });
+});

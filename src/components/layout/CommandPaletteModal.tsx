@@ -1,11 +1,25 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, BookOpen, Clock, Layers, Search, Terminal, X } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Clock,
+  GraduationCap,
+  Layers,
+  Search,
+  Terminal,
+  X,
+} from "lucide-react";
 import {
   ASSESSMENT_CATEGORIES,
   EXERCISE_DOMAINS,
   TOTAL_ASSESSMENT_BATTERIES,
   TOTAL_EXERCISE_TOPICS,
 } from "../../data/curriculum";
+import {
+  LEARNING_MODULE_COUNT,
+  LEARNING_MODULE_PHASES,
+  LEARNING_MODULES_META,
+} from "../../data/modules";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { useModalDialog } from "../../hooks/useModalDialog";
 import { cn } from "../../lib/utils";
@@ -18,11 +32,12 @@ interface CommandPaletteModalProps {
   onLaunchExercise: (topicType: string) => void;
   onLaunchAssessment: (batteryType: string) => void;
   onOpenArtifact?: (artifactId: string | number) => void;
+  onOpenModule?: (moduleId: string) => void;
 }
 
 interface PaletteItem {
   id: string;
-  group: "views" | "topics" | "batteries" | "artifacts";
+  group: "views" | "modules" | "topics" | "batteries" | "artifacts";
   label: string;
   sub: string;
   onSelect: () => void;
@@ -35,6 +50,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   onLaunchExercise,
   onLaunchAssessment,
   onOpenArtifact,
+  onOpenModule,
 }) => {
   const { artifacts } = useKarirfyData();
   const [query, setQuery] = useState("");
@@ -59,6 +75,11 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     const views: { label: string; sub: string; tab: NavTabId }[] = [
       { label: "Ringkasan Workstation", sub: "Ringkasan kesiapan & misi harian", tab: "dashboard" },
       { label: "Rencana & Kalkulator CPNS 2026", sub: "Kurikulum 4 Fase + 40/60 SKD SKB", tab: "roadmap" },
+      {
+        label: `Modul Belajar (${LEARNING_MODULE_COUNT} Modul)`,
+        sub: `Kurikulum ${LEARNING_MODULE_PHASES.length} Fase Numerik, Logika, Figural, TWK, TKP & AKHLAK`,
+        tab: "modules",
+      },
       { label: `Exercises (${TOTAL_EXERCISE_TOPICS} Topik)`, sub: "Latihan per domain", tab: "exercises" },
       {
         label: "Assessment & Tryout Akhir Pekan",
@@ -84,6 +105,32 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         sub: v.sub,
         onSelect: () => {
           onNavigateTab(v.tab);
+          onClose();
+        },
+      }));
+
+    const matchedModules: PaletteItem[] = LEARNING_MODULES_META.filter(
+      (m) =>
+        !q ||
+        m.title.toLowerCase().includes(q) ||
+        m.subtitle.toLowerCase().includes(q) ||
+        m.levelBadge.toLowerCase().includes(q) ||
+        m.phaseName.toLowerCase().includes(q) ||
+        m.tags.some((t) => t.toLowerCase().includes(q)) ||
+        String(m.moduleNumber).padStart(2, "0").includes(q),
+    )
+      .slice(0, q ? 6 : 3)
+      .map((mod) => ({
+        id: `module:${mod.id}`,
+        group: "modules" as const,
+        label: `Modul ${String(mod.moduleNumber).padStart(2, "0")}: ${mod.title}`,
+        sub: `${mod.phaseName} · ~${mod.estimatedMinutes} mnt`,
+        onSelect: () => {
+          if (onOpenModule) {
+            onOpenModule(mod.id);
+          } else {
+            onNavigateTab("modules");
+          }
           onClose();
         },
       }));
@@ -155,6 +202,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
     const flat = [
       ...matchedViews,
+      ...matchedModules,
       ...matchedTopics,
       ...matchedBatteries,
       ...matchedArtifacts,
@@ -164,12 +212,27 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       flat,
       groups: [
         { key: "views", title: "Navigasi Workstation", items: matchedViews, icon: Terminal },
+        {
+          key: "modules",
+          title: `Modul Belajar (${LEARNING_MODULE_COUNT} Modul)`,
+          items: matchedModules,
+          icon: GraduationCap,
+        },
         { key: "topics", title: "Topik Latihan", items: matchedTopics, icon: BookOpen },
         { key: "batteries", title: "Simulasi & Assessment CAT", items: matchedBatteries, icon: Clock },
         { key: "artifacts", title: "Pustaka Artifact", items: matchedArtifacts, icon: Layers },
       ].filter((g) => g.items.length > 0),
     };
-  }, [query, artifacts, onClose, onNavigateTab, onLaunchExercise, onLaunchAssessment, onOpenArtifact]);
+  }, [
+    query,
+    artifacts,
+    onClose,
+    onNavigateTab,
+    onLaunchExercise,
+    onLaunchAssessment,
+    onOpenArtifact,
+    onOpenModule,
+  ]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -239,7 +302,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleInputKeyDown}
-            placeholder="Ketik topik latihan, simulasi SKD, CV ATS, atau halaman..."
+            placeholder="Ketik modul belajar, topik latihan, simulasi SKD, CV ATS, atau halaman..."
             className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
           />
           <button
