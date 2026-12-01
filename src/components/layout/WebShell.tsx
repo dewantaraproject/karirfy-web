@@ -322,7 +322,6 @@ export const WebShell: React.FC = () => {
     {
       label: "Latihan & Ujian",
       items: [
-        { id: "modules", label: `Modul Belajar (${LEARNING_MODULE_COUNT})`, icon: GraduationCap },
         { id: "exercises", label: `Exercises (${TOTAL_EXERCISE_TOPICS} Topik)`, icon: BookOpen },
         { id: "assessment", label: "Assessment", icon: Clock },
         {
@@ -344,6 +343,7 @@ export const WebShell: React.FC = () => {
     {
       label: "Pustaka & Akun",
       items: [
+        { id: "modules", label: `Modul Belajar (${LEARNING_MODULE_COUNT})`, icon: GraduationCap },
         { id: "artifacts", label: "Pustaka Artifact", icon: Layers },
         { id: "settings", label: "Pengaturan & Akun", icon: Settings },
       ],
@@ -457,6 +457,7 @@ export const WebShell: React.FC = () => {
               <WebQuizResults
                 onOpenCpnsCalculator={openCpnsCalculatorWithScores}
                 onOpenArtifact={openArtifactById}
+                onOpenModule={openModuleById}
               />
             ) : null}
           </Suspense>

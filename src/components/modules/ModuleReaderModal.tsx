@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   AlertTriangle,
   Award,
+  Bookmark,
   BookOpen,
   CheckCircle2,
   ChevronDown,
@@ -31,6 +32,7 @@ import {
   recordModuleQuizScore,
   setModuleLastViewed,
   setModuleReaderFontSize,
+  toggleModuleBookmark,
   toggleModuleCompleted,
   type ModuleProgressState,
   type ModuleReaderFontSize,
@@ -249,6 +251,11 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
     onProgressChange(updated);
   };
 
+  const handleToggleBookmark = () => {
+    const updated = toggleModuleBookmark(currentMeta.id);
+    onProgressChange(updated);
+  };
+
   const handleCycleFontSize = () => {
     const idx = FONT_CYCLE.indexOf(progress.readerFontSize);
     const nextSize = FONT_CYCLE[(idx + 1) % FONT_CYCLE.length];
@@ -330,6 +337,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
   if (!open || !currentMeta) return null;
 
   const isCompleted = progress.completedModuleIds.includes(currentMeta.id);
+  const isBookmarked = (progress.bookmarkedModuleIds ?? []).includes(currentMeta.id);
   const bestScore = progress.bestScores[currentMeta.id];
   const heroTone = currentMeta.tone;
   const practiceCount =
@@ -659,6 +667,31 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                     )}
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  onClick={handleToggleBookmark}
+                  aria-pressed={isBookmarked}
+                  aria-label={
+                    isBookmarked
+                      ? "Hapus modul dari favorit"
+                      : "Simpan modul ke favorit"
+                  }
+                  className={cn(
+                    "px-3 py-1.5 rounded-full border text-xs inline-flex items-center gap-1.5 cursor-pointer hover:opacity-85 transition",
+                    isBookmarked ? "font-bold" : "font-semibold",
+                  )}
+                  style={{
+                    background: isBookmarked ? "var(--card-sub-bg)" : "var(--card-pill-bg)",
+                    borderColor: isBookmarked ? "var(--card-ink)" : "var(--card-pill-border)",
+                    color: "var(--card-ink)",
+                  }}
+                >
+                  <Bookmark
+                    className={cn("w-3.5 h-3.5", isBookmarked && "fill-current")}
+                  />
+                  <span>{isBookmarked ? "Tersimpan" : "Favorit"}</span>
+                </button>
 
                 {onLaunchExercise && (
                   <button

@@ -13,6 +13,7 @@ import {
   ChevronUp,
   Download,
   Flag,
+  GraduationCap,
   Pencil,
   RotateCcw,
   Share2,
@@ -33,6 +34,7 @@ import {
   computeSessionStamina,
 } from "../../lib/statsAnalytics";
 import { buildChallengeUrl, evaluateChallengeOutcome } from "../../lib/challengeLink";
+import { findRecommendedModulesForTopic } from "../../lib/moduleRemediation";
 import { optionLabel } from "../../lib/questionOptions";
 import { shareScoreCardPng } from "../../lib/scoreCardExport";
 import {
@@ -59,11 +61,13 @@ type ReviewFilter = "all" | "wrong" | "switched" | "rushed" | "flagged" | "slow"
 interface WebQuizResultsProps {
   onOpenCpnsCalculator?: (scores: { twk: number; tiu: number; tkp: number }) => void;
   onOpenArtifact?: (artifactId?: string | number) => void;
+  onOpenModule?: (moduleId: string) => void;
 }
 
 export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
   onOpenCpnsCalculator,
   onOpenArtifact,
+  onOpenModule,
 }) => {
   const { user, profile } = useAuth();
   const { theme } = useTheme();
@@ -355,6 +359,61 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
   const wrongOrEmptyQuestions = reviewEntries
     .filter((entry) => entry.isWrong || entry.isEmpty)
     .map((entry) => entry.q);
+
+  const weakestCategory =
+    lastQuizResult.categoryBreakdown.length > 0
+      ? [...lastQuizResult.categoryBreakdown].sort(
+          (a, b) => a.percentage - b.percentage || b.total - a.total,
+        )[0]
+      : null;
+
+  const recommendedModules = (() => {
+    const wrongPromptText = wrongOrEmptyQuestions
+      .slice(0, 6)
+      .map((q) => q.question)
+      .join(" ");
+    const samplePromptText =
+      wrongPromptText ||
+      lastQuizResult.questions
+        .slice(0, 4)
+        .map((q) => q.question)
+        .join(" ");
+
+    const merged = new Map<
+      string,
+      ReturnType<typeof findRecommendedModulesForTopic>[number]
+    >();
+
+    if (weakestCategory) {
+      const weakestWrongPrompt = wrongOrEmptyQuestions
+        .filter((q) => q.type === weakestCategory.type)
+        .slice(0, 6)
+        .map((q) => q.question)
+        .join(" ");
+      for (const mod of findRecommendedModulesForTopic(
+        weakestCategory.type,
+        weakestWrongPrompt || samplePromptText,
+        2,
+      )) {
+        merged.set(mod.id, mod);
+      }
+    }
+
+    if (merged.size < 2) {
+      for (const mod of findRecommendedModulesForTopic(
+        lastQuizResult.focusTopic || lastQuizResult.quizName,
+        samplePromptText,
+        2,
+      )) {
+        if (!merged.has(mod.id)) {
+          merged.set(mod.id, mod);
+        }
+        if (merged.size >= 2) break;
+      }
+    }
+
+    return Array.from(merged.values()).slice(0, 2);
+  })();
 
   const filteredEntries = reviewEntries.filter((entry) => {
     if (reviewFilter === "wrong") return entry.isWrong;
@@ -948,6 +1007,38 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
               )}
             </div>
           </div>
+
+          {/* Smart Remediation: 1-Click Modul Belajar Terkait */}
+          {onOpenModule && recommendedModules.length > 0 && (
+            <div className="apple-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="space-y-1 min-w-0">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] inline-flex items-center gap-1.5">
+                  <GraduationCap className="w-3.5 h-3.5 text-[var(--text-primary)]" />
+                  <span>Pelajari Modul Terkait</span>
+                </div>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {wrongOrEmptyQuestions.length > 0 && weakestCategory
+                    ? `Perkuat pemahaman pada topik ${weakestCategory.type} lewat ringkasan rumus dan diagram interaktif.`
+                    : "Tinjau kaidah inti dan strategi cepat untuk topik latihan ini di Modul Belajar."}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {recommendedModules.map((mod) => (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    onClick={() => onOpenModule(mod.id)}
+                    className="inner-pseudo-glass px-3.5 py-2 rounded-full text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 hover:opacity-85 transition cursor-pointer"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate max-w-[260px]">
+                      Modul {String(mod.moduleNumber).padStart(2, "0")}: {mod.title}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Pembahasan Lengkap */}
           <div className="apple-card p-5 space-y-4">

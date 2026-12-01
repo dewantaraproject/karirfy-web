@@ -5,9 +5,16 @@ export interface ModuleCompletionRecord {
   updatedAt: string;
 }
 
+export interface ModuleBookmarkRecord {
+  saved: boolean;
+  updatedAt: string;
+}
+
 export interface ModuleProgressState {
   completedModuleIds: string[];
   completedMeta?: Record<string, ModuleCompletionRecord>;
+  bookmarkedModuleIds?: string[];
+  bookmarkedMeta?: Record<string, ModuleBookmarkRecord>;
   lastViewedModuleId: string | null;
   bestScores: Record<string, number>;
   readerFontSize: ModuleReaderFontSize;
@@ -20,6 +27,7 @@ const VAULT_DIRTY_EVENT_NAME = "karirfy:vault-dirty";
 
 export const DEFAULT_MODULE_PROGRESS: ModuleProgressState = {
   completedModuleIds: [],
+  bookmarkedModuleIds: [],
   lastViewedModuleId: null,
   bestScores: {},
   readerFontSize: "md",
@@ -48,6 +56,8 @@ function isUntouchedDefault(state: ModuleProgressState): boolean {
     !state.updatedAt &&
     state.completedModuleIds.length === 0 &&
     (!state.completedMeta || Object.keys(state.completedMeta).length === 0) &&
+    (state.bookmarkedModuleIds?.length ?? 0) === 0 &&
+    (!state.bookmarkedMeta || Object.keys(state.bookmarkedMeta).length === 0) &&
     state.lastViewedModuleId === null &&
     Object.keys(state.bestScores).length === 0 &&
     state.readerFontSize === "md"
@@ -58,6 +68,7 @@ function sanitizeProgress(raw: unknown): ModuleProgressState {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return {
       completedModuleIds: [],
+      bookmarkedModuleIds: [],
       lastViewedModuleId: null,
       bestScores: {},
       readerFontSize: "md",
@@ -87,6 +98,29 @@ function sanitizeProgress(raw: unknown): ModuleProgressState {
     }
   }
 
+  const bookmarkedModuleIds = Array.isArray(obj.bookmarkedModuleIds)
+    ? Array.from(
+        new Set(
+          obj.bookmarkedModuleIds
+            .map((id) => String(id).trim())
+            .filter(Boolean),
+        ),
+      )
+    : [];
+
+  const bookmarkedMeta: Record<string, ModuleBookmarkRecord> = {};
+  if (obj.bookmarkedMeta && typeof obj.bookmarkedMeta === "object" && !Array.isArray(obj.bookmarkedMeta)) {
+    for (const [key, rec] of Object.entries(obj.bookmarkedMeta)) {
+      const cleanKey = key.trim();
+      if (!cleanKey || !rec || typeof rec !== "object" || Array.isArray(rec)) continue;
+      const saved = (rec as Partial<ModuleBookmarkRecord>).saved;
+      const ts = sanitizeIso((rec as Partial<ModuleBookmarkRecord>).updatedAt);
+      if (typeof saved === "boolean" && ts) {
+        bookmarkedMeta[cleanKey] = { saved, updatedAt: ts };
+      }
+    }
+  }
+
   const lastViewedModuleId =
     typeof obj.lastViewedModuleId === "string" && obj.lastViewedModuleId.trim()
       ? obj.lastViewedModuleId.trim()
@@ -107,6 +141,8 @@ function sanitizeProgress(raw: unknown): ModuleProgressState {
   return {
     completedModuleIds,
     ...(Object.keys(completedMeta).length > 0 ? { completedMeta } : {}),
+    bookmarkedModuleIds,
+    ...(Object.keys(bookmarkedMeta).length > 0 ? { bookmarkedMeta } : {}),
     lastViewedModuleId,
     bestScores,
     readerFontSize: sanitizeFontSize(obj.readerFontSize),
@@ -202,6 +238,63 @@ export function mergeModuleProgressStates(
     }
   }
 
+  const localBookmarkMeta = cleanLocal.bookmarkedMeta ?? {};
+  const remoteBookmarkMeta = cleanRemote.bookmarkedMeta ?? {};
+  const localBookmarkSet = new Set(cleanLocal.bookmarkedModuleIds ?? []);
+  const remoteBookmarkSet = new Set(cleanRemote.bookmarkedModuleIds ?? []);
+
+  const allBookmarkIds = Array.from(
+    new Set([
+      ...(cleanLocal.bookmarkedModuleIds ?? []),
+      ...(cleanRemote.bookmarkedModuleIds ?? []),
+      ...Object.keys(localBookmarkMeta),
+      ...Object.keys(remoteBookmarkMeta),
+    ]),
+  ).sort();
+
+  const mergedBookmarkMeta: Record<string, ModuleBookmarkRecord> = {};
+  const bookmarkedModuleIds: string[] = [];
+
+  for (const id of allBookmarkIds) {
+    const lm = localBookmarkMeta[id];
+    const rm = remoteBookmarkMeta[id];
+    let isSaved = false;
+
+    if (lm && rm) {
+      const chosen = toEpochMs(lm.updatedAt) >= toEpochMs(rm.updatedAt) ? lm : rm;
+      mergedBookmarkMeta[id] = chosen;
+      isSaved = chosen.saved;
+    } else if (lm) {
+      if (toEpochMs(lm.updatedAt) >= remoteStateTs) {
+        mergedBookmarkMeta[id] = lm;
+        isSaved = lm.saved;
+      } else if (remoteBookmarkSet.has(id) && cleanRemote.updatedAt) {
+        mergedBookmarkMeta[id] = { saved: true, updatedAt: cleanRemote.updatedAt };
+        isSaved = true;
+      } else {
+        mergedBookmarkMeta[id] = lm;
+        isSaved = lm.saved;
+      }
+    } else if (rm) {
+      if (toEpochMs(rm.updatedAt) >= localStateTs) {
+        mergedBookmarkMeta[id] = rm;
+        isSaved = rm.saved;
+      } else if (localBookmarkSet.has(id) && cleanLocal.updatedAt) {
+        mergedBookmarkMeta[id] = { saved: true, updatedAt: cleanLocal.updatedAt };
+        isSaved = true;
+      } else {
+        mergedBookmarkMeta[id] = rm;
+        isSaved = rm.saved;
+      }
+    } else {
+      isSaved = localBookmarkSet.has(id) || remoteBookmarkSet.has(id);
+    }
+
+    if (isSaved) {
+      bookmarkedModuleIds.push(id);
+    }
+  }
+
   const remoteNewer =
     remoteStateTs > localStateTs || (localStateTs === 0 && isUntouchedDefault(cleanLocal));
 
@@ -230,6 +323,10 @@ export function mergeModuleProgressStates(
   return {
     completedModuleIds,
     ...(Object.keys(mergedMeta).length > 0 ? { completedMeta: mergedMeta } : {}),
+    bookmarkedModuleIds,
+    ...(Object.keys(mergedBookmarkMeta).length > 0
+      ? { bookmarkedMeta: mergedBookmarkMeta }
+      : {}),
     lastViewedModuleId,
     bestScores,
     readerFontSize,
@@ -241,6 +338,7 @@ export function loadModuleProgress(): ModuleProgressState {
   if (typeof window === "undefined" || !window.localStorage) {
     return {
       completedModuleIds: [],
+      bookmarkedModuleIds: [],
       lastViewedModuleId: null,
       bestScores: {},
       readerFontSize: "md",
@@ -252,6 +350,7 @@ export function loadModuleProgress(): ModuleProgressState {
     if (!raw) {
       return {
         completedModuleIds: [],
+        bookmarkedModuleIds: [],
         lastViewedModuleId: null,
         bestScores: {},
         readerFontSize: "md",
@@ -261,6 +360,7 @@ export function loadModuleProgress(): ModuleProgressState {
   } catch {
     return {
       completedModuleIds: [],
+      bookmarkedModuleIds: [],
       lastViewedModuleId: null,
       bestScores: {},
       readerFontSize: "md",
@@ -311,6 +411,32 @@ export function toggleModuleCompleted(moduleId: string): ModuleProgressState {
     completedMeta: {
       ...(current.completedMeta ?? {}),
       [cleanId]: { done: nextDone, updatedAt: now },
+    },
+    updatedAt: now,
+  };
+  saveModuleProgress(next);
+  return next;
+}
+
+export function toggleModuleBookmark(moduleId: string): ModuleProgressState {
+  const cleanId = moduleId.trim();
+  const current = loadModuleProgress();
+  if (!cleanId) return current;
+
+  const currentBookmarks = current.bookmarkedModuleIds ?? [];
+  const exists = currentBookmarks.includes(cleanId);
+  const nextSaved = !exists;
+  const now = new Date().toISOString();
+  const bookmarkedModuleIds = nextSaved
+    ? [...currentBookmarks, cleanId]
+    : currentBookmarks.filter((id) => id !== cleanId);
+
+  const next: ModuleProgressState = {
+    ...current,
+    bookmarkedModuleIds,
+    bookmarkedMeta: {
+      ...(current.bookmarkedMeta ?? {}),
+      [cleanId]: { saved: nextSaved, updatedAt: now },
     },
     updatedAt: now,
   };

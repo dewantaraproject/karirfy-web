@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
+  Bookmark,
   CheckCircle2,
   Clock,
   Search,
@@ -45,7 +46,9 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
   );
   const [query, setQuery] = useState("");
   const [phaseFilter, setPhaseFilter] = useState<string>("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | "todo" | "done">("all");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "todo" | "done" | "bookmarked"
+  >("all");
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -69,6 +72,11 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
   const completedSet = useMemo(
     () => new Set(progress.completedModuleIds),
     [progress.completedModuleIds],
+  );
+
+  const bookmarkedSet = useMemo(
+    () => new Set(progress.bookmarkedModuleIds ?? []),
+    [progress.bookmarkedModuleIds],
   );
 
   const overallPct = Math.round(
@@ -112,8 +120,10 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
 
         const visibleModules = allPhaseModules.filter((mod) => {
           const isDone = completedSet.has(mod.id);
+          const isBookmarked = bookmarkedSet.has(mod.id);
           if (statusFilter === "done" && !isDone) return false;
           if (statusFilter === "todo" && isDone) return false;
+          if (statusFilter === "bookmarked" && !isBookmarked) return false;
           if (!q) return true;
 
           return (
@@ -138,7 +148,7 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
         };
       })
       .filter((entry) => entry.modules.length > 0);
-  }, [query, phaseFilter, statusFilter, completedSet, moduleById]);
+  }, [query, phaseFilter, statusFilter, completedSet, bookmarkedSet, moduleById]);
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -257,6 +267,13 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
                 { id: "all", label: "Semua" },
                 { id: "todo", label: "Belum" },
                 { id: "done", label: "Selesai" },
+                {
+                  id: "bookmarked",
+                  label:
+                    bookmarkedSet.size > 0
+                      ? `Favorit (${bookmarkedSet.size})`
+                      : "Favorit",
+                },
               ] as const
             ).map((s) => (
               <button
@@ -279,8 +296,15 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
       {filteredPhases.length === 0 ? (
         <div className="apple-card p-8 text-center space-y-2">
           <p className="text-sm font-bold text-[var(--text-primary)]">
-            Tidak ada modul yang cocok dengan filter pencarian.
+            {statusFilter === "bookmarked" && bookmarkedSet.size === 0
+              ? "Belum ada modul favorit yang disimpan."
+              : "Tidak ada modul yang cocok dengan filter pencarian."}
           </p>
+          {statusFilter === "bookmarked" && bookmarkedSet.size === 0 && (
+            <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto">
+              Buka modul belajar mana saja lalu klik tombol Favorit untuk menandai rumus dan diagram penting.
+            </p>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -355,6 +379,7 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
                   {modules.map((mod) => {
                     const isDone = completedSet.has(mod.id);
+                    const isBookmarked = bookmarkedSet.has(mod.id);
                     const isNext = mod.id === nextRecommendedModule.id;
                     const bestScore = progress.bestScores[mod.id];
                     const numLabel = String(mod.moduleNumber).padStart(2, "0");
@@ -377,6 +402,16 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
                               Modul {numLabel}
                             </span>
                             <div className="flex items-center gap-1.5">
+                              {isBookmarked && (
+                                <span
+                                  className="w-5 h-5 rounded-full apple-sub-box inline-flex items-center justify-center shrink-0"
+                                  title="Tersimpan di Favorit"
+                                  aria-label="Tersimpan di Favorit"
+                                  style={{ color: "var(--phase-ink)" }}
+                                >
+                                  <Bookmark className="w-3 h-3 fill-current" />
+                                </span>
+                              )}
                               {isNext && !isDone && (
                                 <span className="px-2 py-0.5 rounded-full gm-cta-grad text-[9.5px] font-bold">
                                   Aktif

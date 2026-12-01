@@ -1,9 +1,10 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "../../contexts/ThemeContext";
 import { AuthProvider } from "../../contexts/AuthContext";
-import { KarirfyDataProvider } from "../../contexts/KarirfyDataContext";
+import { KarirfyDataProvider, useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { EXERCISE_DOMAINS } from "../../data/curriculum";
 import {
   LEARNING_MODULE_COUNT,
@@ -22,9 +23,14 @@ import {
   saveModuleProgress,
   setModuleLastViewed,
   setModuleReaderFontSize,
+  toggleModuleBookmark,
   toggleModuleCompleted,
   type ModuleProgressState,
 } from "../moduleProgressService";
+import {
+  findPrimaryModuleForMistake,
+  findRecommendedModulesForTopic,
+} from "../moduleRemediation";
 import {
   EMPTY_PREPARATION,
   loadPreparation,
@@ -50,7 +56,10 @@ import {
 import { ModuleDiagramFrame } from "../../components/modules/ModuleDiagramFrame";
 import { ModulesCatalogView } from "../../components/modules/ModulesCatalogView";
 import { ModuleReaderModal } from "../../components/modules/ModuleReaderModal";
+import { Sidebar } from "../../components/layout/Sidebar";
+import { WebQuizResults } from "../../components/quiz/WebQuizResults";
 import type { ModuleDiagramKind } from "../../types/modules";
+import type { QuizResultPayload } from "../../types";
 
 const EXPECTED_MODULE_IDS = [
   "mod-01-operasi-hitung",
@@ -354,6 +363,7 @@ describe("ModuleProgressService persistence", () => {
     const initial = loadModuleProgress();
     expect(initial).toEqual({
       completedModuleIds: [],
+      bookmarkedModuleIds: [],
       lastViewedModuleId: null,
       bestScores: {},
       readerFontSize: "md",
@@ -607,6 +617,11 @@ describe("ModuleProgressService persistence", () => {
             "mod-01-operasi-hitung": { done: false, updatedAt: "2099-01-01T12:00:00.000Z" },
             "mod-02-pecahan-desimal": { done: true, updatedAt: "2099-01-01T12:00:00.000Z" },
           },
+          bookmarkedModuleIds: ["mod-23-bumn-akhlak"],
+          bookmarkedMeta: {
+            "mod-01-operasi-hitung": { saved: false, updatedAt: "2099-01-01T12:00:00.000Z" },
+            "mod-23-bumn-akhlak": { saved: true, updatedAt: "2099-01-01T12:00:00.000Z" },
+          },
           lastViewedModuleId: "mod-02-pecahan-desimal",
           bestScores: { "mod-02-pecahan-desimal": 100 },
           readerFontSize: "lg" as const,
@@ -645,12 +660,14 @@ describe("ModuleProgressService persistence", () => {
 
     try {
       markModuleCompleted("mod-01-operasi-hitung");
+      toggleModuleBookmark("mod-01-operasi-hitung");
       recordModuleQuizScore("mod-01-operasi-hitung", 80);
 
       const pushed = await pushStudyVault(userId);
       expect(pushed).toBe(true);
       const pushedPrep = capturedUpsertPayloads[0]?.study_preparation as PreparationState | undefined;
       expect(pushedPrep?.moduleProgress?.completedModuleIds).toEqual(["mod-01-operasi-hitung"]);
+      expect(pushedPrep?.moduleProgress?.bookmarkedModuleIds).toEqual(["mod-01-operasi-hitung"]);
       expect(pushedPrep?.moduleProgress?.bestScores["mod-01-operasi-hitung"]).toBe(80);
 
       window.addEventListener(VAULT_DIRTY_EVENT, onDirty);
@@ -665,6 +682,7 @@ describe("ModuleProgressService persistence", () => {
 
       const mergedLocal = loadModuleProgress();
       expect(mergedLocal.completedModuleIds).toEqual(["mod-02-pecahan-desimal"]);
+      expect(mergedLocal.bookmarkedModuleIds).toEqual(["mod-23-bumn-akhlak"]);
       expect(mergedLocal.bestScores).toEqual({
         "mod-01-operasi-hitung": 80,
         "mod-02-pecahan-desimal": 100,
@@ -678,6 +696,147 @@ describe("ModuleProgressService persistence", () => {
       fromSpy.mockRestore();
       setStudyVaultOwner(null);
     }
+  });
+
+  it("toggles module bookmarks, emits vault-dirty, and merges bookmarkedMeta with per-module LWW", async () => {
+    const onVaultDirty = vi.fn();
+    const onProgressUpdated = vi.fn();
+    window.addEventListener(VAULT_DIRTY_EVENT, onVaultDirty);
+    window.addEventListener(MODULE_PROGRESS_EVENT, onProgressUpdated);
+
+    try {
+      const saved = toggleModuleBookmark(" mod-06-jarak-kecepatan-waktu ");
+      expect(saved.bookmarkedModuleIds).toEqual(["mod-06-jarak-kecepatan-waktu"]);
+      expect(saved.bookmarkedMeta?.["mod-06-jarak-kecepatan-waktu"]?.saved).toBe(true);
+      expect(saved.bookmarkedMeta?.["mod-06-jarak-kecepatan-waktu"]?.updatedAt).toBeTruthy();
+      expect(onVaultDirty).toHaveBeenCalledTimes(1);
+      expect(onProgressUpdated).toHaveBeenCalledTimes(1);
+
+      const unsaved = toggleModuleBookmark("mod-06-jarak-kecepatan-waktu");
+      expect(unsaved.bookmarkedModuleIds).toEqual([]);
+      expect(unsaved.bookmarkedMeta?.["mod-06-jarak-kecepatan-waktu"]?.saved).toBe(false);
+      expect(onVaultDirty).toHaveBeenCalledTimes(2);
+      expect(loadModuleProgress().bookmarkedModuleIds).toEqual([]);
+    } finally {
+      window.removeEventListener(VAULT_DIRTY_EVENT, onVaultDirty);
+      window.removeEventListener(MODULE_PROGRESS_EVENT, onProgressUpdated);
+    }
+
+    // Cross-device LWW merge for bookmarks
+    const local: ModuleProgressState = {
+      completedModuleIds: [],
+      bookmarkedModuleIds: ["mod-03-persentase-diskon", "mod-06-jarak-kecepatan-waktu"],
+      bookmarkedMeta: {
+        "mod-03-persentase-diskon": { saved: true, updatedAt: "2026-12-01T08:00:00.000Z" },
+        "mod-06-jarak-kecepatan-waktu": { saved: true, updatedAt: "2026-12-01T08:30:00.000Z" },
+      },
+      lastViewedModuleId: null,
+      bestScores: {},
+      readerFontSize: "md",
+      updatedAt: "2026-12-01T08:30:00.000Z",
+    };
+
+    const remote: ModuleProgressState = {
+      completedModuleIds: [],
+      bookmarkedModuleIds: ["mod-19-integritas-antikorupsi"],
+      bookmarkedMeta: {
+        "mod-03-persentase-diskon": { saved: false, updatedAt: "2026-12-01T09:15:00.000Z" },
+        "mod-19-integritas-antikorupsi": { saved: true, updatedAt: "2026-12-01T09:20:00.000Z" },
+      },
+      lastViewedModuleId: null,
+      bestScores: {},
+      readerFontSize: "md",
+      updatedAt: "2026-12-01T09:20:00.000Z",
+    };
+
+    const merged = mergeModuleProgressStates(local, remote);
+    expect(merged.bookmarkedModuleIds).toEqual([
+      "mod-06-jarak-kecepatan-waktu",
+      "mod-19-integritas-antikorupsi",
+    ]);
+    expect(merged.bookmarkedMeta?.["mod-03-persentase-diskon"]).toEqual({
+      saved: false,
+      updatedAt: "2026-12-01T09:15:00.000Z",
+    });
+    expect(merged.bookmarkedMeta?.["mod-06-jarak-kecepatan-waktu"]?.saved).toBe(true);
+    expect(merged.bookmarkedMeta?.["mod-19-integritas-antikorupsi"]?.saved).toBe(true);
+
+    // Legacy fallback: newer remote state timestamp restores legacy bookmarkedModuleIds over older saved=false
+    const legacyMerged = mergeModuleProgressStates(
+      {
+        completedModuleIds: [],
+        bookmarkedModuleIds: [],
+        bookmarkedMeta: {
+          "mod-13-silogisme-kuantor": { saved: false, updatedAt: "2026-12-01T07:00:00.000Z" },
+        },
+        lastViewedModuleId: null,
+        bestScores: {},
+        readerFontSize: "md",
+        updatedAt: "2026-12-01T07:00:00.000Z",
+      },
+      {
+        completedModuleIds: [],
+        bookmarkedModuleIds: ["mod-13-silogisme-kuantor"],
+        lastViewedModuleId: null,
+        bestScores: {},
+        readerFontSize: "md",
+        updatedAt: "2026-12-01T08:00:00.000Z",
+      },
+    );
+    expect(legacyMerged.bookmarkedModuleIds).toEqual(["mod-13-silogisme-kuantor"]);
+  });
+});
+
+describe("moduleRemediation keyword & topic matching", () => {
+  it("matches all key Indonesian math, logic, TWK, TKP, AKHLAK, and CAT cues accurately", () => {
+    const cases: Array<{ topic: string; text?: string; expectedId: string }> = [
+      { topic: "Quantitative Reasoning", text: "Hitung operasi KABATAKU dan sifat distributif", expectedId: "mod-01-operasi-hitung" },
+      { topic: "Quantitative Reasoning", text: "Bandingkan pecahan 3/4 dan desimal 0,75 dengan kali silang", expectedId: "mod-02-pecahan-desimal" },
+      { topic: "Quantitative Reasoning", text: "Barang diberi diskon 20% dan untung 15% serta bunga tunggal", expectedId: "mod-03-persentase-diskon" },
+      { topic: "Quantitative Reasoning", text: "Sederhanakan bentuk pangkat eksponen dan akar kuadrat", expectedId: "mod-04-pangkat-akar" },
+      { topic: "TIU Perbandingan Kuantitatif", text: "Perbandingan berbalik nilai dan skala peta 1:500.000", expectedId: "mod-05-perbandingan" },
+      { topic: "TIU Perbandingan Kuantitatif", text: "Dua mobil berpapasan pada kecepatan 60 km/jam dan jarak 180 km", expectedId: "mod-06-jarak-kecepatan-waktu" },
+      { topic: "TIU Perbandingan Kuantitatif", text: "Pipa pengisian debit air dan 6 pekerja menyelesaikan tugas bersama", expectedId: "mod-07-laju-kerja-pipa" },
+      { topic: "Penalaran Analitis & Data", text: "Tentukan rata-rata gabungan, median, dan modus dari grafik batang", expectedId: "mod-08-statistika-rata-rata" },
+      { topic: "Aljabar", text: "Selesaikan persamaan linear SPLDV untuk menentukan umur ayah", expectedId: "mod-09-aljabar-linear" },
+      { topic: "Quantitative Reasoning", text: "Tentukan suku berikutnya pada deret angka pola Fibonacci", expectedId: "mod-10-deret-pola" },
+      { topic: "TIU Perbandingan Kuantitatif", text: "Tentukan hubungan X vs Y pada soal kecukupan data", expectedId: "mod-11-perbandingan-xy" },
+      { topic: "TIU Perbandingan Kuantitatif", text: "Hitung peluang kombinasi dan permutasi dari himpunan panitia", expectedId: "mod-12-peluang-kombinatorika" },
+      { topic: "Logical Reasoning", text: "Semua dosen meneliti. Sebagian peneliti adalah penulis. Tarik kesimpulan silogisme kuantor", expectedId: "mod-13-silogisme-kuantor" },
+      { topic: "Logical Reasoning", text: "Kontraposisi dan modus tollens dari implikasi jika hujan maka dingin", expectedId: "mod-14-logika-proposisi" },
+      { topic: "Penalaran Analitis & Data", text: "Enam peserta duduk mengelilingi meja bundar sesuai urutan jadwal", expectedId: "mod-15-penalaran-analitis" },
+      { topic: "TIU Figural Spasial", text: "Identifikasi jaring kubus yang diputar rotasi 90 derajat bukan cermin", expectedId: "mod-16-figural-spasial" },
+      { topic: "National Foundation", text: "Contoh pengamalan Pancasila sila ke-5 dan sikap bela negara", expectedId: "mod-17-pancasila-nasionalisme" },
+      { topic: "Government & Public Administration", text: "Hierarki peraturan UUD 1945 serta kewenangan MK, MA, DPR, dan MPR", expectedId: "mod-18-uud-ketatanegaraan" },
+      { topic: "TWK Integritas", text: "ASN wajib melaporkan gratifikasi ke KPK untuk mencegah korupsi dan menjaga netralitas", expectedId: "mod-19-integritas-antikorupsi" },
+      { topic: "Bahasa Indonesia", text: "Perbaiki kata baku sesuai EYD V agar kalimat efektif dan gagasan utama jelas", expectedId: "mod-20-bahasa-eyd-wacana" },
+      { topic: "Work Personality", text: "Sikap pelayanan publik ramah, kepekaan sosial budaya, jejaring, dan profesionalisme", expectedId: "mod-21-tkp-pelayanan-jejaring" },
+      { topic: "TKP Anti-Radikalisme", text: "Menangkal hoaks SARA di grup kerja, keamanan siber SPBE, UU PDP, dan TTE", expectedId: "mod-22-tkp-tik-antiradikalisme" },
+      { topic: "Core Values AKHLAK", text: "Nilai Amanah, Kompeten, Harmonis, Loyal, Adaptif, dan Kolaboratif BUMN", expectedId: "mod-23-bumn-akhlak" },
+      { topic: "Situational Judgement", text: "Strategi pacing manajemen waktu CAT agar lulus passing grade", expectedId: "mod-24-strategi-cat-pacing" },
+    ];
+
+    for (const c of cases) {
+      const primary = findPrimaryModuleForMistake(c.topic, c.text);
+      expect(primary?.id, `Mismatch for topic="${c.topic}" text="${c.text}"`).toBe(c.expectedId);
+    }
+
+    // Exact-word boundary safety: "kali silang" must not match "sila", "catatan" must not match "cat"
+    expect(
+      findPrimaryModuleForMistake("Quantitative Reasoning", "Gunakan kali silang pada pecahan ini")?.id,
+    ).toBe("mod-02-pecahan-desimal");
+
+    // Linked exercise fallback when no questionText is provided
+    const fallbackMods = findRecommendedModulesForTopic("Core Values AKHLAK", undefined, 2);
+    expect(fallbackMods[0]?.id).toBe("mod-23-bumn-akhlak");
+
+    // Legacy alias "Analisis Visual" resolves cleanly
+    const legacyVisual = findRecommendedModulesForTopic("Analisis Visual", undefined, 2);
+    expect(legacyVisual.map((m) => m.id)).toContain("mod-08-statistika-rata-rata");
+
+    // Unrelated topic returns empty array / null
+    expect(findRecommendedModulesForTopic("Grammar & Structure", "Choose the right tense")).toEqual([]);
+    expect(findPrimaryModuleForMistake("Grammar & Structure", "Choose the right tense")).toBeNull();
   });
 });
 
@@ -1232,5 +1391,156 @@ describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () =>
     expect(onClose).toHaveBeenCalledTimes(1);
 
     mounted.unmount();
+  });
+
+  it("supports bookmark toggle in ModuleReaderModal and Favorit filtering in ModulesCatalogView", async () => {
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+    const mounted = mountUi(<ModulesCatalogView />, true);
+
+    // Open Modul 06 and click Favorit
+    const mod06Card = Array.from(
+      mounted.container.querySelectorAll("button.roadmap-module-card"),
+    ).find((b) => (b.textContent || "").includes("Berpapasan & Menyusul"));
+    expect(mod06Card).toBeDefined();
+    clickElement(mod06Card);
+
+    await waitForCondition(() =>
+      Boolean(
+        document.body
+          .querySelector('[role="dialog"]')
+          ?.textContent?.includes("Prolog Modul"),
+      ),
+    );
+    const dialog = document.body.querySelector('[role="dialog"]')!;
+    const bookmarkBtn = dialog.querySelector<HTMLButtonElement>(
+      'button[aria-label="Simpan modul ke favorit"]',
+    );
+    expect(bookmarkBtn).not.toBeNull();
+    expect(bookmarkBtn?.textContent).toContain("Favorit");
+    clickElement(bookmarkBtn);
+
+    const savedBtn = dialog.querySelector<HTMLButtonElement>(
+      'button[aria-label="Hapus modul dari favorit"]',
+    );
+    expect(savedBtn).not.toBeNull();
+    expect(savedBtn?.textContent).toContain("Tersimpan");
+    expect(loadModuleProgress().bookmarkedModuleIds).toEqual(["mod-06-jarak-kecepatan-waktu"]);
+
+    // Close modal and test Favorit (1) filter in catalog
+    const closeBtn = dialog.querySelector<HTMLButtonElement>('button[aria-label="Tutup modul"]');
+    clickElement(closeBtn);
+
+    const favoritFilterBtn = Array.from(mounted.container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Favorit (1)",
+    );
+    expect(favoritFilterBtn).toBeDefined();
+    clickElement(favoritFilterBtn);
+
+    const filteredCards = mounted.container.querySelectorAll("button.roadmap-module-card");
+    expect(filteredCards).toHaveLength(1);
+    expect(filteredCards[0].textContent).toContain("Berpapasan & Menyusul");
+    expect(filteredCards[0].querySelector('[aria-label="Tersimpan di Favorit"]')).not.toBeNull();
+
+    mounted.unmount();
+  });
+
+  it("places Modul Belajar inside Pustaka group in Sidebar and renders Smart Remediation in WebQuizResults", () => {
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+
+    const sidebarMounted = mountUi(
+      <MemoryRouter>
+        <Sidebar
+          activeTab="dashboard"
+          onSelectTab={() => {}}
+          onOpenTrackSwitcher={() => {}}
+        />
+      </MemoryRouter>,
+      true,
+    );
+
+    const navGroups = Array.from(sidebarMounted.container.querySelectorAll("nav > div"));
+    const latihanGroup = navGroups.find((g) => (g.textContent || "").includes("Latihan & Ujian"));
+    const pustakaGroup = navGroups.find((g) => (g.textContent || "").includes("Pustaka"));
+    expect(latihanGroup).toBeDefined();
+    expect(pustakaGroup).toBeDefined();
+    expect(latihanGroup?.textContent).not.toContain("Modul Belajar");
+
+    const pustakaButtons = Array.from(pustakaGroup?.querySelectorAll("button") ?? []).map(
+      (b) => b.textContent?.trim() || "",
+    );
+    expect(pustakaButtons[0]).toBe(`Modul Belajar (${LEARNING_MODULE_COUNT})`);
+    expect(pustakaButtons[1]).toBe("Pustaka Artifact");
+    sidebarMounted.unmount();
+
+    const onOpenModule = vi.fn();
+    const sampleResult: QuizResultPayload = {
+      score: 50,
+      rawPoints: 1,
+      maxPoints: 2,
+      isSJT: false,
+      questions: [
+        {
+          id: "q-jkw-1",
+          question: "Dua mobil saling berpapasan dengan kecepatan 60 km/jam dan 40 km/jam pada jarak 200 km.",
+          options: [
+            { id: "A", text: "1 jam" },
+            { id: "B", text: "2 jam" },
+          ],
+          correct: "B",
+          type: "TIU Perbandingan Kuantitatif",
+        },
+        {
+          id: "q-jkw-2",
+          question: "Kereta A menyusul kereta B pada kecepatan 80 km/jam.",
+          options: [
+            { id: "A", text: "2 jam" },
+            { id: "B", text: "3 jam" },
+          ],
+          correct: "A",
+          type: "TIU Perbandingan Kuantitatif",
+        },
+      ],
+      userAnswers: ["A", "A"],
+      flaggedIndices: [],
+      timeTaken: 95,
+      totalTime: 300,
+      correctAnswers: 1,
+      incorrectAnswers: 1,
+      unanswered: 0,
+      source: "exercise",
+      quizName: "TIU Numerik: Perbandingan X vs Y",
+      categoryBreakdown: [
+        {
+          type: "TIU Perbandingan Kuantitatif",
+          correct: 1,
+          total: 2,
+          score: 1,
+          maxScore: 2,
+          percentage: 50,
+        },
+      ],
+    };
+
+    const ResultsHarness: React.FC = () => {
+      const { openQuizResult } = useKarirfyData();
+      React.useEffect(() => {
+        openQuizResult(sampleResult);
+      }, [openQuizResult]);
+      return <WebQuizResults onOpenModule={onOpenModule} />;
+    };
+
+    const resultsMounted = mountUi(<ResultsHarness />, true);
+    const resultsDialog = document.body.querySelector('[role="dialog"]');
+    expect(resultsDialog).not.toBeNull();
+    expect(resultsDialog?.textContent).toContain("Pelajari Modul Terkait");
+
+    const remediationBtn = Array.from(resultsDialog?.querySelectorAll("button") ?? []).find((b) =>
+      (b.textContent || "").includes("Modul 06:"),
+    );
+    expect(remediationBtn).toBeDefined();
+    clickElement(remediationBtn);
+    expect(onOpenModule).toHaveBeenCalledWith("mod-06-jarak-kecepatan-waktu");
+
+    resultsMounted.unmount();
   });
 });
