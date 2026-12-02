@@ -23,7 +23,9 @@ import {
   X,
 } from "lucide-react";
 import { useTheme } from "../../contexts/ThemeContext";
+import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
+import { trackFunnelEvent } from "../../lib/funnelAnalytics";
 import { fetchQuizQuestions } from "../../lib/questionService";
 import {
   areAnswersEqual,
@@ -450,8 +452,10 @@ const QuestionMapPanel = React.memo<QuestionMapPanelProps>(
 
 export const WebQuizRunner: React.FC = () => {
   const { theme } = useTheme();
+  const { user } = useAuth();
   const {
     activeQuiz,
+    quotaStatus,
     resumedDraftSnapshot,
     persistQuizDraftProgress,
     pauseAndSaveQuizSession,
@@ -519,6 +523,9 @@ export const WebQuizRunner: React.FC = () => {
   const canUseStudyFeedbackRef = useRef<boolean>(false);
   const historySentinelPushedRef = useRef<boolean>(false);
   const allowExitNavigationRef = useRef<boolean>(false);
+  const trackedQuizStartRef = useRef<unknown>(null);
+  const isAuthenticatedRef = useRef<boolean>(false);
+  const isProRef = useRef<boolean>(false);
 
   const canUseStudyFeedback = Boolean(
     activeQuiz &&
@@ -527,6 +534,8 @@ export const WebQuizRunner: React.FC = () => {
       activeQuiz.studySession?.kind !== "diagnostic",
   );
 
+  isAuthenticatedRef.current = Boolean(user);
+  isProRef.current = Boolean(quotaStatus.isPro);
   questionsRef.current = questions;
   userAnswersRef.current = userAnswers;
   flaggedIndicesRef.current = flaggedIndices;
@@ -689,6 +698,25 @@ export const WebQuizRunner: React.FC = () => {
         setDeadlineMs(resolvedDeadline);
         setBriefingPending(false);
         setLoading(false);
+        if (trackedQuizStartRef.current !== activeQuiz) {
+          trackedQuizStartRef.current = activeQuiz;
+          const startSurface = activeQuiz.weekendEventId
+            ? "weekend_tryout"
+            : activeQuiz.source === "assessment"
+              ? "cat_assessment"
+              : "exercise_quiz";
+          trackFunnelEvent(
+            "quiz_start",
+            startSurface,
+            {
+              source: activeQuiz.source,
+              category: activeQuiz.category,
+              total_questions: items.length,
+              resumed: true,
+            },
+            { isAuthenticated: isAuthenticatedRef.current, isPro: isProRef.current },
+          );
+        }
         return;
       }
 
@@ -748,6 +776,25 @@ export const WebQuizRunner: React.FC = () => {
         setDeadlineMs(resolvedDeadline);
         setBriefingPending(shouldShowBriefing);
         setLoading(false);
+        if (safeItems.length > 0 && trackedQuizStartRef.current !== activeQuiz) {
+          trackedQuizStartRef.current = activeQuiz;
+          const startSurface = activeQuiz.weekendEventId
+            ? "weekend_tryout"
+            : activeQuiz.source === "assessment"
+              ? "cat_assessment"
+              : "exercise_quiz";
+          trackFunnelEvent(
+            "quiz_start",
+            startSurface,
+            {
+              source: activeQuiz.source,
+              category: activeQuiz.category,
+              total_questions: safeItems.length,
+              resumed: false,
+            },
+            { isAuthenticated: isAuthenticatedRef.current, isPro: isProRef.current },
+          );
+        }
       } catch {
         if (!active) return;
         deadlineMsRef.current = null;
@@ -1006,6 +1053,18 @@ export const WebQuizRunner: React.FC = () => {
           weekendSubmissionStatus: status,
           isWeekendPending: true,
         });
+        trackFunnelEvent(
+          "quiz_complete",
+          "weekend_tryout",
+          {
+            source: activeQuiz.source,
+            track: activeQuiz.weekendTrack ?? "weekend",
+            total_questions: activeQuestions.length,
+            answered: answeredCount,
+            elapsed_sec: elapsedSec,
+          },
+          { isAuthenticated: isAuthenticatedRef.current, isPro: isProRef.current },
+        );
         return;
       }
 
@@ -1034,6 +1093,18 @@ export const WebQuizRunner: React.FC = () => {
       result.answerSwitchCounts = [...answerSwitchCountsRef.current];
       result.challengeMeta = activeQuiz.challengeMeta;
       await completeQuizSession(result);
+      trackFunnelEvent(
+        "quiz_complete",
+        activeQuiz.source === "assessment" ? "cat_assessment" : "exercise_quiz",
+        {
+          source: activeQuiz.source,
+          category: activeQuiz.category,
+          total_questions: activeQuestions.length,
+          score: Math.round(result.score),
+          elapsed_sec: elapsedSec,
+        },
+        { isAuthenticated: isAuthenticatedRef.current, isPro: isProRef.current },
+      );
     } catch {
       submittingRef.current = false;
       allowExitNavigationRef.current = false;

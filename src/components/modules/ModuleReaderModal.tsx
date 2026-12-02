@@ -45,7 +45,9 @@ import {
 } from "../../lib/mistakeBankService";
 import { toLocalISO } from "../../lib/curriculumRoadmap";
 import { useTheme } from "../../contexts/ThemeContext";
+import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
+import { trackFunnelEvent } from "../../lib/funnelAnalytics";
 import { SpatialPopupSheet } from "../layout/SpatialPopupSheet";
 import {
   FormulaDisplay,
@@ -149,6 +151,13 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
 }) => {
   const { theme, toggleTheme } = useTheme();
 
+  let authContext: ReturnType<typeof useAuth> | null = null;
+  try {
+    authContext = useAuth();
+  } catch {
+    authContext = null;
+  }
+
   let dataContext: ReturnType<typeof useKarirfyData> | null = null;
   try {
     dataContext = useKarirfyData();
@@ -172,6 +181,11 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const onProgressChangeRef = useRef(onProgressChange);
   onProgressChangeRef.current = onProgressChange;
+  const lastTrackedModuleIdRef = useRef<string | null>(null);
+  const isAuthenticatedRef = useRef(false);
+  const isProRef = useRef(false);
+  isAuthenticatedRef.current = Boolean(authContext?.user);
+  isProRef.current = Boolean(dataContext?.quotaStatus.isPro);
 
   const activeIndex = useMemo(() => {
     if (!moduleId) return 0;
@@ -188,7 +202,25 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
 
   // Load full module lazily when opened or moduleId changes
   useEffect(() => {
-    if (!open || !currentMeta?.id) return;
+    if (!open || !currentMeta?.id) {
+      if (!open) lastTrackedModuleIdRef.current = null;
+      return;
+    }
+    if (lastTrackedModuleIdRef.current !== currentMeta.id) {
+      lastTrackedModuleIdRef.current = currentMeta.id;
+      trackFunnelEvent(
+        "module_open",
+        "module_reader",
+        {
+          module_id: currentMeta.id,
+          phase: currentMeta.phaseNumber,
+        },
+        {
+          isAuthenticated: isAuthenticatedRef.current,
+          isPro: isProRef.current,
+        },
+      );
+    }
     let cancelled = false;
     setLoadingModule(true);
     setActiveTab("quick");

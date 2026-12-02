@@ -16,6 +16,7 @@ import {
 } from "../lib/supabase";
 import { setOfflineAttemptOwner } from "../lib/offlineSyncService";
 import { setStudyVaultOwner } from "../lib/studyVaultSyncService";
+import { resetFunnelSessionKey, trackFunnelEvent } from "../lib/funnelAnalytics";
 
 export const DEFAULT_GUEST_PROFILE: ProfileRecord = {
   id: "guest",
@@ -81,6 +82,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   const lastSyncedUserIdRef = useRef<string | null>(null);
+  const trackedLoginUserIdRef = useRef<string | null>(null);
   const profileSyncSeqRef = useRef(0);
 
   const clearPasswordRecovery = useCallback(() => {
@@ -244,12 +246,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setPasswordRecoveryMode(true);
       }
       if (event === "SIGNED_OUT") {
+        trackedLoginUserIdRef.current = null;
+        resetFunnelSessionKey();
         setPasswordRecoveryMode(false);
         setSession(null);
         void syncUserProfile(null, { force: true }).finally(() => {
           if (mounted) setAuthReady(true);
         });
         return;
+      }
+      if (
+        event === "SIGNED_IN" &&
+        nextSession?.user &&
+        trackedLoginUserIdRef.current !== nextSession.user.id &&
+        lastSyncedUserIdRef.current !== nextSession.user.id
+      ) {
+        trackedLoginUserIdRef.current = nextSession.user.id;
+        const provider =
+          typeof nextSession.user.app_metadata?.provider === "string"
+            ? nextSession.user.app_metadata.provider
+            : "email";
+        trackFunnelEvent(
+          "login_complete",
+          "auth_login",
+          { method: provider },
+          { isAuthenticated: true, isPro: false },
+        );
       }
       if (event === "INITIAL_SESSION") {
         if (!nextSession?.user && typeof navigator !== "undefined" && navigator.onLine === false) {
@@ -348,6 +370,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         resolvedUser = userRes.data.user ?? null;
       }
       setSession(data.session ?? null);
+      if (resolvedUser && trackedLoginUserIdRef.current !== resolvedUser.id) {
+        trackedLoginUserIdRef.current = resolvedUser.id;
+        trackFunnelEvent(
+          "login_complete",
+          "auth_qr_sync",
+          { method: "qr" },
+          { isAuthenticated: true, isPro: false },
+        );
+      }
       await syncUserProfile(resolvedUser, { force: true });
       return resolvedUser;
     },
@@ -370,16 +401,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     setProfile(nextProfile);
     setIsGuest(true);
+    trackFunnelEvent(
+      "guest_start",
+      "auth_guest",
+      { career_goal: careerGoal },
+      { isAuthenticated: false, isPro: false },
+    );
   }, []);
 
   const exitGuestMode = useCallback(() => {
     clearAllLocalUserSessionData({ preserveTheme: true });
+    resetFunnelSessionKey();
     setIsGuest(false);
     setProfile(DEFAULT_GUEST_PROFILE);
   }, []);
 
   const signOut = useCallback(async () => {
     lastSyncedUserIdRef.current = null;
+    trackedLoginUserIdRef.current = null;
+    resetFunnelSessionKey();
     setPasswordRecoveryMode(false);
     try {
       await signOutSupabase();
@@ -422,6 +462,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     await deleteRemoteAccount(uid);
     lastSyncedUserIdRef.current = null;
+    trackedLoginUserIdRef.current = null;
+    resetFunnelSessionKey();
     setPasswordRecoveryMode(false);
     await performSessionTeardown({ preserveTheme: true });
     setSession(null);

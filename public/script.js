@@ -7,6 +7,79 @@
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // 0. First-Party Zero-PII Landing Funnel Beacons (fire-and-forget, silent catch)
+  const FUNNEL_EVENTS_URL =
+    "https://bgcwktmkrhvwygwmruce.supabase.co/rest/v1/product_events";
+  const FUNNEL_ANON_KEY =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJnY3drdG1rcmh2d3lnd21ydWNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyODAzNDQsImV4cCI6MjExMDg1NjM0NH0.QnOtw0YqvAsfHa_vgcW4c1LwuWhcPpkwbuLst6wOeKw";
+  const FUNNEL_SESSION_KEY_STORAGE = "karirfy_funnel_session_key_v1";
+  let landingSessionKey = null;
+
+  function getLandingSessionKey() {
+    if (landingSessionKey && landingSessionKey.length >= 8) return landingSessionKey;
+    try {
+      const existing = window.sessionStorage.getItem(FUNNEL_SESSION_KEY_STORAGE);
+      if (existing && existing.length >= 8 && existing.length <= 64) {
+        landingSessionKey = existing;
+        return existing;
+      }
+    } catch (_err) {
+      // ignore restricted storage
+    }
+    const fresh =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID().replace(/-/g, "").slice(0, 24)
+        : (Date.now().toString(36) + Math.random().toString(36).slice(2) + "00000000").slice(0, 24);
+    landingSessionKey = fresh;
+    try {
+      window.sessionStorage.setItem(FUNNEL_SESSION_KEY_STORAGE, fresh);
+    } catch (_err) {
+      // ignore restricted storage
+    }
+    return fresh;
+  }
+
+  function sendLandingBeacon(eventName, surface, props) {
+    if (typeof fetch !== "function") return;
+    try {
+      const cleanSurface = String(surface || "landing").trim().slice(0, 64) || "landing";
+      const safeProps = {};
+      if (props && typeof props === "object") {
+        Object.keys(props).forEach((k) => {
+          const v = props[k];
+          if (typeof v === "boolean" || (typeof v === "number" && Number.isFinite(v))) {
+            safeProps[k.slice(0, 32)] = v;
+          } else if (typeof v === "string") {
+            const s = v.trim().slice(0, 64);
+            if (s && s.indexOf("@") === -1) safeProps[k.slice(0, 32)] = s;
+          }
+        });
+      }
+      fetch(FUNNEL_EVENTS_URL, {
+        method: "POST",
+        keepalive: true,
+        credentials: "omit",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: FUNNEL_ANON_KEY,
+          Authorization: "Bearer " + FUNNEL_ANON_KEY,
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify({
+          event_name: eventName,
+          platform: "web",
+          surface: cleanSurface,
+          session_key: getLandingSessionKey(),
+          is_authenticated: false,
+          is_pro: false,
+          props: safeProps,
+        }),
+      }).catch(() => {});
+    } catch (_err) {
+      // silent fire-and-forget
+    }
+  }
+
   // 1. Scroll Parallax on Hero + Floating Liquid Glass Navbar
   const heroBg = document.getElementById("heroBg");
   const heroText = document.getElementById("heroText");
@@ -96,24 +169,67 @@
   syncLaunchPromoStrip();
   window.setInterval(syncLaunchPromoStrip, 60_000);
 
-  // 4. Interactive Mini-CAT 3 Contoh Soal (TWK, TIU, TKP 1-5)
+  // Fire initial landing_view beacon and wire CTA/App Store click beacons
+  sendLandingBeacon("landing_view", "landing_home", {
+    promo_active: Boolean(promoStrip && !promoStrip.hidden),
+  });
+
+  document.addEventListener("click", (event) => {
+    const target = event.target && typeof event.target.closest === "function"
+      ? event.target.closest("a[data-funnel-appstore], a[data-funnel-cta]")
+      : null;
+    if (!target) return;
+    const appStoreSurface = target.getAttribute("data-funnel-appstore");
+    if (appStoreSurface) {
+      sendLandingBeacon("appstore_click", appStoreSurface, { placement: appStoreSurface });
+      return;
+    }
+    const ctaSurface = target.getAttribute("data-funnel-cta");
+    if (ctaSurface) {
+      sendLandingBeacon("landing_cta_click", ctaSurface, {
+        target: (target.getAttribute("href") || "").slice(0, 60),
+      });
+    }
+  });
+
+  // 4. Interactive Mini-CAT 3 Contoh Soal HOTS (TWK, TIU, TKP 1-5)
   const MINI_QUESTIONS = [
     {
       badge: "TWK · Penalaran Konstitusi",
       weightLabel: "Benar = 5 poin",
       weighted: false,
       prompt:
-        "Sebuah pemerintah daerah menerbitkan peraturan yang membatasi akses layanan kesehatan dasar hanya bagi warga ber-KTP daerah tersebut, meski layanan didanai program jaminan nasional. Berdasarkan UUD NRI Tahun 1945, prinsip konstitusional yang paling utama dilanggar adalah:",
+        "Sebuah pemerintah daerah menerbitkan peraturan daerah yang membatasi akses layanan kesehatan dasar hanya bagi warga ber-KTP domisili setempat, padahal fasilitas tersebut menerima pembiayaan dari skema jaminan nasional. Ditinjau dari UUD NRI Tahun 1945, kaidah konstitusional yang paling utama dilanggar adalah:",
       options: [
-        { id: "a", text: "Asas desentralisasi fiskal dan kemandirian pendapatan asli daerah.", score: 0 },
-        { id: "b", text: "Persamaan hak warga negara atas pelayanan kesehatan dan larangan perlakuan diskriminatif (Pasal 28H dan 28I).", score: 5 },
-        { id: "c", text: "Kewenangan pemerintah pusat dalam menentukan tarif layanan rumah sakit swasta.", score: 0 },
-        { id: "d", text: "Kewajiban setiap warga negara mengikuti sistem pertahanan semesta.", score: 0 },
-        { id: "e", text: "Prinsip kebebasan berserikat dan menyampaikan pendapat di muka umum.", score: 0 },
+        {
+          id: "a",
+          text: "Kewajiban penyesuaian pembagian dana perimbangan fiskal antara pemerintah pusat dan pemerintah daerah otonom.",
+          score: 0,
+        },
+        {
+          id: "b",
+          text: "Kewenangan pemerintah pusat menetapkan standar tarif tunggal bagi seluruh fasilitas kesehatan swasta.",
+          score: 0,
+        },
+        {
+          id: "c",
+          text: "Jaminan hak setiap orang atas pelayanan kesehatan serta larangan perlakuan diskriminatif antarwarga.",
+          score: 5,
+        },
+        {
+          id: "d",
+          text: "Kewajiban memperoleh persetujuan dewan perwakilan daerah sebelum peraturan daerah diundangkan secara resmi.",
+          score: 0,
+        },
+        {
+          id: "e",
+          text: "Asas kepastian tata kelola belanja operasional fasilitas publik pada anggaran pendapatan daerah.",
+          score: 0,
+        },
       ],
-      correctId: "b",
+      correctId: "c",
       discussion:
-        "Pasal 28H ayat (1) UUD 1945 menjamin hak setiap orang memperoleh pelayanan kesehatan, sedangkan Pasal 28I ayat (2) melarang perlakuan diskriminatif atas dasar apa pun. Kebijakan daerah tidak boleh bertentangan dengan jaminan hak konstitusional warga negara.",
+        "Pasal 28H ayat (1) UUD NRI Tahun 1945 menjamin hak setiap orang memperoleh pelayanan kesehatan, sedangkan Pasal 28I ayat (2) melarang perlakuan diskriminatif atas dasar apa pun. Pembatasan layanan kesehatan dasar berdasarkan KTP domisili melanggar jaminan hak konstitusional tersebut (Opsi C), bukan sekadar soal dana perimbangan, tarif fasilitas swasta, prosedur DPD, atau tata kelola belanja daerah.",
     },
     {
       badge: "TIU · Penalaran Kuantitatif",
@@ -124,30 +240,50 @@
       options: [
         { id: "a", text: "3 jam 20 menit", score: 0 },
         { id: "b", text: "3 jam 45 menit", score: 0 },
-        { id: "c", text: "4 jam", score: 5 },
+        { id: "c", text: "4 jam 00 menit", score: 5 },
         { id: "d", text: "4 jam 30 menit", score: 0 },
-        { id: "e", text: "5 jam", score: 0 },
+        { id: "e", text: "5 jam 00 menit", score: 0 },
       ],
       correctId: "c",
       discussion:
-        "Laju 1 orang = 540 / (6 x 3) = 30 berkas/jam. Sisa tim = 6 - 2 = 4 orang, sehingga laju gabungan = 4 x 30 = 120 berkas/jam. Untuk 480 berkas dibutuhkan 480 / 120 = 4 jam.",
+        "Laju 1 orang = 540 / (6 x 3) = 30 berkas/jam. Sisa tim = 6 - 2 = 4 orang, sehingga laju gabungan = 4 x 30 = 120 berkas/jam. Untuk 480 berkas dibutuhkan 480 / 120 = 4 jam (4 jam 00 menit).",
     },
     {
       badge: "TKP · Pelayanan Publik (Skor 1-5)",
       weightLabel: "Skala bobot 1-5 poin",
       weighted: true,
       prompt:
-        "Menjelang penutupan loket layanan publik pukul 15.00 WIB, seorang warga lanjut usia datang membawa dokumen yang kurang satu lembar fotokopi dan tampak kebingungan menggunakan aplikasi antrean daring. Sikap paling tepat Anda sebagai petugas adalah:",
+        "Menjelang penutupan loket layanan publik pukul 15.00 WIB, seorang warga lanjut usia datang membawa berkas yang kurang satu lembar fotokopi dan tampak kesulitan mengoperasikan aplikasi antrean daring. Sikap paling tepat Anda sebagai petugas adalah:",
       options: [
-        { id: "a", text: "Meminta warga pulang dan kembali besok pagi setelah seluruh berkas lengkap.", score: 1 },
-        { id: "b", text: "Menjelaskan persyaratan yang kurang secara singkat lalu menutup loket tepat waktu.", score: 2 },
-        { id: "c", text: "Mengarahkan warga mencari tempat fotokopi di luar kantor tanpa penjelasan lanjutan.", score: 3 },
-        { id: "d", text: "Membantu mengecek kelengkapan berkas dan memberi nomor prioritas untuk kunjungan berikutnya.", score: 4 },
-        { id: "e", text: "Membantu warga mengoperasikan aplikasi dengan sabar, memverifikasi berkas yang sudah ada, serta memfasilitasi pemenuhan kekurangan sesuai prosedur layanan prioritas lansia.", score: 5 },
+        {
+          id: "a",
+          text: "Membantu warga mendaftar pada aplikasi antrean daring lalu mengarahkan ke gerai fotokopi terdekat sebelum loket tutup.",
+          score: 3,
+        },
+        {
+          id: "b",
+          text: "Memandu pendaftaran aplikasi antrean, memverifikasi berkas tersedia, dan memfasilitasi salinan sesuai SOP prioritas.",
+          score: 5,
+        },
+        {
+          id: "c",
+          text: "Menyampaikan secara tertulis ketentuan kelengkapan berkas serta meminta pemohon datang kembali pada jadwal layanan.",
+          score: 1,
+        },
+        {
+          id: "d",
+          text: "Memeriksa berkas yang sudah dibawa, mencatat kekurangan secara jelas, lalu memberikan kuota antrean prioritas untuk besok.",
+          score: 4,
+        },
+        {
+          id: "e",
+          text: "Menjelaskan daftar persyaratan dokumen yang masih kurang secara sopan dan menyampaikan bahwa loket segera ditutup.",
+          score: 2,
+        },
       ],
-      correctId: "e",
+      correctId: "b",
       discussion:
-        "Penilaian TKP Pelayanan Publik mengutamakan sikap proaktif dan ramah kepada kelompok rentan atau lansia sambil tetap mengikuti prosedur. Opsi E meraih skor penuh 5 poin karena memberi bantuan langsung tanpa melanggar ketentuan verifikasi.",
+        "Penilaian TKP Pelayanan Publik mengutamakan layanan proaktif, inklusif bagi kelompok rentan, dan tetap patuh SOP. Poin 5 (B) menuntaskan hambatan aplikasi dan salinan berkas hari itu juga sesuai layanan prioritas; Poin 4 (D) memberi kuota prioritas esok hari namun membuat lansia bolak-balik; Poin 3 (A) membantu aplikasi tetapi masih membebani lansia mencari fotokopi sendiri; Poin 2 (E) sebatas menjelaskan persyaratan tanpa pendampingan; Poin 1 (C) menunda layanan secara administratif.",
     },
   ];
 
@@ -250,15 +386,21 @@
           dot.classList.remove("is-current");
           dot.classList.add("is-done");
         });
+        const accuracyPct = Math.round((totalPoints / 15) * 100);
         badgeEl.textContent = "Selesai · 3 / 3 Soal";
-        weightEl.textContent = `${Math.round((totalPoints / 15) * 100)}% akurasi poin`;
+        weightEl.textContent = `${accuracyPct}% akurasi poin`;
         finalPointsEl.textContent = String(totalPoints);
         summaryCopyEl.textContent =
           totalPoints >= 13
-            ? "Hasil latihan singkat Anda sangat baik. Lanjutkan ke 47+ paket simulasi CAT dan Tryout Akhir Pekan di aplikasi Karirfy iOS atau Web Workstation."
+            ? "Hasil uji kilat Anda sangat kuat. Lanjutkan ke 8 Paket Tryout SKD CPNS 2026 dan Tryout Serentak Akhir Pekan dengan sinkronisasi cloud di aplikasi Karirfy iOS atau Web Workstation."
             : totalPoints >= 9
-              ? "Dasar pemahaman Anda sudah cukup kuat. Anda dapat melatih kecepatan dan ketepatan pada 3.260+ soal lintas 39 topik beserta Bank Evaluasi SRS di Karirfy."
-              : "Hasil ini bisa jadi patokan awal untuk melihat topik yang perlu dipelajari lebih dulu. Mulai dari Kurikulum 4 Fase di Karirfy agar urutan belajarnya lebih jelas.";
+              ? "Fondasi penalaran Anda sudah solid. Latih kecepatan dan ketepatan pada 4.400+ soal HOTS lintas 42 topik beserta jadwal ulang Bank Evaluasi SRS di Karirfy."
+              : "Hasil ini menjadi patokan awal yang jernih. Mulai dari 24 Modul Belajar (6 fase) dengan 24 diagram interaktif di Karirfy agar konsep dasar terbangun runtut.";
+        sendLandingBeacon("mini_cat_complete", "landing_mini_cat", {
+          score_points: totalPoints,
+          max_points: 15,
+          accuracy_pct: accuracyPct,
+        });
       }
     });
 

@@ -1,21 +1,37 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ExternalLink, Lock, QrCode, RefreshCw, Sparkles, X } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { KARIRFY_APP_STORE_URL } from "../../lib/supabase";
 import { getLaunchOpenWeekStatus } from "../../lib/tierAccess";
+import { trackFunnelEvent } from "../../lib/funnelAnalytics";
 import { useModalDialog } from "../../hooks/useModalDialog";
 
 export const QuotaGateModal: React.FC = () => {
   const navigate = useNavigate();
-  const { signOut, refreshProfile } = useAuth();
-  const { quotaPrompt, dismissQuotaPrompt, refreshAllData } = useKarirfyData();
+  const { user, signOut, refreshProfile } = useAuth();
+  const { quotaPrompt, quotaStatus, dismissQuotaPrompt, refreshAllData } = useKarirfyData();
   const [syncing, setSyncing] = useState(false);
   const dialogRef = useModalDialog({
     open: Boolean(quotaPrompt),
     onClose: dismissQuotaPrompt,
   });
+
+  useEffect(() => {
+    if (!quotaPrompt) return;
+    trackFunnelEvent(
+      "quota_gate_shown",
+      "quota_gate_modal",
+      {
+        reason: quotaPrompt.reason,
+        is_guest_lock:
+          quotaPrompt.reason === "guest_assessment" ||
+          quotaPrompt.reason === "guest_exercise_limit",
+      },
+      { isAuthenticated: Boolean(user), isPro: quotaStatus.isPro },
+    );
+  }, [quotaPrompt, user, quotaStatus.isPro]);
 
   if (!quotaPrompt) return null;
 
@@ -148,6 +164,14 @@ export const QuotaGateModal: React.FC = () => {
                 href={KARIRFY_APP_STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackFunnelEvent(
+                    "appstore_click",
+                    "quota_gate_modal",
+                    { reason: quotaPrompt.reason },
+                    { isAuthenticated: Boolean(user), isPro: quotaStatus.isPro },
+                  )
+                }
                 className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-90"
               >
                 <span>App Store</span>

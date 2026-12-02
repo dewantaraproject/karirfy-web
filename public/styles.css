@@ -690,6 +690,77 @@ em { font-style: italic; font-family: var(--font-serif); font-weight: 400; }
   background: rgba(255, 255, 255, 0.04);
 }
 
+.modules-showcase {
+  margin-top: clamp(20px, 3vw, 32px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+  gap: clamp(22px, 3vw, 38px);
+  align-items: center;
+  padding: clamp(22px, 3.2vw, 34px);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(154, 183, 214, 0.12), transparent 55%),
+    radial-gradient(circle at 88% 92%, rgba(228, 214, 200, 0.08), transparent 50%),
+    #0c0f15;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.modules-showcase__copy {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.modules-showcase__actions {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.modules-phase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.modules-phase-tile {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 15px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: border-color 180ms var(--ease), background 180ms var(--ease);
+}
+.modules-phase-tile:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(154, 183, 214, 0.34);
+}
+.modules-phase-tile__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--chrome-blue);
+}
+.modules-phase-tile strong {
+  font-size: 13.5px;
+  font-weight: 560;
+  line-height: 1.3;
+  color: #f3f5f8;
+  overflow-wrap: break-word;
+}
+.modules-phase-tile p {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-light-muted);
+  overflow-wrap: break-word;
+}
+
 /* ── SECTION 03: KARIRFY CREED ── */
 .creed-section {
   background:
@@ -1311,13 +1382,13 @@ em { font-style: italic; font-family: var(--font-serif); font-weight: 400; }
 }
 
 @media (max-width: 960px) {
-  .screens-triptych, .screens-diptych, .faq-wrap { grid-template-columns: 1fr; }
+  .screens-triptych, .screens-diptych, .modules-showcase, .faq-wrap { grid-template-columns: 1fr; }
   .screen-card--offset { margin-top: 0; }
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 640px) {
-  .hero { height: 100svh; min-height: 580px; gap: 16px; }
+  .hero { height: auto; min-height: 100svh; gap: 16px; }
   .hero__bg picture,
   .hero__bg img { object-position: 68% 48%; }
   .hero__scrim {
@@ -1334,8 +1405,10 @@ em { font-style: italic; font-family: var(--font-serif); font-weight: 400; }
   .hero__line { white-space: normal; }
   .hero__brand-sub { display: none; }
   .hero__nav a[data-mobile="hide"] { display: none; }
+  .hero__metrics { gap: 8px 18px; }
   .floating-nav__links { display: none; }
   .screen-feature { grid-template-columns: 1fr; text-align: left; }
+  .modules-phase-grid { grid-template-columns: 1fr; }
   .museum-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; }
   .footer-bottom__mid { display: none; }
