@@ -35,6 +35,14 @@ const upperLabelList =
   /^[A-G](?:(?:\s*[,/]\s*(?:(?:dan|atau|and|or)\s+)?|\s+(?:dan|atau|and|or)\s+)[A-G])*$/;
 const anyCaseLabelList =
   /^[A-Ga-g](?:(?:\s*[,/]\s*(?:(?:dan|atau|and|or)\s+)?|\s+(?:dan|atau|and|or)\s+)[A-Ga-g])*$/;
+
+const cubeFacePrefixBeforeParen =
+  /(?:baris\s+(?:atas|bawah)|sayap(?:\s+(?:atas|bawah))?|sisi|bidang|dinding|alas|tutup(?:\s+(?:atas|bawah))?|kotak|huruf)\s*$/i;
+const cubeFaceDescriptorPattern =
+  /\b(?:sisi|bidang|dinding|sayap(?:\s+(?:atas|bawah))?|alas|tutup(?:\s+(?:atas|bawah))?|baris\s+(?:atas|bawah)|ujung(?:\s+(?:kiri|kanan))?)\s+\(?[A-F]\)?\b/gi;
+const cubeFaceRelationPattern =
+  /\b[A-F]\s+(?:lawan|melompati|menuju|berhadapan\s+dengan)\s+[A-F]\b/gi;
+
 const nonOptionNoise =
   /\b(?:[A-Z]\.){2,}|\b[A-Z]\.\s+(?=[A-Z][a-z]{2,})|\b[A-Z]\s*&\s*[A-Z]\b|\b[A-G](?:-[A-G])+\b|\b[CP]\s*\(\s*\d+\s*,\s*\d+\s*\)|'(?:(?:semua|sebagian|beberapa|tidak\s+ada)\s+)?[A-G]\s+(?:adalah|bukan|merupakan|pasti)\s+[A-G]'|\b(?:sisi|bidang|titik|sudut|garis|kubus|segitiga|persegi|vitamin|golongan|kelas|tipe|grup|tim|divisi|kolom|kuantitas|pelatihan|kota|toko|pipa|keran|mesin|produk|perusahaan|kandidat|pegawai|huruf|mobil|kereta|bus|kapal|pesawat|motor|sepeda|pelari|pekerja|peserta|proyek|ruang|gedung|paket|bagian|cabang|regu|kelompok|unit|jalur|blok|sektor|zona|wilayah|daerah|pos|loket|meja|kursi|pintu|lantai|rak|kotak|tabung|bejana|tangki|pompa|rute|stasiun|bandara|pelabuhan|sekolah|kampus|fakultas)\s+[A-G]\b/gi;
 const bareLabel = /\b[A-G]\b/g;
@@ -45,24 +53,34 @@ function isValidPrefixLabelList(prefix: string, labels: string): boolean {
   return explicitIndoPrefix.test(prefix) && anyCaseLabelList.test(labels);
 }
 
+function isCubeFaceParenthetical(fullText: string, matchOffset: number): boolean {
+  const prefix = fullText.slice(Math.max(0, matchOffset - 28), matchOffset);
+  return cubeFacePrefixBeforeParen.test(prefix);
+}
+
+function getAlphaCubeFaceLabels(question: QuestionItem): Set<string> {
+  if (question.visual?.kind !== "figural-cube-net") return new Set();
+  const labels = new Set<string>();
+  for (const cell of question.visual.cells) {
+    const clean = (cell.faceLabel || "").trim().toUpperCase();
+    if (/^[A-G]$/.test(clean)) labels.add(clean);
+  }
+  return labels;
+}
+
 function remapSinglePass(
   text: string,
   pattern: RegExp,
   references: Map<string, string>,
+  guardCubeParen = false,
 ): string {
   return text.replace(
     pattern,
-    (
-      match,
-      p1?: string,
-      l1?: string,
-      p2?: string,
-      l2?: string,
-      p3?: string,
-      l3?: string,
-      p4?: string,
-      l4?: string,
-    ) => {
+    (match, ...rest: unknown[]) => {
+      const full = typeof rest[rest.length - 1] === "string" ? (rest[rest.length - 1] as string) : text;
+      const offset = typeof rest[rest.length - 2] === "number" ? (rest[rest.length - 2] as number) : 0;
+      const groups = rest.slice(0, -2) as (string | undefined)[];
+      const [p1, l1, p2, l2, p3, l3, p4, l4] = groups;
       if (p1 && l1 && isValidPrefixLabelList(p1, l1)) {
         return (
           p1 +
@@ -72,7 +90,12 @@ function remapSinglePass(
       if (p2 && l2 && /^[A-G]$/i.test(l2)) {
         return p2 + (references.get(l2.toUpperCase()) ?? l2);
       }
-      if (p3 && l3 && /^[A-G]$/.test(l3)) {
+      if (
+        p3 &&
+        l3 &&
+        /^[A-G]$/.test(l3) &&
+        (!guardCubeParen || !isCubeFaceParenthetical(full, offset))
+      ) {
         return p3 + (references.get(l3) ?? l3);
       }
       if (p4 && l4 && upperLabelList.test(l4)) {
@@ -89,20 +112,21 @@ function remapSinglePass(
 function stripMatchedReferences(text: string, pattern: RegExp): string {
   return text.replace(
     pattern,
-    (
-      match,
-      p1?: string,
-      l1?: string,
-      p2?: string,
-      l2?: string,
-      p3?: string,
-      l3?: string,
-      p4?: string,
-      l4?: string,
-    ) => {
+    (match, ...rest: unknown[]) => {
+      const full = typeof rest[rest.length - 1] === "string" ? (rest[rest.length - 1] as string) : text;
+      const offset = typeof rest[rest.length - 2] === "number" ? (rest[rest.length - 2] as number) : 0;
+      const groups = rest.slice(0, -2) as (string | undefined)[];
+      const [p1, l1, p2, l2, p3, l3, p4, l4] = groups;
       if (p1 && l1 && isValidPrefixLabelList(p1, l1)) return "";
       if (p2 && l2 && /^[A-G]$/i.test(l2)) return "";
-      if (p3 && l3 && /^[A-G]$/.test(l3)) return "";
+      if (
+        p3 &&
+        l3 &&
+        /^[A-G]$/.test(l3) &&
+        !isCubeFaceParenthetical(full, offset)
+      ) {
+        return "";
+      }
       if (p4 && l4 && upperLabelList.test(l4)) return "";
       return match;
     },
@@ -128,18 +152,22 @@ export function getDiscussionForOptions(question: QuestionItem) {
 
   if (isCubeFaceDiscussion) {
     return {
-      text: remapSinglePass(text, cubeDiscussionReference, references),
+      text: remapSinglePass(text, cubeDiscussionReference, references, false),
       sourceLabels: [],
     };
   }
 
+  const cubeFaceLabels = getAlphaCubeFaceLabels(question);
   const unrecognized = stripMatchedReferences(text, discussionReference)
+    .replace(cubeFaceDescriptorPattern, " ")
+    .replace(cubeFaceRelationPattern, " ")
     .replace(nonOptionNoise, " ")
-    .match(bareLabel);
+    .match(bareLabel)
+    ?.filter((label) => !cubeFaceLabels.has(label));
   if (unrecognized?.some((label) => references.has(label))) return { text, sourceLabels };
 
   return {
-    text: remapSinglePass(text, discussionReference, references),
+    text: remapSinglePass(text, discussionReference, references, true),
     sourceLabels: [],
   };
 }

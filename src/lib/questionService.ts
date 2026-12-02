@@ -338,6 +338,7 @@ export function isCpnsSkdAssessmentConfig(
   if (config.source !== "assessment") return false;
   const label = `${config.category} ${config.title ?? ""}`.toLowerCase();
   if (
+    label.includes("skd+") ||
     label.includes("bumn") ||
     label.includes("lpdp") ||
     label.includes("tbs") ||
@@ -348,6 +349,7 @@ export function isCpnsSkdAssessmentConfig(
   return (
     label.includes("skd") ||
     label.includes("seleksi kompetensi dasar") ||
+    label.includes("kedinasan") ||
     label.includes("wawasan kebangsaan") ||
     label.includes("intelegensia umum") ||
     label.includes("karakteristik pribadi")
@@ -395,8 +397,7 @@ export function filterSkdCategoryPool(
       const cat = q.category ?? "";
       return (
         !/anti[\s-]*radikalisme|radikalisme/i.test(cat) &&
-        !/\bakhlak\b/i.test(cat) &&
-        !/^cur_behav_/i.test(q.id)
+        !/\bakhlak\b/i.test(cat)
       );
     });
     return eligible.length > 0 ? eligible : candidates;
@@ -406,7 +407,6 @@ export function filterSkdCategoryPool(
     const eligible = candidates.filter((q) => {
       const cat = q.category ?? "";
       const isAkhlak =
-        /^cur_behav_/i.test(q.id) ||
         /\bakhlak\b/i.test(cat) ||
         /core\s+values\s+akhlak/i.test(q.question ?? "");
       const isTik = /\btik\b|teknologi\s+informasi|layanan\s+digital/i.test(cat);
@@ -418,10 +418,7 @@ export function filterSkdCategoryPool(
   if (catLower === "situational judgement") {
     const eligible = candidates.filter((q) => {
       const cat = q.category ?? "";
-      return (
-        !/^cur_behav_/i.test(q.id) &&
-        !/\bakhlak\b|anti[\s-]*radikalisme|radikalisme|\btik\b|teknologi\s+informasi/i.test(cat)
-      );
+      return !/\bakhlak\b|anti[\s-]*radikalisme|radikalisme|\btik\b|teknologi\s+informasi/i.test(cat);
     });
     return eligible.length > 0 ? eligible : candidates;
   }
@@ -573,6 +570,21 @@ export function deduplicateQuestionContent(pool: QuestionItem[]): QuestionItem[]
   });
 }
 
+function createBatchFetchOptions(options?: QuestionFetchOptions): QuestionFetchOptions | undefined {
+  if (!options) return undefined;
+  let offlineNotified = false;
+  return {
+    ...options,
+    onOfflinePack: options.onOfflinePack
+      ? () => {
+          if (offlineNotified) return;
+          offlineNotified = true;
+          options.onOfflinePack?.();
+        }
+      : undefined,
+  };
+}
+
 async function loadQuestionPool(
   loadRemote: () => PromiseLike<{ data: unknown[] | null; error: unknown }>,
   types: string[],
@@ -643,6 +655,7 @@ export async function fetchQuizQuestions(
     const isSkdBlueprint = isCpnsSkdAssessmentConfig(config);
     const perCat = Math.floor(config.totalQuestions / categories.length);
     let remainder = config.totalQuestions % categories.length;
+    const batchOptions = createBatchFetchOptions(options);
 
     const pool =
       config.sessionMode ||
@@ -659,12 +672,12 @@ export async function fetchQuizQuestions(
               ? query.order("id", { ascending: true }).limit(300)
               : query.limit(300);
           },
-          [type], 5500, options,
+          [type], 5500, batchOptions,
         )))).flat()
         : await loadQuestionPool(
         () => supabase.from("questions").select(QUESTION_SELECT)
           .in("type", categories).limit(Math.max(500, config.totalQuestions * 4)),
-        categories, 5500, options,
+        categories, 5500, batchOptions,
       );
 
     const difficulty = config.studySession?.kind === "diagnostic" ? await loadItemDifficulty(pool) : undefined;
@@ -973,7 +986,7 @@ function getDailySprintTopicsForGoal(careerGoal?: string): string[] {
     return [
       "Verbal Reasoning",
       "Quantitative Reasoning",
-      "Work Personality",
+      "Core Values AKHLAK",
       "Attention to Detail",
     ];
   }
@@ -1000,6 +1013,7 @@ export async function fetchDailySprintQuestions(
 ): Promise<QuestionItem[]> {
   const seenIds = loadSeenQuestionIds();
   const excluded = new Set(options?.excludeQuestionIds);
+  const batchOptions = createBatchFetchOptions(options);
   const sprintTypes = ["Abstract Reasoning", ...getDailySprintTopicsForGoal(careerGoal)];
   const perTopicPools = await Promise.all(
     sprintTypes.map((topicType) =>
@@ -1012,7 +1026,7 @@ export async function fetchDailySprintQuestions(
             .limit(60),
         [topicType],
         4500,
-        options,
+        batchOptions,
       ),
     ),
   );

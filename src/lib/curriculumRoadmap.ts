@@ -108,15 +108,20 @@ function exMod(
   id: string,
   type: string,
   subtitle?: string,
+  matchAliases?: string[],
 ): RoadmapModuleBlueprint {
   const topic = findExerciseTopic(type);
+  const aliases = [
+    ...(topic?.title && topic.title !== topic.type ? [topic.title] : []),
+    ...(matchAliases || []),
+  ];
   return {
     id,
     kind: "exercise",
     title: topic?.title || type,
     subtitle: subtitle || topic?.desc || "Latihan fokus terukur per subtes.",
     targetCategory: topic?.type || type,
-    matchAliases: topic?.title && topic.title !== topic.type ? [topic.title] : undefined,
+    matchAliases: aliases.length > 0 ? aliases : undefined,
     defaultQuestions: topic?.defaultQuestions || 15,
     defaultMinutes: topic?.defaultMinutes || 12,
   };
@@ -214,7 +219,7 @@ export const CAREER_ROADMAP_BLUEPRINTS: Record<string, CareerRoadmapBlueprint> =
         modules: [
           artMod("bumn-1-art", 5),
           exMod("bumn-1-verb", "Verbal Reasoning"),
-          exMod("bumn-1-work", "Work Personality"),
+          exMod("bumn-1-work", "Core Values AKHLAK", undefined, ["Work Personality"]),
         ],
       },
       {

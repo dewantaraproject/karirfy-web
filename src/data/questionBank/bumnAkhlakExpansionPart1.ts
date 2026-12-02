@@ -16,16 +16,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Sebagai analis kredit di bank BUMN, seorang nasabah prioritas meminta Anda meloloskan pencairan fasilitas pembiayaan hari ini juga meskipun dua dokumen verifikasi identitas pemilik manfaat (beneficial owner) belum lengkap, dengan janji menyusulkannya pekan depan. Sikap paling mencerminkan nilai Amanah adalah:",
     options: [
-      { id: "a", text: "Menahan pencairan hingga berkas KYC lengkap, menjelaskan syarat santun, lalu mempercepat proses begitu dokumen tiba." },
-      { id: "b", text: "Menyampaikan penolakan formal sesuai aturan KYC bank lalu menunggu nasabah melengkapi berkas di loket reguler." },
-      { id: "c", text: "Menyetujui pencairan sebagian plafon kredit lebih dulu sebagai dukungan arus kas sambil memantau berkas susulan." },
-      { id: "d", text: "Meminta nasabah menandatangani pernyataan kesanggupan di luar sistem agar pencairan dapat segera diproses." },
-      { id: "e", text: "Memproses pencairan penuh sesuai reputasi historis nasabah demi menjaga hubungan bisnis dan target kredit cabang." },
+      { id: "a", text: "Menyetujui pencairan sebagian plafon kredit lebih awal guna mendukung arus kas nasabah sambil memantau dokumen susulan." },
+      { id: "b", text: "Memproses pencairan penuh sesuai rekam jejak baik nasabah prioritas demi menjaga hubungan bisnis cabang di kuartal berjalan." },
+      { id: "c", text: "Menahan pencairan kredit hingga berkas pemilik manfaat lengkap, kemudian mempercepat verifikasi segera saat dokumen masuk." },
+      { id: "d", text: "Menyampaikan penolakan formal sesuai aturan KYC bank serta menunggu nasabah melengkapi berkas di jalur antrean reguler." },
+      { id: "e", text: "Meminta nasabah menandatangani surat pernyataan kesanggupan di luar sistem supaya proses pencairan fasilitas berjalan cepat." },
     ],
-    correct: "a",
-    scores: { a: 5, b: 4, c: 3, d: 2, e: 1 },
+    correct: "c",
+    scores: { a: 3, b: 1, c: 5, d: 4, e: 2 },
     discussion:
-      "Poin 5 (A): Memegang teguh kepatuhan KYC/APU-PPT tanpa kompromi sekaligus tetap memberi pengalaman layanan profesional melalui penjelasan santun dan percepatan jalur verifikasi sah. Poin 4 (B): Patuh aturan kepatuhan secara konsisten, namun kurang solutif membantu kelancaran pemenuhan berkas nasabah. Poin 3 (C): Pencairan parsial tetap melanggar syarat verifikasi pemilik manfaat sebelum dana keluar. Poin 2 (D): Pernyataan di luar sistem tidak menggantikan kepatuhan wajib KYC. Poin 1 (E): Meloloskan pencairan penuh demi target kredit membuka risiko hukum dan pencucian uang.",
+      "Poin 5 (C): Memegang teguh kepatuhan KYC/APU-PPT tanpa kompromi sekaligus tetap memberi pengalaman layanan profesional melalui penjelasan jelas dan percepatan jalur verifikasi sah. Poin 4 (D): Patuh aturan kepatuhan secara konsisten, namun kurang solutif membantu kelancaran pemenuhan berkas nasabah. Poin 3 (A): Pencairan parsial tetap melanggar syarat verifikasi pemilik manfaat sebelum dana keluar. Poin 2 (E): Pernyataan di luar sistem tidak menggantikan kepatuhan wajib KYC. Poin 1 (B): Meloloskan pencairan penuh demi target kredit membuka risiko hukum dan pencucian uang.",
   },
   {
     id: "bumn26_akhlak_17",
@@ -34,16 +34,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Di terminal operasi BUMN energi, terjadi insiden nyaris celaka (near miss) berupa kebocoran kecil katup pipa yang berhasil Anda tutup cepat tanpa menimbulkan korban. Kepala shift menyarankan tidak perlu mencatatnya di sistem laporan HSE agar rekor nihil insiden bulan ini tidak terganggu. Tindakan terbaik Anda adalah:",
     options: [
-      { id: "a", text: "Mengikuti arahan kepala shift dengan alasan kebocoran tertangani cepat sehingga rekor nihil insiden regu aman." },
-      { id: "b", text: "Melaporkan insiden near miss akurat di sistem HSE agar katup segera diaudit dan diganti sebelum memicu celaka." },
-      { id: "c", text: "Mendokumentasikan kronologi kebocoran pada buku log pribadi sebagai rujukan pemantauan selama jadwal jaga Anda." },
-      { id: "d", text: "Berkoordinasi langsung dengan regu teknisi pemeliharaan mengganti katup pipa segera agar risiko operasi cepat hilang." },
-      { id: "e", text: "Membagikan dokumentasi foto kebocoran katup ke grup komunitas pekerja energi guna mendorong perhatian manajemen." },
+      { id: "a", text: "Mengikuti saran kepala shift tidak mencatat insiden karena kebocoran tertangani cepat serta menjaga rekor nihil kecelakaan regu." },
+      { id: "b", text: "Berkoordinasi langsung dengan regu pemeliharaan, mengganti katup pipa segera, lalu memastikan operasi terminal kembali normal." },
+      { id: "c", text: "Mendokumentasikan kronologi kebocoran pada buku log pribadi, sambil terus memantau kondisi pipa selama jadwal jaga Anda." },
+      { id: "d", text: "Membagikan foto kebocoran katup ke grup komunitas pekerja energi untuk mendorong perhatian manajemen terhadap kondisi fasilitas." },
+      { id: "e", text: "Mencatat insiden near miss kebocoran katup di sistem HSE perusahaan agar komponen diaudit dan diganti sebelum memicu celaka." },
     ],
-    correct: "b",
-    scores: { a: 1, b: 5, c: 3, d: 4, e: 2 },
+    correct: "e",
+    scores: { a: 1, b: 4, c: 3, d: 2, e: 5 },
     discussion:
-      "Poin 5 (B): Menegakkan nilai Amanah dan budaya K3 dengan melaporkan setiap near miss secara transparan ke sistem HSE agar investigasi dan penggantian komponen berjalan sistemik. Poin 4 (D): Sigap menuntaskan perbaikan fisik katup, namun absennya pencatatan di sistem HSE menghilangkan data tren risiko untuk audit keselamatan. Poin 3 (C): Mencatat pada log pribadi tidak menggerakkan tindak lanjut organisasi. Poin 2 (E): Menyebarkan dokumentasi fasilitas vital ke luar kanal resmi melanggar protokol keamanan informasi operasional. Poin 1 (A): Menahan laporan keselamatan demi statistik nihil insiden mempertaruhkan nyawa pekerja.",
+      "Poin 5 (E): Menegakkan nilai Amanah dan budaya K3 dengan melaporkan setiap near miss secara transparan ke sistem HSE agar investigasi dan penggantian komponen berjalan sistemik. Poin 4 (B): Sigap menuntaskan perbaikan fisik katup, namun absennya pencatatan di sistem HSE menghilangkan data tren risiko untuk audit keselamatan. Poin 3 (C): Mencatat pada log pribadi tidak menggerakkan tindak lanjut organisasi. Poin 2 (D): Menyebarkan dokumentasi fasilitas vital ke luar kanal resmi melanggar protokol keamanan informasi operasional. Poin 1 (A): Menahan laporan keselamatan demi statistik nihil insiden mempertaruhkan nyawa pekerja.",
   },
   {
     id: "bumn26_akhlak_18",
@@ -52,16 +52,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Anda terlibat dalam tim penyusunan laporan keuangan konsolidasian sebuah BUMN terbuka (Tbk) yang akan mengumumkan lonjakan laba bersih signifikan pekan depan. Seorang kerabat menanyakan apakah ia sebaiknya membeli saham perusahaan Anda hari ini. Sikap paling tepat sesuai nilai Amanah adalah:",
     options: [
-      { id: "a", text: "Menyampaikan sinyal optimistis bahwa kinerja kuartal ini sangat menjanjikan sambil tetap merahasiakan angkanya." },
-      { id: "b", text: "Menyarankan kerabat bertransaksi lewat rekening sekuritas pihak lain jika ingin masuk sebelum rilis kinerja resmi." },
-      { id: "c", text: "Menolak membocorkan informasi material belum publik dan mengarahkan kerabat merujuk keterbukaan resmi bursa." },
-      { id: "d", text: "Mengalihkan obrolan keluarga ke topik lain dengan senyum ramah agar pembahasan kinerja keuangan perusahaan tidak berlanjut." },
-      { id: "e", text: "Memperlihatkan ringkasan draf kinerja keuangan terbatas dengan komitmen lisan kerabat menjaga informasi di keluarga." },
+      { id: "a", text: "Mengalihkan obrolan keluarga ke topik lain dengan senyum ramah agar pembahasan kinerja keuangan perusahaan tidak berlanjut." },
+      { id: "b", text: "Memperlihatkan ringkasan draf kinerja keuangan terbatas sambil meminta komitmen lisan kerabat menjaga informasi di keluarga." },
+      { id: "c", text: "Menyarankan kerabat bertransaksi lewat rekening sekuritas pihak lain jika ingin membeli saham sebelum rilis kinerja emiten." },
+      { id: "d", text: "Menolak membocorkan angka kinerja konsolidasian belum publik serta mengarahkan kerabat merujuk keterbukaan resmi bursa." },
+      { id: "e", text: "Menyampaikan sinyal optimistis bahwa kinerja kuartal ini menjanjikan, tetap merahasiakan angka resmi, lalu menutup percakapan." },
     ],
-    correct: "c",
-    scores: { a: 3, b: 1, c: 5, d: 4, e: 2 },
+    correct: "d",
+    scores: { a: 4, b: 2, c: 1, d: 5, e: 3 },
     discussion:
-      "Poin 5 (C): Menjaga amanah kerahasiaan informasi material emiten sesuai UU Pasar Modal dan larangan insider trading, sekaligus mengedukasi rujukan keterbukaan informasi resmi bursa. Poin 4 (D): Berhasil melindungi informasi rahasia, namun kurang tegas menjelaskan batasan kepatuhan emiten. Poin 3 (A): Memberi isyarat arah kinerja tetap termasuk praktik tipping informasi material yang dilarang. Poin 2 (E): Membagikan draf laporan keuangan sebelum publikasi melanggar kerahasiaan material berat. Poin 1 (B): Mengarahkan transaksi lewat rekening pihak lain merupakan fasilitasi insider trading ilegal.",
+      "Poin 5 (D): Menjaga amanah kerahasiaan informasi material emiten sesuai UU Pasar Modal dan larangan insider trading, sekaligus mengedukasi rujukan keterbukaan informasi resmi bursa. Poin 4 (A): Berhasil melindungi informasi rahasia, namun kurang tegas menjelaskan batasan kepatuhan emiten. Poin 3 (E): Memberi isyarat arah kinerja tetap termasuk praktik tipping informasi material yang dilarang. Poin 2 (B): Membagikan draf laporan keuangan sebelum publikasi melanggar kerahasiaan material berat. Poin 1 (C): Mengarahkan transaksi lewat rekening pihak lain merupakan fasilitasi insider trading ilegal.",
   },
   {
     id: "bumn26_akhlak_19",
@@ -70,16 +70,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Kendaraan operasional cabang yang berada di bawah tanggung jawab Anda sedang tidak dipakai pada akhir pekan. Seorang rekan meminjamnya untuk mengangkut barang pindahan rumah keluarganya ke luar kota. Tindakan paling mencerminkan nilai Amanah adalah:",
     options: [
-      { id: "a", text: "Mengizinkan pemakaian akhir pekan dengan syarat biaya bensin, tol, dan cuci kendaraan ditanggung pribadi rekan." },
-      { id: "b", text: "Menyetujui peminjaman kendaraan lalu mencatat perjalanan luar kota tersebut sebagai survei rute pada buku log." },
-      { id: "c", text: "Menyerahkan kunci kendaraan secara informal pada hari Minggu agar jadwal operasional rutin hari kerja tidak terganggu." },
-      { id: "d", text: "Menolak peminjaman aset dinas santun sesuai tata kelola aset, lalu membantu mencarikan jasa angkutan luar." },
-      { id: "e", text: "Mengarahkan rekan meminta izin langsung kepada kepala cabang meskipun Anda tahu aturan melarang pemakaian pribadi." },
+      { id: "a", text: "Menyerahkan kunci kendaraan secara informal pada hari Minggu, menjaga relasi tim harmonis, lalu memastikan kembali sebelum Senin." },
+      { id: "b", text: "Menolak peminjaman kendaraan dinas sesuai tata kelola aset perusahaan dengan menawarkan rekomendasi jasa angkutan luar." },
+      { id: "c", text: "Mengarahkan rekan meminta izin langsung kepada kepala cabang dan menjelaskan ketentuan pemakaian kendaraan di luar jam dinas." },
+      { id: "d", text: "Mengizinkan pemakaian akhir pekan dengan syarat biaya bensin serta tol ditanggung pribadi, sambil meminta mobil dijaga rapi." },
+      { id: "e", text: "Menyetujui peminjaman kendaraan luar kota lalu mencatat perjalanan pindahan tersebut sebagai survei rute pada buku log cabang." },
     ],
-    correct: "d",
-    scores: { a: 3, b: 1, c: 2, d: 5, e: 4 },
+    correct: "b",
+    scores: { a: 2, b: 5, c: 4, d: 3, e: 1 },
     discussion:
-      "Poin 5 (D): Menjaga integritas pengelolaan aset negara/BUMN agar khusus untuk kepentingan dinas, sekaligus menjaga keharmonisan relasi lewat penolakan santun dan rekomendasi alternatif sah. Poin 4 (E): Tidak langsung melanggar aturan aset, namun melempar keputusan kepada pimpinan atas larangan yang sudah jelas. Poin 3 (A): Menanggung biaya operasional pribadi tetap menyalahi ketentuan pemakaian aset dinas dan pertanggungan asuransi. Poin 2 (C): Pemakaian informal di luar catatan resmi tetap merupakan penyalahgunaan aset. Poin 1 (B): Merekayasa catatan perjalanan dinas adalah pemalsuan administrasi berat.",
+      "Poin 5 (B): Menjaga integritas pengelolaan aset BUMN agar khusus untuk kepentingan dinas, sekaligus menjaga keharmonisan relasi lewat penolakan santun dan rekomendasi alternatif sah. Poin 4 (C): Tidak langsung melanggar aturan aset, namun melempar keputusan kepada pimpinan atas larangan yang sudah jelas. Poin 3 (D): Menanggung biaya operasional pribadi tetap menyalahi ketentuan pemakaian aset dinas dan pertanggungan asuransi. Poin 2 (A): Pemakaian informal di luar catatan resmi tetap merupakan penyalahgunaan aset. Poin 1 (E): Merekayasa catatan perjalanan dinas adalah pemalsuan administrasi berat.",
   },
   {
     id: "bumn26_akhlak_20",
@@ -88,16 +88,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Setelah dinas luar kota bersama tim proyek BUMN, staf penginapan menawarkan mencetak kuitansi hotel dengan nominal 25% lebih tinggi dari harga sebenarnya agar bisa diklaim penuh sesuai pagu maksimal perusahaan. Sikap terbaik Anda adalah:",
     options: [
-      { id: "a", text: "Menyetujui pencetakan kuitansi sesuai batas pagu lalu menyisihkan selisihnya untuk kas konsumsi bersama tim." },
-      { id: "b", text: "Menerima kuitansi penyesuaian pagu tersebut karena nilainya masih berada di bawah alokasi perjalanan dinas." },
-      { id: "c", text: "Menyerahkan pengisian dan tanda tangan lembar pertanggungjawaban perjalanan dinas kepada administrasi tim." },
-      { id: "d", text: "Meminta kuitansi nominal aktual khusus untuk kamar pribadi Anda, lalu menyerahkan pilihan kamar lain ke rekan." },
-      { id: "e", text: "Menolak penggelembungan kuitansi, meminta bukti bayar aktual, dan memastikan laporan pertanggungjawaban seluruh tim bersih." },
+      { id: "a", text: "Menolak penggelembungan kuitansi hotel serta memastikan laporan pertanggungjawaban seluruh tim memakai bukti bayar aktual." },
+      { id: "b", text: "Menyerahkan pengisian beserta tanda tangan lembar pertanggungjawaban perjalanan dinas kepada staf administrasi tim proyek." },
+      { id: "c", text: "Menyetujui pencetakan kuitansi sesuai pagu maksimal lalu menyisihkan selisihnya untuk kas konsumsi bersama tim proyek." },
+      { id: "d", text: "Menerima kuitansi penyesuaian pagu tersebut secara profesional, memastikan berkas sesuai SOP batas atas, lalu merampungkan klaim." },
+      { id: "e", text: "Meminta kuitansi nominal aktual khusus untuk kamar pribadi Anda tanpa mencampuri pilihan administrasi kamar rekan proyek lainnya." },
     ],
-    correct: "e",
-    scores: { a: 2, b: 1, c: 3, d: 4, e: 5 },
+    correct: "a",
+    scores: { a: 5, b: 3, c: 2, d: 1, e: 4 },
     discussion:
-      "Poin 5 (E): Menegakkan prinsip at-cost dan integritas keuangan perusahaan secara menyeluruh, baik bagi diri sendiri maupun pertanggungjawaban tim proyek. Poin 4 (D): Menjaga kejujuran klaim secara pribadi, tetapi belum mendorong kepatuhan kolektif di dalam tim. Poin 3 (C): Melimpahkan penandatanganan dokumen untuk menghindari keterlibatan langsung tidak menghentikan penyimpangan. Poin 2 (A): Menggunakan selisih penggelembungan untuk kas tim tetap termasuk manipulasi bukti transaksi. Poin 1 (B): Menggelembungkan kuitansi meskipun masih di bawah pagu maksimal adalah pelanggaran fraud keuangan.",
+      "Poin 5 (A): Menegakkan prinsip at-cost dan integritas keuangan perusahaan secara menyeluruh, baik bagi diri sendiri maupun pertanggungjawaban tim proyek. Poin 4 (E): Menjaga kejujuran klaim secara pribadi, tetapi belum mendorong kepatuhan kolektif di dalam tim. Poin 3 (B): Melimpahkan penandatanganan dokumen untuk menghindari keterlibatan langsung tidak menghentikan penyimpangan. Poin 2 (C): Menggunakan selisih penggelembungan untuk kas tim tetap termasuk manipulasi bukti transaksi. Poin 1 (D): Menggelembungkan kuitansi meskipun masih di bawah pagu maksimal adalah pelanggaran fraud keuangan.",
   },
   {
     id: "bumn26_akhlak_21",
@@ -106,16 +106,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Anda ditugaskan memverifikasi proposal bantuan program Tanggung Jawab Sosial dan Lingkungan (TJSL) BUMN untuk pengembangan sarana air bersih desa. Salah satu pengusul yang ternyata kenalan lama Anda mengajukan anggaran alat yang harganya jauh di atas harga pasar. Langkah paling tepat adalah:",
     options: [
-      { id: "a", text: "Memverifikasi harga pasar objektif, meminta revisi RAB wajar, serta mendeklarasikan kenalan ke komite seleksi." },
-      { id: "b", text: "Menyetujui alokasi proposal lebih dulu agar jadwal penyaluran desa terjaga, lalu menegosiasikan pengembalian selisih." },
-      { id: "c", text: "Meloloskan anggaran proposal sesuai pengajuan awal dengan mempertimbangkan besarnya manfaat air bersih bagi warga." },
-      { id: "d", text: "Meminta pengusul menurunkan rincian anggaran sesuai harga pasar lalu melanjutkan verifikasi teknis mandiri di meja Anda." },
-      { id: "e", text: "Langsung menggugurkan proposal di tahap awal demi menghindari kesan keberpihakan, tanpa sesi klarifikasi teknis." },
+      { id: "a", text: "Langsung menggugurkan proposal pada tahap awal demi menghindari kesan keberpihakan tanpa membuka sesi klarifikasi teknis." },
+      { id: "b", text: "Meminta pengusul menurunkan rincian anggaran sesuai harga pasar lalu melanjutkan verifikasi teknis mandiri di meja Anda." },
+      { id: "c", text: "Menyetujui alokasi proposal lebih awal agar jadwal penyaluran desa terjaga sambil menegosiasikan pengembalian selisih harga." },
+      { id: "d", text: "Meloloskan anggaran proposal sesuai pengajuan awal dengan mempertimbangkan besarnya manfaat sarana air bersih bagi warga desa." },
+      { id: "e", text: "Memverifikasi kewajaran RAB sesuai harga pasar, sambil mendeklarasikan hubungan perkenalan pengusul secara resmi ke komite." },
     ],
-    correct: "a",
-    scores: { a: 5, b: 2, c: 1, d: 4, e: 3 },
+    correct: "e",
+    scores: { a: 3, b: 4, c: 2, d: 1, e: 5 },
     discussion:
-      "Poin 5 (A): Menjaga akuntabilitas dana TJSL melalui verifikasi harga wajar secara objektif sekaligus mendeklarasikan potensi benturan kepentingan kepada komite agar independensi penilaian terjamin. Poin 4 (D): Sudah mengoreksi kewajaran RAB, tetapi tidak mendeklarasikan hubungan perkenalan ke komite seleksi. Poin 3 (E): Niat menjaga objektivitas baik, namun menggugurkan tanpa klarifikasi teknis kurang adil terhadap warga penerima manfaat. Poin 2 (B): Negosiasi informal pasca-persetujuan merusak jejak audit tata kelola. Poin 1 (C): Meloloskan anggaran tidak wajar mencederai akuntabilitas dana sosial BUMN.",
+      "Poin 5 (E): Menjaga akuntabilitas dana TJSL melalui verifikasi harga wajar secara objektif sekaligus mendeklarasikan potensi benturan kepentingan kepada komite agar independensi penilaian terjamin. Poin 4 (B): Sudah mengoreksi kewajaran RAB, tetapi tidak mendeklarasikan hubungan perkenalan ke komite seleksi. Poin 3 (A): Niat menjaga objektivitas baik, namun menggugurkan tanpa klarifikasi teknis kurang adil terhadap warga penerima manfaat. Poin 2 (C): Negosiasi informal pasca-persetujuan merusak jejak audit tata kelola. Poin 1 (D): Meloloskan anggaran tidak wajar mencederai akuntabilitas dana sosial BUMN.",
   },
   {
     id: "bumn26_akhlak_22",
@@ -124,16 +124,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Anda menyadari baru saja salah memasukkan angka alokasi pengiriman stok ke dua cabang ritel BUMN sehingga satu cabang kelebihan pasokan dan cabang lain berisiko kehabisan barang besok pagi. Tindakan paling mencerminkan nilai Amanah adalah:",
     options: [
-      { id: "a", text: "Memantau laporan penerimaan stok cabang besok pagi dulu sebelum mengajukan penyesuaian rute siklus berikutnya." },
-      { id: "b", text: "Mengakui kekeliruan ke koordinator logistik, mengatur penyesuaian dua cabang, dan menambah verifikasi silang." },
-      { id: "c", text: "Menyampaikan catatan evaluasi bahwa jeda sistem ERP memicu ketidaktepatan angka alokasi agar penilaian tetap adil." },
-      { id: "d", text: "Segera memutakhirkan data alokasi pada lembar kerja internal unit guna memastikan catatan persediaan bulan sinkron." },
-      { id: "e", text: "Menghubungi langsung pengemudi armada pengiriman mengalihkan sebagian muatan antar-cabang agar stok tetap aman." },
+      { id: "a", text: "Memantau laporan penerimaan stok cabang besok pagi terlebih dulu sebelum mengajukan penyesuaian rute pada siklus berikutnya." },
+      { id: "b", text: "Menyampaikan catatan bahwa jeda sinkronisasi sistem ERP memicu selisih angka alokasi serta menjaga objektivitas penilaian unit." },
+      { id: "c", text: "Mengakui kekeliruan hitung kepada koordinator logistik segera dan menyusun penyesuaian pengiriman stok bagi kedua cabang." },
+      { id: "d", text: "Segera memutakhirkan data alokasi pada lembar kerja internal, sambil menyelaraskan catatan persediaan bulanan unit logistik." },
+      { id: "e", text: "Menghubungi langsung pengemudi armada pengiriman, mengarahkan pengalihan muatan antar-cabang, lalu memastikan stok aman di tujuan." },
     ],
-    correct: "b",
-    scores: { a: 2, b: 5, c: 1, d: 3, e: 4 },
+    correct: "c",
+    scores: { a: 2, b: 1, c: 5, d: 3, e: 4 },
     discussion:
-      "Poin 5 (B): Mengakui kekeliruan secara jujur lewat jalur resmi koordinator logistik, memitigasi dampak stok pada kedua cabang, dan memperkuat kontrol pengecekan silang. Poin 4 (E): Berupaya cepat memperbaiki distribusi fisik, tetapi melewati otorisasi resmi koordinator logistik berisiko mengacaukan surat jalan. Poin 3 (D): Memperbarui lembar kerja internal tanpa menghentikan kesalahan muat fisik tidak menyelamatkan cabang yang kekurangan stok. Poin 2 (A): Menunggu keluhan cabang memperbesar risiko kekosongan barang. Poin 1 (C): Mengalihkan tanggung jawab kekeliruan pribadi kepada sistem melanggar nilai Amanah.",
+      "Poin 5 (C): Mengakui kekeliruan secara jujur lewat jalur resmi koordinator logistik, memitigasi dampak stok pada kedua cabang, dan memperkuat kontrol pengecekan silang. Poin 4 (E): Berupaya cepat memperbaiki distribusi fisik, tetapi melewati otorisasi resmi koordinator logistik berisiko mengacaukan surat jalan. Poin 3 (D): Memperbarui lembar kerja internal tanpa menghentikan kesalahan muat fisik tidak menyelamatkan cabang yang kekurangan stok. Poin 2 (A): Menunggu keluhan cabang memperbesar risiko kekosongan barang. Poin 1 (B): Mengalihkan tanggung jawab kekeliruan pribadi kepada sistem melanggar nilai Amanah.",
   },
   {
     id: "bumn26_akhlak_23",
@@ -142,16 +142,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Seorang kenalan dari perusahaan asuransi swasta meminta daftar nomor telepon dan alamat email pelanggan ritel di cabang BUMN Anda untuk penawaran produk, dengan imbalan komisi per prospek yang berhasil. Sikap paling tepat Anda adalah:",
     options: [
-      { id: "a", text: "Membagikan terbatas kontak pelanggan non-aktif setahun terakhir yang tidak lagi berdampak pada transaksi utama." },
-      { id: "b", text: "Memberikan sebagian daftar kontak terseleksi dengan syarat kenalan tidak menyebut sumber institusi ke pelanggan." },
-      { id: "c", text: "Menolak tegas permintaan data demi kepatuhan UU PDP serta melaporkannya kepada unit kepatuhan keamanan data." },
-      { id: "d", text: "Menyampaikan penolakan sopan namun tegas kepada kenalan tersebut lalu mengakhiri pembicaraan secara personal." },
-      { id: "e", text: "Mengarahkan kenalan tersebut mengajukan proposal pemasaran silang langsung ke bagian komersial dengan skema serupa." },
+      { id: "a", text: "Menolak permintaan daftar kontak pelanggan sesuai UU PDP serta melaporkan upaya tersebut ke unit kepatuhan keamanan data." },
+      { id: "b", text: "Mengarahkan kenalan mengajukan proposal pemasaran silang resmi ke bagian komersial, menyusun skema kerja sama, serta menunggu ulasan." },
+      { id: "c", text: "Menyampaikan penolakan sopan namun tegas kepada kenalan tersebut lalu mengakhiri pembicaraan di jalur personal." },
+      { id: "d", text: "Membagikan terbatas kontak pelanggan non-aktif setahun terakhir dan menjaga kerahasiaan data transaksi utama nasabah cabang." },
+      { id: "e", text: "Memberikan sebagian daftar kontak terseleksi dengan syarat kenalan tidak menyebut asal lembaga perbankan kepada pelanggan." },
     ],
-    correct: "c",
-    scores: { a: 2, b: 1, c: 5, d: 4, e: 3 },
+    correct: "a",
+    scores: { a: 5, b: 3, c: 4, d: 2, e: 1 },
     discussion:
-      "Poin 5 (C): Melindungi data pribadi pelanggan secara konsisten sesuai UU PDP dan kode etik perusahaan, sekaligus melaporkannya ke unit kepatuhan guna mencegah upaya serupa menyasar pegawai lain. Poin 4 (D): Menolak secara tegas sudah benar, namun tanpa eskalasi internal celah sosial-rekayasa tetap mengintai cabang. Poin 3 (E): Mengarahkan proposal skema komisi pribadi ke bagian lain tetap menyalahi prinsip persetujuan subjek data. Poin 2 (A) & Poin 1 (B): Menyerahkan data pelanggan aktif maupun non-aktif tanpa persetujuan sah merupakan pelanggaran hukum berat.",
+      "Poin 5 (A): Melindungi data pribadi pelanggan secara konsisten sesuai UU PDP dan kode etik perusahaan, sekaligus melaporkannya ke unit kepatuhan guna mencegah upaya serupa menyasar pegawai lain. Poin 4 (C): Menolak secara tegas sudah benar, namun tanpa eskalasi internal celah rekayasa sosial tetap mengintai cabang. Poin 3 (B): Mengarahkan proposal skema komisi pribadi ke bagian lain tetap menyalahi prinsip persetujuan subjek data. Poin 2 (D) & Poin 1 (E): Menyerahkan data pelanggan aktif maupun non-aktif tanpa persetujuan sah merupakan pelanggaran hukum berat.",
   },
   {
     id: "bumn26_akhlak_24",
@@ -160,16 +160,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Anda berjanji kepada klien korporasi akan mengirim proposal revisi tarif paling lambat pukul 15.00 WIB. Pada pukul 13.00 WIB, tim legal mengabarkan ada satu klausul yang masih butuh waktu verifikasi hingga pukul 17.00 WIB. Tindakan paling berintegritas adalah:",
     options: [
-      { id: "a", text: "Menunggu verifikasi legal tuntas pukul 17.00 WIB lalu mengirim dokumen lengkap agar komunikasi klien ringkas." },
-      { id: "b", text: "Mengirim draf proposal pukul 15.00 WIB dengan catatan revisi sementara agar janji ketepatan jam pengiriman terpenuhi." },
-      { id: "c", text: "Meminta staf administrasi mengirim pemberitahuan singkat bahwa proposal masih dalam proses peninjauan internal." },
-      { id: "d", text: "Menghubungi klien sebelum 15.00 WIB dengan kabar jujur soal klausul legal, memberi jadwal 17.00 WIB, dan menepatinya." },
-      { id: "e", text: "Menginformasikan lebih awal ke klien bahwa pengiriman mundur ke pukul 17.00 WIB karena antrean verifikasi tim legal padat." },
+      { id: "a", text: "Mengirim draf proposal pukul 15.00 WIB disertai catatan revisi sementara agar janji ketepatan jam pengiriman tetap terpenuhi." },
+      { id: "b", text: "Menghubungi klien sebelum pukul 15.00 WIB untuk menyampaikan penyesuaian jadwal verifikasi legal hingga pukul 17.00 WIB." },
+      { id: "c", text: "Meminta staf administrasi mengirim pemberitahuan singkat, sambil menginformasikan proposal masih dalam peninjauan internal unit." },
+      { id: "d", text: "Mengabari klien lebih awal bahwa pengiriman mundur ke pukul 17.00 WIB karena antrean verifikasi tim legal sedang padat." },
+      { id: "e", text: "Menunggu verifikasi tim legal tuntas pukul 17.00 WIB, memastikan klausul resmi sesuai SOP, lalu mengirim dokumen lengkap sekaligus." },
     ],
-    correct: "d",
-    scores: { a: 2, b: 1, c: 3, d: 5, e: 4 },
+    correct: "b",
+    scores: { a: 1, b: 5, c: 3, d: 4, e: 2 },
     discussion:
-      "Poin 5 (D): Menjaga kepercayaan klien secara proaktif sebelum tenggat dengan komunikasi transparan, kepastian estimasi waktu baru, kepatuhan legal, dan penepatan komitmen pukul 17.00 WIB. Poin 4 (E): Memberi kabar awal dan estimasi jelas, namun menimpakan keterlambatan pada tim legal di depan klien kurang mencerminkan profesionalisme satu perusahaan. Poin 3 (C): Memberi kabar namun tanpa kepastian jam pengiriman menyulitkan agenda klien. Poin 2 (A): Membiarkan klien menunggu melewati pukul 15.00 WIB tanpa pemberitahuan merusak kepercayaan. Poin 1 (B): Mengirim draf belum sah secara legal berisiko hukum.",
+      "Poin 5 (B): Menjaga kepercayaan klien secara proaktif sebelum tenggat dengan komunikasi transparan, kepastian estimasi waktu baru, kepatuhan legal, dan penepatan komitmen pukul 17.00 WIB. Poin 4 (D): Memberi kabar awal dan estimasi jelas, namun menimpakan keterlambatan pada tim legal di depan klien kurang mencerminkan profesionalisme satu perusahaan. Poin 3 (C): Memberi kabar namun tanpa kepastian jam pengiriman menyulitkan agenda klien. Poin 2 (E): Membiarkan klien menunggu melewati pukul 15.00 WIB tanpa pemberitahuan merusak kepercayaan. Poin 1 (A): Mengirim draf belum sah secara legal berisiko hukum.",
   },
   {
     id: "bumn26_akhlak_25",
@@ -178,16 +178,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Menjelang hari raya, rekanan penyedia jasa pemeliharaan gedung BUMN mengirimkan bingkisan gadget bernilai jutaan rupiah ke alamat rumah Anda dengan kartu ucapan terima kasih atas kerja sama proyek tahun ini. Langkah paling tepat adalah:",
     options: [
-      { id: "a", text: "Menerima bingkisan sebagai silaturahmi hari raya mengingat pengirimannya ke rumah di luar jam kerja kantor." },
-      { id: "b", text: "Meminta rekanan mengganti gadget tersebut dengan bingkisan pangan sederhana yang nilainya terasa lebih wajar." },
-      { id: "c", text: "Menyalurkan langsung gadget tersebut sebagai apresiasi petugas keamanan gedung agar tidak dipakai sendiri." },
-      { id: "d", text: "Mengembalikan bingkisan secara santun ke rekanan disertai terima kasih, lalu menutup urusan secara personal." },
-      { id: "e", text: "Mengembalikan bingkisan secara santun sesuai kebijakan anti-gratifikasi serta melaporkannya melalui UPG perusahaan." },
+      { id: "a", text: "Mengembalikan bingkisan secara santun ke rekanan disertai ucapan terima kasih tanpa mencatatkan pelaporannya pada UPG kantor." },
+      { id: "b", text: "Meminta rekanan mengganti gadget dengan bingkisan pangan sederhana, menjaga silaturahmi harmonis, serta merawat kemitraan proyek." },
+      { id: "c", text: "Menerima bingkisan tersebut sebagai silaturahmi hari raya mengingat pengirimannya ke rumah dan berada di luar jam kantor." },
+      { id: "d", text: "Mengembalikan bingkisan gadget ke rekanan sesuai kebijakan anti-gratifikasi serta melaporkannya melalui kanal UPG perusahaan." },
+      { id: "e", text: "Menyalurkan langsung gadget tersebut sebagai apresiasi petugas keamanan gedung supaya hadiah tidak dimanfaatkan secara pribadi." },
     ],
-    correct: "e",
-    scores: { a: 1, b: 2, c: 3, d: 4, e: 5 },
+    correct: "d",
+    scores: { a: 4, b: 2, c: 1, d: 5, e: 3 },
     discussion:
-      "Poin 5 (E): Menjalankan kebijakan anti-gratifikasi BUMN dan pedoman KPK secara lengkap melalui pengembalian santun dan pelaporan terdokumentasi di Unit Pengendalian Gratifikasi (UPG). Poin 4 (D): Menolak dan mengembalikan sudah sesuai etika pribadi, namun belum melengkapi transparansi pencatatan pada UPG perusahaan. Poin 3 (C): Memindahtangankan bingkisan tanpa prosedur UPG tetap tercatat sebagai penerimaan gratifikasi. Poin 2 (B): Meminta penggantian jenis hadiah tetap melanggar prinsip penolakan gratifikasi dari rekanan. Poin 1 (A): Menerima hadiah bernilai tinggi dari mitra melanggar kode etik meski dikirim ke rumah.",
+      "Poin 5 (D): Menjalankan kebijakan anti-gratifikasi BUMN dan pedoman KPK secara lengkap melalui pengembalian santun dan pelaporan terdokumentasi di Unit Pengendalian Gratifikasi (UPG). Poin 4 (A): Menolak dan mengembalikan sudah sesuai etika pribadi, namun belum melengkapi transparansi pencatatan pada UPG perusahaan. Poin 3 (E): Memindahtangankan bingkisan tanpa prosedur UPG tetap tercatat sebagai penerimaan gratifikasi. Poin 2 (B): Meminta penggantian jenis hadiah tetap melanggar prinsip penolakan gratifikasi dari rekanan. Poin 1 (C): Menerima hadiah bernilai tinggi dari mitra melanggar kode etik meski dikirim ke rumah.",
   },
   {
     id: "bumn26_akhlak_26",
@@ -196,16 +196,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Satuan Pengawas Intern (SPI) sedang mengaudit proses persetujuan pembelian suku cadang di unit Anda. Anda menemukan dua dokumen pendukung transaksi bulan lalu ternyata belum ditandatangani lengkap oleh pejabat berwenang. Sikap paling tepat Anda adalah:",
     options: [
-      { id: "a", text: "Menyajikan berkas apa adanya ke auditor SPI, menjelaskan kronologinya, dan menjalankan rekomendasi kontrol." },
-      { id: "b", text: "Memisahkan sementara dua map transaksi tersebut dari sampel audit hingga seluruh tanda tangan persetujuan lengkap." },
-      { id: "c", text: "Meminta pejabat terkait membubuhkan tanda tangan memakai tanggal transaksi bulan lalu agar arsip terlihat tertib." },
-      { id: "d", text: "Menyerahkan seluruh map transaksi sesuai urutan tanggal lalu menunggu klarifikasi jika kekurangan tersebut terdeteksi." },
-      { id: "e", text: "Menyiapkan nota kronologi kelalaian administrasi sejak awal untuk langsung diserahkan begitu auditor menanyakannya." },
+      { id: "a", text: "Memisahkan sementara dua map transaksi tersebut dari sampel audit hingga seluruh tanda tangan pejabat berwenang lengkap." },
+      { id: "b", text: "Menyiapkan nota kronologi kelalaian administrasi sejak awal untuk langsung diserahkan begitu auditor SPI menanyakannya." },
+      { id: "c", text: "Meminta pejabat terkait membubuhkan tanda tangan memakai tanggal transaksi bulan lalu agar arsip pembelian terlihat tertib." },
+      { id: "d", text: "Menyerahkan seluruh map transaksi sesuai urutan tanggal sambil menunggu klarifikasi jika kekurangan tanda tangan terdeteksi." },
+      { id: "e", text: "Menyajikan berkas apa adanya ke auditor SPI, sambil menjelaskan kronologi kelalaian guna menjalankan rekomendasi kontrol." },
     ],
-    correct: "a",
-    scores: { a: 5, b: 1, c: 2, d: 3, e: 4 },
+    correct: "e",
+    scores: { a: 1, b: 4, c: 2, d: 3, e: 5 },
     discussion:
-      "Poin 5 (A): Menunjukkan transparansi penuh dan sikap kooperatif terhadap audit SPI guna memperkuat pengendalian internal GCG tanpa merekayasa dokumen. Poin 4 (E): Jujur menyiapkan penjelasan saat ditanyakan, namun kurang proaktif mengungkap temuan sejak penyerahan awal. Poin 3 (D): Tidak memanipulasi berkas, tetapi bersikap pasif atas kelemahan kontrol yang sudah diketahui. Poin 2 (C): Membubuhkan tanggal mundur (backdating) merupakan pemalsuan bukti audit. Poin 1 (B): Menyembunyikan berkas dari lingkup audit merupakan pelanggaran berat integritas.",
+      "Poin 5 (E): Menunjukkan transparansi penuh dan sikap kooperatif terhadap audit SPI guna memperkuat pengendalian internal GCG tanpa merekayasa dokumen. Poin 4 (B): Jujur menyiapkan penjelasan saat ditanyakan, namun kurang proaktif mengungkap temuan sejak penyerahan awal. Poin 3 (D): Tidak memanipulasi berkas, tetapi bersikap pasif atas kelemahan kontrol yang sudah diketahui. Poin 2 (C): Membubuhkan tanggal mundur (backdating) merupakan pemalsuan bukti audit. Poin 1 (A): Menyembunyikan berkas dari lingkup audit merupakan pelanggaran berat integritas.",
   },
   {
     id: "bumn26_akhlak_27",
@@ -214,16 +214,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Pada akhir kuartal, capaian transaksi digital cabang Anda berada di angka 98,5% dari target 100%. Seorang rekan mengusulkan agar seluruh pegawai membuka akun transaksi fiktif masing-masing selama satu hari supaya target tercapai 100%. Respons paling tepat Anda adalah:",
     options: [
-      { id: "a", text: "Mendukung inisiatif aktivasi internal pegawai agar target kolektif cabang dan hak insentif seluruh tim tetap aman." },
-      { id: "b", text: "Menolak transaksi semu, melaporkan capaian riil 98,5%, dan mengejar sisa 1,5% lewat aktivasi nasabah nyata." },
-      { id: "c", text: "Memilih tidak ikut membuka akun sementara secara pribadi, namun menyerahkan keputusan masing-masing ke rekan tim." },
-      { id: "d", text: "Menolak tegas usulan transaksi semu lalu menutup laporan kuartal pada 98,5% sambil menyiapkan evaluasi kuartal depan." },
-      { id: "e", text: "Mengajak anggota keluarga membuka akun transaksi nyata sementara agar secara administratif tercatat sebagai eksternal." },
+      { id: "a", text: "Mengajak anggota keluarga membuka akun transaksi nyata sementara supaya secara administratif tercatat sebagai nasabah eksternal." },
+      { id: "b", text: "Mendukung inisiatif aktivasi internal pegawai dan menjaga target kolektif cabang agar hak insentif seluruh tim tetap aman." },
+      { id: "c", text: "Memilih tidak ikut membuka akun sementara secara pribadi, sambil menyerahkan keputusan masing-masing kepada rekan satu cabang." },
+      { id: "d", text: "Menolak usulan transaksi semu serta melaporkan capaian riil 98,5% sembari mengejar sisa target lewat aktivasi nasabah nyata." },
+      { id: "e", text: "Menolak tegas usulan transaksi semu, menutup laporan kuartal pada 98,5% transparan, lalu menyiapkan bahan evaluasi kuartal depan." },
     ],
-    correct: "b",
-    scores: { a: 1, b: 5, c: 3, d: 4, e: 2 },
+    correct: "d",
+    scores: { a: 2, b: 1, c: 3, d: 5, e: 4 },
     discussion:
-      "Poin 5 (B): Menolak manipulasi angka kinerja (window dressing), menjaga akurasi pelaporan KPI, dan tetap berorientasi hasil melalui upaya akuisisi nasabah nyata di sisa hari kerja. Poin 4 (D): Menjaga integritas pelaporan secara penuh, tetapi belum memaksimalkan ikhtiar bisnis yang sah sebelum penutupan kuartal. Poin 3 (C): Bersih secara pribadi namun membiarkan potensi penyimpangan berlangsung di dalam unit. Poin 2 (E): Mendorong transaksi sementara lewat keluarga tetap mendistorsi data bisnis nyata. Poin 1 (A): Rekayasa transaksi internal merusak validitas KPI dan keandalan data strategis perusahaan.",
+      "Poin 5 (D): Menolak manipulasi angka kinerja (window dressing), menjaga akurasi pelaporan KPI, dan tetap berorientasi hasil melalui upaya akuisisi nasabah nyata di sisa hari kerja. Poin 4 (E): Menjaga integritas pelaporan secara penuh, tetapi belum memaksimalkan ikhtiar bisnis yang sah sebelum penutupan kuartal. Poin 3 (C): Bersih secara pribadi namun membiarkan potensi penyimpangan berlangsung di dalam unit. Poin 2 (A): Mendorong transaksi sementara lewat keluarga tetap mendistorsi data bisnis nyata. Poin 1 (B): Rekayasa transaksi internal merusak validitas KPI dan keandalan data strategis perusahaan.",
   },
   {
     id: "bumn26_akhlak_28",
@@ -232,16 +232,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Sebagai anggota tim penyusun spesifikasi teknis tender perangkat lunak di BUMN, seorang perwakilan vendor meminta Anda menambahkan satu persyaratan merek fitur unik yang hanya dimiliki produk mereka agar pesaing gugur di tahap administrasi. Sikap terbaik Anda adalah:",
     options: [
-      { id: "a", text: "Mempertimbangkan pencantuman fitur merek tersebut karena produk vendor telah terbukti stabil di proyek sebelumnya." },
-      { id: "b", text: "Merumuskan spesifikasi teknis dengan deskripsi arsitektur yang mengarah pada fitur unik vendor agar mutu terjamin." },
-      { id: "c", text: "Menolak permintaan vendor dan menyusun spesifikasi berbasis fungsi serta standar terbuka agar tender adil." },
-      { id: "d", text: "Menyampaikan penolakan sopan kepada perwakilan vendor lalu melanjutkan rapat penyusunan dokumen sesuai draf awal." },
-      { id: "e", text: "Mencatat usulan fitur dari vendor tersebut sebagai bahan bahasan di rapat panitia agar keputusan diambil kolektif." },
+      { id: "a", text: "Menolak permintaan vendor serta menyusun spesifikasi teknis berbasis fungsi terbuka agar persaingan tender berjalan adil." },
+      { id: "b", text: "Mencatat usulan fitur dari vendor tersebut, menyusun bahan bahasan resmi, lalu membawanya ke rapat panitia agar diputuskan kolektif." },
+      { id: "c", text: "Menyampaikan penolakan sopan kepada perwakilan vendor lalu melanjutkan rapat penyusunan dokumen spesifikasi sesuai draf awal." },
+      { id: "d", text: "Merumuskan spesifikasi teknis dengan deskripsi arsitektur yang mengarah pada fitur unik vendor supaya mutu proyek terjamin." },
+      { id: "e", text: "Mempertimbangkan pencantuman fitur merek tersebut dan menimbang rekam jejak stabilitas produk vendor pada proyek sebelumnya." },
     ],
-    correct: "c",
-    scores: { a: 2, b: 1, c: 5, d: 4, e: 3 },
+    correct: "a",
+    scores: { a: 5, b: 3, c: 4, d: 1, e: 2 },
     discussion:
-      "Poin 5 (C): Menjaga keadilan dan transparansi e-procurement (prinsip GCG) melalui spesifikasi berbasis kebutuhan fungsional dan standar terbuka agar persaingan sehat memberi nilai optimal bagi BUMN. Poin 4 (D): Menolak permintaan vendor sudah tepat, namun belum aktif memastikan draf spesifikasi telah bersih dari penguncian merek. Poin 3 (E): Membawa usulan penguncian fitur dari peserta tender ke rapat panitia tidak sesuai etika pengadaan. Poin 2 (A) & Poin 1 (B): Mengarahkan spesifikasi kepada satu merek melanggar prinsip persaingan sehat dan berisiko persekongkolan tender.",
+      "Poin 5 (A): Menjaga keadilan dan transparansi e-procurement (prinsip GCG) melalui spesifikasi berbasis kebutuhan fungsional dan standar terbuka agar persaingan sehat memberi nilai optimal bagi BUMN. Poin 4 (C): Menolak permintaan vendor sudah tepat, namun belum aktif memastikan draf spesifikasi telah bersih dari penguncian merek. Poin 3 (B): Membawa usulan penguncian fitur dari peserta tender ke rapat panitia tidak sesuai etika pengadaan. Poin 2 (E) & Poin 1 (D): Mengarahkan spesifikasi kepada satu merek melanggar prinsip persaingan sehat dan berisiko persekongkolan tender.",
   },
   {
     id: "bumn26_akhlak_29",
@@ -250,18 +250,17 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Perusahaan menerapkan jadwal kerja hibrida dua hari dari rumah (WFH). Anda menyelesaikan tugas rutin lebih cepat pukul 13.00 WIB sementara jam kerja resmi hingga 17.00 WIB. Sikap paling bertanggung jawab mencerminkan nilai Amanah adalah:",
     options: [
-      { id: "a", text: "Memanfaatkan sore hari untuk mengurus keperluan keluarga di luar rumah setelah seluruh target harian utama rampung." },
-      { id: "b", text: "Menggunakan aplikasi otomatisasi layar agar status kehadiran daring tetap aktif sembari beristirahat hingga sore." },
-      { id: "c", text: "Tetap siaga memantau pesan dan surel kantor di meja kerja hingga pulang tanpa mengambil tugas tambahan di luar daftar." },
-      { id: "d", text: "Menggunakan sisa jam kerja meninjau mutu hasil, mencicil backlog prioritas, atau membantu rekan tetap responsif." },
-      { id: "e", text: "Melaporkan penyelesaian target harian secara terbuka ke atasan pukul 13.00 WIB lalu meminta izin beristirahat sore." },
+      { id: "a", text: "Tetap siaga memantau pesan dan surel kantor di meja kerja hingga jam pulang, sambil menunggu arahan tambahan dari atasan." },
+      { id: "b", text: "Memanfaatkan sore hari mengurus keperluan keluarga, tetap menjaga ponsel profesional aktif, lalu siap membalas pesan mendadak." },
+      { id: "c", text: "Menggunakan sisa jam kerja WFH meninjau mutu hasil pekerjaan untuk mencicil prioritas minggu berikutnya di unit." },
+      { id: "d", text: "Melaporkan penyelesaian target harian secara terbuka ke atasan pukul 13.00 WIB lalu mengajukan izin beristirahat pada sore hari." },
+      { id: "e", text: "Menggunakan aplikasi otomatisasi layar agar status kehadiran daring tetap aktif serta beristirahat penuh hingga pukul 17.00 WIB." },
     ],
-    correct: "d",
-    scores: { a: 2, b: 1, c: 3, d: 5, e: 4 },
+    correct: "c",
+    scores: { a: 3, b: 2, c: 5, d: 4, e: 1 },
     discussion:
-      "Poin 5 (D): Menjaga amanah jam kerja hibrida secara mandiri dan produktif dengan meningkatkan mutu pekerjaan, mencicil prioritas berikutnya, serta membantu rekan unit yang bebannya masih padat. Poin 4 (E): Bersikap jujur dan transparan melapor ke atasan, namun belum mengoptimalkan sisa jam kerja untuk kontribusi produktif. Poin 3 (C): Menjaga ketersediaan komunikasi baik, tetapi pasif memanfaatkan waktu luang. Poin 2 (A): Meninggalkan kesiagaan pada jam kerja resmi tanpa izin mengurangi akuntabilitas WFH. Poin 1 (B): Memalsukan status keaktifan daring merupakan pelanggaran integritas kerja.",
+      "Poin 5 (C): Menjaga amanah jam kerja hibrida secara mandiri dan produktif dengan meningkatkan mutu pekerjaan serta mencicil prioritas berikutnya pada sisa jam kerja resmi. Poin 4 (D): Bersikap jujur dan transparan melapor ke atasan, namun belum mengoptimalkan sisa jam kerja untuk kontribusi produktif. Poin 3 (A): Menjaga ketersediaan komunikasi baik, tetapi pasif memanfaatkan waktu luang. Poin 2 (B): Meninggalkan kesiagaan pada jam kerja resmi tanpa izin mengurangi akuntabilitas WFH. Poin 1 (E): Memalsukan status keaktifan daring merupakan pelanggaran integritas kerja.",
   },
-
   // =========================================================================
   // PILAR KOMPETEN (30..43)
   // =========================================================================
@@ -272,16 +271,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Aplikasi layanan pelanggan BUMN di unit Anda mengalami perlambatan transaksi dua kali berturut-turut setiap tanggal gajian. Rekan Anda menyarankan cukup merestart server tiap kali melambat. Tindakan paling mencerminkan nilai Kompeten adalah:",
     options: [
-      { id: "a", text: "Menjadwalkan restart server otomatis setiap menjelang tanggal gajian sebagai langkah praktis menjaga respons awal." },
-      { id: "b", text: "Mengirim nota komplain ke penyedia jaringan eksternal dengan asumsi lonjakan trafik berasal dari koneksi luar." },
-      { id: "c", text: "Memantau apakah keluhan pelanggan pada siklus bulan depan kembali naik sebelum membentuk gugus tugas perbaikan." },
-      { id: "d", text: "Melakukan restart segera agar layanan kembali lancar, lalu mencatatnya sebagai prosedur mitigasi baku bulanan." },
-      { id: "e", text: "Memulihkan layanan cepat lalu memimpin root-cause analysis pada log database dan kapasitas server untuk perbaikan permanen." },
+      { id: "a", text: "Melakukan restart server segera supaya transaksi pelanggan lancar kembali dengan mencatat langkah itu dalam panduan mitigasi bulanan." },
+      { id: "b", text: "Memulihkan layanan pelanggan segera lalu memimpin analisis akar masalah pada log basis data untuk perbaikan kapasitas permanen." },
+      { id: "c", text: "Mengirim nota komplain resmi ke penyedia jaringan eksternal, menuntut evaluasi SLA, lalu menduga lonjakan berasal dari luar." },
+      { id: "d", text: "Memantau tren keluhan pelanggan pada siklus gajian bulan depan sambil menimbang perlu tidaknya membentuk gugus tugas teknis." },
+      { id: "e", text: "Menjadwalkan restart server otomatis setiap menjelang tanggal gajian serta memantau kestabilan respons awal pada jam sibuk." },
     ],
-    correct: "e",
-    scores: { a: 3, b: 1, c: 2, d: 4, e: 5 },
+    correct: "b",
+    scores: { a: 4, b: 5, c: 1, d: 2, e: 3 },
     discussion:
-      "Poin 5 (E): Menunjukkan standar kerja Kompeten melalui pemulihan cepat sekaligus analisis akar masalah (root-cause analysis) pada database dan kapasitas server untuk perbaikan permanen. Poin 4 (D): Tanggap memulihkan layanan sementara dan mendokumentasikannya, namun belum menuntaskan penyebab teknis berulang. Poin 3 (A): Otomatisasi restart hanya meredakan gejala sementara tanpa memperkuat arsitektur. Poin 2 (C): Menunggu lonjakan keluhan bulan berikutnya terlalu reaktif. Poin 1 (B): Menyalahkan pihak eksternal tanpa pemeriksaan log internal tidak berbasis bukti teknis.",
+      "Poin 5 (B): Menunjukkan standar kerja Kompeten melalui pemulihan cepat sekaligus analisis akar masalah (root-cause analysis) pada basis data dan kapasitas server untuk perbaikan permanen. Poin 4 (A): Tanggap memulihkan layanan sementara dan mendokumentasikannya, namun belum menuntaskan penyebab teknis berulang. Poin 3 (E): Otomatisasi restart hanya meredakan gejala sementara tanpa memperkuat arsitektur. Poin 2 (D): Menunggu lonjakan keluhan bulan berikutnya terlalu reaktif. Poin 1 (C): Menyalahkan pihak eksternal tanpa pemeriksaan log internal tidak berbasis bukti teknis.",
   },
   {
     id: "bumn26_akhlak_31",
@@ -290,16 +289,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Tim Anda dijadwalkan meluncurkan fitur pembayaran baru di aplikasi BUMN besok pagi, tetapi pengujian keamanan terakhir masih menemukan satu celah validasi nominal pada skenario tertentu. Sikap paling mencerminkan nilai Kompeten adalah:",
     options: [
-      { id: "a", text: "Melaporkan celah ke manajer proyek, menunda rilis hingga patch teruji penuh, dan menjaga zero-defect finansial." },
-      { id: "b", text: "Tetap meluncurkan fitur sesuai target tanggal agar jadwal terjaga, lalu menjadwalkan patch di pembaruan berikut." },
-      { id: "c", text: "Mengklasifikasikan skenario uji sebagai kasus ekstrem di luar cakupan rilis tahap pertama agar status QA lulus." },
-      { id: "d", text: "Mengirim ringkasan temuan uji celah lewat surel kepada manajer proyek pada akhir hari untuk keputusan esok pagi." },
-      { id: "e", text: "Melanjutkan peluncuran tepat waktu disertai pemberitahuan batasan skenario transaksi pada catatan rilis pengguna." },
+      { id: "a", text: "Melaporkan celah validasi ke manajer proyek, kemudian menunda rilis hingga patch teruji penuh demi keamanan finansial." },
+      { id: "b", text: "Mengirim ringkasan temuan uji celah lewat surel kepada manajer proyek pada akhir hari kerja untuk keputusan esok pagi." },
+      { id: "c", text: "Tetap meluncurkan fitur sesuai target tanggal agar jadwal rilis terjaga lalu menjadwalkan perbaikan patch pada pembaruan berikut." },
+      { id: "d", text: "Mengklasifikasikan skenario uji tersebut sebagai kasus ekstrem di luar cakupan tahap pertama supaya status pengujian QA lulus." },
+      { id: "e", text: "Melanjutkan peluncuran tepat waktu disertai pemberitahuan batasan skenario transaksi pada catatan rilis aplikasi bagi pengguna." },
     ],
     correct: "a",
-    scores: { a: 5, b: 2, c: 1, d: 4, e: 3 },
+    scores: { a: 5, b: 4, c: 2, d: 1, e: 3 },
     discussion:
-      "Poin 5 (A): Memegang standar mutu dan keamanan transaksi nasabah secara profesional dengan eskalasi berbasis data uji QA, penundaan rilis fitur bermasalah, dan verifikasi patch menyeluruh. Poin 4 (D): Jujur melaporkan temuan celah kepada pimpinan, namun belum menyertakan rekomendasi penundaan serta rencana mitigasi teknis. Poin 3 (E): Pemberitahuan pada catatan rilis tidak menghilangkan risiko kerugian transaksi finansial. Poin 2 (B): Memaksakan peluncuran dengan celah keamanan aktif membahayakan dana nasabah. Poin 1 (C): Mengeluarkan skenario uji penting demi status lulus memanipulasi hasil QA.",
+      "Poin 5 (A): Memegang standar mutu dan keamanan transaksi nasabah secara profesional dengan eskalasi berbasis data uji QA, penundaan rilis fitur bermasalah, dan verifikasi patch menyeluruh. Poin 4 (B): Jujur melaporkan temuan celah kepada pimpinan, namun belum menyertakan rekomendasi penundaan serta rencana mitigasi teknis. Poin 3 (E): Pemberitahuan pada catatan rilis tidak menghilangkan risiko kerugian transaksi finansial. Poin 2 (C): Memaksakan peluncuran dengan celah keamanan aktif membahayakan dana nasabah. Poin 1 (D): Mengeluarkan skenario uji penting demi status lulus memanipulasi hasil QA.",
   },
   {
     id: "bumn26_akhlak_32",
@@ -308,16 +307,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Regulasi baru mewajibkan analis risiko di sektor jasa keuangan BUMN menguasai standar perhitungan risiko iklim (ESG risk) dalam dua tahun ke depan, sementara materi tersebut belum pernah Anda pelajari. Langkah proaktif paling tepat adalah:",
     options: [
-      { id: "a", text: "Menunggu jadwal resmi berlakunya regulasi tersebut sebelum mengajukan anggaran pelatihan agar materi paling baru." },
-      { id: "b", text: "Mempelajari kerangka ESG risk dini, mengusulkan sertifikasi pengembangan, dan membagikan ringkasannya ke tim." },
-      { id: "c", text: "Membagi peran analisis dengan mempercayakan pemodelan ESG ke analis baru sambil fokus pada risiko kredit lama." },
-      { id: "d", text: "Mempelajari kerangka perhitungan ESG risk secara mandiri dari publikasi regulator agar kesiapan pribadi Anda terjaga." },
-      { id: "e", text: "Menempatkan kajian ESG risk di prioritas akhir karena dinilai lebih dominan sebagai format laporan keberlanjutan." },
+      { id: "a", text: "Menunggu jadwal resmi berlakunya regulasi tersebut, sambil menyusun usulan anggaran pelatihan agar silabus materi paling mutakhir." },
+      { id: "b", text: "Mempelajari kerangka ESG risk sejak dini serta mengusulkan program sertifikasi agar ringkasannya segera dibagikan ke rekan unit." },
+      { id: "c", text: "Mempelajari kerangka ESG risk secara mandiri, merangkum publikasi resmi regulator, lalu menyiapkan kompetensi pribadi menjelang tenggat." },
+      { id: "d", text: "Membagi peran analisis dengan mempercayakan pemodelan ESG ke analis baru supaya Anda fokus pada keahlian risiko kredit lama." },
+      { id: "e", text: "Menempatkan kajian ESG risk pada prioritas akhir serta menganggapnya sebatas format pelaporan keberlanjutan tahunan perusahaan." },
     ],
     correct: "b",
-    scores: { a: 3, b: 5, c: 2, d: 4, e: 1 },
+    scores: { a: 3, b: 5, c: 4, d: 2, e: 1 },
     discussion:
-      "Poin 5 (B): Memenuhi seluruh dimensi Kompeten dengan proaktif belajar jauh sebelum tenggat regulasi, merancang sertifikasi terstruktur, dan membagikan ilmu guna menaikkan kapabilitas tim. Poin 4 (D): Memiliki inisiatif belajar mandiri yang kuat, namun belum memperluas manfaatnya kepada rekan satu unit. Poin 3 (A): Menunggu hingga tenggat berlaku membuat waktu penguasaan dan praktik terlalu sempit. Poin 2 (C): Menghindari pembaruan keahlian membatasi daya saing profesional jangka panjang. Poin 1 (E): Meremehkan standar risiko baru berisiko menimbulkan ketidakpatuhan lembaga keuangan.",
+      "Poin 5 (B): Memenuhi seluruh dimensi Kompeten dengan proaktif belajar jauh sebelum tenggat regulasi, merancang sertifikasi terstruktur, dan membagikan ilmu guna menaikkan kapabilitas tim. Poin 4 (C): Memiliki inisiatif belajar mandiri yang kuat, namun belum memperluas manfaatnya kepada rekan satu unit. Poin 3 (A): Menunggu hingga tenggat berlaku membuat waktu penguasaan dan praktik terlalu sempit. Poin 2 (D): Menghindari pembaruan keahlian membatasi daya saing profesional jangka panjang. Poin 1 (E): Meremehkan standar risiko baru berisiko menimbulkan ketidakpatuhan lembaga keuangan.",
   },
   {
     id: "bumn26_akhlak_33",
@@ -326,16 +325,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Anda satu-satunya staf di divisi yang menguasai skrip otomatisasi rekonsiliasi data harian yang menghemat 4 jam kerja per hari. Bulan depan Anda akan mengambil cuti panjang dua minggu. Tindakan terbaik Anda adalah:",
     options: [
-      { id: "a", text: "Menyiapkan templat lembar kerja manual cadangan agar tim tetap dapat merekonsiliasi data akurat selama cuti Anda." },
-      { id: "b", text: "Menyediakan kontak aktif selama masa cuti agar rekan dapat menghubungi sewaktu-waktu jika skrip mengalami kendala." },
-      { id: "c", text: "Menyusun SOP langkah demi langkah, melatih dua rekan cadangan lewat praktik langsung, dan memastikan mereka mandiri." },
-      { id: "d", text: "Mengunggah berkas skrip beserta catatan komentar teknis ke folder bersama divisi menjelang cuti agar rekan belajar sendiri." },
-      { id: "e", text: "Menjaga pengaturan inti skrip pada akses terbatas Anda untuk menghindari risiko perubahan kode yang tidak disengaja." },
+      { id: "a", text: "Menjaga pengaturan inti skrip pada akses terbatas Anda untuk menghindari risiko perubahan kode yang tidak disengaja saat cuti." },
+      { id: "b", text: "Menyediakan kontak aktif selama masa cuti, berkoordinasi santun, lalu siap membantu rekan sewaktu-waktu bila skrip menemui kendala." },
+      { id: "c", text: "Menyusun panduan langkah kerja skrip otomatisasi serta melatih dua rekan cadangan melalui praktik langsung sebelum masa cuti." },
+      { id: "d", text: "Mengunggah berkas skrip beserta catatan komentar teknis ke folder bersama divisi menjelang cuti agar rekan dapat mempelajarinya." },
+      { id: "e", text: "Menyiapkan templat lembar kerja manual cadangan dan mengarahkan tim memakainya supaya rekonsiliasi data harian tetap berjalan." },
     ],
     correct: "c",
-    scores: { a: 2, b: 3, c: 5, d: 4, e: 1 },
+    scores: { a: 1, b: 3, c: 5, d: 4, e: 2 },
     discussion:
-      "Poin 5 (C): Mewujudkan panduan Kompeten (membantu orang lain belajar) dan menjamin business continuity lewat SOP tertulis serta praktik langsung bersama dua rekan cadangan sebelum cuti. Poin 4 (D): Sudah berbagi berkas dan catatan teknis, namun tanpa sesi praktik langsung risiko kendala operasional saat cuti masih tinggi. Poin 3 (B): Siap membantu dari jarak jauh tetapi tidak membangun kemandirian tim. Poin 2 (A): Kembali ke proses manual mengurangi efisiensi kerja 4 jam per hari. Poin 1 (E): Membatasi akses pengetahuan menciptakan ketergantungan tunggal yang merugikan organisasi.",
+      "Poin 5 (C): Mewujudkan panduan Kompeten (membantu orang lain belajar) dan menjamin business continuity lewat panduan tertulis serta praktik langsung bersama dua rekan cadangan sebelum cuti. Poin 4 (D): Sudah berbagi berkas dan catatan teknis, namun tanpa sesi praktik langsung risiko kendala operasional saat cuti masih tinggi. Poin 3 (B): Siap membantu dari jarak jauh tetapi tidak membangun kemandirian tim. Poin 2 (E): Kembali ke proses manual mengurangi efisiensi kerja 4 jam per hari. Poin 1 (A): Membatasi akses pengetahuan menciptakan ketergantungan tunggal yang merugikan organisasi.",
   },
   {
     id: "bumn26_akhlak_34",
@@ -344,16 +343,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Atasan meminta Anda meninjau proposal ekspansi gudang distribusi baru dengan waktu dua hari. Anda melihat proyeksi pendapatan dalam proposal terlalu optimistis karena belum memperhitungkan tren kenaikan biaya logistik regional. Sikap paling kompeten adalah:",
     options: [
-      { id: "a", text: "Menyetujui kelayakan proposal sesuai proyeksi konsultan eksternal karena metodologinya menjadi acuan umum industri." },
-      { id: "b", text: "Merekomendasikan penolakan proposal langsung berdasarkan tingginya risiko biaya logistik agar rapat cepat tuntas." },
-      { id: "c", text: "Menambahkan catatan tinjauan kualitatif mengenai kenaikan biaya logistik regional pada ringkasan sebelum diserahkan." },
-      { id: "d", text: "Menyusun analisis sensitivitas berbasis data biaya logistik aktual dan memaparkan rekomendasi mitigasi objektif ke atasan." },
-      { id: "e", text: "Menyampaikan kekhawatiran atas asumsi pendapatan secara lisan saat diskusi singkat dengan atasan sebelum rapat." },
+      { id: "a", text: "Menambahkan catatan tinjauan kualitatif mengenai kenaikan biaya logistik regional pada ringkasan proposal sebelum diserahkan." },
+      { id: "b", text: "Merekomendasikan penolakan proposal secara objektif, memaparkan tingginya risiko biaya, lalu mengarahkan rapat agar segera tuntas." },
+      { id: "c", text: "Menyetujui kelayakan proposal sesuai proyeksi konsultan eksternal dan menggunakan metodologi mereka sebagai rujukan baku industri." },
+      { id: "d", text: "Menyampaikan kekhawatiran atas asumsi pendapatan secara lisan, sambil mengingatkan tren tarif angkutan saat diskusi singkat atasan." },
+      { id: "e", text: "Menyusun analisis sensitivitas berbasis data biaya logistik regional aktual untuk memaparkan rekomendasi mitigasi ke atasan." },
     ],
-    correct: "d",
-    scores: { a: 1, b: 2, c: 4, d: 5, e: 3 },
+    correct: "e",
+    scores: { a: 4, b: 2, c: 1, d: 3, e: 5 },
     discussion:
-      "Poin 5 (D): Menampilkan ketajaman analisis profesional melalui uji sensitivitas berbasis data biaya logistik aktual (skenario konservatif hingga optimistis) beserta rekomendasi mitigasi objektif. Poin 4 (C): Menangkap kelemahan asumsi secara tertulis, tetapi belum menyajikan simulasi dampak finansial yang terukur. Poin 3 (E): Masukan lisan informal kurang kuat sebagai dasar dokumentasi keputusan investasi. Poin 2 (B): Menolak tanpa data tandingan tidak memberi alternatif keputusan bagi pimpinan. Poin 1 (A): Menyetujui tanpa verifikasi asumsi berisiko menimbulkan salah alokasi modal BUMN.",
+      "Poin 5 (E): Menampilkan ketajaman analisis profesional melalui uji sensitivitas berbasis data biaya logistik aktual (skenario konservatif hingga optimistis) beserta rekomendasi mitigasi objektif. Poin 4 (A): Menangkap kelemahan asumsi secara tertulis, tetapi belum menyajikan simulasi dampak finansial yang terukur. Poin 3 (D): Masukan lisan informal kurang kuat sebagai dasar dokumentasi keputusan investasi. Poin 2 (B): Menolak tanpa data tandingan tidak memberi alternatif keputusan bagi pimpinan. Poin 1 (C): Menyetujui tanpa verifikasi asumsi berisiko menimbulkan salah alokasi modal BUMN.",
   },
   {
     id: "bumn26_akhlak_35",
@@ -362,16 +361,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Kampanye peluncuran layanan digital cabang yang Anda pimpin hanya mencapai 55% dari target akuisisi pengguna baru. Langkah paling mencerminkan pola pikir Kompeten adalah:",
     options: [
-      { id: "a", text: "Menutup buku kampanye periode ini lebih cepat agar seluruh energi dan anggaran tim beralih ke program berikut." },
-      { id: "b", text: "Menyusun catatan evaluasi yang menyoroti ketidaksesuaian materi promosi pusat sebagai faktor utama rendahnya hasil." },
-      { id: "c", text: "Menyajikan laporan hasil kampanye yang menonjolkan kenaikan kesadaran merek serta respon positif segmen tertentu." },
-      { id: "d", text: "Menganalisis catatan kekurangan eksekusi kampanye secara pribadi sebagai bahan perbaikan strategi proyek di masa depan." },
-      { id: "e", text: "Memimpin post-mortem berbasis data konversi bersama tim, mendokumentasikan pelajaran kunci, dan merancang perbaikan." },
+      { id: "a", text: "Menutup buku kampanye periode ini lebih awal, berkoordinasi dengan unit lain, lalu mengalihkan seluruh anggaran ke program berikut." },
+      { id: "b", text: "Menyusun catatan bahwa ketidaksesuaian materi promosi pusat menjadi faktor utama rendahnya akuisisi dan memengaruhi target cabang." },
+      { id: "c", text: "Menyajikan laporan capaian kampanye yang menonjolkan pertumbuhan kesadaran merek pada beberapa segmen pelanggan tertentu." },
+      { id: "d", text: "Memimpin sesi bedah data konversi kampanye bersama tim serta merancang perbaikan terukur untuk gelombang peluncuran berikutnya." },
+      { id: "e", text: "Menganalisis catatan kekurangan eksekusi kampanye secara pribadi lalu menyimpannya sebagai bahan perbaikan strategi proyek mendatang." },
     ],
-    correct: "e",
-    scores: { a: 2, b: 1, c: 3, d: 4, e: 5 },
+    correct: "d",
+    scores: { a: 2, b: 1, c: 3, d: 5, e: 4 },
     discussion:
-      "Poin 5 (E): Mengubah capaian 55% menjadi pembelajaran kolektif berbasis data corong konversi (post-mortem) sehingga kapabilitas tim dan strategi gelombang berikutnya meningkat terukur. Poin 4 (D): Reflektif dan mau belajar secara pribadi, tetapi belum membagikan pelajaran kunci untuk menaikkan kompetensi seluruh tim. Poin 3 (C): Menekankan capaian parsial tanpa membedah kesenjangan target mengaburkan evaluasi objektif. Poin 2 (A): Beralih tanpa evaluasi berisiko mengulangi kekeliruan yang sama. Poin 1 (B): Menyalahkan unit lain menghambat budaya akuntabilitas dan perbaikan mutu.",
+      "Poin 5 (D): Mengubah capaian 55% menjadi pembelajaran kolektif berbasis data corong konversi (post-mortem) sehingga kapabilitas tim dan strategi gelombang berikutnya meningkat terukur. Poin 4 (E): Reflektif dan mau belajar secara pribadi, tetapi belum membagikan pelajaran kunci untuk menaikkan kompetensi seluruh tim. Poin 3 (C): Menekankan capaian parsial tanpa membedah kesenjangan target mengaburkan evaluasi objektif. Poin 2 (A): Beralih tanpa evaluasi berisiko mengulangi kekeliruan yang sama. Poin 1 (B): Menyalahkan unit lain menghambat budaya akuntabilitas dan perbaikan mutu.",
   },
   {
     id: "bumn26_akhlak_36",
@@ -380,16 +379,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Anda ditunjuk menjadi mentor bagi dua mahasiswa peserta program Magang Generasi Bertalenta (Magenta) BUMN selama tiga bulan. Kesibukan operasional harian Anda sedang cukup tinggi. Pendekatan mentoring paling tepat adalah:",
     options: [
-      { id: "a", text: "Merancang proyek mini terukur bagi unit, menjadwalkan review teknis mingguan 20 menit, dan memberi sesi presentasi." },
-      { id: "b", text: "Menugaskan peserta membantu pengarsipan berkas rutin serta dukungan rapat agar ritme pekerjaan inti Anda lancar." },
-      { id: "c", text: "Menyediakan akses penuh ke seluruh buku pedoman unit agar peserta mempelajari alur bisnis secara mandiri di kantor." },
-      { id: "d", text: "Melibatkan peserta dalam beberapa tugas operasional harian sesuai kebutuhan mendadak saat jadwal Anda memungkinkan." },
-      { id: "e", text: "Mendelegasikan pendampingan harian peserta magang kepada staf administrasi senior agar mereka tetap mendapat arahan." },
+      { id: "a", text: "Menyediakan akses penuh ke seluruh buku pedoman unit agar peserta mempelajari sendiri alur bisnis perusahaan selama tiga bulan." },
+      { id: "b", text: "Menugaskan peserta membantu pengarsipan berkas rutin serta dukungan rapat unit supaya alur pekerjaan inti Anda tidak terganggu." },
+      { id: "c", text: "Melibatkan peserta dalam beberapa tugas operasional harian sesuai kebutuhan mendadak saat jadwal kerja Anda memungkinkan." },
+      { id: "d", text: "Merancang proyek mini terukur bagi unit, sambil menjadwalkan evaluasi teknis mingguan 20 menit bagi peserta magang." },
+      { id: "e", text: "Mendelegasikan pendampingan harian peserta magang kepada staf administrasi senior sambil memantau kehadirannya tiap akhir bulan." },
     ],
-    correct: "a",
-    scores: { a: 5, b: 2, c: 1, d: 4, e: 3 },
+    correct: "d",
+    scores: { a: 1, b: 2, c: 4, d: 5, e: 3 },
     discussion:
-      "Poin 5 (A): Mengelola keterbatasan waktu secara efektif lewat proyek mini berdampak nyata, review mingguan singkat namun konsisten, dan ruang presentasi yang mengasah kompetensi talenta muda. Poin 4 (D): Memberikan paparan kerja operasional nyata, tetapi kurang terstruktur dalam target belajar dan umpan balik berkala. Poin 3 (E): Mendelegasikan pembinaan penuh kepada staf lain mengurangi peran inti mentor yang ditunjuk. Poin 2 (B) & Poin 1 (C): Tugas klerikal semata atau membaca pedoman sendiri tidak memenuhi tujuan transfer kompetensi program Magenta.",
+      "Poin 5 (D): Mengelola keterbatasan waktu secara efektif lewat proyek mini berdampak nyata, tinjauan mingguan singkat namun konsisten, dan ruang presentasi yang mengasah kompetensi talenta muda. Poin 4 (C): Memberikan paparan kerja operasional nyata, tetapi kurang terstruktur dalam target belajar dan umpan balik berkala. Poin 3 (E): Mendelegasikan pembinaan penuh kepada staf lain mengurangi peran inti mentor yang ditunjuk. Poin 2 (B) & Poin 1 (A): Tugas klerikal semata atau membaca pedoman sendiri tidak memenuhi tujuan transfer kompetensi program Magenta.",
   },
   {
     id: "bumn26_akhlak_37",
@@ -398,16 +397,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Waktu tunggu bongkar muat di terminal logistik BUMN tempat Anda bekerja 20% lebih lama dibanding standar rata-rata pelabuhan regional terbaik. Sebagai analis operasional, langkah paling tepat Anda adalah:",
     options: [
-      { id: "a", text: "Menyampaikan catatan bahwa perbandingan lintas negara kurang sebanding karena kondisi infrastruktur lokal berbeda." },
-      { id: "b", text: "Memetakan tahapan bongkar muat lokal, mempelajari praktik terbaik regional, lalu mengusulkan perbaikan prioritas." },
-      { id: "c", text: "Mengusulkan penambahan jam lembur operator lapangan selama masa sibuk agar volume bongkar muat mengejar standar." },
-      { id: "d", text: "Mengadopsi secara menyeluruh dokumen SOP terminal pelabuhan regional terbaik agar standar kerja unit langsung sejajar." },
-      { id: "e", text: "Mencantumkan angka selisih waktu tunggu 20% secara transparan dalam laporan bulanan sebagai informasi manajemen." },
+      { id: "a", text: "Mengadopsi penuh dokumen SOP pelabuhan regional terbaik, menyelaraskan aturan baku, lalu menerapkannya langsung di terminal lokal." },
+      { id: "b", text: "Memetakan titik hambat alur bongkar muat lokal serta mengadaptasi praktik terbaik pelabuhan regional menjadi usulan perbaikan." },
+      { id: "c", text: "Mengusulkan penambahan jam lembur operator selama masa sibuk, sambil memantau peningkatan volume bongkar muat mingguan." },
+      { id: "d", text: "Menyampaikan catatan bahwa perbandingan lintas negara tidak sebanding dan kondisi infrastruktur pelabuhan lokal jauh berbeda." },
+      { id: "e", text: "Mencantumkan angka selisih waktu tunggu 20% dalam laporan bulanan unit sebagai informasi bagi jajaran manajemen operasional." },
     ],
     correct: "b",
-    scores: { a: 1, b: 5, c: 3, d: 4, e: 2 },
+    scores: { a: 4, b: 5, c: 3, d: 1, e: 2 },
     discussion:
-      "Poin 5 (B): Menerapkan benchmarking secara cerdas dengan mendiagnosis titik hambat (bottleneck) lokal terlebih dahulu, lalu mengadaptasi praktik terbaik regional menjadi usulan perbaikan terukur. Poin 4 (D): Berinisiatif belajar dari standar terbaik dunia, namun menyalin SOP tanpa penyesuaian peralatan lokal berisiko gagal eksekusi. Poin 3 (C): Menambah lembur operator meningkatkan biaya dan kelelahan tanpa memperbaiki alur proses. Poin 2 (E): Sekadar mencatat selisih tanpa analisis usulan perbaikan kurang proaktif. Poin 1 (A): Menolak tolok ukur regional menutup ruang peningkatan daya saing.",
+      "Poin 5 (B): Menerapkan benchmarking secara cerdas dengan mendiagnosis titik hambat (bottleneck) lokal terlebih dahulu, lalu mengadaptasi praktik terbaik regional menjadi usulan perbaikan terukur. Poin 4 (A): Berinisiatif belajar dari standar terbaik dunia, namun menyalin SOP tanpa penyesuaian peralatan lokal berisiko gagal eksekusi. Poin 3 (C): Menambah lembur operator meningkatkan biaya dan kelelahan tanpa memperbaiki alur proses. Poin 2 (E): Sekadar mencatat selisih tanpa analisis usulan perbaikan kurang proaktif. Poin 1 (D): Menolak tolok ukur regional menutup ruang peningkatan daya saing.",
   },
   {
     id: "bumn26_akhlak_38",
@@ -416,16 +415,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Pada lini produksi BUMN farmasi, satu batch produk sebenarnya masih lolos batas toleransi minimal standar mutu, namun tren pengukuran menunjukkan penyimpangan kecil yang makin mendekati ambang batas. Tindakan paling kompeten adalah:",
     options: [
-      { id: "a", text: "Melanjutkan jadwal produksi sesuai rencana awal mengingat seluruh parameter mutu batch masih memenuhi syarat resmi." },
-      { id: "b", text: "Mengoptimalkan kecepatan lini produksi pada shift berjalan agar target volume pasokan kuartalan segera tercapai." },
-      { id: "c", text: "Melaporkan tren penyimpangan, menjadwalkan kalibrasi bersama pemeliharaan, dan memperketat pemantauan mutu." },
-      { id: "d", text: "Mendokumentasikan grafik tren penyimpangan secara rinci sebagai bahan tinjauan prioritas evaluasi kuartal mendatang." },
-      { id: "e", text: "Langsung menghentikan operasional seluruh lini pabrik secara sepihak pada shift itu demi kehati-hatian pemeriksaan." },
+      { id: "a", text: "Melaporkan tren penyimpangan ke tim QA serta menjadwalkan kalibrasi mesin bersama pemeliharaan guna menjaga standar mutu optimal." },
+      { id: "b", text: "Langsung menghentikan operasional seluruh lini pabrik secara sepihak, menjalankan inspeksi SOP menyeluruh, lalu melapor seusai shift." },
+      { id: "c", text: "Mengoptimalkan kecepatan lini produksi pada shift berjalan supaya target volume pasokan kuartalan pabrik segera tercapai." },
+      { id: "d", text: "Melanjutkan jadwal produksi sesuai rencana awal dan menjaga kecepatan lini karena seluruh parameter batch masih memenuhi batas." },
+      { id: "e", text: "Mendokumentasikan grafik tren penyimpangan secara teliti lalu menyiapkannya sebagai prioritas bahasan tinjauan kuartal mendatang." },
     ],
-    correct: "c",
-    scores: { a: 2, b: 1, c: 5, d: 4, e: 3 },
+    correct: "a",
+    scores: { a: 5, b: 3, c: 1, d: 2, e: 4 },
     discussion:
-      "Poin 5 (C): Menjalankan pengendalian mutu preventif (statistical process control) melalui pelaporan dini, koordinasi kalibrasi bersama pemeliharaan dan QA, serta pemantauan ketat agar produk tetap pada standar optimal. Poin 4 (D): Teliti mendokumentasikan tren mutu, namun menunggu evaluasi kuartalan berisiko membuat batch berikutnya melewati ambang batas. Poin 3 (E): Peduli keselamatan mutu, tetapi penghentian total pabrik tanpa koordinasi kepala produksi dan QA menimbulkan gangguan pasokan tidak terukur. Poin 2 (A) & Poin 1 (B): Lalai merespons sinyal dini penurunan kualitas obat.",
+      "Poin 5 (A): Menjalankan pengendalian mutu preventif (statistical process control) melalui pelaporan dini dan koordinasi kalibrasi bersama pemeliharaan dan QA agar produk tetap pada standar optimal. Poin 4 (E): Teliti mendokumentasikan tren mutu, namun menunggu evaluasi kuartalan berisiko membuat batch berikutnya melewati ambang batas. Poin 3 (B): Peduli keselamatan mutu, tetapi penghentian total pabrik tanpa koordinasi kepala produksi dan QA menimbulkan gangguan pasokan tidak terukur. Poin 2 (D) & Poin 1 (C): Lalai merespons sinyal dini penurunan kualitas obat.",
   },
   {
     id: "bumn26_akhlak_39",
@@ -434,16 +433,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Perusahaan baru saja meluncurkan modul pelaporan keuangan berbasis dashboard BI untuk menggantikan kompilasi manual 12 file spreadsheet tiap bulan. Sebagian rekan merasa lebih nyaman dengan cara lama. Sikap paling tepat Anda adalah:",
     options: [
-      { id: "a", text: "Mempertahankan kompilasi spreadsheet manual yang telah teruji akurasinya selama ini agar jadwal tutup buku aman." },
-      { id: "b", text: "Menunggu surat edaran resmi penghentian format manual sebelum mulai mengalihkan pelaporan ke dashboard BI." },
-      { id: "c", text: "Menugaskan staf yunior mengelola input dashboard BI sementara Anda menyusun laporan lewat templat spreadsheet." },
-      { id: "d", text: "Menguasai fitur dashboard BI hingga mahir, memvalidasi kesesuaian angkanya terhadap laporan resmi, dan membimbing rekan." },
-      { id: "e", text: "Mempelajari seluruh fitur dashboard BI secara tuntas guna meningkatkan ketepatan laporan rutin porsi Anda." },
+      { id: "a", text: "Menunggu surat edaran resmi penghentian format manual, berkoordinasi bersama tim akuntansi, lalu memulai peralihan bertahap." },
+      { id: "b", text: "Mempelajari seluruh fitur dashboard BI secara tuntas serta menerapkannya demi meningkatkan ketepatan laporan rutin porsi Anda." },
+      { id: "c", text: "Menguasai fitur dashboard BI hingga mahir untuk memvalidasi akurasi angkanya terhadap laporan buku besar bersama rekan unit." },
+      { id: "d", text: "Menugaskan staf yunior mengelola input dashboard BI, sambil tetap menyusun laporan bulanan memakai templat spreadsheet lama." },
+      { id: "e", text: "Mempertahankan kompilasi 12 spreadsheet manual yang telah lama teruji serta memastikan jadwal tutup buku unit tetap aman." },
     ],
-    correct: "d",
-    scores: { a: 1, b: 2, c: 3, d: 5, e: 4 },
+    correct: "c",
+    scores: { a: 2, b: 4, c: 5, d: 3, e: 1 },
     discussion:
-      "Poin 5 (D): Menguasai teknologi kerja baru sampai mahir, memastikan akurasi data melalui validasi silang, sekaligus membantu rekan satu unit bermigrasi lewat panduan ringkas. Poin 4 (E): Sudah antusias menguasai alat baru untuk meningkatkan performa diri, namun belum membantu rekan lain belajar sesuai panduan nilai Kompeten. Poin 3 (C): Mendelegasikan adopsi sistem baru menghambat pembaruan keahlian pribadi. Poin 2 (B) & Poin 1 (A): Menunda atau menolak perangkat modern menurunkan efisiensi organisasi.",
+      "Poin 5 (C): Menguasai teknologi kerja baru sampai mahir, memastikan akurasi data melalui validasi silang, sekaligus membantu rekan satu unit bermigrasi. Poin 4 (B): Sudah antusias menguasai alat baru untuk meningkatkan performa diri, namun belum membantu rekan lain belajar sesuai panduan nilai Kompeten. Poin 3 (D): Mendelegasikan adopsi sistem baru menghambat pembaruan keahlian pribadi. Poin 2 (A) & Poin 1 (E): Menunda atau menolak perangkat modern menurunkan efisiensi organisasi.",
   },
   {
     id: "bumn26_akhlak_40",
@@ -452,16 +451,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Tiga puluh menit sebelum rapat tinjauan bisnis bersama direksi, Anda menemukan satu grafik pertumbuhan cabang di salindia presentasi memakai satuan persentase yang salah hitung karena salah rentang sel. Tindakan paling tepat adalah:",
     options: [
-      { id: "a", text: "Melanjutkan presentasi dengan salindia terpasang karena ringkasan narasi utama halaman eksekutif sudah benar." },
-      { id: "b", text: "Menyembunyikan halaman grafik tersebut sesaat sebelum tampil supaya direksi tidak melihat tampilan hitung keliru." },
-      { id: "c", text: "Tetap menayangkan salindia yang telah dibagikan sebelumnya lalu menyampaikan koreksi angka persentase secara lisan di rapat." },
-      { id: "d", text: "Menyelesaikan presentasi sesuai jadwal lalu mengirim versi perbaikan grafik lewat surel resmi setelah rapat selesai." },
-      { id: "e", text: "Segera memperbaiki rumus dan grafik, memverifikasi ulang data terkait, memperbarui salindia, dan mengabari pimpinan." },
+      { id: "a", text: "Menyembunyikan halaman grafik tersebut sesaat sebelum tampil agar direksi tidak melihat tampilan persentase keliru di layar." },
+      { id: "b", text: "Melanjutkan presentasi dengan salindia terpasang, berfokus pada narasi eksekutif resmi, lalu menjaga alur rapat tetap profesional." },
+      { id: "c", text: "Menyelesaikan presentasi sesuai jadwal lalu mengirim versi perbaikan grafik lewat surel kepada seluruh peserta seusai rapat." },
+      { id: "d", text: "Tetap menayangkan berkas salindia yang telah beredar guna menyampaikan ralat persentase secara lisan di tengah rapat direksi." },
+      { id: "e", text: "Segera memperbaiki rumus grafik cabang serta memverifikasi ulang data terkait sebelum memperbarui salindia rapat direksi." },
     ],
     correct: "e",
-    scores: { a: 1, b: 3, c: 4, d: 2, e: 5 },
+    scores: { a: 3, b: 1, c: 2, d: 4, e: 5 },
     discussion:
-      "Poin 5 (E): Menegakkan standar ketelitian kerja tertinggi dengan segera mengoreksi rumus dan grafik dalam 30 menit tersisa, memverifikasi data terkait, memperbarui berkas presentasi, dan melapor ke pimpinan rapat. Poin 4 (C): Jujur meralat secara lisan saat rapat, namun memperbarui salindia sebelum tampil jauh lebih profesional dan mencegah salah baca visual. Poin 3 (B): Menghapus halaman mendadak tanpa koordinasi mengganggu alur pemaparan pimpinan. Poin 2 (D) & Poin 1 (A): Membiarkan direksi mengambil keputusan di rapat berdasarkan grafik yang keliru.",
+      "Poin 5 (E): Menegakkan standar ketelitian kerja tertinggi dengan segera mengoreksi rumus dan grafik dalam 30 menit tersisa, memverifikasi data terkait, dan memperbarui berkas presentasi sebelum rapat. Poin 4 (D): Jujur meralat secara lisan saat rapat, namun memperbarui salindia sebelum tampil jauh lebih profesional dan mencegah salah baca visual. Poin 3 (A): Menghapus halaman mendadak tanpa koordinasi mengganggu alur pemaparan pimpinan. Poin 2 (C) & Poin 1 (B): Membiarkan direksi mengambil keputusan di rapat berdasarkan grafik yang keliru.",
   },
   {
     id: "bumn26_akhlak_41",
@@ -470,16 +469,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Anda seorang insinyur jaringan yang diminta menjelaskan penyebab gangguan dan rencana penguatan sistem kepada jajaran manajemen non-teknis. Pada rapat sebelumnya, peserta terlihat bingung karena penjelasan Anda terlalu penuh istilah teknis. Perbaikan paling tepat adalah:",
     options: [
-      { id: "a", text: "Menyusun ringkasan bisnis berisi dampak, akar masalah, biaya, dan jadwal, disertai lampiran teknis rinci." },
-      { id: "b", text: "Mengirim bahan bacaan dasar arsitektur jaringan beberapa hari sebelum rapat agar manajemen memahami terminologi." },
-      { id: "c", text: "Menyederhanakan materi rapat menjadi pernyataan status umum dua paragraf agar diskusi berjalan singkat dan ringan." },
-      { id: "d", text: "Mempertahankan kedalaman paparan istilah teknis utama disertai halaman glosarium khusus di akhir berkas rapat." },
-      { id: "e", text: "Meminta bantuan perwakilan tim komunikasi korporat membawakan seluruh paparan sistem jaringan pada forum manajemen." },
+      { id: "a", text: "Meminta bantuan perwakilan tim komunikasi korporat membawakan seluruh paparan sistem jaringan pada forum jajaran manajemen." },
+      { id: "b", text: "Mengirim bahan bacaan dasar arsitektur jaringan beberapa hari sebelumnya agar peserta memahami istilah teknis yang dipakai." },
+      { id: "c", text: "Menyederhanakan materi rapat menjadi pernyataan status umum dua paragraf supaya diskusi berjalan singkat tanpa istilah rumit." },
+      { id: "d", text: "Mempertahankan kedalaman paparan istilah teknis utama disertai halaman glosarium khusus pada bagian akhir berkas presentasi." },
+      { id: "e", text: "Menyusun ringkasan bisnis tentang dampak gangguan maupun jadwal pemulihan, disertai lampiran teknis rinci bagi manajemen." },
     ],
-    correct: "a",
-    scores: { a: 5, b: 1, c: 2, d: 4, e: 3 },
+    correct: "e",
+    scores: { a: 3, b: 1, c: 2, d: 4, e: 5 },
     discussion:
-      "Poin 5 (A): Kompetensi profesional mencakup kemampuan menerjemahkan kompleksitas teknis ke bahasa keputusan bisnis (dampak, akar masalah, biaya, jadwal) sambil tetap menyediakan lampiran teknis rinci. Poin 4 (D): Menjaga akurasi teknis dengan tambahan glosarium, tetapi alur utama tetap menyulitkan pengambil keputusan non-teknis. Poin 3 (E): Menyerahkan seluruh presentasi ke humas menghindari pengasahan komunikasi teknis Anda. Poin 2 (C): Terlalu dangkal untuk dasar keputusan anggaran. Poin 1 (B): Membebankan pemahaman jargon teknis kepada audiens eksekutif tidak efektif.",
+      "Poin 5 (E): Kompetensi profesional mencakup kemampuan menerjemahkan kompleksitas teknis ke bahasa keputusan bisnis (dampak, akar masalah, biaya, jadwal) sambil tetap menyediakan lampiran teknis rinci. Poin 4 (D): Menjaga akurasi teknis dengan tambahan glosarium, tetapi alur utama tetap menyulitkan pengambil keputusan non-teknis. Poin 3 (A): Menyerahkan seluruh presentasi ke humas menghindari pengasahan komunikasi teknis Anda. Poin 2 (C): Terlalu dangkal untuk dasar keputusan anggaran. Poin 1 (B): Membebankan pemahaman jargon teknis kepada audiens eksekutif tidak efektif.",
   },
   {
     id: "bumn26_akhlak_42",
@@ -488,16 +487,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Dalam evaluasi tengah tahun, manajer menilai kemampuan analisis teknis Anda sangat baik, tetapi ketepatan waktu penyelesaian laporan mingguan masih sering meleset satu hari. Respons paling mencerminkan nilai Kompeten adalah:",
     options: [
-      { id: "a", text: "Menjelaskan bahwa kedalaman analisis membutuhkan ketelitian ekstra sehingga tenggat laporan idealnya dilonggarkan." },
-      { id: "b", text: "Menerima masukan terbuka, memetakan hambat kerja, menarik data lebih awal, dan memantau konsistensi pekanan." },
-      { id: "c", text: "Memangkas sebagian tahap verifikasi mendalam laporan mingguan agar dokumen selalu terkirim sebelum batas waktu." },
-      { id: "d", text: "Menyambut masukan evaluasi secara profesional pada diskusi lalu berupaya bekerja lebih fokus sesuai rutinitas biasa." },
-      { id: "e", text: "Berkomitmen menyisihkan jam lembur rutin setiap malam menjelang tenggat agar laporan mingguan tidak lagi terlambat." },
+      { id: "a", text: "Menjelaskan bahwa kedalaman analisis membutuhkan ketelitian ekstra serta mengusulkan pelonggaran tenggat pengiriman laporan." },
+      { id: "b", text: "Menyambut kritik secara profesional, berkomitmen menyisihkan jam lembur rutin tiap pekan, lalu memastikan laporan terkirim tepat." },
+      { id: "c", text: "Menerima masukan manajer secara terbuka lalu menata ulang jadwal penarikan data lebih awal agar laporan mingguan tepat waktu." },
+      { id: "d", text: "Memangkas sebagian tahap pemeriksaan mendalam laporan mingguan supaya dokumen selalu terkirim sebelum batas waktu berakhir." },
+      { id: "e", text: "Menghargai masukan evaluasi pada sesi diskusi, sambil berupaya meningkatkan fokus kerja harian sesuai rutinitas yang berjalan." },
     ],
-    correct: "b",
-    scores: { a: 1, b: 5, c: 2, d: 3, e: 4 },
+    correct: "c",
+    scores: { a: 1, b: 4, c: 5, d: 2, e: 3 },
     discussion:
-      "Poin 5 (B): Menerima umpan balik dengan pola pikir bertumbuh (growth mindset) dan menata ulang sistem alur kerja (penarikan data lebih awal dan pemantauan konsistensi) agar kualitas tinggi dan ketepatan waktu tercapai bersamaan. Poin 4 (E): Menunjukkan komitmen kuat memperbaiki ketepatan waktu, namun mengandalkan lembur rutin tidak sehat dan kurang efisien. Poin 3 (D): Sikap terbuka secara lisan belum disertai perubahan metode kerja nyata. Poin 2 (C): Mengorbankan akurasi analisis demi kecepatan menurunkan mutu kerja. Poin 1 (A): Defensif terhadap evaluasi kinerja.",
+      "Poin 5 (C): Menerima umpan balik dengan pola pikir bertumbuh (growth mindset) dan menata ulang sistem alur kerja (penarikan data lebih awal) agar kualitas tinggi dan ketepatan waktu tercapai bersamaan. Poin 4 (B): Menunjukkan komitmen kuat memperbaiki ketepatan waktu, namun mengandalkan lembur rutin tidak sehat dan kurang efisien. Poin 3 (E): Sikap terbuka secara lisan belum disertai perubahan metode kerja nyata. Poin 2 (D): Mengorbankan akurasi analisis demi kecepatan menurunkan mutu kerja. Poin 1 (A): Defensif terhadap evaluasi kinerja.",
   },
   {
     id: "bumn26_akhlak_43",
@@ -506,18 +505,17 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Sebagai koordinator layanan pelanggan BUMN transportasi menjelang puncak arus mudik, Anda tahu volume transaksi dan keluhan akan naik tiga kali lipat. Persiapan paling mencerminkan nilai Kompeten adalah:",
     options: [
-      { id: "a", text: "Menyiapkan daftar kontak petugas cadangan yang sewaktu-waktu dapat dipanggil jika antrean melampaui kapasitas." },
-      { id: "b", text: "Memasang pengumuman imbauan di kanal resmi agar penumpang memaklumi potensi keterlambatan respons saat mudik." },
-      { id: "c", text: "Menggelar simulasi beban puncak, menyiapkan panduan FAQ serta eskalasi, melatih staf tambahan, dan memantau SLA harian." },
-      { id: "d", text: "Menambah alokasi jam shift petugas layanan berpengalaman sepanjang minggu mudik guna memperluas kapasitas loket." },
-      { id: "e", text: "Menggunakan kembali susunan jadwal serta catatan penanganan arus mudik tiga tahun lalu yang terbukti berhasil." },
+      { id: "a", text: "Menggelar simulasi lonjakan beban puncak bersama pelatihan petugas tambahan guna menyiapkan panduan eskalasi dan pantauan SLA." },
+      { id: "b", text: "Menggunakan kembali susunan jadwal arus mudik tiga tahun lalu, menyelaraskan SOP lama, serta mengandalkan pola yang pernah berhasil." },
+      { id: "c", text: "Menambah alokasi jam shift petugas layanan berpengalaman sepanjang minggu mudik agar kapasitas loket mampu menahan lonjakan." },
+      { id: "d", text: "Memasang pengumuman imbauan di gerai agar penumpang memaklumi potensi keterlambatan respons layanan selama masa puncak mudik." },
+      { id: "e", text: "Menyiapkan daftar kontak petugas cadangan dan memanggilnya sewaktu-waktu apabila panjang antrean pelanggan melampaui batas." },
     ],
-    correct: "c",
-    scores: { a: 2, b: 1, c: 5, d: 4, e: 3 },
+    correct: "a",
+    scores: { a: 5, b: 3, c: 4, d: 1, e: 2 },
     discussion:
-      "Poin 5 (C): Menyiapkan keunggulan operasional layanan publik secara menyeluruh lewat simulasi beban puncak, panduan cepat (FAQ dan eskalasi), pelatihan petugas tambahan, serta pemantauan SLA harian. Poin 4 (D): Memperluas jam layanan staf berpengalaman membantu sementara, tetapi rentan memicu kelelahan dan tidak dilengkapi panduan eskalasi terstandar. Poin 3 (E): Acuan tiga tahun lalu belum tentu selaras dengan sistem dan volume penumpang terkini. Poin 2 (A): Menunggu antrean membludak terlalu reaktif. Poin 1 (B): Meminta publik memaklumi penurunan mutu tanpa persiapan nyata tidak profesional.",
+      "Poin 5 (A): Menyiapkan keunggulan operasional layanan publik secara menyeluruh lewat simulasi beban puncak, panduan cepat eskalasi, pelatihan petugas tambahan, serta pemantauan SLA harian. Poin 4 (C): Memperluas jam layanan staf berpengalaman membantu sementara, tetapi rentan memicu kelelahan dan tidak dilengkapi panduan eskalasi terstandar. Poin 3 (B): Acuan tiga tahun lalu belum tentu selaras dengan sistem dan volume penumpang terkini. Poin 2 (E): Menunggu antrean membludak terlalu reaktif. Poin 1 (D): Meminta publik memaklumi penurunan mutu tanpa persiapan nyata tidak profesional.",
   },
-
   // =========================================================================
   // PILAR HARMONIS (44..57)
   // =========================================================================
@@ -528,16 +526,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Di unit kerja Anda terjadi gesekan halus: pegawai senior merasa pegawai baru terlalu cepat mengubah pola komunikasi ke aplikasi chat singkat, sementara pegawai baru merasa senior terlalu kaku dengan prosedur memo panjang. Sebagai anggota tim, peran terbaik Anda adalah:",
     options: [
-      { id: "a", text: "Menyesuaikan gaya interaksi dengan kelompok rekan seusia agar suasana kerja harian nyaman dan bebas perbedaan." },
-      { id: "b", text: "Menyarankan pegawai baru mengikuti sepenuhnya standar memo formal lama agar hierarki tata persuratan unit terjaga." },
-      { id: "c", text: "Menghargai cara komunikasi masing-masing kelompok selama seluruh target operasional unit tetap selesai tepat waktu." },
-      { id: "d", text: "Menjembatani kesepakatan komunikasi: chat cepat untuk koordinasi harian dan memo ringkas untuk keputusan penting." },
-      { id: "e", text: "Mengusulkan pembagian sub-tim berdasar kesesuaian gaya komunikasi supaya kedua pihak jarang berinteraksi langsung." },
+      { id: "a", text: "Menyesuaikan gaya interaksi dengan kelompok rekan seusia, membangun suasana harmonis, lalu menjaga kenyamanan kerja harian." },
+      { id: "b", text: "Menjembatani kesepakatan kanal kerja hibrida berupa pesan singkat untuk koordinasi harian dengan memo ringkas bagi keputusan utama." },
+      { id: "c", text: "Mengusulkan pembagian sub-tim berdasar kesesuaian gaya komunikasi serta memisahkan jalur interaksi rutin antar-generasi." },
+      { id: "d", text: "Menyarankan pegawai baru mengikuti standar memo formal lama, sambil menjaga ketertiban hierarki tata persuratan kantor cabang." },
+      { id: "e", text: "Menghargai cara komunikasi masing-masing kelompok selama seluruh target operasional unit cabang tetap tuntas sesuai jadwal." },
     ],
-    correct: "d",
-    scores: { a: 2, b: 3, c: 4, d: 5, e: 1 },
+    correct: "b",
+    scores: { a: 2, b: 5, c: 1, d: 3, e: 4 },
     discussion:
-      "Poin 5 (D): Mewujudkan Harmonis lintas generasi dengan menjembatani kesepakatan hibrida yang memadukan kelincahan chat untuk koordinasi harian dan ketertiban memo ringkas bagi keputusan formal. Poin 4 (C): Menjaga suasana netral dan tidak memperkeruh keadaan, namun membiarkan kesenjangan komunikasi tetap berlangsung. Poin 3 (B): Menjaga tata persuratan formal, tetapi kurang inklusif terhadap efisiensi komunikasi baru. Poin 2 (A): Membentuk kelompok sebaya memperkuat sekat antar-generasi. Poin 1 (E): Memisahkan sub-tim merusak kohesi dan sinergi unit.",
+      "Poin 5 (B): Mewujudkan Harmonis lintas generasi dengan menjembatani kesepakatan hibrida yang memadukan kelincahan pesan singkat untuk koordinasi harian dan ketertiban memo ringkas bagi keputusan formal. Poin 4 (E): Menjaga suasana netral dan tidak memperkeruh keadaan, namun membiarkan kesenjangan komunikasi tetap berlangsung. Poin 3 (D): Menjaga tata persuratan formal, tetapi kurang inklusif terhadap efisiensi komunikasi baru. Poin 2 (A): Membentuk kelompok sebaya memperkuat sekat antar-generasi. Poin 1 (C): Memisahkan sub-tim merusak kohesi dan sinergi unit.",
   },
   {
     id: "bumn26_akhlak_45",
@@ -546,16 +544,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Unit operasi Anda bekerja dengan sistem shift 24 jam. Seorang rekan dari agama berbeda memohon tukar shift pada hari raya besar keagamaannya agar bisa beribadah bersama keluarga, sementara jadwal Anda sebenarnya cukup fleksibel. Sikap paling mencerminkan nilai Harmonis adalah:",
     options: [
-      { id: "a", text: "Mempertahankan jadwal shift cetak awal secara konsisten agar keadilan rotasi tidak memicu preseden perubahan rutin." },
-      { id: "b", text: "Menyetujui pertukaran shift hari raya tersebut dengan mengusulkan kompensasi pribadi ganti agenda libur Anda." },
-      { id: "c", text: "Menyepakati tukar jadwal jaga kekeluargaan antar-rekan demi kemudahan cepat tanpa merepotkan administrasi pengawas." },
-      { id: "d", text: "Menyarankan rekan terlebih dahulu mencari pengganti dari sesama regu yang memiliki hari libur keagamaan serupa." },
-      { id: "e", text: "Tulus bertukar jadwal melalui persetujuan resmi pengawas shift agar operasi aman dan rekan beribadah tenang." },
+      { id: "a", text: "Menyepakati tukar jadwal jaga secara kekeluargaan antar-rekan demi kemudahan cepat tanpa perlu merepotkan administrasi pengawas." },
+      { id: "b", text: "Mempertahankan jadwal shift cetak awal secara konsisten, mengikuti SOP rotasi resmi, lalu mencegah preseden perubahan berkala." },
+      { id: "c", text: "Menyarankan rekan mencari pengganti terlebih dahulu dari sesama anggota regu dengan jadwal libur hari raya keagamaan serupa." },
+      { id: "d", text: "Tulus menyetujui pertukaran jadwal melalui pengesahan resmi pengawas shift agar operasi aman serta rekan dapat beribadah tenang." },
+      { id: "e", text: "Menyetujui pertukaran jadwal hari raya tersebut disertai usulan kompensasi pribadi sebagai pengganti agenda libur Anda." },
     ],
-    correct: "e",
-    scores: { a: 2, b: 1, c: 4, d: 3, e: 5 },
+    correct: "d",
+    scores: { a: 4, b: 2, c: 3, d: 5, e: 1 },
     discussion:
-      "Poin 5 (E): Menunjukkan toleransi keberagaman dan sikap suka menolong secara tulus sekaligus tetap menjaga ketertiban administratif serta keselamatan operasi lewat persetujuan resmi pengawas shift. Poin 4 (C): Niat menolong dan toleransinya sangat baik, namun menukar jadwal tanpa pencatatan resmi pengawas berisiko administratif dan K3. Poin 3 (D) & Poin 2 (A): Kurang empati dalam mendukung harmoni keberagaman saat jadwal sebenarnya fleksibel. Poin 1 (B): Menjadikan momen ibadah rekan sebagai transaksi finansial pribadi mencederai nilai Harmonis.",
+      "Poin 5 (D): Menunjukkan toleransi keberagaman dan sikap suka menolong secara tulus sekaligus tetap menjaga ketertiban administratif serta keselamatan operasi lewat persetujuan resmi pengawas shift. Poin 4 (A): Niat menolong dan toleransinya sangat baik, namun menukar jadwal tanpa pencatatan resmi pengawas berisiko administratif dan K3. Poin 3 (C) & Poin 2 (B): Kurang empati dalam mendukung harmoni keberagaman saat jadwal sebenarnya fleksibel. Poin 1 (E): Menjadikan momen ibadah rekan sebagai transaksi finansial pribadi mencederai nilai Harmonis.",
   },
   {
     id: "bumn26_akhlak_46",
@@ -564,16 +562,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Di gerai layanan BUMN yang sedang ramai, seorang pelanggan lanjut usia berkursi roda tampak kebingungan menggunakan mesin antrean layar sentuh yang posisinya agak tinggi. Tindakan terbaik Anda adalah:",
     options: [
-      { id: "a", text: "Menghampiri ramah, mengambil antrean prioritas, memandu ke kursi nyaman, lalu mengusulkan perbaikan akses mesin." },
-      { id: "b", text: "Meminta pelanggan menunggu sebentar di pintu masuk hingga petugas keamanan selesai membantu pengunjung lain." },
-      { id: "c", text: "Memberi panduan arah tombol layar sentuh dari meja layanan dengan suara lantang agar pelanggan menekan sendiri." },
-      { id: "d", text: "Segera menghampiri membantu mengambil nomor antrean reguler pada layar sentuh lalu kembali melanjutkan tugas meja Anda." },
-      { id: "e", text: "Menyarankan halus agar pada kunjungan berikutnya pelanggan hadir bersama pendamping keluarga demi kenyamanan." },
+      { id: "a", text: "Menghampiri ramah mengambil nomor antrean prioritas ke kursi nyaman, kemudian mengusulkan perbaikan tinggi layar akses." },
+      { id: "b", text: "Meminta pelanggan menunggu sebentar di pintu masuk hingga petugas keamanan gerai selesai melayani pengunjung lainnya." },
+      { id: "c", text: "Menyarankan halus agar pada kunjungan berikutnya pelanggan hadir bersama pendamping keluarga demi kemudahan akses gerai." },
+      { id: "d", text: "Memberi panduan arah tombol layar sentuh dari meja layanan dengan suara lantang agar pelanggan mampu menekan tombol sendiri." },
+      { id: "e", text: "Segera menghampiri membantu mengambilkan nomor antrean reguler pada layar sentuh lalu kembali melanjutkan tugas meja layanan." },
     ],
     correct: "a",
-    scores: { a: 5, b: 3, c: 2, d: 4, e: 1 },
+    scores: { a: 5, b: 3, c: 1, d: 2, e: 4 },
     discussion:
-      "Poin 5 (A): Menghormati martabat pelanggan lansia dan penyandang disabilitas melalui bantuan hangat, pemberian hak antrean prioritas, serta usulan perbaikan aksesibilitas fisik jangka panjang. Poin 4 (D): Sigap membantu secara langsung, namun belum memberikan hak antrean prioritas dan belum mengusulkan perbaikan desain fasilitas. Poin 3 (B) & Poin 2 (C): Kurang tanggap dan kurang empatik terhadap kenyamanan pelanggan rentan. Poin 1 (E): Membatasi kemandirian akses layanan publik bagi pelanggan lansia atau berkursi roda bersifat diskriminatif.",
+      "Poin 5 (A): Menghormati martabat pelanggan lansia dan penyandang disabilitas melalui bantuan hangat, pemberian hak antrean prioritas, serta usulan perbaikan aksesibilitas fisik jangka panjang. Poin 4 (E): Sigap membantu secara langsung, namun belum memberikan hak antrean prioritas dan belum mengusulkan perbaikan desain fasilitas. Poin 3 (B) & Poin 2 (D): Kurang tanggap dan kurang empatik terhadap kenyamanan pelanggan rentan. Poin 1 (C): Membatasi kemandirian akses layanan publik bagi pelanggan lansia atau berkursi roda bersifat diskriminatif.",
   },
   {
     id: "bumn26_akhlak_47",
@@ -582,16 +580,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Seorang pegawai baru hasil mutasi dari cabang luar pulau baru bergabung di tim Anda. Logat bicaranya cukup kental dan ia masih sering canggung saat istirahat makan siang bersama. Sikap paling mencerminkan nilai Harmonis adalah:",
     options: [
-      { id: "a", text: "Menirukan beberapa ungkapan khas logat daerahnya secara ringan saat makan siang untuk mencairkan suasana tim." },
-      { id: "b", text: "Menyambutnya hangat, mengajaknya makan siang, mengenalkannya ke lintas unit, dan membantunya memahami budaya kantor." },
-      { id: "c", text: "Memberinya ruang adaptasi alami hingga ia merasa nyaman mengambil inisiatif bergabung dalam obrolan makan siang." },
-      { id: "d", text: "Menjaga komunikasi yang santun dan formal sebatas koordinasi tugas kantor guna menghormati privasi rekan baru." },
-      { id: "e", text: "Mendiskusikan perbedaan kebiasaan komunikasi rekan mutasi bersama rekan lama di luar ruangan guna penyesuaian." },
+      { id: "a", text: "Mendiskusikan perbedaan kebiasaan komunikasi rekan mutasi bersama rekan lama di luar ruangan untuk penyesuaian kerja tim." },
+      { id: "b", text: "Menjaga komunikasi yang santun dan profesional, membatasi interaksi sebatas koordinasi resmi, lalu menghormati privasi rekan baru." },
+      { id: "c", text: "Memberinya ruang adaptasi alami di pekan awal, sambil menanti ia merasa nyaman bergabung sendiri dalam obrolan makan siang." },
+      { id: "d", text: "Menirukan beberapa ungkapan khas logat daerahnya secara ringan saat makan siang serta mengajak tim bercanda agar suasana cair." },
+      { id: "e", text: "Menyambut hangat rekan mutasi serta mengajaknya makan siang bersama guna memperkenalkannya pada jejaring lintas unit kantor." },
     ],
-    correct: "b",
-    scores: { a: 1, b: 5, c: 3, d: 4, e: 2 },
+    correct: "e",
+    scores: { a: 2, b: 4, c: 3, d: 1, e: 5 },
     discussion:
-      "Poin 5 (B): Aktif membangun iklim kerja inklusif dan rasa diterima bagi pegawai mutasi lintas daerah melalui sapaan hangat, pengenalan jejaring kerja, dan dukungan adaptasi lingkungan kantor. Poin 4 (D): Sopan secara profesional namun kurang menghadirkan kehangatan sosial untuk mengurangi kecanggungan awal. Poin 3 (C): Pasif menunggu rekan baru membuka diri lebih dulu. Poin 2 (E): Membicarakan perbedaan rekan di belakang rentan memicu eksklusi sosial. Poin 1 (A): Menirukan logat daerah meski berniat bercanda berisiko menyinggung latar belakang budaya rekan.",
+      "Poin 5 (E): Aktif membangun iklim kerja inklusif dan rasa diterima bagi pegawai mutasi lintas daerah melalui sapaan hangat, ajakan makan siang, dan pengenalan jejaring kerja. Poin 4 (B): Sopan secara profesional namun kurang menghadirkan kehangatan sosial untuk mengurangi kecanggungan awal. Poin 3 (C): Pasif menunggu rekan baru membuka diri lebih dulu. Poin 2 (A): Membicarakan perbedaan rekan di belakang rentan memicu eksklusi sosial. Poin 1 (D): Menirukan logat daerah meski berniat bercanda berisiko menyinggung latar belakang budaya rekan.",
   },
   {
     id: "bumn26_akhlak_48",
@@ -600,16 +598,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Pada malam penutupan buku akhir bulan, tugas rekonsiliasi Anda sudah selesai pukul 18.30 WIB, sementara rekan satu tim di sebelah Anda masih kewalahan mencocokkan ratusan transaksi karena dua staf pembantunya sedang sakit. Tindakan terbaik Anda adalah:",
     options: [
-      { id: "a", text: "Berpamitan sopan sesuai jam kerja sambil mengingatkan rekan menjaga kesehatan serta keamanan ruangan sebelum pulang." },
-      { id: "b", text: "Memberi masukan bahwa pencocokan transaksi sebaiknya dicicil sejak pertengahan bulan agar tidak menumpuk di akhir." },
-      { id: "c", text: "Menawarkan bantuan konkret berbagi daftar rekonsiliasi atau verifikasi silang agar tutup buku unit tepat waktu." },
-      { id: "d", text: "Meluangkan waktu sejenak menemani, menyediakan minuman hangat, dan memberi semangat moral sebelum kembali ke rumah." },
-      { id: "e", text: "Segera melaporkan kekurangan tenaga di meja rekan kepada pimpinan agar potensi keterlambatan tercatat sejak malam." },
+      { id: "a", text: "Berpamitan santun sesuai jam kerja, mengingatkan rekan menjaga kesehatan, serta memastikan keamanan ruangan sebelum pulang." },
+      { id: "b", text: "Segera melaporkan kekurangan tenaga di meja rekan kepada pimpinan unit dan mencatat potensi keterlambatan tutup buku malam itu." },
+      { id: "c", text: "Menawarkan bantuan konkret berbagi daftar rekonsiliasi serta verifikasi silang transaksi agar tutup buku unit rampung tepat waktu." },
+      { id: "d", text: "Meluangkan waktu sejenak menemani rekan, menyediakan minuman hangat sambil memberi semangat moral sebelum Anda pulang ke rumah." },
+      { id: "e", text: "Memberi masukan bahwa pencocokan transaksi sebaiknya dicicil sejak pertengahan bulan supaya tidak menumpuk pada malam akhir." },
     ],
     correct: "c",
-    scores: { a: 3, b: 1, c: 5, d: 4, e: 2 },
+    scores: { a: 3, b: 2, c: 5, d: 4, e: 1 },
     discussion:
-      "Poin 5 (C): Mewujudkan perilaku Harmonis (suka menolong orang lain) secara nyata di momen kritis unit dengan berbagi beban rekonsiliasi agar tenggat tutup buku aman dan kesehatan rekan terjaga. Poin 4 (D): Menunjukkan empati emosional yang hangat, namun belum membantu menyelesaikan beban kerja mendesak. Poin 3 (A): Sopan secara personal, tetapi membatasi kontribusi hanya pada tugas individu. Poin 2 (E): Melaporkan potensi gagal tenggat tanpa menawarkan bantuan terlebih dahulu kurang suportif. Poin 1 (B): Memberi kritik manajemen waktu di tengah krisis menambah tekanan psikologis rekan.",
+      "Poin 5 (C): Mewujudkan perilaku Harmonis (suka menolong orang lain) secara nyata di momen kritis unit dengan berbagi beban rekonsiliasi agar tenggat tutup buku aman dan kesehatan rekan terjaga. Poin 4 (D): Menunjukkan empati emosional yang hangat, namun belum membantu menyelesaikan beban kerja mendesak. Poin 3 (A): Sopan secara personal, tetapi membatasi kontribusi hanya pada tugas individu. Poin 2 (B): Melaporkan potensi gagal tenggat tanpa menawarkan bantuan terlebih dahulu kurang suportif. Poin 1 (E): Memberi kritik manajemen waktu di tengah krisis menambah tekanan psikologis rekan.",
   },
   {
     id: "bumn26_akhlak_49",
@@ -618,16 +616,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Seorang pelanggan datang ke loket layanan BUMN dengan nada tinggi dan memarahi petugas karena kendala transaksi daringnya belum terselesaikan selama dua hari. Sebagai koordinator layanan yang melihat kejadian itu, tindakan paling tepat adalah:",
     options: [
-      { id: "a", text: "Menegur pelanggan dengan nada tegas setara di loket untuk melindungi wibawa staf dan menuntut etika berkomunikasi." },
-      { id: "b", text: "Memantau dari belakang tanpa menyela agar petugas loket terlatih membangun ketangguhan mental saat menghadapi komplain." },
-      { id: "c", text: "Segera meminta petugas keamanan menertibkan posisi pelanggan menjauh dari loket sebelum menggali rincian kendalanya." },
-      { id: "d", text: "Mendekat tenang, mengajak pelanggan ke ruang konsultasi, mendengarkan empati, dan mengawal penyelesaian transparan." },
-      { id: "e", text: "Menenangkan pelanggan secara sopan lalu memintanya mengisi formulir eskalasi layanan untuk balasan surel dalam 24 jam." },
+      { id: "a", text: "Menenangkan pelanggan secara sopan lalu memintanya mengisi formulir eskalasi layanan untuk menerima balasan surel dalam 24 jam." },
+      { id: "b", text: "Menegur pelanggan dengan nada tegas setara di depan loket serta menuntut etika berkomunikasi demi menjaga wibawa petugas." },
+      { id: "c", text: "Memantau situasi dari belakang secara objektif, membiarkan petugas loket berdialog mandiri, lalu mengevaluasi ketangguhannya." },
+      { id: "d", text: "Mendekat tenang mengajak pelanggan ke ruang konsultasi untuk mendengarkan keluhannya guna mengawal penyelesaian secara langsung." },
+      { id: "e", text: "Segera meminta petugas keamanan menertibkan posisi pelanggan menjauh dari loket, sambil menyiapkan formulir rincian kendalanya." },
     ],
     correct: "d",
-    scores: { a: 1, b: 2, c: 3, d: 5, e: 4 },
+    scores: { a: 4, b: 1, c: 2, d: 5, e: 3 },
     discussion:
-      "Poin 5 (D): Menjaga kondusivitas gerai, melindungi staf loket, dan menghargai pelanggan melalui de-eskalasi tenang di ruang konsultasi, empati aktif, serta pengawalan penyelesaian yang transparan. Poin 4 (E): Tetap santun dan menenangkan, namun meminta pelanggan menunggu balasan surel lagi belum meredakan kekhawatiran setelah dua hari tertunda. Poin 3 (C): Melibatkan pengamanan sebelum dialog simpatik dapat memperkeruh emosi. Poin 2 (B) & Poin 1 (A): Membiarkan staf tertekan atau membalas dengan nada tinggi merusak harmoni dan citra layanan.",
+      "Poin 5 (D): Menjaga kondusivitas gerai, melindungi staf loket, dan menghargai pelanggan melalui de-eskalasi tenang di ruang konsultasi, pendengaran empatik, serta pengawalan penyelesaian langsung. Poin 4 (A): Tetap santun dan menenangkan, namun meminta pelanggan menunggu balasan surel lagi belum meredakan kekhawatiran setelah dua hari tertunda. Poin 3 (E): Melibatkan pengamanan sebelum dialog simpatik dapat memperkeruh emosi. Poin 2 (C) & Poin 1 (B): Membiarkan staf tertekan atau membalas dengan nada tinggi merusak harmoni dan citra layanan.",
   },
   {
     id: "bumn26_akhlak_50",
@@ -636,16 +634,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Saat istirahat di pantri kantor, beberapa rekan mulai membicarakan kabar burung tentang kehidupan pribadi seorang pegawai dari divisi lain dan mengajak Anda ikut berkomentar. Sikap paling mencerminkan nilai Harmonis adalah:",
     options: [
-      { id: "a", text: "Menambahkan informasi yang pernah Anda dengar secara netral agar obrolan istirahat tetap mengalir hangat di pantri." },
-      { id: "b", text: "Menyimak cerita tersebut dengan minat lalu menanyakan kebenarannya kepada rekan dekat di divisi lain lewat pesan." },
-      { id: "c", text: "Memilih diam mendengarkan sambil menyelesaikan makan siang tanpa memberi tanggapan apa pun, lalu kembali ke meja." },
-      { id: "d", text: "Menegur keras rekan-rekan di pantri bahwa penyebaran rumor melanggar etika kerja hingga percakapan terhenti seketika." },
-      { id: "e", text: "Menolak bergosip halus namun tegas, mengingatkan dampaknya bagi budaya kerja, dan mengalihkan ke topik positif." },
+      { id: "a", text: "Menyimak cerita tersebut dengan antusias, berdialog santai bersama rekan pantri, lalu menanyakan kebenarannya lewat pesan singkat." },
+      { id: "b", text: "Menolak bergosip secara halus sambil mengingatkan dampaknya terhadap budaya kerja agar obrolan pantri beralih ke topik positif." },
+      { id: "c", text: "Memilih diam mendengarkan sambil menyelesaikan makan siang tanpa memberi tanggapan apa pun sebelum kembali ke meja kerja." },
+      { id: "d", text: "Menegur keras rekan di pantri bahwa penyebaran rumor melanggar etika kerja hingga percakapan terhenti seketika di ruangan." },
+      { id: "e", text: "Menambahkan informasi netral yang pernah Anda dengar serta menjaga agar obrolan jam istirahat di pantri tetap mengalir hangat." },
     ],
-    correct: "e",
-    scores: { a: 2, b: 1, c: 4, d: 3, e: 5 },
+    correct: "b",
+    scores: { a: 1, b: 5, c: 4, d: 3, e: 2 },
     discussion:
-      "Poin 5 (E): Aktif menjaga lingkungan kerja yang sehat dan saling menghormati privasi dengan menolak gosip secara elegan, memberi pengingat santun, dan mengalihkan obrolan ke hal positif. Poin 4 (C): Tidak ikut memperkeruh rumor, tetapi kurang aktif membentuk norma interaksi sehat di pantri. Poin 3 (D): Berniat baik menghentikan gosip, namun teguran keras di ruang bersama berpotensi memicu ketegangan baru. Poin 2 (A) & Poin 1 (B): Ikut memperluas kabar burung merusak kepercayaan dan harmoni antar-divisi.",
+      "Poin 5 (B): Aktif menjaga lingkungan kerja yang sehat dan saling menghormati privasi dengan menolak gosip secara elegan, memberi pengingat santun, dan mengalihkan obrolan ke hal positif. Poin 4 (C): Tidak ikut memperkeruh rumor, tetapi kurang aktif membentuk norma interaksi sehat di pantri. Poin 3 (D): Berniat baik menghentikan gosip, namun teguran keras di ruang bersama berpotensi memicu ketegangan baru. Poin 2 (E) & Poin 1 (A): Ikut memperluas kabar burung merusak kepercayaan dan harmoni antar-divisi.",
   },
   {
     id: "bumn26_akhlak_51",
@@ -654,16 +652,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Sebagai ketua tim proyek, Anda menerima tugas tambahan mendadak yang harus tuntas akhir pekan ini. Ada satu anggota yang selalu cepat dan tidak pernah menolak lembur, sementara dua anggota lain bebannya minggu ini jauh lebih ringan. Keputusan paling harmonis adalah:",
     options: [
-      { id: "a", text: "Membagi porsi tugas adil sesuai beban pekan berjalan dan kompetensi, lalu mendiskusikannya terbuka bersama tim." },
-      { id: "b", text: "Mempercayakan tugas tambahan kepada anggota yang paling cepat dan teruji guna memastikan tenggat akhir pekan aman." },
-      { id: "c", text: "Langsung menerbitkan pembagian tugas bagi dua anggota berbeban ringan lewat grup proyek agar pengerjaan cepat mulai." },
-      { id: "d", text: "Mengambil alih seluruh porsi tugas tambahan secara pribadi di akhir pekan demi menjaga kenyamanan istirahat seluruh tim." },
-      { id: "e", text: "Melakukan pengundian acak di depan tim agar penunjukan penanggung jawab tugas akhir pekan terasa netral tanpa bias." },
+      { id: "a", text: "Langsung menerbitkan pembagian tugas bagi dua anggota berbeban ringan lewat grup proyek agar pengerjaan akhir pekan segera jalan." },
+      { id: "b", text: "Membagi porsi tugas akhir pekan secara adil sesuai beban berjalan, sambil berdiskusi terbuka menyepakati prioritas tim." },
+      { id: "c", text: "Melakukan pengundian acak di depan seluruh anggota tim supaya penunjukan penanggung jawab tugas akhir pekan terasa netral." },
+      { id: "d", text: "Mempercayakan tugas tambahan kepada anggota tercepat yang sudah teruji guna memastikan tenggat proyek akhir pekan tetap aman." },
+      { id: "e", text: "Mengambil alih seluruh porsi tugas tambahan secara pribadi di akhir pekan demi menjaga kenyamanan istirahat seluruh anggota tim." },
     ],
-    correct: "a",
-    scores: { a: 5, b: 1, c: 3, d: 4, e: 2 },
+    correct: "b",
+    scores: { a: 3, b: 5, c: 2, d: 1, e: 4 },
     discussion:
-      "Poin 5 (A): Menjaga keadilan pembagian beban kerja secara proporsional dan transparan untuk mencegah kelelahan (burnout) pegawai berprestasi sekaligus memperkuat rasa kepemilikan kolektif. Poin 4 (D): Menunjukkan kepedulian pada istirahat anggota, tetapi pola kerja serba sendiri tidak sehat dan menghambat pemberdayaan tim. Poin 3 (C): Mengarah pada pemerataan beban namun kurang membuka ruang dialog koordinasi. Poin 2 (E): Pengundian acak mengesampingkan keseimbangan beban aktual. Poin 1 (B): Terus membebani satu orang yang cepat menimbulkan ketidakadilan dan burnout.",
+      "Poin 5 (B): Menjaga keadilan pembagian beban kerja secara proporsional dan transparan untuk mencegah kelelahan (burnout) pegawai berprestasi sekaligus memperkuat rasa kepemilikan kolektif. Poin 4 (E): Menunjukkan kepedulian pada istirahat anggota, tetapi pola kerja serba sendiri tidak sehat dan menghambat pemberdayaan tim. Poin 3 (A): Mengarah pada pemerataan beban namun kurang membuka ruang dialog koordinasi. Poin 2 (C): Pengundian acak mengesampingkan keseimbangan beban aktual. Poin 1 (D): Terus membebani satu orang yang cepat menimbulkan ketidakadilan dan burnout.",
   },
   {
     id: "bumn26_akhlak_52",
@@ -672,16 +670,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Dalam rapat koordinasi nasional secara daring dan luring (hibrida), rekan-rekan dari kantor cabang daerah tampak kesulitan menyampaikan pendapat karena peserta di ruang rapat pusat terus mendominasi diskusi. Sebagai fasilitator rapat, langkah terbaik Anda adalah:",
     options: [
-      { id: "a", text: "Menuntaskan pembahasan utama bersama peserta pusat lebih dulu mengingat koneksi cabang daerah kerap jeda." },
-      { id: "b", text: "Mengatur giliran bicara inklusif mengundang masukan cabang daring tiap agenda, menjaga audio, dan mencatatnya di notulen." },
-      { id: "c", text: "Menyediakan formulir masukan daring khusus bagi cabang daerah untuk dikirim lewat surel setelah rapat selesai." },
-      { id: "d", text: "Menyisihkan waktu tanya jawab khusus dua menit menjelang penutupan rapat guna menampung komentar peserta daring." },
-      { id: "e", text: "Mematikan mikrofon peserta daring sepanjang pemaparan dan membuka kolom obrolan demi kejernihan audio ruang." },
+      { id: "a", text: "Menuntaskan pembahasan utama bersama peserta kantor pusat terlebih dahulu karena koneksi internet cabang daerah kerap jeda." },
+      { id: "b", text: "Menyisihkan waktu tanya jawab singkat dua menit menjelang penutupan rapat, sambil menampung komentar perwakilan cabang daring." },
+      { id: "c", text: "Menyediakan formulir masukan daring khusus, membagikan tautan resmi cabang, lalu meminta tanggapan dikirim surel seusai rapat." },
+      { id: "d", text: "Mengatur giliran bicara setara agar peserta cabang daring ikut memberi masukan tiap agenda serta memastikan catatannya masuk notulen." },
+      { id: "e", text: "Mematikan mikrofon peserta daring sepanjang pemaparan serta membuka kolom obrolan teks demi menjaga kejernihan audio ruang." },
     ],
-    correct: "b",
-    scores: { a: 2, b: 5, c: 4, d: 3, e: 1 },
+    correct: "d",
+    scores: { a: 2, b: 3, c: 4, d: 5, e: 1 },
     discussion:
-      "Poin 5 (B): Mewujudkan kesetaraan suara antarwilayah dalam rapat hibrida dengan mengundang aktif peserta cabang pada tiap agenda, menjaga kejernihan audio, dan merekam masukan mereka dalam notulen keputusan. Poin 4 (C): Tetap membuka ruang kontribusi cabang, namun jalur surel pasca-rapat menghilangkan dialog dua arah saat keputusan diambil. Poin 3 (D): Jendela dua menit di akhir rapat terlalu sempit untuk partisipasi setara. Poin 2 (A) & Poin 1 (E): Meminggirkan perspektif lapangan cabang dalam forum nasional.",
+      "Poin 5 (D): Mewujudkan kesetaraan suara antarwilayah dalam rapat hibrida dengan mengundang aktif peserta cabang pada tiap agenda dan merekam masukan mereka dalam notulen keputusan. Poin 4 (C): Tetap membuka ruang kontribusi cabang, namun jalur surel pasca-rapat menghilangkan dialog dua arah saat keputusan diambil. Poin 3 (B): Jendela dua menit di akhir rapat terlalu sempit untuk partisipasi setara. Poin 2 (A) & Poin 1 (E): Meminggirkan perspektif lapangan cabang dalam forum nasional.",
   },
   {
     id: "bumn26_akhlak_53",
@@ -690,16 +688,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Saat sesi curah pendapat peningkatan layanan, seorang staf junior mengajukan ide yang tampak sederhana dan langsung ditertawakan oleh satu rekan lain. Sikap terbaik Anda dalam rapat tersebut adalah:",
     options: [
-      { id: "a", text: "Ikut tersenyum ringan menyambut tawa tersebut agar suasana sesi curah pendapat tidak berubah menjadi kaku." },
-      { id: "b", text: "Segera mengalihkan giliran bicara ke peserta berikutnya supaya staf junior tidak semakin disorot peserta rapat." },
-      { id: "c", text: "Menghargai keberanian junior, menggali inti idenya objektif, dan mengingatkan forum menjaga rasa saling hormat." },
-      { id: "d", text: "Menemui rekan yang menertawakan seusai rapat memberi masukan etika pribadi sembari melanjutkan rapat sesuai agenda." },
-      { id: "e", text: "Menyarankan staf junior menyusun kajian pendukung lebih matang dulu sebelum kembali memaparkan idenya di rapat." },
+      { id: "a", text: "Menemui rekan yang menertawakan seusai rapat untuk memberi masukan etika pribadi sembari melanjutkan agenda sesi sesuai jadwal." },
+      { id: "b", text: "Segera mengalihkan giliran bicara ke peserta selanjutnya dan memindahkan perhatian agar staf junior tidak semakin disorot." },
+      { id: "c", text: "Ikut tersenyum ringan menyambut tawa di ruangan supaya suasana sesi curah pendapat tim tetap cair tidak berubah menjadi kaku." },
+      { id: "d", text: "Menyarankan staf junior menyusun kajian pendukung, melengkapi data evaluasi teknis, lalu memaparkan ulang idenya di rapat berikut." },
+      { id: "e", text: "Menghargai keberanian staf junior serta menggali inti gagasannya secara adil guna menjaga rasa saling hormat di forum rapat." },
     ],
-    correct: "c",
-    scores: { a: 1, b: 2, c: 5, d: 4, e: 3 },
+    correct: "e",
+    scores: { a: 4, b: 2, c: 1, d: 3, e: 5 },
     discussion:
-      "Poin 5 (C): Melindungi keamanan psikologis (psychological safety) di saat kejadian dengan menghargai keberanian staf junior, mengkaji nilai gagasannya secara objektif, dan menegakkan norma forum yang saling menghormati. Poin 4 (D): Menegur rekan secara personal baik, namun staf junior tidak merasakan pembelaan dan dukungan saat momen berlangsung. Poin 3 (E): Meminta persiapan ekstra tanpa menanggapi ejekan membuat junior ragu berpendapat lagi. Poin 2 (B) & Poin 1 (A): Melewati ide atau ikut tersenyum mematikan budaya inovasi inklusif.",
+      "Poin 5 (E): Melindungi keamanan psikologis (psychological safety) di saat kejadian dengan menghargai keberanian staf junior, mengkaji nilai gagasannya secara objektif, dan menegakkan norma forum yang saling menghormati. Poin 4 (A): Menegur rekan secara personal baik, namun staf junior tidak merasakan pembelaan dan dukungan saat momen berlangsung. Poin 3 (D): Meminta persiapan ekstra tanpa menanggapi ejekan membuat junior ragu berpendapat lagi. Poin 2 (B) & Poin 1 (C): Melewati ide atau ikut tersenyum mematikan budaya inovasi inklusif.",
   },
   {
     id: "bumn26_akhlak_54",
@@ -708,16 +706,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Tim pemasaran mengeluh tim operasional terlalu lambat memproses pesanan klien baru, sementara tim operasional mengeluh data pesanan dari tim pemasaran sering tidak lengkap. Anda bertugas memimpin rapat pertemuan kedua tim. Pendekatan paling harmonis adalah:",
     options: [
-      { id: "a", text: "Menelaah kasus pesanan terlambat satu per satu untuk menetapkan unit mana yang paling banyak berbuat keliru." },
-      { id: "b", text: "Menetapkan alur terpisah di mana seluruh berkas pesanan pemasaran disalurkan lewat meja Anda sebelum ke operasi." },
-      { id: "c", text: "Meminta masing-masing kepala unit menyerahkan daftar kendala tertulis untuk dikaji terpisah pada rapat bulan depan." },
-      { id: "d", text: "Mengarahkan fokus pada kepuasan klien, mendengar kedua sisi berimbang, lalu menyepakati checklist dan SLA bersama." },
-      { id: "e", text: "Mengajak perwakilan pemasaran dan operasional saling memahami tekanan kerja masing-masing agar hubungan harmonis." },
+      { id: "a", text: "Menelaah kasus pesanan terlambat satu per satu serta menetapkan unit mana yang paling sering memicu kekeliruan jadwal klien." },
+      { id: "b", text: "Mengajak perwakilan pemasaran serta operasional memahami tekanan kerja masing-masing supaya suasana antar-unit kembali tenang." },
+      { id: "c", text: "Mengarahkan pertemuan pada kepuasan pelanggan dengan mendengar kedua unit berimbang untuk menyepakati daftar cek pesanan bersama." },
+      { id: "d", text: "Menetapkan alur koordinasi terpisah, menyalurkan seluruh berkas pemasaran lewat meja Anda, lalu meneruskannya sesuai SOP operasi." },
+      { id: "e", text: "Meminta masing-masing kepala unit menyerahkan daftar kendala tertulis, sambil menjadwalkan tinjauan terpisah bulan mendatang." },
     ],
-    correct: "d",
-    scores: { a: 1, b: 2, c: 3, d: 5, e: 4 },
+    correct: "c",
+    scores: { a: 1, b: 4, c: 5, d: 2, e: 3 },
     discussion:
-      "Poin 5 (D): Membangun harmoni substantif dengan menggeser diskusi dari saling menyalahkan ke tujuan bersama kepuasan pelanggan, mendengar adil kedua sisi, dan menyepakati daftar cek data serta SLA serah terima. Poin 4 (E): Membangun empati emosional yang positif, tetapi tanpa perbaikan standar proses gesekan serupa akan terus berulang. Poin 3 (C): Menunda dialog ke bulan depan memperpanjang gangguan layanan klien. Poin 2 (B): Memutus interaksi langsung menciptakan bottleneck baru. Poin 1 (A): Mencari pihak paling salah memperdalam konflik antar-unit.",
+      "Poin 5 (C): Membangun harmoni substantif dengan menggeser diskusi dari saling menyalahkan ke tujuan bersama kepuasan pelanggan, mendengar adil kedua sisi, dan menyepakati daftar cek data serta SLA serah terima. Poin 4 (B): Membangun empati emosional yang positif, tetapi tanpa perbaikan standar proses gesekan serupa akan terus berulang. Poin 3 (E): Menunda dialog ke bulan depan memperpanjang gangguan layanan klien. Poin 2 (D): Memutus interaksi langsung menciptakan bottleneck baru. Poin 1 (A): Mencari pihak paling salah memperdalam konflik antar-unit.",
   },
   {
     id: "bumn26_akhlak_55",
@@ -726,16 +724,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Rumah salah satu rekan satu divisi Anda terdampak banjir sehingga ia harus izin mendadak selama tiga hari untuk menyelamatkan keluarganya. Sikap paling tepat Anda bersama tim adalah:",
     options: [
-      { id: "a", text: "Menyampaikan catatan ke pimpinan mengenai lonjakan beban unit selama tiga hari agar target minggu ini disesuaikan." },
-      { id: "b", text: "Menghubungi rekan tersebut berkala lewat pesan singkat untuk memastikan posisi berkasnya agar alur tidak tertunda." },
-      { id: "c", text: "Menjaga seluruh berkas di meja rekan tersebut tetap utuh tanpa dipindahkan hingga ia kembali bertugas hari keempat." },
-      { id: "d", text: "Mengirimkan pesan empati dan doa keselamatan keluarga di grup divisi sebagai solidaritas hangat terhadap musibahnya." },
-      { id: "e", text: "Menyampaikan empati agar ia fokus keluarga, membagi tugas mendesaknya bersama tim, dan menggalang bantuan." },
+      { id: "a", text: "Menyampaikan dukungan agar rekan fokus menyelamatkan keluarga sambil membagi tugas mendesaknya bersama penggalangan bantuan tim." },
+      { id: "b", text: "Menyampaikan catatan resmi ke pimpinan, memaparkan lonjakan beban evaluasi unit tiga hari, lalu meminta revisi target mingguan." },
+      { id: "c", text: "Menjaga seluruh berkas di meja rekan tersebut tetap utuh tanpa dipindahkan hingga ia kembali bertugas pada hari keempat." },
+      { id: "d", text: "Mengirimkan pesan belasungkawa berikut doa keselamatan keluarga pada grup divisi sebagai wujud kepedulian terhadap musibah rekan." },
+      { id: "e", text: "Menghubungi rekan tersebut berkala lewat pesan singkat serta memastikan posisi berkas agar alur kerja harian tidak tertunda." },
     ],
-    correct: "e",
-    scores: { a: 1, b: 2, c: 3, d: 4, e: 5 },
+    correct: "a",
+    scores: { a: 5, b: 1, c: 3, d: 4, e: 2 },
     discussion:
-      "Poin 5 (E): Memadukan kepedulian kemanusiaan yang nyata (menenangkan rekan dan menggalang bantuan sukarela) dengan tanggung jawab operasional melalui pembagian sementara tugas mendesak bersama tim. Poin 4 (D): Menunjukkan empati moral hangat, namun belum mengamankan kelangsungan tugas mendesak yang dapat membebani pikiran rekan. Poin 3 (C): Membiarkan pekerjaan tertunda tiga hari berisiko mengganggu SLA unit. Poin 2 (B) & Poin 1 (A): Menekan rekan yang sedang tertimpa bencana atau memfokuskan reaksi pada keluhan beban merusak solidaritas.",
+      "Poin 5 (A): Memadukan kepedulian kemanusiaan yang nyata (menenangkan rekan dan menggalang bantuan sukarela) dengan tanggung jawab operasional melalui pembagian sementara tugas mendesak bersama tim. Poin 4 (D): Menunjukkan empati moral hangat, namun belum mengamankan kelangsungan tugas mendesak yang dapat membebani pikiran rekan. Poin 3 (C): Membiarkan pekerjaan tertunda tiga hari berisiko mengganggu SLA unit. Poin 2 (E) & Poin 1 (B): Menekan rekan yang sedang tertimpa bencana atau memfokuskan reaksi pada keluhan beban merusak solidaritas.",
   },
   {
     id: "bumn26_akhlak_56",
@@ -744,16 +742,16 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Setelah acara rapat umum dan pameran layanan BUMN sukses besar, tim panitia merayakan keberhasilan di ruang rapat. Anda melihat petugas kebersihan, teknisi audiovisual, dan pengemudi alih daya yang bekerja sejak subuh belum sempat disapa atau diajak menikmati hidangan. Tindakan Anda adalah:",
     options: [
-      { id: "a", text: "Menyapa hangat, menyampaikan terima kasih langsung atas peran mereka, serta memastikan konsumsi dan apresiasi setara." },
-      { id: "b", text: "Melanjutkan syukuran panitia inti karena hak kerja serta konsumsi pekerja alih daya sudah diatur kontrak vendor." },
-      { id: "c", text: "Meminta petugas pantri menyisihkan sebagian hidangan penutup setelah seluruh panitia utama selesai bersantap." },
-      { id: "d", text: "Menuliskan ucapan terima kasih tulus bagi seluruh pendukung acara pada pesan ringkasan evaluasi di grup panitia." },
-      { id: "e", text: "Menghubungi koordinator lapangan vendor guna memastikan para petugas telah menerima jatah makan sesuai kontrak." },
+      { id: "a", text: "Menghubungi koordinator lapangan vendor guna memastikan para petugas alih daya telah menerima jatah makan sesuai klausul kontrak." },
+      { id: "b", text: "Melanjutkan syukuran panitia inti di ruang rapat karena seluruh hak upah maupun konsumsi pekerja alih daya diatur kontrak vendor." },
+      { id: "c", text: "Meminta petugas pantri menyisihkan sebagian hidangan penutup setelah seluruh anggota panitia utama selesai bersantap di ruangan." },
+      { id: "d", text: "Menuliskan ucapan terima kasih tulus bagi seluruh pendukung acara pada pesan ringkasan acara di grup percakapan panitia inti." },
+      { id: "e", text: "Menyapa hangat seluruh pekerja alih daya, sambil menyampaikan terima kasih langsung atas kontribusi mereka dengan apresiasi setara." },
     ],
-    correct: "a",
-    scores: { a: 5, b: 1, c: 2, d: 4, e: 3 },
+    correct: "e",
+    scores: { a: 3, b: 1, c: 2, d: 4, e: 5 },
     discussion:
-      "Poin 5 (A): Menghargai martabat setiap individu tanpa membedakan status organik maupun alih daya melalui sapaan hangat, apresiasi langsung, dan perlakuan konsumsi yang setara. Poin 4 (D): Mengakui peran pekerja pendukung dalam pesan panitia, namun kurang personal dan belum memastikan mereka merasakan langsung apresiasinya. Poin 3 (E): Memastikan hak kontraktual lewat vendor baik secara administratif, tetapi terasa kaku secara relasi manusiawi. Poin 2 (C) & Poin 1 (B): Memperlakukan pekerja pendukung secara tidak setara bertentangan dengan nilai Harmonis.",
+      "Poin 5 (E): Menghargai martabat setiap individu tanpa membedakan status organik maupun alih daya melalui sapaan hangat, apresiasi langsung, dan perlakuan konsumsi yang setara. Poin 4 (D): Mengakui peran pekerja pendukung dalam pesan panitia, namun kurang personal dan belum memastikan mereka merasakan langsung apresiasinya. Poin 3 (A): Memastikan hak kontraktual lewat vendor baik secara administratif, tetapi terasa kaku secara relasi manusiawi. Poin 2 (C) & Poin 1 (B): Memperlakukan pekerja pendukung secara tidak setara bertentangan dengan nilai Harmonis.",
   },
   {
     id: "bumn26_akhlak_57",
@@ -762,15 +760,15 @@ export const BUMN_AKHLAK_EXPANSION_PART1: QuestionItem[] = [
     question:
       "Beberapa pegawai di ruang kerja terbuka (open space) sering menerima panggilan telepon dengan pengeras suara (loudspeaker) sehingga mengganggu konsentrasi rekan yang sedang mengolah data keuangan. Sebagai rekan kerja, langkah paling santun adalah:",
     options: [
-      { id: "a", text: "Memutar musik instrumental volume sedang dari meja kerja Anda guna membantu meredam bising percakapan telepon." },
-      { id: "b", text: "Mengingatkan personal ramah soal pemakaian headset atau ruang telepon, lalu menyepakati etika ruang terbuka." },
-      { id: "c", text: "Menempatkan poster pengingat etika ketenangan ruang kerja di dinding pantri tanpa menyebut nama agar semua sadar." },
-      { id: "d", text: "Memindahkan posisi duduk ke sudut ruangan lebih tenang saat mengolah data keuangan demi menjaga konsentrasi kerja." },
-      { id: "e", text: "Melaporkan kebiasaan tersebut resmi ke bagian SDM agar diterbitkan teguran tertulis demi disiplin ruang terbuka." },
+      { id: "a", text: "Memindahkan posisi duduk ke sudut ruangan tenang, menjaga konsentrasi olah data keuangan, lalu menghindari teguran agar tetap harmonis." },
+      { id: "b", text: "Mengingatkan rekan secara personal tentang pemakaian headset atau ruang telepon sekaligus menyepakati etika ruang terbuka bersama." },
+      { id: "c", text: "Memutar musik instrumental volume sedang dari meja kerja Anda serta memakainya guna meredam bising percakapan telepon rekan." },
+      { id: "d", text: "Menempatkan poster pengingat ketenangan ruang kerja di dinding pantri tanpa menyebut nama agar seluruh pegawai sadar sendiri." },
+      { id: "e", text: "Melaporkan kebiasaan tersebut secara resmi ke bagian SDM, sambil meminta penerbitan teguran tertulis demi ketertiban kantor." },
     ],
     correct: "b",
-    scores: { a: 1, b: 5, c: 2, d: 4, e: 3 },
+    scores: { a: 4, b: 5, c: 1, d: 2, e: 3 },
     discussion:
-      "Poin 5 (B): Menyampaikan masukan secara asertif, personal, dan santun tanpa mempermalukan rekan sekaligus mendorong kesepakatan etika ruang kerja bersama demi kenyamanan kolektif. Poin 4 (D): Menjaga keharmonisan dengan menghindari konflik, tetapi membiarkan gangguan konsentrasi rekan lain tetap berlangsung. Poin 3 (E): Eskalasi langsung ke SDM terlalu keras untuk hal yang dapat diselesaikan lewat komunikasi sehat. Poin 2 (C): Pengingat tidak langsung kurang efektif dan cenderung pasif-agresif. Poin 1 (A): Menambah sumber suara baru justru memperburuk kenyamanan ruang kerja.",
+      "Poin 5 (B): Menyampaikan masukan secara asertif, personal, dan santun tanpa mempermalukan rekan sekaligus mendorong kesepakatan etika ruang kerja bersama demi kenyamanan kolektif. Poin 4 (A): Menjaga keharmonisan dengan menghindari konflik, tetapi membiarkan gangguan konsentrasi rekan lain tetap berlangsung. Poin 3 (E): Eskalasi langsung ke SDM terlalu keras untuk hal yang dapat diselesaikan lewat komunikasi sehat. Poin 2 (D): Pengingat tidak langsung kurang efektif dan cenderung pasif-agresif. Poin 1 (C): Menambah sumber suara baru justru memperburuk kenyamanan ruang kerja.",
   },
 ];

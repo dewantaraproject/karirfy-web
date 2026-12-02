@@ -119,6 +119,7 @@ export const AssessmentView: React.FC = () => {
 
   const isSkdBattery = (battery: AssessmentBattery) => {
     const key = battery.type.toLowerCase();
+    if (key.includes("skd+")) return false;
     return (
       key.includes("skd") ||
       key.includes("seleksi kompetensi dasar") ||

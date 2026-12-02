@@ -117,6 +117,9 @@ export function getRunnerSubtestMeta(
     if (TWK_TYPES.has(key)) {
       return { key: "Wawasan", label: "Wawasan", topicDisplayLabel: "BUMN · Wawasan Kebangsaan" };
     }
+    if (ECON_TYPES.has(key)) {
+      return { key: "Ekonomi", label: "Ekonomi", topicDisplayLabel: `BUMN Ekonomi · ${raw}` };
+    }
     if (TIU_TYPES.has(key) || key === "problem solving" || key === "case reasoning") {
       return { key: "TKD", label: "TKD", topicDisplayLabel: `BUMN TKD · ${raw}` };
     }
@@ -510,6 +513,7 @@ export function computeOfficialScoreSummary(
         else if (TKP_TYPES.has(t) || AKHLAK_TYPES.has(t) || isWeightedQuestion(q)) {
           label = "AKHLAK Core Values";
         } else if (TWK_TYPES.has(t)) label = "Wawasan Kebangsaan";
+        else if (ECON_TYPES.has(t)) label = "Wawasan Bisnis & Ekonomi";
         else label = "TKD Kognitif";
       }
       const list = groups.get(label) || [];
@@ -525,7 +529,7 @@ export function computeOfficialScoreSummary(
         (nameLower.includes("potensi dasar") ||
           nameLower.includes("bahasa inggris") ||
           nameLower.includes("tpd"));
-      const passRatio = isPcpm ? (pcpmIs75 ? 0.75 : 0.72) : isBumnStage2 ? 0.72 : 0.7;
+      const passRatio = isPcpm ? (pcpmIs75 ? 0.75 : 0.72) : 0.7;
       groups.forEach((idxs, label) => {
         const hasWeighted = idxs.some((i) => isWeightedQuestion(questions[i]));
         if (hasWeighted) {

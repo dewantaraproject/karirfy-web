@@ -525,7 +525,7 @@ export function buildTrackPassingReadiness(
   if (track === "BUMN") {
     const defs = [
       { label: "TKD Kognitif", keys: ["verbal reasoning", "quantitative reasoning", "logical reasoning"], thresholdPct: 70, drillTopic: "Quantitative Reasoning" },
-      { label: "AKHLAK Core Values", keys: ["work personality", "behavioral competencies", "situational judgement"], thresholdPct: 70, drillTopic: "Work Personality" },
+      { label: "AKHLAK Core Values", keys: ["core values akhlak"], thresholdPct: 70, drillTopic: "Core Values AKHLAK" },
       { label: "Ketelitian & Inggris", keys: ["attention to detail", "reading comprehension", "national foundation"], thresholdPct: 70, drillTopic: "Attention to Detail" },
     ];
     return {
@@ -550,7 +550,7 @@ export function buildTrackPassingReadiness(
   if (track === "Bank Indonesia") {
     const defs = [
       { label: "Tes Potensi Dasar", keys: ["verbal reasoning", "quantitative reasoning", "logical reasoning", "abstract reasoning"], thresholdPct: 72, drillTopic: "Quantitative Reasoning" },
-      { label: "Kebanksentralan & Ekonomi", keys: ["bi essential", "bi institutional framework", "monetary policy", "macroprudential policy", "payment systems", "fundamental economics"], thresholdPct: 72, drillTopic: "BI Essential" },
+      { label: "Kebanksentralan & Ekonomi", keys: ["bi essential", "bi institutional framework", "monetary policy", "macroprudential policy", "payment systems", "bi strategic role", "fundamental economics"], thresholdPct: 72, drillTopic: "BI Essential" },
       { label: "Bahasa Inggris Bisnis", keys: ["business english", "reading comprehension", "grammar & structure"], thresholdPct: 72, drillTopic: "Business English" },
     ];
     return {

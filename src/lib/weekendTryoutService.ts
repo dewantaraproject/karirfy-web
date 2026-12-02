@@ -73,6 +73,7 @@ type RankedQuestion = {
   scores?: Record<string, number>;
   discussion?: string;
   image_url?: string;
+  visual?: QuestionItem["visual"];
 };
 
 function rankedQuestion(row: RankedQuestion, eventId: string): QuestionItem {

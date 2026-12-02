@@ -460,7 +460,7 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (475 items)", () => {
     assertPsychometricGates("Bahasa Indonesia (cpns26_bi_01..22)", cpns26Bi, false);
   });
 
-  it("enforces TKP Blind Connector-Bot anti-formula gate on TKP Anti-Radikalisme (75) and TKP TIK & Layanan Digital (75)", () => {
+  it("enforces TKP Blind Connector-Bot anti-formula gate on TKP Anti-Radikalisme (75), TKP TIK & Layanan Digital (75), and Core Values AKHLAK (100)", () => {
     const EM_EN_DASH_RE = /[\u2013\u2014]/;
     const TKP_BOT_CONNECTOR_RE = /\b(lalu|dan|serta|sekaligus|sambil|kemudian|disertai)\b/gi;
     const TKP_BOT_BUZZWORD_RE =
@@ -504,9 +504,15 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (475 items)", () => {
       };
     };
 
-    for (const topic of ["TKP Anti-Radikalisme", "TKP TIK & Layanan Digital"] as const) {
+    const blindBotSpecs = [
+      { topic: "TKP Anti-Radikalisme", expectedCount: 75 },
+      { topic: "TKP TIK & Layanan Digital", expectedCount: 75 },
+      { topic: "Core Values AKHLAK", expectedCount: 100 },
+    ] as const;
+
+    for (const { topic, expectedCount } of blindBotSpecs) {
       const items = CPNS_2026_VERIFIED_BANK_BY_TYPE[topic];
-      expect(items.length, `${topic} must have 75 items`).toBe(75);
+      expect(items.length, `${topic} must have ${expectedCount} items`).toBe(expectedCount);
 
       let evaluatedCount = 0;
       let pointsSum = 0;
