@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Calculator, Check, Copy, Download, RotateCcw, ShieldAlert, ShieldCheck, TrendingUp } from "lucide-react";
+import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
+import { useTheme } from "../../contexts/ThemeContext";
 import {
   calculateCpns2026FinalScore,
   CPNS_2026_TIE_BREAKER_ORDER,
@@ -8,7 +10,7 @@ import {
   type CpnsAgencyType,
   type SkbCatQuestionCount,
 } from "../../lib/cpns2026ScoreEstimator";
-import { shareScoreCardPng } from "../../lib/scoreCardExport";
+import { formatShareCardDate, shareScoreCardPng } from "../../lib/scoreCardExport";
 import { cn } from "../../lib/utils";
 import type { CpnsQuotaTrack } from "../../types";
 
@@ -26,6 +28,8 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
   compactHeading = false,
   initialSkd = null,
 }) => {
+  const { profile } = useAuth();
+  const { theme } = useTheme();
   const { cpnsQuotaTrack, setCpnsQuotaTrack, lastSkdSnapshot } = useKarirfyData();
   const [twk, setTwk] = useState(() => initialSkd?.twk ?? lastSkdSnapshot?.twk ?? 95);
   const [tiu, setTiu] = useState(() => initialSkd?.tiu ?? lastSkdSnapshot?.tiu ?? 115);
@@ -135,44 +139,75 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
   const handleExportPng = async () => {
     setExportingPng(true);
     setExportError(null);
-    const twkPassed = cpnsQuotaTrack === "umum" ? result.skd.twk >= 65 : undefined;
-    const tiuPassed =
+    const rawName = profile?.name?.trim() ?? "";
+    const participantName = rawName && !/^mode tamu$/i.test(rawName) ? rawName : "Peserta Karirfy";
+    const twkPassing = cpnsQuotaTrack === "umum" ? 65 : undefined;
+    const tiuPassing =
       cpnsQuotaTrack === "cumlaude_diaspora"
-        ? result.skd.tiu >= 85
+        ? 85
         : cpnsQuotaTrack === "disabilitas_papua"
-          ? result.skd.tiu >= 60
-          : result.skd.tiu >= 80;
-    const tkpPassed = cpnsQuotaTrack === "umum" ? result.skd.tkp >= 166 : undefined;
+          ? 60
+          : 80;
+    const tkpPassing = cpnsQuotaTrack === "umum" ? 166 : undefined;
+    const twkPassed = twkPassing !== undefined ? result.skd.twk >= twkPassing : undefined;
+    const tiuPassed = result.skd.tiu >= tiuPassing;
+    const tkpPassed = tkpPassing !== undefined ? result.skd.tkp >= tkpPassing : undefined;
+    const skbScore = Math.round(result.skbCatScale100);
+    const agencyLabel = agencyType === "pusat" ? "Pusat" : "Daerah";
     try {
       await shareScoreCardPng({
-        eyebrow: "SIMULASI INTEGRASI CPNS 2026",
-        title: `Kalkulator 40% SKD + 60% SKB (${trackLabel})`,
+        eyebrow: "SIMULASI INTEGRASI",
+        examTag: "CPNS 2026",
+        title: "Kalkulator 40% SKD + 60% SKB",
+        subtitle: `Jalur ${trackLabel} · Instansi ${agencyLabel}`,
         scoreLabel: "Estimasi Nilai Akhir Integrasi",
         scoreValue: result.finalScore100.toFixed(2),
         scoreSuffix: "/ 100",
-        statusBadge: result.skd.passedPg ? "MEMENUHI AMBANG PG" : "BELUM MEMENUHI PG",
+        statusBadge: result.skd.passedPg ? "Lolos PG" : "Belum lolos",
         highlightTone: result.skd.passedPg ? "navy" : "crimson",
+        theme,
+        participantName,
+        dateLabel: formatShareCardDate(),
         metrics: [
-          { label: "Total SKD", value: `${result.skd.totalSkd}/550` },
-          { label: "SKD (40%)", value: result.skd.weightedSkd40.toFixed(2) },
-          { label: "SKB (60%)", value: result.weightedSkb60.toFixed(2) },
-          {
-            label: "Instansi",
-            value: agencyType === "pusat" ? "Pusat" : "Daerah",
-          },
+          { label: "Total SKD", value: `${result.skd.totalSkd}`, suffix: "/ 550" },
+          { label: "Instansi", value: agencyLabel },
         ],
         subtests: [
-          { label: "TWK", value: `${result.skd.twk}/150`, passed: twkPassed },
-          { label: "TIU", value: `${result.skd.tiu}/175`, passed: tiuPassed },
-          { label: "TKP", value: `${result.skd.tkp}/225`, passed: tkpPassed },
           {
-            label: `SKB CAT (${result.skbCatQuestionCount})`,
-            value: `${result.skbCatScale100.toFixed(1)}`,
+            label: "TWK",
+            value: `${result.skd.twk}/150`,
+            points: result.skd.twk,
+            maxPoints: 150,
+            passingPoints: twkPassing,
+            passed: twkPassed,
+          },
+          {
+            label: "TIU",
+            value: `${result.skd.tiu}/175`,
+            points: result.skd.tiu,
+            maxPoints: 175,
+            passingPoints: tiuPassing,
+            passed: tiuPassed,
+          },
+          {
+            label: "TKP",
+            value: `${result.skd.tkp}/225`,
+            points: result.skd.tkp,
+            maxPoints: 225,
+            passingPoints: tkpPassing,
+            passed: tkpPassed,
+          },
+          {
+            label: "SKB",
+            value: `${skbScore}/100`,
+            points: skbScore,
+            maxPoints: 100,
+            passingPoints: 70,
             passed: result.skbCatScale100 >= 70,
           },
         ],
         format: "portrait",
-        footerNote: "karirfy-web.dewantaraproject-id.workers.dev",
+        footerNote: "Garis putih pada bar = passing grade",
         filename: `karirfy-cpns2026-${Date.now()}.png`,
       });
     } catch {

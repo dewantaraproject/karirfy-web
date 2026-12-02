@@ -50,7 +50,12 @@ import {
 import { buildChallengeUrl, evaluateChallengeOutcome } from "../../lib/challengeLink";
 import { findRecommendedModulesForTopic } from "../../lib/moduleRemediation";
 import { optionLabel } from "../../lib/questionOptions";
-import { shareScoreCardPng } from "../../lib/scoreCardExport";
+import {
+  formatShareCardDate,
+  formatShareCardDuration,
+  shareScoreCardPng,
+  type ScoreCardSubtestItem,
+} from "../../lib/scoreCardExport";
 import { KARIRFY_ANDROID_APK_URL, KARIRFY_APP_STORE_URL } from "../../lib/supabase";
 import {
   formatWeekendPercentile,
@@ -75,6 +80,70 @@ function normalizeChallengeTopic(rawTopic: string): string {
   const trimmed = rawTopic.trim();
   if (/^digit\s*symbol$/i.test(trimmed)) return "Attention to Detail";
   return trimmed;
+}
+
+function deriveShareCardExamTag(
+  examLabel: string | undefined,
+  quizName: string,
+  source: "exercise" | "assessment",
+): string {
+  const text = `${examLabel ?? ""} ${quizName}`.toLowerCase();
+  if (text.includes("kedinasan")) return "SKD KEDINASAN";
+  if (text.includes("skd") || text.includes("cpns") || text.includes("seleksi kompetensi dasar")) {
+    return "SKD CPNS";
+  }
+  if (text.includes("bumn")) {
+    return text.includes("tahap 2") || text.includes("learning agility")
+      ? "BUMN TAHAP 2"
+      : "BUMN TKD";
+  }
+  if (text.includes("pcpm") || text.includes("bank indonesia")) return "PCPM BI";
+  if (text.includes("lpdp") || text.includes("tbs")) return "LPDP TBS";
+  if (text.includes("pppk")) return "PPPK CAT";
+  if (text.includes("toefl") || text.includes("ielts") || text.includes("english") || text.includes("inggris")) {
+    return "ENGLISH";
+  }
+  return source === "assessment" ? "SIMULASI CAT" : "LATIHAN HOTS";
+}
+
+function deriveShareCardSubtitle(
+  examTag: string,
+  examLabel: string | undefined,
+  source: "exercise" | "assessment",
+  quotaTrack?: string,
+): string {
+  if (examTag === "SKD CPNS") {
+    if (quotaTrack === "cumlaude_diaspora") return "Seleksi Kompetensi Dasar · Cum Laude";
+    if (quotaTrack === "disabilitas_papua") return "Seleksi Kompetensi Dasar · Disabilitas/Papua";
+    return "Seleksi Kompetensi Dasar";
+  }
+  if (examTag === "SKD KEDINASAN") return "Seleksi Kompetensi Dasar Kedinasan";
+  if (examTag === "BUMN TKD") return "Rekrutmen Bersama BUMN";
+  if (examTag === "BUMN TAHAP 2") return "Bahasa Inggris & Learning Agility";
+  if (examTag === "PCPM BI") return "Seleksi PCPM Bank Indonesia";
+  if (examTag === "LPDP TBS") return "Tes Bakat Skolastik LPDP";
+  if (examTag === "PPPK CAT") return "Simulasi Seleksi PPPK";
+  if (examLabel?.trim()) return examLabel.trim();
+  return source === "assessment" ? "Simulasi Evaluasi Terukur" : "Latihan Soal Terarah";
+}
+
+const COMPACT_SUBTEST_LABELS: Record<string, string> = {
+  "penalaran verbal": "Verbal",
+  "penalaran kuantitatif": "Kuantitatif",
+  "pemecahan masalah": "Masalah",
+  "akhlak core values": "AKHLAK",
+  "wawasan kebangsaan": "Wawasan",
+  "wawasan bisnis & ekonomi": "Ekonomi",
+  "tkd kognitif": "TKD",
+  "tes potensi dasar": "TPD",
+  "kebanksentralan & ekonomi": "BI & Ekon",
+  "bahasa inggris": "Inggris",
+  "learning agility": "Agility",
+};
+
+function compactSubtestLabel(label: string): string {
+  const key = label.trim().toLowerCase();
+  return COMPACT_SUBTEST_LABELS[key] ?? label.trim();
 }
 
 const MAX_CHALLENGE_EXERCISE_QUESTIONS = 20;
@@ -740,38 +809,122 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
   const handleDownloadScoreCard = async (format: "portrait" | "story") => {
     setExporting(true);
     setActionNotice(null);
+    const rawName = profile?.name?.trim() ?? "";
+    const participantName = rawName && !/^mode tamu$/i.test(rawName) ? rawName : "Peserta Karirfy";
+    const examTag = deriveShareCardExamTag(
+      official?.examLabel,
+      lastQuizResult.quizName,
+      lastQuizResult.source,
+    );
+    const subtitle = deriveShareCardSubtitle(
+      examTag,
+      official?.examLabel,
+      lastQuizResult.source,
+      lastQuizResult.cpnsQuotaTrack,
+    );
+    const totalQuestions = Math.max(1, lastQuizResult.questions.length);
+
+    let subtests: ScoreCardSubtestItem[];
+    if (official?.subtests?.length) {
+      subtests = official.subtests.slice(0, 4).map((s) => ({
+        label: compactSubtestLabel(s.label),
+        value: `${s.points}/${s.maxPoints}`,
+        points: s.points,
+        maxPoints: s.maxPoints,
+        passingPoints: s.passingPoints > 0 ? s.passingPoints : undefined,
+        passed: s.passingPoints > 0 ? s.passed : undefined,
+      }));
+    } else if (lastQuizResult.categoryBreakdown.length >= 2) {
+      subtests = lastQuizResult.categoryBreakdown.slice(0, 4).map((cat) => {
+        const display = getSkdTopicDisplayLabel(cat.type);
+        const shortName = display.includes("·")
+          ? display.split("·").pop()?.trim() || cat.type
+          : display;
+        const pct = Math.round(cat.percentage);
+        return {
+          label: compactSubtestLabel(shortName),
+          value: `${cat.correct}/${cat.total}`,
+          points: cat.correct,
+          maxPoints: Math.max(1, cat.total),
+          passed: pct >= 70,
+          statusText: `${pct}%`,
+        };
+      });
+    } else {
+      const maxPts = Math.max(1, lastQuizResult.maxPoints);
+      const ptsPct = Math.round((lastQuizResult.rawPoints / maxPts) * 100);
+      subtests = [
+        {
+          label: "Benar",
+          value: `${lastQuizResult.correctAnswers}/${totalQuestions}`,
+          points: lastQuizResult.correctAnswers,
+          maxPoints: totalQuestions,
+          passed: lastQuizResult.score >= 70,
+          statusText:
+            lastQuizResult.incorrectAnswers === 0 && lastQuizResult.unanswered === 0
+              ? "Sempurna"
+              : `${lastQuizResult.incorrectAnswers} salah`,
+        },
+        {
+          label: "Poin",
+          value: `${lastQuizResult.rawPoints}/${maxPts}`,
+          points: lastQuizResult.rawPoints,
+          maxPoints: maxPts,
+          passed: ptsPct >= 70,
+          statusText: `${ptsPct}%`,
+        },
+        {
+          label: "Akurasi",
+          value: `${lastQuizResult.score}/100`,
+          points: lastQuizResult.score,
+          maxPoints: 100,
+          passed: lastQuizResult.score >= 70,
+          statusText: lastQuizResult.score >= 70 ? "Tercapai" : "Evaluasi",
+        },
+      ];
+    }
+
     try {
       await shareScoreCardPng({
-        eyebrow: lastQuizResult.source === "assessment" ? "SIMULASI CAT CBT" : "LATIHAN KARIRFY",
+        eyebrow: lastQuizResult.source === "assessment" ? "HASIL TRYOUT" : "HASIL LATIHAN",
+        examTag,
         title: lastQuizResult.quizName,
+        subtitle,
         scoreLabel: official ? official.examLabel : "Skor Akurasi Akhir",
         scoreValue: official
           ? `${official.totalPoints}`
           : `${lastQuizResult.score}%`,
         scoreSuffix: official ? `/ ${official.maxPoints}` : undefined,
-        statusBadge: passed ? "MEMENUHI AMBANG" : "PERLU PENGUATAN",
+        statusBadge: official
+          ? passed
+            ? "Lolos PG"
+            : "Belum lolos"
+          : passed
+            ? "Target tercapai"
+            : "Perlu latihan",
         highlightTone: passed ? "navy" : "crimson",
-        metrics: [
-          {
-            label: "Jawaban Benar",
-            value: `${lastQuizResult.correctAnswers}/${lastQuizResult.questions.length}`,
-          },
-          { label: "Durasi Sesi", value: formatDurationSeconds(lastQuizResult.timeTaken) },
-          {
-            label: "Skor Poin",
-            value: official
-              ? `${official.totalPoints}/${official.maxPoints}`
-              : `${lastQuizResult.rawPoints}/${lastQuizResult.maxPoints}`,
-          },
-          { label: "Status", value: passed ? "Lolos Target" : "Evaluasi" },
-        ],
-        subtests: official?.subtests?.slice(0, 4).map((s) => ({
-          label: s.label,
-          value: `${s.points}/${s.maxPoints}`,
-          passed: s.passingPoints > 0 ? s.passed : undefined,
-        })),
+        theme,
+        participantName,
+        dateLabel: formatShareCardDate(),
+        durationLabel: formatShareCardDuration(lastQuizResult.timeTaken),
+        metrics: official
+          ? [
+              {
+                label: "Skor total",
+                value: `${official.totalPoints}`,
+                suffix: `/ ${official.maxPoints}`,
+              },
+            ]
+          : [
+              {
+                label: "Jawaban benar",
+                value: `${lastQuizResult.correctAnswers}`,
+                suffix: `/ ${totalQuestions}`,
+              },
+            ],
+        subtests,
         format,
-        footerNote: "karirfy-web.dewantaraproject-id.workers.dev",
+        footerNote: "Ringkasan capaian terukur Karirfy",
         filename: `karirfy-${format}-${Date.now()}.png`,
       });
     } catch {
