@@ -3,13 +3,17 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
   Award,
+  Building2,
   Camera,
   Check,
+  Copy,
   ExternalLink,
   Eye,
+  Gift,
   LogOut,
   Moon,
   QrCode,
+  Share2,
   ShieldCheck,
   Sparkles,
   Sun,
@@ -21,7 +25,19 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
+import { trackFunnelEvent } from "../../lib/funnelAnalytics";
+import {
+  buildReferralShareUrl,
+  getInstansiPresetsForTrack,
+  getOrCreateMyReferralCode,
+  readPendingRefCode,
+  redeemPromoCode,
+  sanitizeTargetLabel,
+  saveTargetInstansiFormasi,
+  type MyReferralCodeInfo,
+} from "../../lib/growthFrameworkService";
 import { KARIRFY_APP_STORE_URL, supabase, withTimeout } from "../../lib/supabase";
+import { KIPRAH_STORAGE_KEYS } from "../../lib/sessionCleanup";
 import { formatTierBadge } from "../../lib/tierAccess";
 import { prepareCvPhoto } from "../../lib/cvFiles";
 import { useModalDialog } from "../../hooks/useModalDialog";
@@ -41,13 +57,39 @@ const DAILY_MINUTES_OPTIONS = [15, 30, 45, 60, 90] as const;
 
 export const SettingsView: React.FC = () => {
   const navigate = useNavigate();
-  const { profile, user, isGuest, refreshProfile, updateProfilePatch, signOut, deleteAccount } = useAuth();
+  const {
+    profile,
+    user,
+    isGuest,
+    setProfile,
+    refreshProfile,
+    updateProfilePatch,
+    signOut,
+    deleteAccount,
+  } = useAuth();
   const { theme, toggleTheme, isPrivacyMode, togglePrivacyMode } = useTheme();
-  const { lastSyncedAt, refreshAllData, examPlan, updateExamPlan } = useKarirfyData();
+  const { lastSyncedAt, refreshAllData, examPlan, updateExamPlan, quotaStatus } = useKarirfyData();
 
   const [name, setName] = useState(profile.name);
   const [institution, setInstitution] = useState(profile.institution || "");
   const [major, setMajor] = useState(profile.major || "");
+  const [targetInstansi, setTargetInstansi] = useState(profile.target_instansi || "");
+  const [targetFormasi, setTargetFormasi] = useState(profile.target_formasi || "");
+  const [savingInstansi, setSavingInstansi] = useState(false);
+  const [instansiNotice, setInstansiNotice] = useState<{ tone: "ok" | "err"; text: string } | null>(
+    null,
+  );
+
+  const [promoCodeInput, setPromoCodeInput] = useState(() => readPendingRefCode() || "");
+  const [prefilledFromRef, setPrefilledFromRef] = useState(() => Boolean(readPendingRefCode()));
+  const [redeemingPromo, setRedeemingPromo] = useState(false);
+  const [promoFeedback, setPromoFeedback] = useState<{ tone: "ok" | "err"; text: string } | null>(
+    null,
+  );
+  const [myReferral, setMyReferral] = useState<MyReferralCodeInfo | null>(null);
+  const [loadingReferral, setLoadingReferral] = useState(false);
+  const [referralCopied, setReferralCopied] = useState<"code" | "link" | null>(null);
+
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -57,7 +99,35 @@ export const SettingsView: React.FC = () => {
     setName(profile.name);
     setInstitution(profile.institution || "");
     setMajor(profile.major || "");
-  }, [profile.id, profile.name, profile.institution, profile.major]);
+    setTargetInstansi(profile.target_instansi || "");
+    setTargetFormasi(profile.target_formasi || "");
+  }, [
+    profile.id,
+    profile.name,
+    profile.institution,
+    profile.major,
+    profile.target_instansi,
+    profile.target_formasi,
+  ]);
+
+  useEffect(() => {
+    if (!user || isGuest) {
+      setMyReferral(null);
+      return;
+    }
+    let active = true;
+    setLoadingReferral(true);
+    void getOrCreateMyReferralCode()
+      .then((info) => {
+        if (active) setMyReferral(info);
+      })
+      .finally(() => {
+        if (active) setLoadingReferral(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, isGuest]);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [avatarNotice, setAvatarNotice] = useState<string | null>(null);
   const [showProModal, setShowProModal] = useState(false);
@@ -147,6 +217,124 @@ export const SettingsView: React.FC = () => {
       setUploadingAvatar(false);
     }
   };
+
+  const handleSaveInstansi = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingInstansi(true);
+    setInstansiNotice(null);
+    const cleanInstansi = sanitizeTargetLabel(targetInstansi);
+    const cleanFormasi = sanitizeTargetLabel(targetFormasi);
+    try {
+      const res = await saveTargetInstansiFormasi(user?.id ?? null, cleanInstansi, cleanFormasi, {
+        track: profile.careerGoal,
+      });
+      if (!res.ok) {
+        setInstansiNotice({
+          tone: "err",
+          text: res.error || "Gagal menyimpan target instansi.",
+        });
+        return;
+      }
+      setProfile((prev) => {
+        const next = {
+          ...prev,
+          target_instansi: cleanInstansi,
+          target_formasi: cleanFormasi,
+        };
+        if (!user) {
+          try {
+            localStorage.setItem(KIPRAH_STORAGE_KEYS.guestProfile, JSON.stringify(next));
+          } catch {
+            // ignore storage error
+          }
+        }
+        return next;
+      });
+      setInstansiNotice({
+        tone: "ok",
+        text: cleanInstansi
+          ? `Target instansi "${cleanInstansi}" tersimpan untuk peringkat CAT.`
+          : "Target instansi dikosongkan.",
+      });
+      window.setTimeout(() => setInstansiNotice(null), 3000);
+    } finally {
+      setSavingInstansi(false);
+    }
+  };
+
+  const handleRedeemPromo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || isGuest || redeemingPromo) return;
+    setRedeemingPromo(true);
+    setPromoFeedback(null);
+    try {
+      const res = await redeemPromoCode(promoCodeInput, { isPro: quotaStatus.isPro });
+      if (!res.ok) {
+        setPromoFeedback({
+          tone: "err",
+          text: res.error || "Kode promo tidak dapat digunakan.",
+        });
+        return;
+      }
+      setPromoCodeInput("");
+      setPrefilledFromRef(false);
+      await refreshProfile();
+      setPromoFeedback({
+        tone: "ok",
+        text: `Kode ${res.code || ""} aktif! Bonus +${res.bonus_days ?? 7} Hari Karirfy Pro berhasil ditambahkan ke akun Anda.`,
+      });
+    } finally {
+      setRedeemingPromo(false);
+    }
+  };
+
+  const handleCopyReferral = async (mode: "code" | "link") => {
+    if (!myReferral?.code) return;
+    const shareUrl = buildReferralShareUrl(
+      myReferral.code,
+      typeof window !== "undefined" ? window.location.origin : undefined,
+    );
+    const payload =
+      mode === "code"
+        ? myReferral.code
+        : `Gabung latihan CAT & 4.400+ soal HOTS di Karirfy pakai kode referral ${myReferral.code} untuk bonus +${myReferral.bonus_pro_days} Hari Pro gratis: ${shareUrl}`;
+    let copied = false;
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(payload);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+    if (!copied && typeof document !== "undefined") {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = payload;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand("copy");
+        ta.remove();
+      } catch {
+        copied = false;
+      }
+    }
+    if (copied) {
+      setReferralCopied(mode);
+      trackFunnelEvent(
+        "referral_share",
+        "settings_referral",
+        { mode },
+        { isAuthenticated: Boolean(user), isPro: quotaStatus.isPro },
+      );
+      window.setTimeout(() => setReferralCopied(null), 2200);
+    }
+  };
+
+  const instansiPresets = getInstansiPresetsForTrack(profile.careerGoal);
 
   const handleDeleteAccount = async () => {
     if (deleteConfirmText.trim().toUpperCase() !== "HAPUS" || deleting) return;
@@ -333,12 +521,15 @@ export const SettingsView: React.FC = () => {
             </label>
             <select
               value={profile.careerGoal}
-              onChange={(e) => void updateProfilePatch({ careerGoal: e.target.value as CareerGoal })}
+              onChange={(e) => {
+                if (e.target.value === "PPPK") return;
+                void updateProfilePatch({ careerGoal: e.target.value as CareerGoal });
+              }}
               className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)] bg-transparent"
             >
               {CAREER_GOALS.map((goal) => (
-                <option key={goal} value={goal}>
-                  {goal}
+                <option key={goal} value={goal} disabled={goal === "PPPK"}>
+                  {goal === "PPPK" ? "PPPK (Segera Hadir)" : goal}
                 </option>
               ))}
             </select>
@@ -399,6 +590,247 @@ export const SettingsView: React.FC = () => {
             ))}
           </div>
         </div>
+      </div>
+
+      {/* Target Instansi & Formasi (Peringkat CAT) */}
+      <form onSubmit={handleSaveInstansi} className="apple-card p-5 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+            <Building2 className="w-4 h-4" />
+            <span>Target Instansi &amp; Formasi (Opsional)</span>
+          </div>
+          <span className="text-[10px] font-semibold text-[var(--text-tertiary)]">
+            Untuk peringkat CAT per instansi
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {instansiPresets.map((preset) => {
+            const active = targetInstansi.trim().toLowerCase() === preset.toLowerCase();
+            return (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => setTargetInstansi(active ? "" : preset)}
+                className={cn(
+                  "px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors",
+                  active
+                    ? "bg-[var(--accent)] text-[var(--accent-ink)] border-transparent"
+                    : "apple-sub-box text-[var(--text-secondary)] border-[var(--glass-border)] hover:text-[var(--text-primary)]",
+                )}
+              >
+                {preset}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label
+              htmlFor="settings-target-instansi"
+              className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1"
+            >
+              Instansi Sasaran
+            </label>
+            <input
+              id="settings-target-instansi"
+              type="text"
+              maxLength={80}
+              value={targetInstansi}
+              onChange={(e) => setTargetInstansi(e.target.value)}
+              placeholder="Contoh: Kementerian Keuangan, PT Pertamina, PKN STAN"
+              className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)]"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="settings-target-formasi"
+              className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1"
+            >
+              Formasi / Jabatan (Opsional)
+            </label>
+            <input
+              id="settings-target-formasi"
+              type="text"
+              maxLength={80}
+              value={targetFormasi}
+              onChange={(e) => setTargetFormasi(e.target.value)}
+              placeholder="Contoh: Analis Kebijakan Ahli Pertama"
+              className="w-full px-3.5 py-2 rounded-xl apple-sub-box text-xs text-[var(--text-primary)]"
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 pt-1">
+          {instansiNotice ? (
+            <span
+              role="status"
+              className={cn(
+                "text-xs font-semibold",
+                instansiNotice.tone === "err"
+                  ? "text-red-600 dark:text-red-400"
+                  : "text-emerald-700 dark:text-emerald-400",
+              )}
+            >
+              {instansiNotice.text}
+            </span>
+          ) : (
+            <span className="text-[11px] text-[var(--text-tertiary)]">
+              Digunakan untuk menampilkan posisi peringkat instansi setelah simulasi CAT.
+            </span>
+          )}
+          <button
+            type="submit"
+            disabled={savingInstansi}
+            className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold shrink-0 disabled:opacity-50"
+          >
+            {savingInstansi ? "Menyimpan..." : "Simpan Target Instansi"}
+          </button>
+        </div>
+      </form>
+
+      {/* Kode Promo & Referral (+7 Hari Pro) */}
+      <div className="apple-card p-5 space-y-4">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+          <Gift className="w-4 h-4" />
+          <span>Kode Promo &amp; Referral</span>
+        </div>
+
+        {!user || isGuest ? (
+          <div className="apple-sub-box p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1 min-w-0">
+              <div className="text-xs font-bold text-[var(--text-primary)]">
+                Masuk Akun untuk Menukarkan Kode Promo &amp; Kode Referral (+7 Hari Pro)
+              </div>
+              <p className="text-[11px] text-[var(--text-tertiary)]">
+                {promoCodeInput
+                  ? `Kode ${promoCodeInput} siap digunakan otomatis setelah Anda masuk. Progres Mode Tamu Anda tetap aman.`
+                  : "Bagikan kode referral pribadi ke rekan belajar - keduanya langsung mendapat bonus +7 Hari Pro."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate("/login?from=guest")}
+              className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold shrink-0"
+            >
+              Masuk / Daftar
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <form onSubmit={handleRedeemPromo} className="apple-sub-box p-4 space-y-3">
+              <div>
+                <div className="text-xs font-bold text-[var(--text-primary)]">
+                  Tukarkan Kode Promo / Referral
+                </div>
+                <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
+                  {prefilledFromRef
+                    ? "Kode referral dari tautan undangan sudah otomatis terisi di bawah."
+                    : "Masukkan kode referral teman atau kode kampanye aktif (contoh: KARIRFY2026)."}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  maxLength={24}
+                  value={promoCodeInput}
+                  onChange={(e) => {
+                    setPromoCodeInput(e.target.value.toUpperCase());
+                    setPrefilledFromRef(false);
+                  }}
+                  placeholder="KRF-XXXXXX"
+                  aria-label="Masukkan kode promo atau referral"
+                  className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-transparent border border-[var(--glass-border)] text-xs font-mono tracking-wider text-[var(--text-primary)] uppercase"
+                />
+                <button
+                  type="submit"
+                  disabled={redeemingPromo || !promoCodeInput.trim()}
+                  className="px-3.5 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold shrink-0 disabled:opacity-40"
+                >
+                  {redeemingPromo ? "Memproses..." : "Aktifkan"}
+                </button>
+              </div>
+              {promoFeedback && (
+                <p
+                  role="status"
+                  className={cn(
+                    "text-[11px] font-semibold",
+                    promoFeedback.tone === "err"
+                      ? "text-red-600 dark:text-red-400"
+                      : "text-emerald-700 dark:text-emerald-400",
+                  )}
+                >
+                  {promoFeedback.text}
+                </p>
+              )}
+            </form>
+
+            <div className="apple-sub-box p-4 space-y-3 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[var(--text-primary)]">
+                    Kode Referral Saya (+7 Hari Pro)
+                  </span>
+                  {myReferral && (
+                    <span className="text-[10px] font-bold amount text-[var(--text-tertiary)]">
+                      {myReferral.uses_count}/{myReferral.max_uses} dipakai
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
+                  Ajak rekan belajar pakai kode Anda. Anda dan teman sama-sama mendapat +7 Hari Pro.
+                </p>
+              </div>
+
+              {loadingReferral ? (
+                <div className="text-[11px] text-[var(--text-tertiary)]">
+                  Menyiapkan kode referral Anda...
+                </div>
+              ) : myReferral ? (
+                <div className="space-y-2.5">
+                  <div className="px-3 py-2 rounded-xl border border-[var(--glass-border)] bg-black/[0.04] dark:bg-white/[0.04] flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold font-mono tracking-widest text-[var(--text-primary)]">
+                      {myReferral.code}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyReferral("code")}
+                      className="inner-pseudo-glass px-2.5 py-1 rounded-full text-[10.5px] font-semibold text-[var(--text-primary)] inline-flex items-center gap-1"
+                    >
+                      {referralCopied === "code" ? (
+                        <Check className="w-3 h-3" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
+                      <span>{referralCopied === "code" ? "Tersalin" : "Salin Kode"}</span>
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyReferral("link")}
+                    className="w-full py-2 px-3 rounded-xl inner-pseudo-glass text-xs font-semibold text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5"
+                  >
+                    {referralCopied === "link" ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Share2 className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {referralCopied === "link"
+                        ? "Tautan Undangan Tersalin!"
+                        : "Salin Tautan Undangan (?ref)"}
+                    </span>
+                  </button>
+                </div>
+              ) : (
+                <div className="text-[11px] text-[var(--text-tertiary)]">
+                  Kode referral akan aktif setelah sinkronisasi akun dengan server selesai.
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Preferensi Workspace & Logout */}

@@ -8,6 +8,8 @@ import {
   CalendarClock,
   ChevronRight,
   Clock,
+  Download,
+  ExternalLink,
   FileText,
   FolderKanban,
   GraduationCap,
@@ -17,11 +19,14 @@ import {
   QrCode,
   Settings,
   ShieldCheck,
+  Smartphone,
   Target,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
+import { trackFunnelEvent } from "../../lib/funnelAnalytics";
+import { KARIRFY_ANDROID_APK_URL, KARIRFY_APP_STORE_URL } from "../../lib/supabase";
 import { formatTierBadge, hasEffectiveProAccess } from "../../lib/tierAccess";
 import { TOTAL_EXERCISE_TOPICS } from "../../data/curriculum";
 import { LEARNING_MODULE_COUNT } from "../../data/modules";
@@ -62,10 +67,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenTrackSwitcher,
 }) => {
   const navigate = useNavigate();
-  const { profile, isGuest, signOut } = useAuth();
-  const { dueMistakeCount } = useKarirfyData();
+  const { profile, user, isGuest, signOut } = useAuth();
+  const { dueMistakeCount, quotaStatus } = useKarirfyData();
 
   const handleGuestLogin = async () => {
+    if (isGuest) {
+      navigate("/login?from=guest");
+      return;
+    }
     await signOut();
     navigate("/login");
   };
@@ -210,6 +219,51 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <span>Masuk / Scan QR iPhone</span>
           </button>
         )}
+
+        {/* Compact Soft App Store & Android APK Nudge Card */}
+        <div className="apple-sub-box p-2.5 space-y-2">
+          <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-[var(--text-primary)]">
+            <Smartphone className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
+            <span className="truncate">Dapatkan Aplikasi Karirfy</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <a
+              href={KARIRFY_APP_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() =>
+                trackFunnelEvent(
+                  "appstore_click",
+                  "sidebar_footer",
+                  { placement: "sidebar_footer" },
+                  { isAuthenticated: Boolean(user), isPro: quotaStatus.isPro },
+                )
+              }
+              className="flex-1 py-1.5 px-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] text-[10.5px] font-bold inline-flex items-center justify-center gap-1 hover:opacity-90 transition-opacity"
+            >
+              <span>App Store</span>
+              <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+            </a>
+            <a
+              href={KARIRFY_ANDROID_APK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              download="karirfy-android.apk"
+              onClick={() =>
+                trackFunnelEvent(
+                  "apk_download_click",
+                  "sidebar_footer",
+                  { placement: "sidebar_footer" },
+                  { isAuthenticated: Boolean(user), isPro: quotaStatus.isPro },
+                )
+              }
+              className="inner-pseudo-glass py-1.5 px-2.5 rounded-xl text-[10.5px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center justify-center gap-1"
+            >
+              <Download className="w-2.5 h-2.5 shrink-0" />
+              <span>APK</span>
+            </a>
+          </div>
+        </div>
 
         <button
           type="button"

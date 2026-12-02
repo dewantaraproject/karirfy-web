@@ -6,18 +6,21 @@ import {
   Award,
   Bookmark,
   BookOpen,
+  Building2,
   Calculator,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Download,
+  ExternalLink,
   Flag,
   GraduationCap,
   Pencil,
   RotateCcw,
   Share2,
   ShieldAlert,
+  Smartphone,
   Timer,
   Trophy,
   X,
@@ -28,6 +31,14 @@ import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { gradeQuestionAnswer, isWeightedQuestion } from "../../lib/examTaxonomy";
 import { formatInlineMathNotation } from "../../lib/formatMathText";
+import { trackFunnelEvent } from "../../lib/funnelAnalytics";
+import {
+  deriveTryoutRankingTarget,
+  fetchInstansiRanking,
+  formatColdStartInstansiCta,
+  submitTryoutPackageScore,
+  type InstansiRankingResult,
+} from "../../lib/growthFrameworkService";
 import { MAX_QUESTION_NOTE_LENGTH } from "../../lib/mistakeBankService";
 import { getSkdTopicDisplayLabel } from "../../lib/quizGrading";
 import {
@@ -40,6 +51,7 @@ import { buildChallengeUrl, evaluateChallengeOutcome } from "../../lib/challenge
 import { findRecommendedModulesForTopic } from "../../lib/moduleRemediation";
 import { optionLabel } from "../../lib/questionOptions";
 import { shareScoreCardPng } from "../../lib/scoreCardExport";
+import { KARIRFY_ANDROID_APK_URL, KARIRFY_APP_STORE_URL } from "../../lib/supabase";
 import {
   formatWeekendPercentile,
   getWeekendPercentile,
@@ -94,6 +106,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
   const { theme } = useTheme();
   const {
     lastQuizResult,
+    quotaStatus,
     openQuizResult,
     closeQuizSession,
     discardSavedQuizDraft,
@@ -115,6 +128,8 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
   const [weekendPercentile, setWeekendPercentile] = useState<WeekendPercentile | null>(null);
   const [weekendActionBusy, setWeekendActionBusy] = useState(false);
   const [weekendNotice, setWeekendNotice] = useState<string | null>(null);
+  const [instansiRanking, setInstansiRanking] = useState<InstansiRankingResult | null>(null);
+  const [loadingInstansiRanking, setLoadingInstansiRanking] = useState(false);
   const reviewSectionRef = useRef<HTMLDivElement | null>(null);
   const noticeTimerRef = useRef<number | null>(null);
 
@@ -150,6 +165,58 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
       active = false;
     };
   }, [lastQuizResult?.weekendEventId, user]);
+
+  const rankingTarget = useMemo(
+    () => (lastQuizResult ? deriveTryoutRankingTarget(lastQuizResult, profile.careerGoal) : null),
+    [lastQuizResult, profile.careerGoal],
+  );
+
+  useEffect(() => {
+    if (!lastQuizResult || !rankingTarget || !user?.id) {
+      setInstansiRanking(null);
+      return;
+    }
+    let active = true;
+    setLoadingInstansiRanking(true);
+    const officialPoints = lastQuizResult.officialSummary?.totalPoints ?? null;
+    const passedPg =
+      typeof lastQuizResult.officialSummary?.passed === "boolean"
+        ? lastQuizResult.officialSummary.passed
+        : null;
+    void submitTryoutPackageScore({
+      userId: user.id,
+      track: rankingTarget.track,
+      packageKey: rankingTarget.packageKey,
+      targetInstansi: profile.target_instansi ?? null,
+      targetFormasi: profile.target_formasi ?? null,
+      score: lastQuizResult.score,
+      officialPoints,
+      passedPg,
+    })
+      .then(() =>
+        fetchInstansiRanking(
+          rankingTarget.track,
+          rankingTarget.packageKey,
+          profile.target_instansi ?? null,
+          profile.target_formasi ?? null,
+        ),
+      )
+      .then((res) => {
+        if (active) setInstansiRanking(res);
+      })
+      .finally(() => {
+        if (active) setLoadingInstansiRanking(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [
+    lastQuizResult,
+    rankingTarget,
+    user?.id,
+    profile.target_instansi,
+    profile.target_formasi,
+  ]);
 
   const reviewEntries = useMemo(() => {
     if (!lastQuizResult) return [];
@@ -1057,6 +1124,158 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
               </button>
             </div>
           )}
+
+          {/* Peringkat Nasional & Instansi Card (Signed-in SKD/BUMN/BI/LPDP CAT) */}
+          {rankingTarget && user && (instansiRanking || loadingInstansiRanking) && (
+            <div className="apple-card p-4 sm:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  <Building2 className="w-3.5 h-3.5 text-[var(--text-primary)]" />
+                  <span>Peringkat Nasional &amp; Instansi · {rankingTarget.track}</span>
+                </div>
+                {profile.target_instansi && (
+                  <span className="apple-sub-box px-2.5 py-0.5 rounded-full text-[10px] font-semibold text-[var(--text-secondary)]">
+                    {profile.target_instansi}
+                    {profile.target_formasi ? ` · ${profile.target_formasi}` : ""}
+                  </span>
+                )}
+              </div>
+
+              {loadingInstansiRanking && !instansiRanking ? (
+                <p className="text-xs text-[var(--text-tertiary)]">
+                  Menghitung posisi peringkat nasional &amp; instansi Anda...
+                </p>
+              ) : instansiRanking ? (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="apple-sub-box p-3.5">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                        Peringkat Nasional Paket Ini
+                      </div>
+                      <div className="text-lg font-bold amount text-[var(--text-primary)] mt-1">
+                        {instansiRanking.national_rank !== null
+                          ? `#${instansiRanking.national_rank} dari ${instansiRanking.national_total} peserta`
+                          : `${instansiRanking.national_total} peserta tercatat`}
+                      </div>
+                      {instansiRanking.national_top_pct !== null && (
+                        <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                          Top {Math.max(1, Math.round(instansiRanking.national_top_pct))}% nasional
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="apple-sub-box p-3.5">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                        Peringkat Target Instansi
+                      </div>
+                      {profile.target_instansi ? (
+                        instansiRanking.min_threshold_met &&
+                        instansiRanking.instansi_total >= instansiRanking.min_threshold &&
+                        instansiRanking.instansi_rank !== null ? (
+                          <>
+                            <div className="text-lg font-bold amount text-[var(--text-primary)] mt-1">
+                              #{instansiRanking.instansi_rank} dari {instansiRanking.instansi_total} peserta
+                            </div>
+                            {instansiRanking.instansi_top_pct !== null && (
+                              <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                                Top {Math.max(1, Math.round(instansiRanking.instansi_top_pct))}% di{" "}
+                                {instansiRanking.instansi || profile.target_instansi}
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <div className="mt-1 space-y-2">
+                            <p className="text-xs font-medium text-[var(--text-secondary)] leading-relaxed">
+                              {formatColdStartInstansiCta(
+                                instansiRanking.instansi || profile.target_instansi,
+                                instansiRanking.instansi_total,
+                                instansiRanking.min_threshold,
+                              )}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                trackFunnelEvent(
+                                  "referral_share",
+                                  "quiz_results_instansi_coldstart",
+                                  { track: rankingTarget.track },
+                                  { isAuthenticated: Boolean(user), isPro: quotaStatus.isPro },
+                                );
+                                void handleCopyChallenge();
+                              }}
+                              className="px-3 py-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold inline-flex items-center gap-1.5"
+                            >
+                              <Share2 className="w-3 h-3" />
+                              <span>Bagikan Tantangan Rekan</span>
+                            </button>
+                          </div>
+                        )
+                      ) : (
+                        <p className="text-xs text-[var(--text-tertiary)] mt-1 leading-relaxed">
+                          Atur Target Instansi &amp; Formasi di Pengaturan atau Pengalih Jalur untuk
+                          membandingkan posisi Anda dengan sesama pelamar instansi yang sama.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </>
+              ) : null}
+            </div>
+          )}
+
+          {/* Subtle Calm Soft App Store & Android APK Banner */}
+          <div className="apple-card p-3.5 sm:px-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="apple-sub-box w-8 h-8 rounded-xl flex items-center justify-center shrink-0">
+                <Smartphone className="w-4 h-4 text-[var(--text-primary)]" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[var(--text-primary)]">
+                  Lanjutkan evaluasi di Aplikasi Karirfy
+                </div>
+                <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
+                  Tersedia widget iOS, paket belajar offline, dan pengingat jadwal ulang SRS otomatis.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <a
+                href={KARIRFY_APP_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackFunnelEvent(
+                    "appstore_click",
+                    "quiz_results_banner",
+                    { source: lastQuizResult.source },
+                    { isAuthenticated: Boolean(user), isPro: quotaStatus.isPro },
+                  )
+                }
+                className="px-3 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold inline-flex items-center gap-1 hover:opacity-90"
+              >
+                <span>App Store</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+              <a
+                href={KARIRFY_ANDROID_APK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                download="karirfy-android.apk"
+                onClick={() =>
+                  trackFunnelEvent(
+                    "apk_download_click",
+                    "quiz_results_banner",
+                    { source: lastQuizResult.source },
+                    { isAuthenticated: Boolean(user), isPro: quotaStatus.isPro },
+                  )
+                }
+                className="inner-pseudo-glass px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-primary)] inline-flex items-center gap-1"
+              >
+                <Download className="w-3 h-3" />
+                <span>APK Android</span>
+              </a>
+            </div>
+          </div>
 
           {/* Head-to-Head 1-Link Challenge Result Banner */}
           {challengeOutcome && lastQuizResult.challengeMeta && (

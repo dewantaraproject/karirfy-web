@@ -11,6 +11,7 @@ import { supabase } from "../supabase";
 
 const WEB_ROOT = path.resolve(__dirname, "../../..");
 const INDEX_HTML_PATH = path.join(WEB_ROOT, "index.html");
+const APP_HTML_PATH = path.join(WEB_ROOT, "app.html");
 const STYLES_CSS_PATH = path.join(WEB_ROOT, "public", "styles.css");
 const SCRIPT_JS_PATH = path.join(WEB_ROOT, "public", "script.js");
 
@@ -242,14 +243,22 @@ describe("Landing page refresh & Mini-CAT HOTS psychometric gates", () => {
     }
   });
 
-  it("keeps index.html and public/styles.css free of stale stats and em/en dashes while showcasing real live Karirfy", () => {
+  it("keeps index.html, app.html, and public/styles.css free of stale stats and em/en dashes while showcasing App Store, Android APK, and honest PPPK", () => {
     const html = fs.readFileSync(INDEX_HTML_PATH, "utf8");
+    const appHtml = fs.readFileSync(APP_HTML_PATH, "utf8");
     const css = fs.readFileSync(STYLES_CSS_PATH, "utf8");
 
     expect(html).not.toMatch(EM_EN_DASH_RE);
+    expect(appHtml).not.toMatch(EM_EN_DASH_RE);
     expect(css).not.toMatch(EM_EN_DASH_RE);
 
-    expect(html).not.toMatch(/3\.260|38 topik|kurikulum 4 fase|4 fase|47 paket|47 simulasi/i);
+    expect(html).not.toMatch(/3\.260|38 topik|kurikulum 4 fase|4 fase|47 paket|47 simulasi|s\/d 5 Des/i);
+    expect(appHtml).not.toMatch(/38 topik|4 Fase/i);
+
+    expect(html).toContain('<meta name="apple-itunes-app" content="app-id=6837918250"');
+    expect(appHtml).toContain('<meta name="apple-itunes-app" content="app-id=6837918250"');
+    expect(appHtml).toContain("42 topik");
+    expect(appHtml).toContain("6 Fase");
 
     expect(html).toContain("4.400+");
     expect(html).toContain("42 topik");
@@ -265,27 +274,54 @@ describe("Landing page refresh & Mini-CAT HOTS psychometric gates", () => {
     expect(html).toContain("Tryout Serentak Akhir Pekan");
     expect(html).toContain('id="modul-interaktif"');
     expect(html).toContain('id="launchPromoStrip" hidden');
+    expect(html).toContain("31 Des 2026");
+    expect(html).toContain("Install APK (Android)");
+    expect(html).toContain('id="apkInstallModal"');
+    expect(html).toContain(
+      "https://github.com/dewantaraproject/karirfy-web/releases/latest/download/karirfy-android.apk",
+    );
+    expect(html).toContain("v1.0.6 · Tanpa Play Store");
+    expect(html).not.toContain("<span>PPPK</span>");
+    expect(html).not.toMatch(/PCPM Bank Indonesia, PPPK,/);
   });
 
-  it("hides #launchPromoStrip cleanly after 2026-12-05T23:59:59+07:00", () => {
+  it("hides #launchPromoStrip cleanly after 2026-12-31T23:59:59+07:00, captures ?ref=CODE, and reveals target section on anchor click", () => {
     const scriptSource = fs.readFileSync(SCRIPT_JS_PATH, "utf8");
+    expect(scriptSource).toContain('"apk_download_click"');
+    expect(scriptSource).toContain("karirfy_pending_ref_code");
+
     document.body.innerHTML = `
+      <a id="jumpFaq" href="#faq">FAQ</a>
       <div id="launchPromoStrip">
         <strong id="launchPromoCountdown">aktif</strong>
       </div>
+      <section id="faq">
+        <div class="reveal" id="faqInner"></div>
+      </section>
     `;
-    const postPromoMs = Date.parse("2026-12-06T00:00:01+07:00");
+    const postPromoMs = Date.parse("2027-01-01T00:00:01+07:00");
     vi.spyOn(Date, "now").mockReturnValue(postPromoMs);
     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(null, { status: 201 }))));
     const intervalSpy = vi
       .spyOn(window, "setInterval")
       .mockReturnValue(1 as unknown as ReturnType<typeof setInterval>);
+    window.history.replaceState({}, "", "/?ref=krf-test99");
 
     try {
       new Function(scriptSource)();
       const strip = document.getElementById("launchPromoStrip");
       expect(strip?.hidden).toBe(true);
+      expect(localStorage.getItem("karirfy_pending_ref_code")).toBe("KRF-TEST99");
+
+      const jumpFaq = document.getElementById("jumpFaq");
+      jumpFaq?.addEventListener("click", (ev) => ev.preventDefault());
+      jumpFaq?.click();
+      const faqInner = document.getElementById("faqInner");
+      expect(faqInner?.classList.contains("is-visible")).toBe(true);
+      expect(faqInner?.classList.contains("visible")).toBe(true);
     } finally {
+      window.history.replaceState({}, "", "/");
+      localStorage.removeItem("karirfy_pending_ref_code");
       intervalSpy.mockRestore();
       vi.unstubAllGlobals();
       vi.restoreAllMocks();

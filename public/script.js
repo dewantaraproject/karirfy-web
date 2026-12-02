@@ -13,7 +13,21 @@
   const FUNNEL_ANON_KEY =
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJnY3drdG1rcmh2d3lnd21ydWNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyODAzNDQsImV4cCI6MjExMDg1NjM0NH0.QnOtw0YqvAsfHa_vgcW4c1LwuWhcPpkwbuLst6wOeKw";
   const FUNNEL_SESSION_KEY_STORAGE = "karirfy_funnel_session_key_v1";
+  const PENDING_REF_CODE_KEY = "karirfy_pending_ref_code";
   let landingSessionKey = null;
+
+  // Capture ?ref=CODE query parameter for post-signup promo/referral auto-prefill
+  try {
+    const refParam = new URLSearchParams(window.location.search).get("ref");
+    if (refParam) {
+      const cleanRef = refParam.trim().toUpperCase();
+      if (/^[A-Z0-9_-]{4,24}$/.test(cleanRef)) {
+        window.localStorage.setItem(PENDING_REF_CODE_KEY, cleanRef);
+      }
+    }
+  } catch (_err) {
+    // ignore restricted storage
+  }
 
   function getLandingSessionKey() {
     if (landingSessionKey && landingSessionKey.length >= 8) return landingSessionKey;
@@ -125,14 +139,34 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // 2. Scroll Reveal Observer
-  const reveals = document.querySelectorAll(".reveal");
+  // 2. Scroll Reveal Observer + Fast Anchor-Jump Reveal (Zero Blank Flash)
+  const reveals = Array.from(document.querySelectorAll(".reveal"));
+  function markRevealed(el) {
+    if (!el) return;
+    el.classList.add("is-visible", "visible");
+  }
+  function revealSectionByHash(hash) {
+    if (!hash || hash.length < 2) return;
+    const id = hash.charAt(0) === "#" ? hash.slice(1) : hash;
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    if (target.classList.contains("reveal")) markRevealed(target);
+    target.querySelectorAll(".reveal").forEach(markRevealed);
+    const targetBottom = target.offsetTop + target.offsetHeight;
+    reveals.forEach((el) => {
+      if (el.offsetTop <= targetBottom + 120) {
+        markRevealed(el);
+      }
+    });
+  }
+
   if (!prefersReducedMotion && "IntersectionObserver" in window) {
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
+            markRevealed(entry.target);
             io.unobserve(entry.target);
           }
         });
@@ -141,14 +175,32 @@
     );
     reveals.forEach((el) => io.observe(el));
   } else {
-    reveals.forEach((el) => el.classList.add("is-visible"));
+    reveals.forEach(markRevealed);
   }
 
-  // 3. Auto-Expiring Launch Open Week Promo Strip (ends 2026-12-05T23:59:59+07:00)
+  if (window.location.hash) {
+    revealSectionByHash(window.location.hash);
+  }
+  window.addEventListener("hashchange", () => {
+    revealSectionByHash(window.location.hash);
+  });
+  document.addEventListener("click", (event) => {
+    const anchor =
+      event.target && typeof event.target.closest === "function"
+        ? event.target.closest('a[href^="#"]')
+        : null;
+    if (!anchor) return;
+    const href = anchor.getAttribute("href");
+    if (href && href.length > 1) {
+      revealSectionByHash(href);
+    }
+  });
+
+  // 3. Auto-Expiring Launch Open Week Promo Strip (ends 2026-12-31T23:59:59+07:00)
   const promoStrip = document.getElementById("launchPromoStrip");
   const promoCountdown = document.getElementById("launchPromoCountdown");
   const LAUNCH_START_MS = Date.parse("2026-11-28T00:00:00+07:00");
-  const LAUNCH_END_MS = Date.parse("2026-12-05T23:59:59+07:00");
+  const LAUNCH_END_MS = Date.parse("2026-12-31T23:59:59+07:00");
 
   function syncLaunchPromoStrip() {
     if (!promoStrip) return;
@@ -169,19 +221,24 @@
   syncLaunchPromoStrip();
   window.setInterval(syncLaunchPromoStrip, 60_000);
 
-  // Fire initial landing_view beacon and wire CTA/App Store click beacons
+  // Fire initial landing_view beacon and wire CTA/App Store/APK click beacons
   sendLandingBeacon("landing_view", "landing_home", {
     promo_active: Boolean(promoStrip && !promoStrip.hidden),
   });
 
   document.addEventListener("click", (event) => {
     const target = event.target && typeof event.target.closest === "function"
-      ? event.target.closest("a[data-funnel-appstore], a[data-funnel-cta]")
+      ? event.target.closest("a[data-funnel-appstore], a[data-funnel-apk], a[data-funnel-cta]")
       : null;
     if (!target) return;
     const appStoreSurface = target.getAttribute("data-funnel-appstore");
     if (appStoreSurface) {
       sendLandingBeacon("appstore_click", appStoreSurface, { placement: appStoreSurface });
+      return;
+    }
+    const apkSurface = target.getAttribute("data-funnel-apk");
+    if (apkSurface) {
+      sendLandingBeacon("apk_download_click", apkSurface, { placement: apkSurface });
       return;
     }
     const ctaSurface = target.getAttribute("data-funnel-cta");
@@ -191,6 +248,54 @@
       });
     }
   });
+
+  // 3B. Android APK Sideload 3-Step Guide Modal
+  const apkModal = document.getElementById("apkInstallModal");
+  const closeApkBtn = document.getElementById("closeApkModalBtn");
+  const closeApkFooterBtn = document.getElementById("closeApkModalFooterBtn");
+  let lastApkTrigger = null;
+
+  function openApkModal(trigger) {
+    if (!apkModal) return;
+    lastApkTrigger = trigger || document.activeElement;
+    apkModal.hidden = false;
+    document.body.classList.add("is-modal-open");
+    if (closeApkBtn && typeof closeApkBtn.focus === "function") {
+      closeApkBtn.focus();
+    }
+  }
+
+  function closeApkModal() {
+    if (!apkModal || apkModal.hidden) return;
+    apkModal.hidden = true;
+    document.body.classList.remove("is-modal-open");
+    if (lastApkTrigger && typeof lastApkTrigger.focus === "function") {
+      lastApkTrigger.focus();
+    }
+  }
+
+  if (apkModal) {
+    document.addEventListener("click", (event) => {
+      const openTrigger =
+        event.target && typeof event.target.closest === "function"
+          ? event.target.closest("[data-open-apk-modal]")
+          : null;
+      if (openTrigger) {
+        event.preventDefault();
+        openApkModal(openTrigger);
+      }
+    });
+    if (closeApkBtn) closeApkBtn.addEventListener("click", closeApkModal);
+    if (closeApkFooterBtn) closeApkFooterBtn.addEventListener("click", closeApkModal);
+    apkModal.addEventListener("click", (event) => {
+      if (event.target === apkModal) closeApkModal();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !apkModal.hidden) {
+        closeApkModal();
+      }
+    });
+  }
 
   // 4. Interactive Mini-CAT 3 Contoh Soal HOTS (TWK, TIU, TKP 1-5)
   const MINI_QUESTIONS = [

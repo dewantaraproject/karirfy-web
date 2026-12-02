@@ -5,11 +5,14 @@ import {
   CalendarClock,
   CheckCircle2,
   Clock,
+  Download,
+  ExternalLink,
   Flame,
   Layers,
   Pencil,
   Play,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Target,
   TrendingUp,
@@ -28,6 +31,8 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
+import { trackFunnelEvent } from "../../lib/funnelAnalytics";
+import { KARIRFY_ANDROID_APK_URL, KARIRFY_APP_STORE_URL } from "../../lib/supabase";
 import {
   getLaunchOpenWeekStatus,
   isPostLaunchPromoTransition,
@@ -51,7 +56,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onOpenArtifact,
   onOpenTrackSwitcher,
 }) => {
-  const { profile } = useAuth();
+  const { user, profile } = useAuth();
   const { isPrivacyMode } = useTheme();
   const {
     attempts,
@@ -91,6 +96,36 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       return false;
     }
   });
+  const [appNudgeDismissed, setAppNudgeDismissed] = useState(() => {
+    try {
+      const until = Number(window.localStorage.getItem("karirfy_dismiss_app_nudge_until_v1") || 0);
+      return Number.isFinite(until) && until > Date.now();
+    } catch {
+      return false;
+    }
+  });
+  const devicePlatform: "ios" | "android" | "desktop" = (() => {
+    if (typeof navigator === "undefined") return "desktop";
+    const ua = navigator.userAgent || "";
+    if (/iphone|ipad|ipod/i.test(ua)) return "ios";
+    if (/android/i.test(ua)) return "android";
+    return "desktop";
+  })();
+  const showAppSoftNudge =
+    !appNudgeDismissed && (devicePlatform !== "desktop" || quotaStatus.isGuest);
+
+  const dismissAppSoftNudge = () => {
+    setAppNudgeDismissed(true);
+    try {
+      window.localStorage.setItem(
+        "karirfy_dismiss_app_nudge_until_v1",
+        String(Date.now() + 7 * 86_400_000),
+      );
+    } catch {
+      // ignore storage restriction
+    }
+  };
+
   const showPostPromoBanner =
     !launchPromo.active &&
     !postPromoDismissed &&
@@ -120,10 +155,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-bold text-[var(--text-primary)]">
-                    Pekan Peluncuran 7 Hari: Akses Pro Terbuka Penuh
+                    Pekan Peluncuran: Akses Pro Terbuka Penuh
                   </span>
                   <span className="apple-sub-box px-2 py-0.5 rounded-full text-[10px] font-bold text-[var(--text-secondary)]">
-                    s/d 5 Des 2026
+                    s/d {launchPromo.endDateLabel}
                   </span>
                 </div>
                 <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
@@ -149,10 +184,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-bold text-[var(--text-primary)]">
-                  Pekan Peluncuran 7 Hari: Masuk Akun untuk Pro Gratis s/d 5 Des 2026
+                  Pekan Peluncuran: Masuk Akun untuk Pro Gratis s/d {launchPromo.endDateLabel}
                 </div>
                 <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
-                  Mode Tamu mendapat 5 latihan + 3 simulasi CAT/hari tanpa sinkronisasi cloud. Daftar atau pindai QR iPhone untuk akses Pro gratis tanpa batas.
+                  Mode Tamu mendapat 5 latihan + 3 simulasi CAT/hari. Masuk akun untuk sinkronisasi cloud otomatis dan akses Pro gratis tanpa batas.
                 </p>
               </div>
             </div>
@@ -166,6 +201,85 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
         )}
+        {showAppSoftNudge && (
+          <div className="apple-card p-3.5 lg:px-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="apple-sub-box w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                <Smartphone className="w-4 h-4 text-[var(--text-primary)]" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[var(--text-primary)]">
+                  {devicePlatform === "ios"
+                    ? "Belajar Lebih Nyaman di Aplikasi Karirfy iOS"
+                    : devicePlatform === "android"
+                      ? "Pasang Karirfy APK (Android · Tanpa Play Store)"
+                      : "Sinkronkan Latihan di Aplikasi Karirfy"}
+                </div>
+                <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
+                  {devicePlatform === "ios"
+                    ? "Dukung widget iOS, paket soal offline, dan pengingat jadwal ulang SRS otomatis."
+                    : devicePlatform === "android"
+                      ? "Unduh APK resmi v1.0.6 langsung dengan sinkronisasi cloud penuh dan akses Open Week Pro."
+                      : "Tersedia di App Store iOS dan APK Android resmi agar latihan harian tetap tersinkron di mana saja."}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {(devicePlatform === "ios" || devicePlatform === "desktop") && (
+                <a
+                  href={KARIRFY_APP_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackFunnelEvent(
+                      "appstore_click",
+                      "dashboard_soft_nudge",
+                      { device: devicePlatform },
+                      { isAuthenticated: Boolean(user), isPro: quotaStatus.isPro },
+                    )
+                  }
+                  className="px-3 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold inline-flex items-center gap-1 hover:opacity-90"
+                >
+                  <span>App Store</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+              {(devicePlatform === "android" || devicePlatform === "desktop") && (
+                <a
+                  href={KARIRFY_ANDROID_APK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download="karirfy-android.apk"
+                  onClick={() =>
+                    trackFunnelEvent(
+                      "apk_download_click",
+                      "dashboard_soft_nudge",
+                      { device: devicePlatform },
+                      { isAuthenticated: Boolean(user), isPro: quotaStatus.isPro },
+                    )
+                  }
+                  className={cn(
+                    "px-3 py-1.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1 hover:opacity-90",
+                    devicePlatform === "android"
+                      ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                      : "inner-pseudo-glass text-[var(--text-primary)]",
+                  )}
+                >
+                  <Download className="w-3 h-3" />
+                  <span>APK Android</span>
+                </a>
+              )}
+              <button
+                type="button"
+                aria-label="Tutup saran aplikasi selama 7 hari"
+                onClick={dismissAppSoftNudge}
+                className="inner-pseudo-glass w-7 h-7 rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
         {showPostPromoBanner && (
           <div className="apple-card p-3.5 lg:px-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -174,7 +288,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-bold text-[var(--text-primary)]">
-                  Masa Launch Pass 7 Hari Telah Selesai
+                  Masa Launch Pass Pekan Peluncuran Telah Selesai
                 </div>
                 <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
                   Seluruh progres belajar, CV ATS, dan Bank Evaluasi Anda tetap aman di Starter Gratis (5 latihan + 3 simulasi CAT/hari).

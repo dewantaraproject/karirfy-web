@@ -52,7 +52,10 @@ export function clearAllLocalUserSessionData(options?: {
     if (preservedKeys.has(key)) continue;
     if (
       options?.preserveAuthSession &&
-      (key.startsWith("sb-") || key.startsWith("karirfy_onboarded_"))
+      (key.startsWith("sb-") ||
+        key.startsWith("karirfy_onboarded_") ||
+        key === "karirfy_pending_ref_code" ||
+        key === "karirfy_dismiss_app_nudge_until_v1")
     ) {
       continue;
     }

@@ -10,11 +10,11 @@ import type { AttemptRecord, QuizResultPayload } from "../../types";
 
 describe("Workstation upgrades logic", () => {
   it("allows 5 exercises and 3 assessments/day for guest and post-promo starter while exempting mistake drills", () => {
-    const postPromoDate = new Date("2026-12-10T10:00:00+07:00");
+    const postPromoDate = new Date("2027-01-10T10:00:00+07:00");
     const makeAttempt = (id: string, attempt_type: "exercise" | "assessment"): AttemptRecord => ({
       id,
       user_id: "u1",
-      created_at: "2026-12-10T08:00:00+07:00",
+      created_at: "2027-01-10T08:00:00+07:00",
       attempt_type,
       subject_category: attempt_type === "assessment" ? "SKD CPNS" : "Verbal Reasoning",
       score: 78,

@@ -69,6 +69,10 @@ export const AssessmentView: React.FC = () => {
 
   const handleGoToLogin = async () => {
     setGuestWeekendPromptOpen(false);
+    if (quotaStatus.isGuest) {
+      navigate("/login?from=guest");
+      return;
+    }
     await signOut();
     navigate("/login");
   };

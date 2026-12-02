@@ -61,6 +61,8 @@ export interface ProfileRecord {
   institution?: string;
   major?: string;
   bio?: string;
+  target_instansi?: string | null;
+  target_formasi?: string | null;
 }
 
 export interface AttemptRecord {

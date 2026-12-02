@@ -35,11 +35,11 @@
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "Karirfy by Dewantara Project",
-        "operatingSystem": "iOS, iPadOS, Web",
+        "operatingSystem": "iOS, iPadOS, Android (APK), Web",
         "applicationCategory": "EducationalApplication",
         "url": "https://karirfy-web.dewantaraproject-id.workers.dev/",
         "downloadUrl": "https://apps.apple.com/id/app/karirfy-persiapan-karier/id6837918250",
-        "description": "Platform persiapan seleksi CPNS SKD, BUMN TKD & AKHLAK, PCPM Bank Indonesia, PPPK, Kedinasan, dan Beasiswa LPDP dengan 4.400+ soal HOTS terkalibrasi psikometrik lintas 42 topik, 24 Modul Belajar (6 fase) & 24 diagram interaktif, 8 Paket Tryout SKD CPNS 2026 (KepmenPANRB 674/2026), Bank Evaluasi SRS, CV Studio 16 template ATS gratis, Lab Kraepelin, Interview STAR, Tryout Serentak Akhir Pekan, dan sinkronisasi cloud iPhone/iPad/Web.",
+        "description": "Platform persiapan seleksi CPNS SKD, BUMN TKD & AKHLAK, PCPM Bank Indonesia, Kedinasan, dan Beasiswa LPDP dengan 4.400+ soal HOTS terkalibrasi psikometrik lintas 42 topik, 24 Modul Belajar (6 fase) & 24 diagram interaktif, 8 Paket Tryout SKD CPNS 2026 (KepmenPANRB 674/2026), Bank Evaluasi SRS, CV Studio 16 template ATS gratis, Lab Kraepelin, Interview STAR, Tryout Serentak Akhir Pekan, dan sinkronisasi cloud iPhone/iPad/Android/Web.",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -126,7 +126,7 @@
           <div class="launch-promo-strip" id="launchPromoStrip" hidden>
             <span class="launch-promo-strip__badge">Pekan Rilis</span>
             <span class="launch-promo-strip__text">
-              Akses Pro gratis s/d 5 Des (<strong id="launchPromoCountdown">aktif</strong>)
+              Akses Pro gratis s/d 31 Des 2026 (<strong id="launchPromoCountdown">aktif</strong>)
             </span>
             <a href="/login?guest=1" class="launch-promo-strip__cta" data-funnel-cta="hero_promo_strip">Coba Web ↗</a>
           </div>
@@ -148,7 +148,18 @@
               <span>Unduh di App Store</span>
               <span aria-hidden="true">↗</span>
             </a>
-            <a href="/login?guest=1" class="pill-btn hero-pill-glass" data-funnel-cta="hero_web_workstation">
+            <button
+              type="button"
+              id="openApkModalBtn"
+              data-open-apk-modal="hero_secondary"
+              aria-haspopup="dialog"
+              aria-controls="apkInstallModal"
+              class="pill-btn hero-pill-glass"
+            >
+              <span>Install APK (Android)</span>
+              <span aria-hidden="true">↓</span>
+            </button>
+            <a href="/login?guest=1" class="hero__tertiary-link" data-funnel-cta="hero_web_workstation">
               <span>Buka Web Workstation</span>
               <span aria-hidden="true">↗</span>
             </a>
@@ -184,7 +195,6 @@
           <span>CPNS SKD 2026</span><span>·</span>
           <span>BUMN TKD &amp; AKHLAK</span><span>·</span>
           <span>PCPM Bank Indonesia</span><span>·</span>
-          <span>PPPK</span><span>·</span>
           <span>Sekolah Kedinasan</span><span>·</span>
           <span>LPDP</span><span>·</span>
           <span>4.400+ Soal HOTS · 42 Topik</span><span>·</span>
@@ -195,11 +205,10 @@
           <span>CV Studio 16 Template ATS Gratis</span><span>·</span>
           <span>Lab Kraepelin &amp; Interview STAR</span><span>·</span>
           <span>Tryout Serentak Akhir Pekan</span><span>·</span>
-          <span>Sinkron Cloud iPhone · iPad · Web</span><span>·</span>
+          <span>Sinkron Cloud iPhone · iPad · Android · Web</span><span>·</span>
           <span>CPNS SKD 2026</span><span>·</span>
           <span>BUMN TKD &amp; AKHLAK</span><span>·</span>
           <span>PCPM Bank Indonesia</span><span>·</span>
-          <span>PPPK</span><span>·</span>
           <span>Sekolah Kedinasan</span><span>·</span>
           <span>LPDP</span><span>·</span>
           <span>4.400+ Soal HOTS · 42 Topik</span><span>·</span>
@@ -210,7 +219,7 @@
           <span>CV Studio 16 Template ATS Gratis</span><span>·</span>
           <span>Lab Kraepelin &amp; Interview STAR</span><span>·</span>
           <span>Tryout Serentak Akhir Pekan</span><span>·</span>
-          <span>Sinkron Cloud iPhone · iPad · Web</span><span>·</span>
+          <span>Sinkron Cloud iPhone · iPad · Android · Web</span><span>·</span>
         </div>
       </section>
 
@@ -278,7 +287,7 @@
               </figcaption>
               <p class="screen-desc">
                 Peta belajar berurutan lintas 6 fase (24 Modul Belajar dan 24 diagram interaktif)
-                dari Fondasi Aritmatika hingga Strategi CAT yang menyesuaikan 6 jalur seleksi Anda.
+                dari Fondasi Aritmatika hingga Strategi CAT yang menyesuaikan 5 jalur seleksi aktif Anda.
               </p>
             </figure>
 
@@ -572,7 +581,7 @@
             <div>
               <div class="eyebrow eyebrow--light">
                 <span class="dot"></span>
-                <span>(N°02) · KURIKULUM 6 FASE &amp; 6 JALUR SELEKSI</span>
+                <span>(N°02) · KURIKULUM 6 FASE &amp; 5 JALUR SELEKSI AKTIF</span>
               </div>
               <h2 class="section-title section-title--dark">
                 Terstruktur dari fondasi<br />
@@ -663,18 +672,18 @@
             <article class="museum-item" data-cat="jalur">
               <div class="module-surface">
                 <div class="module-surface__top">
-                  <span>JALUR 04-06</span>
-                  <span class="module-surface__badge">3 JALUR</span>
+                  <span>JALUR 04-05</span>
+                  <span class="module-surface__badge">2 JALUR</span>
                 </div>
                 <div class="module-surface__body">
-                  <h3 class="module-surface__title">PPPK, Kedinasan &amp; <em>LPDP</em></h3>
+                  <h3 class="module-surface__title">Kedinasan &amp; <em>LPDP</em></h3>
                   <p class="module-surface__desc">
-                    Latihan HOTS untuk seleksi aparatur teknis, SKD sekolah kedinasan, serta Tes Bakat Skolastik (TBS) beasiswa LPDP.
+                    Latihan HOTS untuk SKD sekolah kedinasan serta Tes Bakat Skolastik (TBS) beasiswa LPDP. Jalur khusus PPPK sedang disiapkan (Segera Hadir).
                   </p>
                 </div>
-                <div class="module-surface__foot">SJT MANAJERIAL · SKD KEDINASAN · TBS LPDP</div>
+                <div class="module-surface__foot">SKD KEDINASAN · TBS LPDP · PPPK SEGERA HADIR</div>
               </div>
-              <div class="museum-meta"><strong>PPPK &amp; Beasiswa</strong><span>3 jalur pilihan</span></div>
+              <div class="museum-meta"><strong>Kedinasan &amp; Beasiswa</strong><span>PPPK segera hadir</span></div>
             </article>
 
             <article class="museum-item" data-cat="kurikulum">
@@ -787,7 +796,7 @@
               <div class="faq-a" id="faq-pro" inert>
                 <div class="faq-a__body">
                   <p>
-                    Karirfy Pro membuka akses tanpa batas pada seluruh bank 4.400+ soal HOTS terkalibrasi psikometrik lintas 42 topik (CPNS, BUMN, PCPM BI, PPPK, Kedinasan, dan LPDP), 24 Modul Belajar (6 fase) beserta 24 diagram interaktif, 8 Paket Tryout SKD CPNS 2026 (KepmenPANRB 674/2026) dan puluhan simulasi CAT CBT, pembahasan lengkap di akhir sesi, paket belajar offline di iOS, Tryout Serentak Akhir Pekan, serta sinkronisasi cloud Bank Evaluasi SRS lintas iPhone, iPad, dan Web. CV Studio dengan 16 template ATS dan ekspor PDF/DOCX tetap tersedia gratis untuk semua pengguna.
+                    Karirfy Pro membuka akses tanpa batas pada seluruh bank 4.400+ soal HOTS terkalibrasi psikometrik lintas 42 topik (CPNS, BUMN, PCPM BI, Kedinasan, dan LPDP), 24 Modul Belajar (6 fase) beserta 24 diagram interaktif, 8 Paket Tryout SKD CPNS 2026 (KepmenPANRB 674/2026) dan puluhan simulasi CAT CBT, pembahasan lengkap di akhir sesi, paket belajar offline di iOS, Tryout Serentak Akhir Pekan, serta sinkronisasi cloud Bank Evaluasi SRS lintas iPhone, iPad, Android, dan Web. CV Studio dengan 16 template ATS dan ekspor PDF/DOCX tetap tersedia gratis untuk semua pengguna.
                   </p>
                   <p>
                     Di iPhone dan iPad, paket Pro tersedia dalam pilihan Pro Bulanan, Pro Tahunan, dan Pro Selamanya (pembelian satu kali) melalui Apple App Store. Harga dan periode tagihan ditampilkan jelas pada layar penawaran sebelum Anda mengonfirmasi transaksi.
@@ -932,6 +941,67 @@
         </div>
       </div>
     </footer>
+
+    <!-- Android Direct APK 3-Step Sideload Guide Modal -->
+    <div
+      class="apk-modal"
+      id="apkInstallModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="apkModalTitle"
+      hidden
+    >
+      <div class="apk-modal__dialog liquid-glass">
+        <div class="apk-modal__head">
+          <div>
+            <span class="apk-modal__badge">v1.0.6 · Tanpa Play Store</span>
+            <h2 class="apk-modal__title" id="apkModalTitle">Install Karirfy APK (Android)</h2>
+          </div>
+          <button
+            type="button"
+            class="apk-modal__close"
+            id="closeApkModalBtn"
+            aria-label="Tutup panduan instalasi Android APK"
+          >
+            ✕
+          </button>
+        </div>
+
+        <p class="apk-modal__sub">
+          Unduh langsung berkas resmi Karirfy Android tanpa Google Play Store dan sinkronkan seluruh progres belajar Anda lewat cloud.
+        </p>
+
+        <ol class="apk-modal__steps">
+          <li class="apk-modal__step">
+            <span class="apk-modal__num">1</span>
+            <span>Unduh <strong>karirfy-android.apk</strong> langsung melalui tombol di bawah ini.</span>
+          </li>
+          <li class="apk-modal__step">
+            <span class="apk-modal__num">2</span>
+            <span>Buka berkas APK lalu aktifkan <strong>"Izinkan instalasi dari sumber tidak dikenal"</strong> pada pengaturan perangkat Android Anda.</span>
+          </li>
+          <li class="apk-modal__step">
+            <span class="apk-modal__num">3</span>
+            <span>Buka Karirfy &amp; masuk akun agar progres latihan, Bank Evaluasi SRS, dan akses Open Week Pro tersinkron otomatis.</span>
+          </li>
+        </ol>
+
+        <div class="apk-modal__actions">
+          <button type="button" class="pill-btn pill-btn--ghost" id="closeApkModalFooterBtn">
+            <span>Tutup</span>
+          </button>
+          <a
+            href="https://github.com/dewantaraproject/karirfy-web/releases/latest/download/karirfy-android.apk"
+            download="karirfy-android.apk"
+            class="pill-btn chromatic-metal"
+            data-funnel-apk="hero_apk_modal"
+          >
+            <span>Unduh karirfy-android.apk</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </div>
 
     <script src="/script.js"></script>
   </body>

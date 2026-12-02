@@ -127,7 +127,7 @@ const LazyOverlayFallback = (
 export const WebShell: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { profile, isGuest, signOut } = useAuth();
+  const { profile, isGuest } = useAuth();
   const {
     activeQuiz,
     lastQuizResult,
@@ -583,10 +583,9 @@ export const WebShell: React.FC = () => {
               {isGuest && (
                 <button
                   type="button"
-                  onClick={async () => {
+                  onClick={() => {
                     setMobileMenuOpen(false);
-                    await signOut();
-                    navigate("/login");
+                    navigate("/login?from=guest");
                   }}
                   className="w-full min-h-[44px] px-3.5 py-2 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center justify-center gap-2"
                 >

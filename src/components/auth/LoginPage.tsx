@@ -2,8 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import {
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Download,
+  Gift,
   KeyRound,
   Lock,
   Mail,
@@ -19,6 +22,7 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import {
+  KARIRFY_ANDROID_APK_URL,
   KARIRFY_APP_STORE_URL,
   resendEmailSignupOtp,
   sendPasswordReset,
@@ -37,6 +41,8 @@ import {
   type EncryptedQrSessionEnvelope,
   type KarirfyWebQrPayload,
 } from "../../lib/webAuthSync";
+import { trackFunnelEvent } from "../../lib/funnelAnalytics";
+import { capturePendingRefFromSearch, readPendingRefCode } from "../../lib/growthFrameworkService";
 import { getLaunchOpenWeekStatus } from "../../lib/tierAccess";
 import { cn } from "../../lib/utils";
 
@@ -63,8 +69,10 @@ export const LoginPage: React.FC = () => {
       ? redirectParam
       : "/dashboard";
   const wantsGuest = searchParams.get("guest") === "1";
+  const fromGuest = searchParams.get("from") === "guest";
+  const isUpgradingFromGuest = Boolean(isGuest && fromGuest && !user);
 
-  const [tab, setTab] = useState<LoginTab>("qr");
+  const [tab, setTab] = useState<LoginTab>("form");
   const [formMode, setFormMode] = useState<FormMode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -73,6 +81,17 @@ export const LoginPage: React.FC = () => {
   const [otpToken, setOtpToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: "error" | "info"; text: string } | null>(null);
+  const [detectedRefCode, setDetectedRefCode] = useState<string | null>(() => {
+    const captured = capturePendingRefFromSearch(searchParams);
+    return captured || readPendingRefCode();
+  });
+
+  useEffect(() => {
+    const captured = capturePendingRefFromSearch(searchParams);
+    if (captured) {
+      setDetectedRefCode(captured);
+    }
+  }, [searchParams]);
 
   const [qrPayload, setQrPayload] = useState<KarirfyWebQrPayload>(() =>
     createWebLoginQrPayload(typeof window !== "undefined" ? window.location.origin : ""),
@@ -92,7 +111,7 @@ export const LoginPage: React.FC = () => {
       return;
     }
     if (!authReady) return;
-    if (user || isGuest) {
+    if (user || (isGuest && !fromGuest)) {
       navigate(safeRedirect, { replace: true });
       return;
     }
@@ -100,7 +119,7 @@ export const LoginPage: React.FC = () => {
       enterGuestMode();
       navigate(safeRedirect, { replace: true });
     }
-  }, [authReady, user, isGuest, passwordRecoveryMode, wantsGuest, enterGuestMode, navigate, safeRedirect]);
+  }, [authReady, user, isGuest, fromGuest, passwordRecoveryMode, wantsGuest, enterGuestMode, navigate, safeRedirect]);
 
   const regenerateQr = () => {
     const next = createWebLoginQrPayload(window.location.origin);
@@ -111,7 +130,7 @@ export const LoginPage: React.FC = () => {
   };
 
   useEffect(() => {
-    if (tab !== "qr" || qrState === "connected" || wantsGuest || user || isGuest) return;
+    if (tab !== "qr" || qrState === "connected" || wantsGuest || user || (isGuest && !fromGuest)) return;
     const interval = window.setInterval(() => {
       const elapsedSec = Math.floor((Date.now() - qrPayload.createdAt) / 1000);
       const remaining = Math.max(0, QR_SESSION_TTL_SECONDS - elapsedSec);
@@ -121,10 +140,10 @@ export const LoginPage: React.FC = () => {
       }
     }, 1000);
     return () => window.clearInterval(interval);
-  }, [tab, qrPayload, qrState, wantsGuest, user, isGuest]);
+  }, [tab, qrPayload, qrState, wantsGuest, user, isGuest, fromGuest]);
 
   useEffect(() => {
-    if (tab !== "qr" || wantsGuest || user || isGuest) return;
+    if (tab !== "qr" || wantsGuest || user || (isGuest && !fromGuest)) return;
     const activePayload = qrPayload;
     let handled = false;
     const channel = supabase.channel(activePayload.channel, {
@@ -183,7 +202,7 @@ export const LoginPage: React.FC = () => {
       void supabase.removeChannel(channel);
       channelRef.current = null;
     };
-  }, [tab, qrPayload, wantsGuest, user, isGuest, applyQrSessionTokens, navigate, safeRedirect]);
+  }, [tab, qrPayload, wantsGuest, user, isGuest, fromGuest, applyQrSessionTokens, navigate, safeRedirect]);
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -237,7 +256,7 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  if (!passwordRecoveryMode && (wantsGuest || (authReady && (user || isGuest)))) {
+  if (!passwordRecoveryMode && (wantsGuest || (authReady && (user || (isGuest && !fromGuest))))) {
     return (
       <div className="spatial-canvas h-screen w-full flex items-center justify-center">
         <div className="apple-card px-6 py-4 text-xs font-semibold text-[var(--text-secondary)]">
@@ -292,7 +311,7 @@ export const LoginPage: React.FC = () => {
                 return (
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full apple-sub-box text-[11px] font-semibold text-[var(--text-primary)]">
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Pekan Peluncuran 7 Hari: Pro Gratis s/d 5 Des 2026</span>
+                    <span>Pekan Peluncuran: Pro Gratis s/d {launchPromo.endDateLabel}</span>
                   </div>
                 );
               })()}
@@ -349,33 +368,41 @@ export const LoginPage: React.FC = () => {
                 Dukungan
               </a>
             </div>
-            <a
-              href={KARIRFY_APP_STORE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-            >
-              Unduh Karirfy iOS / iPadOS ↗
-            </a>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={KARIRFY_APP_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackFunnelEvent("appstore_click", "login_footer", { placement: "login_footer" })
+                }
+                className="font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              >
+                App Store iOS ↗
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href={KARIRFY_ANDROID_APK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                download="karirfy-android.apk"
+                onClick={() =>
+                  trackFunnelEvent("apk_download_click", "login_footer", { placement: "login_footer" })
+                }
+                className="inline-flex items-center gap-1 font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              >
+                <Download className="w-3 h-3" />
+                <span>APK Android</span>
+              </a>
+            </div>
           </div>
         </section>
 
         {/* RIGHT AUTH PANEL (Accrual 5/12 Glass Card) */}
         <section className="lg:col-span-5 floating-slab p-6 lg:p-8 flex flex-col justify-between">
           <div>
-            {/* Segmented Mode Switcher (Monochrome Accrual Pill) */}
-            <div className="apple-segmented-track w-full grid grid-cols-2 mb-6">
-              <button
-                type="button"
-                onClick={() => setTab("qr")}
-                className={cn(
-                  "apple-segmented-btn py-2 flex items-center justify-center gap-2 text-xs",
-                  tab === "qr" && "apple-segmented-btn-active",
-                )}
-              >
-                <QrCode className="w-3.5 h-3.5" />
-                <span>Pindai via Aplikasi</span>
-              </button>
+            {/* Segmented Mode Switcher (Email/Akun default on Tab 1, QR iPhone on Tab 2) */}
+            <div className="apple-segmented-track w-full grid grid-cols-2 mb-5">
               <button
                 type="button"
                 onClick={() => setTab("form")}
@@ -387,7 +414,38 @@ export const LoginPage: React.FC = () => {
                 <KeyRound className="w-3.5 h-3.5" />
                 <span>Email &amp; Akun</span>
               </button>
+              <button
+                type="button"
+                onClick={() => setTab("qr")}
+                className={cn(
+                  "apple-segmented-btn py-2 flex items-center justify-center gap-2 text-xs",
+                  tab === "qr" && "apple-segmented-btn-active",
+                )}
+              >
+                <QrCode className="w-3.5 h-3.5" />
+                <span>Pindai QR iPhone</span>
+              </button>
             </div>
+
+            {isUpgradingFromGuest && (
+              <div className="mb-4 rounded-2xl px-3.5 py-2.5 apple-sub-box text-[11px] text-[var(--text-secondary)] flex items-start gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[var(--text-primary)] shrink-0 mt-0.5" />
+                <span>
+                  Progres Mode Tamu Anda (riwayat latihan, Bank Evaluasi SRS, dan draf CV) akan
+                  otomatis dipindahkan ke akun setelah Anda masuk.
+                </span>
+              </div>
+            )}
+
+            {detectedRefCode && (
+              <div className="mb-4 rounded-2xl px-3.5 py-2.5 apple-sub-box text-[11px] text-[var(--text-primary)] flex items-start gap-2">
+                <Gift className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <span>
+                  Kode referral <strong className="font-mono">{detectedRefCode}</strong> terdeteksi.
+                  Masuk atau daftar untuk mengklaim bonus +7 Hari Pro di Pengaturan.
+                </span>
+              </div>
+            )}
 
             {feedback && (
               <div
@@ -644,22 +702,36 @@ export const LoginPage: React.FC = () => {
             )}
           </div>
 
-          {/* Bottom Guest Preview Option */}
+          {/* Bottom Guest Preview / Return Option */}
           <div className="pt-4 mt-4 border-t border-[var(--glass-border)]">
-            <button
-              type="button"
-              onClick={() => {
-                enterGuestMode("CPNS");
-                navigate(safeRedirect, { replace: true });
-              }}
-              className="w-full inner-pseudo-glass py-2.5 px-4 rounded-xl text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-between"
-            >
-              <span className="flex items-center gap-2">
-                <UserCheck className="w-3.5 h-3.5" />
-                Pratinjau Workstation (Mode Tamu)
-              </span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            {isUpgradingFromGuest ? (
+              <button
+                type="button"
+                onClick={() => navigate(safeRedirect, { replace: true })}
+                className="w-full inner-pseudo-glass py-2.5 px-4 rounded-xl text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-between"
+              >
+                <span className="flex items-center gap-2">
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  Kembali ke Mode Tamu
+                </span>
+                <span className="text-[11px] text-[var(--text-tertiary)]">Progres tetap aman</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  enterGuestMode("CPNS");
+                  navigate(safeRedirect, { replace: true });
+                }}
+                className="w-full inner-pseudo-glass py-2.5 px-4 rounded-xl text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-between"
+              >
+                <span className="flex items-center gap-2">
+                  <UserCheck className="w-3.5 h-3.5" />
+                  Pratinjau Workstation (Mode Tamu)
+                </span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </section>
       </div>

@@ -56,6 +56,10 @@ export const TopNav: React.FC<TopNavProps> = ({
   };
 
   const handleGuestConnect = async () => {
+    if (isGuest) {
+      navigate("/login?from=guest");
+      return;
+    }
     await signOut();
     navigate("/login");
   };

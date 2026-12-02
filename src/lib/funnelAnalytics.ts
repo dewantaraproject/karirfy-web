@@ -11,7 +11,11 @@ export type FunnelEventName =
   | "module_open"
   | "quota_gate_shown"
   | "paywall_view"
-  | "appstore_click";
+  | "appstore_click"
+  | "apk_download_click"
+  | "promo_code_apply"
+  | "referral_share"
+  | "instansi_selected";
 
 export interface FunnelEventMeta {
   isAuthenticated?: boolean;

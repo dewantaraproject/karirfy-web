@@ -10,7 +10,7 @@ import { useModalDialog } from "../../hooks/useModalDialog";
 
 export const QuotaGateModal: React.FC = () => {
   const navigate = useNavigate();
-  const { user, signOut, refreshProfile } = useAuth();
+  const { user, isGuest, signOut, refreshProfile } = useAuth();
   const { quotaPrompt, quotaStatus, dismissQuotaPrompt, refreshAllData } = useKarirfyData();
   const [syncing, setSyncing] = useState(false);
   const dialogRef = useModalDialog({
@@ -41,6 +41,10 @@ export const QuotaGateModal: React.FC = () => {
 
   const handleGoToLogin = async () => {
     dismissQuotaPrompt();
+    if (isGuest) {
+      navigate("/login?from=guest");
+      return;
+    }
     await signOut();
     navigate("/login");
   };

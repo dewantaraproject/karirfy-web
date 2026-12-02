@@ -2,11 +2,13 @@ import type { AttemptRecord } from "../types";
 
 export const STARTER_DAILY_EXERCISE_LIMIT = 5;
 export const STARTER_DAILY_ASSESSMENT_LIMIT = 3;
+export const APP_STARTER_DAILY_EXERCISE_LIMIT = 8;
+export const APP_STARTER_DAILY_ASSESSMENT_LIMIT = 3;
 export const GUEST_DAILY_EXERCISE_LIMIT = 5;
 export const GUEST_DAILY_ASSESSMENT_LIMIT = 3;
 
 export const LAUNCH_OPEN_WEEK_START_ISO = "2026-11-28T00:00:00+07:00";
-export const LAUNCH_OPEN_WEEK_END_ISO = "2026-12-05T23:59:59+07:00";
+export const LAUNCH_OPEN_WEEK_END_ISO = "2026-12-31T23:59:59+07:00";
 
 const WIB_OFFSET_MS = 7 * 3_600_000;
 const DAY_MS = 86_400_000;
@@ -50,7 +52,7 @@ export function getLaunchOpenWeekStatus(now: Date = new Date()): LaunchOpenWeekS
       active: false,
       daysLeft: 0,
       hoursLeft: 0,
-      endDateLabel: "5 Des 2026",
+      endDateLabel: "31 Des 2026",
     };
   }
   const remainingMs = Math.max(0, endMs - nowMs);
@@ -60,7 +62,7 @@ export function getLaunchOpenWeekStatus(now: Date = new Date()): LaunchOpenWeekS
     active: true,
     daysLeft,
     hoursLeft,
-    endDateLabel: "5 Des 2026",
+    endDateLabel: "31 Des 2026",
   };
 }
 
@@ -197,7 +199,7 @@ export function computeDailyQuotaStatus(params: {
       assessmentLimit: null,
       assessmentRemaining: null,
       resetLabel: promoActive
-        ? "Pekan Peluncuran Gratis · s/d 5 Des"
+        ? "Pekan Peluncuran Gratis · s/d 31 Des"
         : "Tanpa batas harian",
     };
   }
@@ -283,7 +285,7 @@ export function formatTierBadge(
   const lower = effective.toLowerCase();
   if (lower === "pro" || lower === "raja") return "Pro · Akses Penuh";
   if ((lower === "starter" || lower === "pejuang") && getLaunchOpenWeekStatus(now).active) {
-    return "Launch Pass · Pro Gratis 7 Hari";
+    return "Launch Pass · Pro Gratis s/d 31 Des";
   }
   if (lower === "starter" || lower === "pejuang") return "Starter Gratis · 5+3/Hari";
   return `${effective} Aktif`;

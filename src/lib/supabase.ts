@@ -7,6 +7,8 @@ const DEFAULT_SUPABASE_ANON_KEY =
 export const KARIRFY_WEB_URL = "https://karirfy-web.dewantaraproject-id.workers.dev";
 export const KARIRFY_APP_STORE_URL =
   "https://apps.apple.com/id/app/karirfy-persiapan-karier/id6837918250";
+export const KARIRFY_ANDROID_APK_URL =
+  "https://github.com/dewantaraproject/karirfy-web/releases/latest/download/karirfy-android.apk";
 
 export const KARIRFY_PRIVACY_URL = `${KARIRFY_WEB_URL}/privacy`;
 export const KARIRFY_TERMS_URL = `${KARIRFY_WEB_URL}/terms`;

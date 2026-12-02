@@ -17,6 +17,12 @@ import {
 import { setOfflineAttemptOwner } from "../lib/offlineSyncService";
 import { setStudyVaultOwner } from "../lib/studyVaultSyncService";
 import { resetFunnelSessionKey, trackFunnelEvent } from "../lib/funnelAnalytics";
+import {
+  migrateGuestSnapshotToAccount,
+  restoreGuestSnapshotLocally,
+  snapshotGuestLocalData,
+  type GuestLocalSnapshot,
+} from "../lib/guestMigration";
 
 export const DEFAULT_GUEST_PROFILE: ProfileRecord = {
   id: "guest",
@@ -31,6 +37,8 @@ export const DEFAULT_GUEST_PROFILE: ProfileRecord = {
   institution: "",
   major: "",
   bio: "",
+  target_instansi: null,
+  target_formasi: null,
 };
 
 const STUDY_OWNER_KEY = "karirfy_study_owner";
@@ -110,9 +118,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     lastSyncedUserIdRef.current = activeUser.id;
 
     let shouldCleanLocalSandbox = false;
+    let guestSnapshot: GuestLocalSnapshot | null = null;
     try {
       const prevOwner = localStorage.getItem(STUDY_OWNER_KEY);
       const wasGuest = localStorage.getItem(KIPRAH_STORAGE_KEYS.guestMode) === "true";
+      if (wasGuest) {
+        guestSnapshot = snapshotGuestLocalData();
+      }
       if (wasGuest || (prevOwner && prevOwner !== activeUser.id)) {
         shouldCleanLocalSandbox = true;
       }
@@ -124,17 +136,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       localStorage.setItem(STUDY_OWNER_KEY, activeUser.id);
       localStorage.removeItem(KIPRAH_STORAGE_KEYS.guestMode);
+      if (guestSnapshot) {
+        restoreGuestSnapshotLocally(guestSnapshot);
+      }
     } catch {
       // ignore storage error
     }
-
-    setUser(activeUser);
-    setIsGuest(false);
 
     await Promise.all([
       setOfflineAttemptOwner(activeUser.id, shouldCleanLocalSandbox),
       Promise.resolve(setStudyVaultOwner(activeUser.id)),
     ]);
+
+    if (guestSnapshot) {
+      await migrateGuestSnapshotToAccount(activeUser.id, guestSnapshot).catch(() => {});
+    }
+
+    setUser(activeUser);
+    setIsGuest(false);
 
     const email = activeUser.email || "";
     const metaName =
@@ -147,16 +166,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         : undefined;
 
     try {
-      const { data, error } = await withTimeout(
+      const baseColumns =
+        "id, name, username, avatar, careerGoal, target_accuracy, tier, is_premium, premium_expiry_date, phone, education, institution, major, bio";
+      const extendedColumns = `${baseColumns}, target_instansi, target_formasi`;
+
+      let queryRes = await withTimeout(
         supabase
           .from("profiles")
-          .select(
-            "id, name, username, avatar, careerGoal, target_accuracy, tier, is_premium, premium_expiry_date, phone, education, institution, major, bio",
-          )
+          .select(extendedColumns)
           .eq("id", activeUser.id)
           .maybeSingle(),
         5000,
       );
+
+      if (
+        queryRes.error &&
+        (queryRes.error.code === "42703" ||
+          queryRes.error.code === "PGRST204" ||
+          /target_instansi|target_formasi/i.test(queryRes.error.message || ""))
+      ) {
+        queryRes = await withTimeout(
+          supabase
+            .from("profiles")
+            .select(baseColumns)
+            .eq("id", activeUser.id)
+            .maybeSingle(),
+          5000,
+        );
+      }
+
+      const { data, error } = queryRes;
 
       if (seq !== profileSyncSeqRef.current) return;
 
@@ -170,28 +209,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 name: metaName,
                 email,
                 avatar: metaAvatar,
+                careerGoal: guestSnapshot?.careerGoal || "CPNS",
               },
         );
         return;
       }
 
       if (data) {
+        const row = data as Record<string, unknown>;
+        const resolvedCareerGoal =
+          (typeof row.careerGoal === "string" && row.careerGoal) ||
+          guestSnapshot?.careerGoal ||
+          "CPNS";
         setProfile({
           id: activeUser.id,
-          name: data.name || metaName,
-          username: data.username || undefined,
+          name: (typeof row.name === "string" && row.name) || metaName,
+          username: typeof row.username === "string" ? row.username : undefined,
           email,
-          phone: data.phone || undefined,
-          avatar: data.avatar || metaAvatar,
-          careerGoal: data.careerGoal || "CPNS",
-          target_accuracy: Number(data.target_accuracy) || 80,
-          tier: data.tier || "Starter",
-          is_premium: Boolean(data.is_premium),
-          premium_expiry_date: data.premium_expiry_date || null,
-          education: data.education || "Sarjana (S1)",
-          institution: data.institution || "",
-          major: data.major || "",
-          bio: data.bio || "",
+          phone: typeof row.phone === "string" ? row.phone : undefined,
+          avatar: (typeof row.avatar === "string" && row.avatar) || metaAvatar,
+          careerGoal: resolvedCareerGoal,
+          target_accuracy: Number(row.target_accuracy) || 80,
+          tier: (typeof row.tier === "string" && row.tier) || "Starter",
+          is_premium: Boolean(row.is_premium),
+          premium_expiry_date:
+            typeof row.premium_expiry_date === "string" ? row.premium_expiry_date : null,
+          education: (typeof row.education === "string" && row.education) || "Sarjana (S1)",
+          institution: typeof row.institution === "string" ? row.institution : "",
+          major: typeof row.major === "string" ? row.major : "",
+          bio: typeof row.bio === "string" ? row.bio : "",
+          target_instansi: typeof row.target_instansi === "string" ? row.target_instansi : null,
+          target_formasi: typeof row.target_formasi === "string" ? row.target_formasi : null,
         });
       } else {
         setProfile({
@@ -200,6 +248,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           name: metaName,
           email,
           avatar: metaAvatar,
+          careerGoal: guestSnapshot?.careerGoal || "CPNS",
         });
       }
     } catch {
@@ -213,6 +262,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               name: metaName,
               email,
               avatar: metaAvatar,
+              careerGoal: guestSnapshot?.careerGoal || "CPNS",
             },
       );
     }
@@ -332,6 +382,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (patch.institution !== undefined) dbPatch.institution = patch.institution;
         if (patch.major !== undefined) dbPatch.major = patch.major;
         if (patch.bio !== undefined) dbPatch.bio = patch.bio;
+        if (patch.target_instansi !== undefined) dbPatch.target_instansi = patch.target_instansi;
+        if (patch.target_formasi !== undefined) dbPatch.target_formasi = patch.target_formasi;
 
         try {
           const { error } = await withTimeout(
