@@ -26,7 +26,8 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
-import { gradeQuestionAnswer } from "../../lib/examTaxonomy";
+import { gradeQuestionAnswer, isWeightedQuestion } from "../../lib/examTaxonomy";
+import { formatInlineMathNotation } from "../../lib/formatMathText";
 import { MAX_QUESTION_NOTE_LENGTH } from "../../lib/mistakeBankService";
 import { getSkdTopicDisplayLabel } from "../../lib/quizGrading";
 import {
@@ -1212,33 +1213,52 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
           )}
 
           {/* Category Breakdown + Forensic Time-Sink & Stamina */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-7 apple-card p-5 space-y-3">
-              <h2 className="text-sm font-bold text-[var(--text-primary)]">Rincian per Topik</h2>
-              <div className="space-y-2">
-                {lastQuizResult.categoryBreakdown.map((item) => (
+          {(() => {
+            const weightedTopicSet = new Set<string>();
+            lastQuizResult.questions.forEach((q) => {
+              if (isWeightedQuestion(q)) {
+                weightedTopicSet.add(q.type || q.category || "Umum");
+              }
+            });
+            const useTwoColTopics = lastQuizResult.categoryBreakdown.length > 6;
+            return (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <div className="lg:col-span-7 apple-card p-5 space-y-3">
+                  <h2 className="text-sm font-bold text-[var(--text-primary)]">Rincian per Topik</h2>
                   <div
-                    key={item.type}
-                    className="apple-sub-box p-3 flex items-center justify-between text-xs"
+                    className={cn(
+                      useTwoColTopics ? "grid grid-cols-1 sm:grid-cols-2 gap-2" : "space-y-2",
+                    )}
                   >
-                    <div>
-                      <div className="font-bold text-[var(--text-primary)]">
-                        {getSkdTopicDisplayLabel(item.type)}
-                      </div>
-                      <div className="text-[11px] text-[var(--text-tertiary)]">
-                        {item.correct}/{item.total} benar
-                        {item.avgSeconds ? ` · ${item.avgSeconds} dtk/soal` : ""}
-                      </div>
-                    </div>
-                    <div className="text-sm font-bold amount text-[var(--text-primary)]">
-                      {Math.round(item.percentage)}%
-                    </div>
+                    {lastQuizResult.categoryBreakdown.map((item) => {
+                      const isWeightedTopic = weightedTopicSet.has(item.type);
+                      const pctRounded = Math.round(item.percentage);
+                      return (
+                        <div
+                          key={item.type}
+                          className="apple-sub-box p-3 flex items-center justify-between gap-2 text-xs min-w-0"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-bold text-[var(--text-primary)] truncate">
+                              {getSkdTopicDisplayLabel(item.type)}
+                            </div>
+                            <div className="text-[11px] text-[var(--text-tertiary)] amount">
+                              {isWeightedTopic
+                                ? `Skor ${item.score}/${item.maxScore} (${pctRounded}%)`
+                                : `${item.correct}/${item.total} benar`}
+                              {item.avgSeconds ? ` · ${item.avgSeconds} dtk/soal` : ""}
+                            </div>
+                          </div>
+                          <div className="text-sm font-bold amount text-[var(--text-primary)] shrink-0">
+                            {pctRounded}%
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                ))}
-              </div>
-            </div>
+                </div>
 
-            <div className="lg:col-span-5 apple-card p-5 space-y-3">
+                <div className="lg:col-span-5 apple-card p-5 space-y-3">
               <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
                 <Timer className="w-4 h-4" />
                 <span>Waktu pada Soal Keliru</span>
@@ -1341,7 +1361,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                       </button>
                     )}
                   </div>
-                  <div className="grid grid-cols-3 gap-1.5 text-center">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center">
                     <button
                       type="button"
                       disabled={autopsy.rushedCount === 0}
@@ -1381,14 +1401,29 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                       </div>
                       <div className="text-[10px] text-[var(--text-tertiary)] truncate">Gap Konsep</div>
                     </button>
+                    <button
+                      type="button"
+                      disabled={autopsy.unansweredCount === 0}
+                      onClick={() =>
+                        jumpToReviewFilter("empty", autopsy.unansweredIndices[0] ?? null)
+                      }
+                      className="rounded-xl border border-[var(--glass-border)] px-2 py-1.5 text-center disabled:opacity-60 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+                    >
+                      <div className="text-xs font-bold amount text-[var(--text-secondary)]">
+                        {autopsy.unansweredCount}
+                      </div>
+                      <div className="text-[10px] text-[var(--text-tertiary)] truncate">Kosong</div>
+                    </button>
                   </div>
                   <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
                     {autopsy.recommendation}
                   </p>
                 </div>
               )}
-            </div>
-          </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Smart Remediation: 1-Click Modul Belajar Terkait */}
           {onOpenModule && recommendedModules.length > 0 && (
@@ -1604,7 +1639,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                                 open ? "whitespace-pre-line leading-relaxed" : "truncate",
                               )}
                             >
-                              {q.question}
+                              {formatInlineMathNotation(q.question)}
                             </div>
                           </button>
 

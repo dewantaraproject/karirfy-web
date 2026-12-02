@@ -1,6 +1,7 @@
 import { resolveTrackKey, toLocalISO } from "./curriculumRoadmap";
 import { studyTopicName } from "./studyPreparation";
 import { gradeQuestionAnswer, isWeightedQuestion } from "./examTaxonomy";
+import { getSkdTopicDisplayLabel } from "./quizGrading";
 import type { TopicSession } from "./topicTrends";
 
 function studyMinutes(seconds: number, sessions: number): number {
@@ -1023,21 +1024,32 @@ export function computeAnswerSwitchForensics(
   };
 }
 
-export type MistakeAutopsyKind = "rushed" | "time_sink" | "concept_gap";
+export type MistakeAutopsyKind = "rushed" | "time_sink" | "concept_gap" | "unanswered";
 
 export interface MistakeAutopsySummary {
   totalMissed: number;
   rushedCount: number;
   timeSinkCount: number;
   conceptGapCount: number;
+  unansweredCount: number;
   repeatedCount: number;
   rushedIndices: number[];
   rushErrorIndices: number[];
   timeSinkIndices: number[];
   conceptGapIndices: number[];
+  unansweredIndices: number[];
   topGapTopic: string | null;
+  topGapTopicLabel: string | null;
+  topGapTopicCount: number;
   primaryCause: MistakeAutopsyKind;
   recommendation: string;
+}
+
+function humanizeAutopsyTopic(topicKey: string | null): string | null {
+  if (!topicKey) return null;
+  const skdLabel = getSkdTopicDisplayLabel(topicKey);
+  if (skdLabel !== topicKey) return skdLabel;
+  return studyTopicName(topicKey);
 }
 
 export function computeMistakeAutopsy(
@@ -1053,6 +1065,7 @@ export function computeMistakeAutopsy(
   const rushedIndices: number[] = [];
   const timeSinkIndices: number[] = [];
   const conceptGapIndices: number[] = [];
+  const unansweredIndices: number[] = [];
   const topicGapCounts = new Map<string, number>();
   let repeatedCount = 0;
 
@@ -1061,11 +1074,16 @@ export function computeMistakeAutopsy(
     const graded = gradeQuestionAnswer(q, ans);
     if (graded.isCorrect) return;
 
-    const sec = Math.max(0, Math.round(Number(durations[idx]) || 0));
     const priorWrong = savedQuestionsMap?.[q.id]?.wrongCount ?? 0;
     if (priorWrong >= 1) repeatedCount += 1;
 
-    if (graded.answered && sec > 0 && sec < 20) {
+    if (!graded.answered) {
+      unansweredIndices.push(idx);
+      return;
+    }
+
+    const sec = Math.max(0, Math.round(Number(durations[idx]) || 0));
+    if (sec > 0 && sec < 20) {
       rushedIndices.push(idx);
     } else if (sec > timeSinkThreshold) {
       timeSinkIndices.push(idx);
@@ -1076,39 +1094,57 @@ export function computeMistakeAutopsy(
     }
   });
 
-  const totalMissed = rushedIndices.length + timeSinkIndices.length + conceptGapIndices.length;
+  const answeredMissed =
+    rushedIndices.length + timeSinkIndices.length + conceptGapIndices.length;
+  const totalMissed = answeredMissed + unansweredIndices.length;
   if (totalMissed === 0) return null;
 
-  const topGapTopic =
-    [...topicGapCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  const topGapEntry = [...topicGapCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+  const topGapTopic = topGapEntry?.[0] ?? null;
+  const topGapTopicCount = topGapEntry?.[1] ?? 0;
+  const topGapTopicLabel = humanizeAutopsyTopic(topGapTopic);
 
   let primaryCause: MistakeAutopsyKind = "concept_gap";
-  if (rushedIndices.length >= timeSinkIndices.length && rushedIndices.length >= conceptGapIndices.length && rushedIndices.length > 0) {
+  if (unansweredIndices.length > 0 && unansweredIndices.length >= answeredMissed) {
+    primaryCause = "unanswered";
+  } else if (
+    rushedIndices.length >= timeSinkIndices.length &&
+    rushedIndices.length >= conceptGapIndices.length &&
+    rushedIndices.length > 0
+  ) {
     primaryCause = "rushed";
   } else if (timeSinkIndices.length >= conceptGapIndices.length && timeSinkIndices.length > 0) {
     primaryCause = "time_sink";
   }
 
   const recommendation =
-    primaryCause === "rushed"
-      ? `Dominan tergesa-gesa (${rushedIndices.length} soal keliru dijawab < 20 dtk). Baca ulang kata kunci pengecoh (kecuali/bukan/paling tepat) sebelum klik.`
-      : primaryCause === "time_sink"
-        ? `Dominan jebakan waktu (${timeSinkIndices.length} soal melewati ${timeSinkThreshold} dtk tetap meleset). Terapkan aturan skip 45 detik lalu kembali di akhir.`
-        : topGapTopic
-          ? `Dominan gap konsep pada ${topGapTopic} (${conceptGapIndices.length} soal). Ulang pembahasan dan pahami pola dasarnya lewat Bank Evaluasi SRS.`
-          : `Fokus perkuat konsep pada ${conceptGapIndices.length} soal yang meleset lewat Bank Evaluasi SRS.`;
+    primaryCause === "unanswered"
+      ? topGapTopicLabel && conceptGapIndices.length > 0
+        ? `Dominan soal kosong (${unansweredIndices.length} soal belum dijawab). Pada ujian CAT tanpa nilai minus, isi seluruh soal sebelum waktu habis; untuk soal keliru, tinjau ${topGapTopicLabel} (${topGapTopicCount} soal).`
+        : `Dominan soal kosong (${unansweredIndices.length} soal belum dijawab). Pada ujian CAT tanpa nilai minus, pastikan seluruh soal (terutama TKP) terisi sebelum waktu berakhir.`
+      : primaryCause === "rushed"
+        ? `Dominan tergesa-gesa (${rushedIndices.length} soal keliru dijawab < 20 dtk). Baca ulang kata kunci pengecoh (kecuali/bukan/paling tepat) sebelum klik.`
+        : primaryCause === "time_sink"
+          ? `Dominan jebakan waktu (${timeSinkIndices.length} soal melewati ${timeSinkThreshold} dtk tetap meleset). Terapkan aturan skip 45 detik lalu kembali di akhir.`
+          : topGapTopicLabel
+            ? `Dominan gap konsep (${conceptGapIndices.length} soal keliru, terbanyak pada ${topGapTopicLabel}: ${topGapTopicCount} soal). Ulang pembahasan dan pahami pola dasarnya lewat Bank Evaluasi SRS.`
+            : `Fokus perkuat konsep pada ${conceptGapIndices.length} soal yang meleset lewat Bank Evaluasi SRS.`;
 
   return {
     totalMissed,
     rushedCount: rushedIndices.length,
     timeSinkCount: timeSinkIndices.length,
     conceptGapCount: conceptGapIndices.length,
+    unansweredCount: unansweredIndices.length,
     repeatedCount,
     rushedIndices,
     rushErrorIndices: rushedIndices,
     timeSinkIndices,
     conceptGapIndices,
+    unansweredIndices,
     topGapTopic,
+    topGapTopicLabel,
+    topGapTopicCount,
     primaryCause,
     recommendation,
   };

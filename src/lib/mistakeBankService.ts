@@ -292,6 +292,7 @@ export function reconcileQuizResultWithMistakeBank(
   let newlyAddedCount = 0;
   let dueReviewedCount = 0;
   const deletedIds: string[] = [];
+  const flaggedSet = new Set(result.flaggedIndices ?? []);
 
   result.questions.forEach((q, idx) => {
     const id = getSavedQuestionId(q);
@@ -300,12 +301,18 @@ export function reconcileQuizResultWithMistakeBank(
     const existing = next[id];
     const wasDueMistake = Boolean(existing?.isMistake && isReviewDue(existing, todayISO));
     const answered = userAnswer !== null && String(userAnswer).trim() !== "";
+    const isFlagged = flaggedSet.has(idx);
 
     if (isMistakeDrill && wasDueMistake && answered) {
       dueReviewedCount += 1;
     }
 
     if (!mastered) {
+      const shouldRecordMistake =
+        answered || isFlagged || (isMistakeDrill && Boolean(existing?.isMistake));
+      if (!shouldRecordMistake) {
+        return;
+      }
       if (!existing || !existing.isMistake) {
         newlyAddedCount += 1;
       }

@@ -596,4 +596,159 @@ describe("CPNS SKD CAT runner, blank-TKP warning, results, and 5->1 TKP discussi
     act(() => root.unmount());
     container.remove();
   });
+
+  it("shows subtest-only badge in CAT assessment mode, compact 5-col visual grid, Enter shortcut, p^2 superscript, clearCurrentAnswer forensics reset, and TKP Skor X/Y row", async () => {
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+    const catQuestions: QuestionItem[] = [
+      {
+        id: "cat-tkp-rad-1",
+        type: "TKP Anti-Radikalisme",
+        category: "Anti-Radikalisme - Hoaks SARA",
+        question: "Jika p^2 = 16 pada skenario verifikasi berkas warga, sikap terbaik Anda adalah:",
+        options: [
+          { id: "a", text: "Opsi A 5 poin" },
+          { id: "b", text: "Opsi B 4 poin" },
+          { id: "c", text: "Opsi C 3 poin" },
+          { id: "d", text: "Opsi D 2 poin" },
+          { id: "e", text: "Opsi E 1 poin" },
+        ],
+        correct: "a",
+        scores: { a: 5, b: 4, c: 3, d: 2, e: 1 },
+        discussion: "Pembahasan sikap anti-radikalisme.",
+      },
+      {
+        id: "cat-tiu-fig-1",
+        type: "TIU Figural Spasial",
+        category: "Figural Ketidaksamaan",
+        question: "Pilih satu gambar yang berbeda:",
+        imageUrl:
+          "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%2040'%3E%3Crect%20x%3D'10'%20y%3D'10'%20width%3D'20'%20height%3D'20'%20fill%3D'%2318181b'%2F%3E%3C%2Fsvg%3E",
+        options: [
+          { id: "a", text: "Gambar A" },
+          { id: "b", text: "Gambar B" },
+          { id: "c", text: "Gambar C" },
+          { id: "d", text: "Gambar D" },
+          { id: "e", text: "Gambar E" },
+        ],
+        correct: "b",
+        discussion: "Gambar B berbeda.",
+      },
+    ];
+
+    const CatPolishHarness: React.FC = () => {
+      const { startQuizSession } = useKarirfyData();
+      return (
+        <div>
+          <button
+            type="button"
+            data-testid="launch-cat-polish"
+            onClick={() =>
+              startQuizSession({
+                category: "Tryout SKD CPNS Paket 1 (110 Soal)",
+                title: "Tryout SKD CPNS Paket 1 (110 Soal)",
+                totalQuestions: catQuestions.length,
+                timeLimit: 100,
+                source: "assessment",
+                sessionMode: "simulation",
+                customQuestions: catQuestions,
+              })
+            }
+          >
+            Launch CAT Polish
+          </button>
+          <WebQuizRunner />
+          <WebQuizResults />
+        </div>
+      );
+    };
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <ThemeProvider>
+          <AuthProvider>
+            <KarirfyDataProvider>
+              <CatPolishHarness />
+            </KarirfyDataProvider>
+          </AuthProvider>
+        </ThemeProvider>,
+      );
+    });
+
+    await act(async () => {
+      (container.querySelector('[data-testid="launch-cat-polish"]') as HTMLButtonElement).click();
+    });
+
+    // Subtest-only badge (no TKP · Anti-Radikalisme mid-exam spoiler), p^2 -> p², Indonesian Sebelumnya, labeled Subtes/Status
+    const q1Text = document.body.textContent || "";
+    expect(q1Text).not.toContain("TKP · Anti-Radikalisme");
+    expect(q1Text).toContain("p² = 16");
+    expect(q1Text).not.toContain("Prev");
+    expect(q1Text).toContain("Sebelumnya");
+    expect(q1Text).toContain("Semua Subtes");
+    expect(q1Text).toContain("Semua Status");
+
+    // Pick option A, then clear it via Hapus Pilihan, then pick option E (1 pt -> 20%) so clear does NOT trigger Overthinking
+    const optA = Array.from(document.body.querySelectorAll('button[role="radio"]')).find((b) =>
+      b.textContent?.includes("Opsi A 5 poin"),
+    ) as HTMLButtonElement;
+    await act(async () => {
+      optA.click();
+    });
+    const clearBtn = document.body.querySelector('button[aria-label="Hapus Pilihan"]') as HTMLButtonElement;
+    expect(clearBtn).toBeTruthy();
+    await act(async () => {
+      clearBtn.click();
+    });
+    const optE = Array.from(document.body.querySelectorAll('button[role="radio"]')).find((b) =>
+      b.textContent?.includes("Opsi E 1 poin"),
+    ) as HTMLButtonElement;
+    await act(async () => {
+      optE.click();
+    });
+
+    // Press Enter on document body (not a button) -> advances to Q2!
+    await act(async () => {
+      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+
+    // Q2 renders 5-column horizontal visual option grid + lightbox trigger on SVG
+    const radioGroup = document.body.querySelector('[role="radiogroup"]');
+    expect(radioGroup?.className).toContain("grid-cols-5");
+    const zoomBtn = document.body.querySelector('button[aria-label="Perbesar ilustrasi soal"]') as HTMLButtonElement;
+    expect(zoomBtn).toBeTruthy();
+    await act(async () => {
+      zoomBtn.click();
+    });
+    expect(document.body.querySelector('[aria-label="Pratinjau diperbesar ilustrasi soal"]')).toBeTruthy();
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(document.body.querySelector('[aria-label="Pratinjau diperbesar ilustrasi soal"]')).toBeNull();
+
+    // Submit and verify: 0 Ganti Jawaban (clear didn't trigger Overthinking), TKP topic row shows "Skor 1/5 (20%)", Kosong count separated
+    const finishBtn = Array.from(document.body.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Selesaikan & Nilai"),
+    ) as HTMLButtonElement;
+    await act(async () => {
+      finishBtn.click();
+    });
+    const confirmBtn = Array.from(document.body.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Ya, Nilai Sekarang"),
+    ) as HTMLButtonElement;
+    await act(async () => {
+      confirmBtn.click();
+    });
+
+    const resultsText = document.body.textContent || "";
+    expect(resultsText).toContain("Insting Stabil (0 Ganti Jawaban)");
+    expect(resultsText).toContain("TKP · Anti-RadikalismeSkor 1/5 (20%)");
+    expect(resultsText).not.toContain("TKP · Anti-Radikalisme0/1 benar");
+    expect(resultsText).toContain("TIU · Figural Ketidaksamaan & Spasial0/1 benar");
+
+    act(() => root.unmount());
+    container.remove();
+  });
 });

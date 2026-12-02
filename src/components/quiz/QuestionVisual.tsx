@@ -1,4 +1,6 @@
-import { useId, useMemo } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { X, ZoomIn, ZoomOut } from "lucide-react";
 import type { AlgebraShape, QuestionItem, QuestionVisual as VisualData, ThemeMode } from "../../types";
 import { themeQuestionSvg } from "../../lib/questionSvg";
 import { QuestionMatrix } from "./QuestionMatrix";
@@ -228,11 +230,103 @@ export function QuestionVisual({
 }) {
   const source = question.imageUrl;
   const image = useMemo(() => (source ? themeQuestionSvg(source, theme) : undefined), [source, theme]);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [zoomScale, setZoomScale] = useState<1 | 1.5 | 2>(1);
   const visual = question.visual;
+
+  useEffect(() => {
+    setLightboxOpen(false);
+    setZoomScale(1);
+  }, [source]);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        setLightboxOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [lightboxOpen]);
+
+  const lightboxModal =
+    lightboxOpen && image && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            className="q-lightbox-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Pratinjau diperbesar ilustrasi soal"
+            onClick={() => setLightboxOpen(false)}
+          >
+            <div className="q-lightbox-shell" onClick={(e) => e.stopPropagation()}>
+              <div className="q-lightbox-bar">
+                <span className="q-lightbox-title">Ilustrasi Soal (Perbesaran {zoomScale}x)</span>
+                <div className="q-lightbox-actions">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setZoomScale((prev) => (prev === 1 ? 1.5 : prev === 1.5 ? 2 : 1))
+                    }
+                    className="q-lightbox-btn"
+                    aria-label={zoomScale >= 2 ? "Kembalikan ukuran normal" : "Perbesar diagram"}
+                  >
+                    {zoomScale >= 2 ? (
+                      <ZoomOut className="w-3.5 h-3.5" />
+                    ) : (
+                      <ZoomIn className="w-3.5 h-3.5" />
+                    )}
+                    <span>{zoomScale >= 2 ? "1x" : `${zoomScale === 1 ? "1.5x" : "2x"}`}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(false)}
+                    className="q-lightbox-btn"
+                    aria-label="Tutup pratinjau ilustrasi"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>Tutup</span>
+                  </button>
+                </div>
+              </div>
+              <div className="q-lightbox-scroll">
+                <div className="q-lightbox-paper">
+                  <img
+                    src={image}
+                    alt="Ilustrasi soal diperbesar"
+                    style={{ width: `${zoomScale * 100}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
+
   const illustration = image ? (
-    <div className="glass q-visual q-illustration">
-      <img src={image} alt="Ilustrasi soal" loading="lazy" />
-    </div>
+    <>
+      <div className="q-visual q-illustration">
+        <button
+          type="button"
+          className="q-illustration-trigger"
+          onClick={() => setLightboxOpen(true)}
+          aria-label="Perbesar ilustrasi soal"
+          title="Ketuk untuk memperbesar diagram"
+        >
+          <img src={image} alt="Ilustrasi soal" loading="lazy" />
+          <span className="q-illustration-zoom-hint" aria-hidden="true">
+            <ZoomIn className="w-3 h-3" />
+            <span>Perbesar</span>
+          </span>
+        </button>
+      </div>
+      {lightboxModal}
+    </>
   ) : null;
 
   if (question.matrixData) {

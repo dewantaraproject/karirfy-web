@@ -194,33 +194,272 @@ export function prioritizeUnseenQuestions(
   return [...unseen, ...seenVerified, ...seenUnverified].slice(0, count);
 }
 
+const GENERIC_CATEGORY_PREFIXES = new Set([
+  "twk",
+  "tiu",
+  "tkp",
+  "sjt",
+  "verbal",
+  "numerical",
+  "numerik",
+  "figural",
+  "logika",
+  "critical reasoning",
+  "akhlak",
+  "anti-radikalisme",
+  "tik",
+  "perbandingan kuantitatif",
+]);
+
+function isFiguralOddItem(q: QuestionItem): boolean {
+  if (q.visual?.kind === "figural-odd-one") return true;
+  return /ketidaksamaan|fig_odd/i.test(`${q.id} ${q.category ?? ""}`);
+}
+
+function isFiguralCubeItem(q: QuestionItem): boolean {
+  if (q.visual?.kind === "figural-cube-net") return true;
+  return /kubus|fig_cube|cube-net/i.test(`${q.id} ${q.category ?? ""}`);
+}
+
+export function getQuestionStratumKey(q: QuestionItem): string {
+  const raw = (q.category ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  if (isFiguralOddItem(q)) {
+    const sub = raw.includes(" - ") ? raw.split(" - ").slice(1).join(" - ").trim() : raw;
+    return `figural-odd:${sub || "general"}`;
+  }
+  if (isFiguralCubeItem(q)) {
+    const sub = raw.includes(" - ") ? raw.split(" - ").slice(1).join(" - ").trim() : raw;
+    return `figural-cube:${sub || "general"}`;
+  }
+  if (!raw) return "(default)";
+  if (raw.includes(" - ")) {
+    const [prefix, ...rest] = raw.split(" - ");
+    const cleanPrefix = prefix.trim();
+    const cleanRest = rest.join(" - ").trim();
+    if (GENERIC_CATEGORY_PREFIXES.has(cleanPrefix)) {
+      return cleanRest || cleanPrefix;
+    }
+    return cleanPrefix;
+  }
+  return raw;
+}
+
+function stratifyTier(items: QuestionItem[]): QuestionItem[] {
+  if (items.length <= 1) return [...items];
+  const buckets = new Map<string, QuestionItem[]>();
+  for (const item of items) {
+    const key = getQuestionStratumKey(item);
+    const list = buckets.get(key);
+    if (list) list.push(item);
+    else buckets.set(key, [item]);
+  }
+
+  const orderedBuckets = Array.from(buckets.entries())
+    .map(([key, list]) => ({
+      key,
+      hash: hashQuestionSeed(`stratum:${key}`),
+      items: [...list].sort((a, b) => {
+        const ha = hashQuestionSeed(`item:${a.id}`);
+        const hb = hashQuestionSeed(`item:${b.id}`);
+        return ha !== hb ? ha - hb : a.id.localeCompare(b.id);
+      }),
+    }))
+    .sort((a, b) => {
+      if (b.items.length !== a.items.length) return b.items.length - a.items.length;
+      if (a.hash !== b.hash) return a.hash - b.hash;
+      return a.key.localeCompare(b.key);
+    });
+
+  const interleaved: QuestionItem[] = [];
+  let cursor = 0;
+  let remaining = items.length;
+  while (remaining > 0) {
+    let progressed = false;
+    for (const bucket of orderedBuckets) {
+      if (cursor < bucket.items.length) {
+        interleaved.push(bucket.items[cursor]);
+        remaining -= 1;
+        progressed = true;
+      }
+    }
+    if (!progressed) break;
+    cursor += 1;
+  }
+  return interleaved;
+}
+
+function stratifyVerifiedFirst(items: QuestionItem[]): QuestionItem[] {
+  const verified = items.filter((q) => Boolean(q.verifiedAt));
+  const unverified = items.filter((q) => !q.verifiedAt);
+  return [...stratifyTier(verified), ...stratifyTier(unverified)];
+}
+
+function interleaveStratifiedPool(items: QuestionItem[]): QuestionItem[] {
+  const oddItems: QuestionItem[] = [];
+  const cubeItems: QuestionItem[] = [];
+  const otherItems: QuestionItem[] = [];
+  for (const q of items) {
+    if (isFiguralOddItem(q)) oddItems.push(q);
+    else if (isFiguralCubeItem(q)) cubeItems.push(q);
+    else otherItems.push(q);
+  }
+
+  // Dedicated 3:2 interleaving (odd, cube, odd, cube, odd) for TIU Figural Spasial
+  // so every 5-item Paket gets 3 Ketidaksamaan + 2 Jaring Kubus (never 5 consecutive cube nets).
+  if (oddItems.length > 0 && cubeItems.length > 0) {
+    const orderedOdd = stratifyVerifiedFirst(oddItems);
+    const orderedCube = stratifyVerifiedFirst(cubeItems);
+    const orderedOther = stratifyVerifiedFirst(otherItems);
+    const pattern: Array<"odd" | "cube"> = ["odd", "cube", "odd", "cube", "odd"];
+    const result: QuestionItem[] = [];
+    let oi = 0;
+    let ci = 0;
+    while (oi < orderedOdd.length && ci < orderedCube.length) {
+      for (const slot of pattern) {
+        if (slot === "odd" && oi < orderedOdd.length) {
+          result.push(orderedOdd[oi++]);
+        } else if (slot === "cube" && ci < orderedCube.length) {
+          result.push(orderedCube[ci++]);
+        }
+      }
+    }
+    while (oi < orderedOdd.length) result.push(orderedOdd[oi++]);
+    while (ci < orderedCube.length) result.push(orderedCube[ci++]);
+    if (orderedOther.length > 0) result.push(...orderedOther);
+    return result;
+  }
+
+  return stratifyVerifiedFirst(items);
+}
+
+export function isCpnsSkdAssessmentConfig(
+  config: Pick<QuizSessionConfig, "source" | "category" | "title">,
+): boolean {
+  if (config.source !== "assessment") return false;
+  const label = `${config.category} ${config.title ?? ""}`.toLowerCase();
+  if (
+    label.includes("bumn") ||
+    label.includes("lpdp") ||
+    label.includes("tbs") ||
+    label.includes("pcpm")
+  ) {
+    return false;
+  }
+  return (
+    label.includes("skd") ||
+    label.includes("seleksi kompetensi dasar") ||
+    label.includes("wawasan kebangsaan") ||
+    label.includes("intelegensia umum") ||
+    label.includes("karakteristik pribadi")
+  );
+}
+
+const BKN_LOGIC_PRIORITY_ID = /^(?:arch_logika_|v2_logic_|v3_logic_|cpns26_tiu_)/i;
+const BKN_LOGIC_CATEGORY = /\b(?:silogisme|penalaran\s+analitis|deduksi|kuantor|implikasi|logika)\b/i;
+
+export function filterSkdCategoryPool(
+  categoryType: string,
+  candidates: QuestionItem[],
+): QuestionItem[] {
+  if (candidates.length === 0) return candidates;
+  const catLower = categoryType.trim().toLowerCase();
+
+  if (catLower === "logical reasoning") {
+    const eligible = candidates.filter((q) => {
+      const cat = q.category ?? "";
+      const isBknTagged = /\b(?:silogisme|penalaran\s+analitis)\b/i.test(cat);
+      const isGmat =
+        /^arch_criticalreasoning_/i.test(q.id) || /\bcritical\s+reasoning\b/i.test(cat);
+      return !isGmat || isBknTagged;
+    });
+    if (eligible.length === 0) return candidates;
+    const prioritized = eligible.filter(
+      (q) =>
+        BKN_LOGIC_PRIORITY_ID.test(q.id) ||
+        q.type.trim().toLowerCase() === "penalaran analitis & data" ||
+        BKN_LOGIC_CATEGORY.test(q.category ?? ""),
+    );
+    const residual = eligible.filter((q) => !prioritized.includes(q));
+    return prioritized.length > 0 ? [...prioritized, ...residual] : eligible;
+  }
+
+  if (catLower === "verbal reasoning") {
+    const eligible = candidates.filter(
+      (q) => !/\b(?:sinonim|antonim)\b/i.test(q.category ?? ""),
+    );
+    return eligible.length > 0 ? eligible : candidates;
+  }
+
+  if (catLower === "work personality") {
+    const eligible = candidates.filter((q) => {
+      const cat = q.category ?? "";
+      return (
+        !/anti[\s-]*radikalisme|radikalisme/i.test(cat) &&
+        !/\bakhlak\b/i.test(cat) &&
+        !/^cur_behav_/i.test(q.id)
+      );
+    });
+    return eligible.length > 0 ? eligible : candidates;
+  }
+
+  if (catLower === "behavioral competencies") {
+    const eligible = candidates.filter((q) => {
+      const cat = q.category ?? "";
+      const isAkhlak =
+        /^cur_behav_/i.test(q.id) ||
+        /\bakhlak\b/i.test(cat) ||
+        /core\s+values\s+akhlak/i.test(q.question ?? "");
+      const isTik = /\btik\b|teknologi\s+informasi|layanan\s+digital/i.test(cat);
+      return !isAkhlak && !isTik;
+    });
+    return eligible.length > 0 ? eligible : candidates;
+  }
+
+  if (catLower === "situational judgement") {
+    const eligible = candidates.filter((q) => {
+      const cat = q.category ?? "";
+      return (
+        !/^cur_behav_/i.test(q.id) &&
+        !/\bakhlak\b|anti[\s-]*radikalisme|radikalisme|\btik\b|teknologi\s+informasi/i.test(cat)
+      );
+    });
+    return eligible.length > 0 ? eligible : candidates;
+  }
+
+  return candidates;
+}
+
 export function pickTryoutPackageSlice(
   pool: QuestionItem[],
   count: number,
   packageIndex: number,
+  excludeIds?: Set<string>,
 ): QuestionItem[] {
   if (count <= 0 || pool.length === 0) return [];
   const uniqueMap = new Map<string, QuestionItem>();
   pool.forEach((q) => {
+    if (excludeIds?.has(q.id)) return;
     if (!uniqueMap.has(q.id)) {
       uniqueMap.set(q.id, q);
     }
   });
-  const sorted = Array.from(uniqueMap.values()).sort((a, b) => {
-    const av = a.verifiedAt ? 0 : 1;
-    const bv = b.verifiedAt ? 0 : 1;
-    if (av !== bv) return av - bv;
-    return a.id.localeCompare(b.id);
-  });
+  const ordered = interleaveStratifiedPool(Array.from(uniqueMap.values()));
+  if (ordered.length === 0) return [];
+
   const pkgIdx = Math.max(0, Math.floor(packageIndex) - 1);
   const start = pkgIdx * count;
-  if (start + count <= sorted.length) {
-    return sorted.slice(start, start + count);
+  if (start + count <= ordered.length) {
+    return ordered.slice(start, start + count);
   }
   const result: QuestionItem[] = [];
-  const take = Math.min(count, sorted.length);
-  for (let i = 0; i < take; i += 1) {
-    result.push(sorted[(start + i) % sorted.length]);
+  const pickedIds = new Set<string>();
+  const take = Math.min(count, ordered.length);
+  for (let i = 0; i < ordered.length && result.length < take; i += 1) {
+    const candidate = ordered[(start + i) % ordered.length];
+    if (!pickedIds.has(candidate.id)) {
+      pickedIds.add(candidate.id);
+      result.push(candidate);
+    }
   }
   return result;
 }
@@ -315,8 +554,13 @@ interface QuestionFetchOptions {
 
 export function deduplicateQuestionContent(pool: QuestionItem[]): QuestionItem[] {
   const plain = (text: string) => text.trim().replace(/\s+/g, " ");
+  const seenIds = new Set<string>();
   const signatures = new Set<string>();
   return pool.filter((question) => {
+    if (question.id) {
+      if (seenIds.has(question.id)) return false;
+      seenIds.add(question.id);
+    }
     if (question.options.length < 2) return true;
     const choices = question.options.map(({ id, text }) => JSON.stringify([
       plain(text), id === question.correct, question.scores?.[id],
@@ -396,6 +640,7 @@ export async function fetchQuizQuestions(
     config.assessmentCategories.length > 0
   ) {
     const categories = Array.from(new Set(config.assessmentCategories));
+    const isSkdBlueprint = isCpnsSkdAssessmentConfig(config);
     const perCat = Math.floor(config.totalQuestions / categories.length);
     let remainder = config.totalQuestions % categories.length;
 
@@ -411,8 +656,8 @@ export async function fetchQuizQuestions(
           () => {
             const query = supabase.from("questions").select(QUESTION_SELECT).eq("type", type);
             return config.tryoutPackageIndex
-              ? query.order("id", { ascending: true }).limit(200)
-              : query.limit(200);
+              ? query.order("id", { ascending: true }).limit(300)
+              : query.limit(300);
           },
           [type], 5500, options,
         )))).flat()
@@ -424,6 +669,62 @@ export async function fetchQuizQuestions(
 
     const difficulty = config.studySession?.kind === "diagnostic" ? await loadItemDifficulty(pool) : undefined;
     const combined: QuestionItem[] = [];
+    const combinedIds = new Set<string>();
+    const combinedStemSigs = new Set<string>();
+    const normStem = (q: QuestionItem) =>
+      (q.question || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const hasVisualAsset = (q: QuestionItem) =>
+      Boolean(q.imageUrl || q.visual || q.matrixData || q.digitSymbolData);
+    const isNotTaken = (q: QuestionItem) => {
+      if (excluded.has(q.id) || combinedIds.has(q.id)) return false;
+      if (hasVisualAsset(q)) return true;
+      const stem = normStem(q);
+      return stem.length < 25 || !combinedStemSigs.has(stem);
+    };
+    const pushUnique = (items: QuestionItem[]) => {
+      for (const q of items) {
+        if (!isNotTaken(q)) continue;
+        combinedIds.add(q.id);
+        if (!hasVisualAsset(q)) {
+          const stem = normStem(q);
+          if (stem.length >= 25) combinedStemSigs.add(stem);
+        }
+        combined.push(q);
+      }
+    };
+    const pickBalancedUnseen = (
+      cat: string,
+      items: QuestionItem[],
+      targetCount: number,
+    ): QuestionItem[] => {
+      if (cat.trim().toLowerCase() === "tiu figural spasial") {
+        const oddPool = items.filter(isFiguralOddItem);
+        const cubePool = items.filter(isFiguralCubeItem);
+        if (oddPool.length > 0 && cubePool.length > 0) {
+          const oddTarget = Math.min(oddPool.length, Math.ceil(targetCount * 0.6));
+          const pickedOdd = prioritizeUnseenQuestions(oddPool, oddTarget, seenIds);
+          const pickedCube = prioritizeUnseenQuestions(
+            cubePool,
+            Math.max(0, targetCount - pickedOdd.length),
+            seenIds,
+          );
+          const pickedSet = new Set([...pickedOdd, ...pickedCube].map((q) => q.id));
+          const merged = [...pickedOdd, ...pickedCube];
+          if (merged.length < targetCount) {
+            merged.push(
+              ...prioritizeUnseenQuestions(
+                items.filter((q) => !pickedSet.has(q.id)),
+                targetCount - merged.length,
+                seenIds,
+              ),
+            );
+          }
+          return merged.slice(0, targetCount);
+        }
+      }
+      return prioritizeUnseenQuestions(items, targetCount, seenIds);
+    };
+
     for (const cat of categories) {
       let target = config.categoryQuotas?.[cat] ?? perCat;
       if (!config.categoryQuotas && remainder > 0) {
@@ -432,27 +733,52 @@ export async function fetchQuizQuestions(
       }
       if (target <= 0) continue;
 
-      const matching = pool.filter(
-        (q) => !excluded.has(q.id) && (q.type === cat || q.category === cat),
+      const rawMatching = pool.filter(
+        (q) => isNotTaken(q) && (q.type === cat || q.category === cat),
       );
+      const matching = isSkdBlueprint ? filterSkdCategoryPool(cat, rawMatching) : rawMatching;
       if (config.tryoutPackageIndex && config.tryoutPackageIndex >= 1) {
         let candidates = matching;
         const desiredCount = target * config.tryoutPackageIndex;
         if (candidates.length < desiredCount) {
           const localItems = await localTopicQuestions(cat, desiredCount + excluded.size);
+          const filteredLocal = isSkdBlueprint
+            ? filterSkdCategoryPool(cat, localItems)
+            : localItems;
           candidates = deduplicateQuestionContent([
             ...candidates,
-            ...localItems.filter((q) => !excluded.has(q.id)),
+            ...filteredLocal.filter(isNotTaken),
           ]);
         }
-        const picked = pickTryoutPackageSlice(candidates, target, config.tryoutPackageIndex);
-        combined.push(...picked);
-        if (picked.length < target) {
-          const pickedIds = new Set(picked.map((q) => q.id));
-          const extra = (await localTopicQuestions(cat, target + picked.length + excluded.size)).filter(
-            (q) => !excluded.has(q.id) && !pickedIds.has(q.id),
+        if (
+          isSkdBlueprint &&
+          cat.trim().toLowerCase() === "logical reasoning" &&
+          candidates.length < desiredCount
+        ) {
+          const analyticalLocal = await localTopicQuestions(
+            "Penalaran Analitis & Data",
+            desiredCount + excluded.size,
           );
-          combined.push(...extra.slice(0, target - picked.length));
+          candidates = deduplicateQuestionContent([
+            ...candidates,
+            ...analyticalLocal.filter(isNotTaken),
+          ]);
+        }
+        const picked = pickTryoutPackageSlice(
+          candidates,
+          target,
+          config.tryoutPackageIndex,
+          combinedIds,
+        );
+        const beforeLen = combined.length;
+        pushUnique(picked);
+        const added = combined.length - beforeLen;
+        if (added < target) {
+          const extraRaw = await localTopicQuestions(cat, target + added + excluded.size);
+          const extraFiltered = isSkdBlueprint
+            ? filterSkdCategoryPool(cat, extraRaw)
+            : extraRaw;
+          pushUnique(extraFiltered.filter(isNotTaken).slice(0, target - added));
         }
         continue;
       }
@@ -460,57 +786,64 @@ export async function fetchQuizQuestions(
         const eligible = matching.filter((q) => q.type === cat && (!config.requireFreshQuestions || !seenIds.has(q.id)));
         const reserved = config.benchmarkIds?.[cat];
         const paired = config.studySession?.kind === "diagnostic" ? pairDiagnosticQuestions(eligible, target, seenIds, difficulty) : [];
-        const picked = paired.length === target ? paired : prioritizeUnseenQuestions(
-          reserved ? eligible.filter((q) => reserved.includes(q.id)) : eligible, target, seenIds,
+        const picked = paired.length === target ? paired : pickBalancedUnseen(
+          cat,
+          reserved ? eligible.filter((q) => reserved.includes(q.id)) : eligible,
+          target,
         );
         if (picked.length < target) {
           if (!config.sessionMode) return [];
           const pickedIds = new Set(picked.map((q) => q.id));
-          const local = (await localTopicQuestions(cat, target + picked.length + excluded.size)).filter(
+          const localRaw = await localTopicQuestions(cat, target + picked.length + excluded.size);
+          const localFiltered = isSkdBlueprint ? filterSkdCategoryPool(cat, localRaw) : localRaw;
+          const local = localFiltered.filter(
             (q) =>
-              !excluded.has(q.id) &&
+              isNotTaken(q) &&
               !pickedIds.has(q.id) &&
               (!config.requireFreshQuestions || !seenIds.has(q.id)),
           );
-          const full = prioritizeUnseenQuestions(
+          const full = pickBalancedUnseen(
+            cat,
             deduplicateQuestionContent([...eligible, ...local]),
             target,
-            seenIds,
           );
           if (full.length < target) return [];
-          combined.push(...full);
+          pushUnique(full);
           continue;
         }
-        combined.push(...picked);
+        pushUnique(picked);
         continue;
       }
 
-      const picked = prioritizeUnseenQuestions(matching, target, seenIds);
-      combined.push(...picked);
-      if (picked.length < target) {
-        const pickedIds = new Set(picked.map((q) => q.id));
-        const needed = target - picked.length;
-        const local = (await localTopicQuestions(cat, target + picked.length + excluded.size)).filter(
+      const picked = pickBalancedUnseen(cat, matching, target);
+      const beforeLen = combined.length;
+      pushUnique(picked);
+      const added = combined.length - beforeLen;
+      if (added < target) {
+        const needed = target - added;
+        const localRaw = await localTopicQuestions(cat, target + added + excluded.size);
+        const localFiltered = isSkdBlueprint ? filterSkdCategoryPool(cat, localRaw) : localRaw;
+        const local = localFiltered.filter(
           (q) =>
-            !excluded.has(q.id) &&
-            !pickedIds.has(q.id) &&
+            isNotTaken(q) &&
             (!config.requireFreshQuestions || !seenIds.has(q.id)),
         );
-        const extra = prioritizeUnseenQuestions(
+        const extra = pickBalancedUnseen(
+          cat,
           deduplicateQuestionContent(local),
           needed,
-          seenIds,
         );
         if (extra.length > 0) {
-          combined.push(...extra);
-        } else if (picked.length === 0) {
-          const fb = (await normalizeFallbackList(cat, target + excluded.size)).filter(
+          pushUnique(extra);
+        } else if (added === 0) {
+          const fbRaw = await normalizeFallbackList(cat, target + excluded.size);
+          const fbFiltered = isSkdBlueprint ? filterSkdCategoryPool(cat, fbRaw) : fbRaw;
+          const fb = fbFiltered.filter(
             (q) =>
-              !excluded.has(q.id) &&
-              !pickedIds.has(q.id) &&
+              isNotTaken(q) &&
               (!config.requireFreshQuestions || !seenIds.has(q.id)),
           );
-          combined.push(...prioritizeUnseenQuestions(fb, needed, seenIds));
+          pushUnique(pickBalancedUnseen(cat, fb, needed));
         }
       }
     }

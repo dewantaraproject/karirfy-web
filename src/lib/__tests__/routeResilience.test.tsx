@@ -318,7 +318,8 @@ describe("Route resilience and single-session statistics regression", () => {
       const darkSvg = themeQuestionSvg(q.imageUrl!, "dark");
       const lightSvg = themeQuestionSvg(q.imageUrl!, "light");
       expect(decodeURIComponent(darkSvg)).toContain("<svg");
-      expect(decodeURIComponent(darkSvg)).toContain("#edf2fc");
+      expect(decodeURIComponent(darkSvg)).toContain("#18181b");
+      expect(decodeURIComponent(darkSvg)).not.toContain("#edf2fc");
       expect(decodeURIComponent(lightSvg)).toContain("<svg");
     }
   });

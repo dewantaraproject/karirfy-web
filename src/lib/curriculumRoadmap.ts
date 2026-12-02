@@ -196,6 +196,7 @@ export const CAREER_ROADMAP_BLUEPRINTS: Record<string, CareerRoadmapBlueprint> =
           assMod("cpns-4-skd", "Seleksi Kompetensi Dasar (SKD)"),
           assMod("cpns-4-skd-full", "Simulasi Penuh SKD CPNS (110 Soal)", undefined, [
             "SKD CPNS Resmi (110 Soal)",
+            "Simulasi Penuh SKD CPNS Acak (110 Soal)",
           ]),
         ],
       },

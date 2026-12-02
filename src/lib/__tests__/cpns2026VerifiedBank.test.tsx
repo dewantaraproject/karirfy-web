@@ -459,4 +459,124 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (475 items)", () => {
     assertPsychometricGates("Core Values AKHLAK", CPNS_2026_VERIFIED_BANK_BY_TYPE["Core Values AKHLAK"], true);
     assertPsychometricGates("Bahasa Indonesia (cpns26_bi_01..22)", cpns26Bi, false);
   });
+
+  it("enforces TKP Blind Connector-Bot anti-formula gate on TKP Anti-Radikalisme (75) and TKP TIK & Layanan Digital (75)", () => {
+    const EM_EN_DASH_RE = /[\u2013\u2014]/;
+    const TKP_BOT_CONNECTOR_RE = /\b(lalu|dan|serta|sekaligus|sambil|kemudian|disertai)\b/gi;
+    const TKP_BOT_BUZZWORD_RE =
+      /\b(proaktif|berkoordinasi|koordinasi|transparan|transparansi|akuntabel|akuntabilitas|kolaboratif|kolaborasi|inklusif|solutif|solusi|evaluasi|profesional|objektif|empati|santun|integritas|berintegritas|sinergi|harmonis|adaptif|inovatif|konstruktif|komunikatif|humanis|sistematis|berkelanjutan|berdialog|dialog|kebinekaan|kebhinekaan|resmi|sop)\b/gi;
+    const TKP_TRIPLE_CONNECTOR_RE = /\b(lalu|dan|serta|sekaligus)\b/i;
+    const TKP_CLAUSE_SPLIT_RE = /,|(?:\b(?:lalu|dan|serta|sekaligus|sambil|kemudian|disertai)\b)/i;
+    const TKP_ACTION_CLAUSE_RE =
+      /\b(?:me[a-z]{3,}|ber[a-z]{3,}|di[a-z]{3,}|per[a-z]{3,}|ajak|arahkan|bantu|beri|berikan|buat|cari|catat|cek|dampingi|dengar|diskusikan|evaluasi|fasilitasi|hargai|jaga|jadwalkan|jelaskan|kirim|klarifikasi|konfirmasi|koordinasikan|lakukan|lapor|laporkan|luruskan|minta|pastikan|pilih|prioritaskan|rancang|sampaikan|sepakati|siapkan|simpan|susun|tahan|tawarkan|tegur|terima|tetap|tindak|tolak|tunjukkan|ubah|ukur|undang|usulkan|validasi|verifikasi)\b/i;
+
+    const normalizeWs = (s: string) => s.replace(/\s+/g, " ").trim();
+    const fnv1a32 = (input: string) => {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < input.length; i += 1) {
+        h ^= input.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+      }
+      return h >>> 0;
+    };
+    const isTripleActionOption = (text: string) => {
+      const commas = (text.match(/,/g) || []).length;
+      if (commas >= 2) return true;
+      if (commas >= 1 && TKP_TRIPLE_CONNECTOR_RE.test(text)) {
+        const clauses = text
+          .split(TKP_CLAUSE_SPLIT_RE)
+          .map((c) => c.trim())
+          .filter(Boolean);
+        return clauses.filter((c) => TKP_ACTION_CLAUSE_RE.test(c)).length >= 3;
+      }
+      return false;
+    };
+    const scoreOptionBlindTkp = (text: string) => {
+      const commas = (text.match(/,/g) || []).length;
+      const connectors = (text.match(TKP_BOT_CONNECTOR_RE) || []).length;
+      const buzzwords = (text.match(TKP_BOT_BUZZWORD_RE) || []).length;
+      return {
+        score: commas * 2.0 + connectors * 1.5 + buzzwords * 1.0,
+        commas,
+        connectors,
+        buzzwords,
+        tieHash: fnv1a32(normalizeWs(text).toLowerCase()),
+      };
+    };
+
+    for (const topic of ["TKP Anti-Radikalisme", "TKP TIK & Layanan Digital"] as const) {
+      const items = CPNS_2026_VERIFIED_BANK_BY_TYPE[topic];
+      expect(items.length, `${topic} must have 75 items`).toBe(75);
+
+      let evaluatedCount = 0;
+      let pointsSum = 0;
+      let botP5Count = 0;
+      let p5TripleCount = 0;
+      let p4TripleCount = 0;
+      let len5Sum = 0;
+      let len4Sum = 0;
+      let pairCount = 0;
+      const dashHits: string[] = [];
+
+      for (const q of items) {
+        const texts = [q.question, q.category ?? "", q.discussion ?? "", ...q.options.map((o) => o.text)];
+        if (texts.some((t) => EM_EN_DASH_RE.test(t))) dashHits.push(q.id);
+
+        const scores = q.scores!;
+        const candidates = q.options
+          .map((o) => ({ id: o.id.toLowerCase(), text: o.text, pt: scores[o.id.toLowerCase()] }))
+          .sort((a, b) => a.id.localeCompare(b.id));
+        expect(candidates.length).toBe(5);
+
+        evaluatedCount += 1;
+        let best = candidates[0];
+        let bestMeta = scoreOptionBlindTkp(best.text);
+        for (let j = 1; j < candidates.length; j += 1) {
+          const cand = candidates[j];
+          const meta = scoreOptionBlindTkp(cand.text);
+          if (
+            meta.score > bestMeta.score ||
+            (meta.score === bestMeta.score && meta.commas > bestMeta.commas) ||
+            (meta.score === bestMeta.score &&
+              meta.commas === bestMeta.commas &&
+              meta.connectors > bestMeta.connectors) ||
+            (meta.score === bestMeta.score &&
+              meta.commas === bestMeta.commas &&
+              meta.connectors === bestMeta.connectors &&
+              meta.buzzwords > bestMeta.buzzwords) ||
+            (meta.score === bestMeta.score &&
+              meta.commas === bestMeta.commas &&
+              meta.connectors === bestMeta.connectors &&
+              meta.buzzwords === bestMeta.buzzwords &&
+              meta.tieHash < bestMeta.tieHash)
+          ) {
+            best = cand;
+            bestMeta = meta;
+          }
+        }
+
+        pointsSum += best.pt;
+        if (best.pt === 5) botP5Count += 1;
+
+        const opt5 = candidates.find((o) => o.pt === 5)!;
+        const opt4 = candidates.find((o) => o.pt === 4)!;
+        if (isTripleActionOption(opt5.text)) p5TripleCount += 1;
+        if (isTripleActionOption(opt4.text)) p4TripleCount += 1;
+        len5Sum += opt5.text.length;
+        len4Sum += opt4.text.length;
+        pairCount += 1;
+      }
+
+      const botNorm225 = (pointsSum / evaluatedCount) * 45;
+      const botP5AccPct = (botP5Count / evaluatedCount) * 100;
+      const tripleActionGapPct = ((p5TripleCount - p4TripleCount) / pairCount) * 100;
+      const ratio54 = len5Sum / len4Sum;
+
+      expect(dashHits, `${topic}: em/en dashes found`).toEqual([]);
+      expect(botNorm225, `${topic}: Bot/225 must be < 160`).toBeLessThan(160);
+      expect(botP5AccPct, `${topic}: BotP5% must be <= 35%`).toBeLessThanOrEqual(35);
+      expect(tripleActionGapPct, `${topic}: TrpGap% must be <= 20%`).toBeLessThanOrEqual(20);
+      expect(ratio54, `${topic}: 5/4Rat must be <= 1.20`).toBeLessThanOrEqual(1.2);
+    }
+  });
 });

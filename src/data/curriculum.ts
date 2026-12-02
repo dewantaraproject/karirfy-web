@@ -482,7 +482,7 @@ export const EXERCISE_DOMAINS: ExerciseDomain[] = [
   },
 ];
 
-const SKD_CPNS_2026_CATEGORIES: string[] = [
+export const SKD_CPNS_2026_CATEGORIES: string[] = [
   "National Foundation",
   "TWK Integritas",
   "Government & Public Administration",
@@ -501,7 +501,7 @@ const SKD_CPNS_2026_CATEGORIES: string[] = [
   "TKP TIK & Layanan Digital",
 ];
 
-const SKD_CPNS_2026_QUOTAS: Record<string, number> = {
+export const SKD_CPNS_2026_QUOTAS: Record<string, number> = {
   "National Foundation": 6,
   "TWK Integritas": 6,
   "Government & Public Administration": 6,
@@ -513,10 +513,10 @@ const SKD_CPNS_2026_QUOTAS: Record<string, number> = {
   "Logical Reasoning": 6,
   "Abstract Reasoning": 6,
   "TIU Figural Spasial": 5,
-  "Work Personality": 10,
-  "Behavioral Competencies": 9,
-  "Situational Judgement": 10,
-  "TKP Anti-Radikalisme": 8,
+  "Work Personality": 11,
+  "Behavioral Competencies": 10,
+  "Situational Judgement": 9,
+  "TKP Anti-Radikalisme": 7,
   "TKP TIK & Layanan Digital": 8,
 };
 
@@ -670,7 +670,7 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
       },
       {
         type: "Simulasi Penuh SKD CPNS (110 Soal)",
-        title: "Simulasi Penuh SKD CPNS Acak (110 Soal)",
+        title: "Simulasi Penuh SKD CPNS (110 Soal)",
         desc: "Mode acak pintar 110 soal dalam 100 menit yang memprioritaskan soal belum dikerjakan lintas 16 topik TWK, TIU, dan TKP.",
         defaultQuestions: 110,
         defaultMinutes: 100,
@@ -744,10 +744,10 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
           "Abstract Reasoning": 5,
           "TIU Figural Spasial": 4,
           "Numerical Matrix": 4,
-          "Work Personality": 10,
-          "Behavioral Competencies": 9,
-          "Situational Judgement": 10,
-          "TKP Anti-Radikalisme": 8,
+          "Work Personality": 11,
+          "Behavioral Competencies": 10,
+          "Situational Judgement": 9,
+          "TKP Anti-Radikalisme": 7,
           "TKP TIK & Layanan Digital": 8,
         },
       },
@@ -896,10 +896,10 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
           "TKP TIK & Layanan Digital",
         ],
         categoryQuotas: {
-          "Work Personality": 10,
-          "Behavioral Competencies": 9,
-          "Situational Judgement": 10,
-          "TKP Anti-Radikalisme": 8,
+          "Work Personality": 11,
+          "Behavioral Competencies": 10,
+          "Situational Judgement": 9,
+          "TKP Anti-Radikalisme": 7,
           "TKP TIK & Layanan Digital": 8,
         },
       },

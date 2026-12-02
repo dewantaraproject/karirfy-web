@@ -140,9 +140,19 @@ export const AssessmentView: React.FC = () => {
 
   const bestByBattery = useMemo(() => {
     const map: Record<string, { best: number; count: number }> = {};
+    const normalizeAttemptKey = (raw: string) => {
+      const lower = raw.trim().toLowerCase();
+      if (
+        lower === "skd cpns resmi (110 soal)" ||
+        lower === "simulasi penuh skd cpns acak (110 soal)"
+      ) {
+        return "simulasi penuh skd cpns (110 soal)";
+      }
+      return lower;
+    };
     attempts.forEach((a) => {
       if (a.attempt_type !== "assessment") return;
-      const key = (a.subject_category || "").toLowerCase();
+      const key = normalizeAttemptKey(a.subject_category || "");
       if (!key) return;
       const score = Math.round(Number(a.score) || 0);
       if (!map[key]) {

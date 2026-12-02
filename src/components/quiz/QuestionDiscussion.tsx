@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTheme } from "../../contexts/ThemeContext";
+import { formatInlineMathNotation } from "../../lib/formatMathText";
 import { areAnswersEqual } from "../../lib/quizGrading";
 import { getDiscussionForOptions, optionLabel } from "../../lib/questionOptions";
 import { themeQuestionSvg } from "../../lib/questionSvg";
@@ -88,7 +89,7 @@ export function QuestionDiscussion({
               <li key={row.option.id} className={row.isChosen ? "is-chosen" : undefined}>
                 <span className={`q-tkp-pts q-tkp-pts-${row.pts}`}>{row.pts} pt</span>
                 <span className="q-tkp-opt-letter">{row.label}</span>
-                <span className="q-tkp-opt-text">{row.option.text}</span>
+                <span className="q-tkp-opt-text">{formatInlineMathNotation(row.option.text)}</span>
                 {row.isChosen && <span className="q-tkp-chosen-tag">Pilihanmu</span>}
               </li>
             ))}
@@ -109,7 +110,7 @@ export function QuestionDiscussion({
               return (
                 <li key={option.id} className={statusClass}>
                   <span className="q-tkp-opt-letter">{optionLabel(idx)}</span>
-                  <span className="q-tkp-opt-text">{option.text}</span>
+                  <span className="q-tkp-opt-text">{formatInlineMathNotation(option.text)}</span>
                   {(isCorrectOpt || isChosenOpt) && (
                     <span className="q-bin-tags">
                       {isCorrectOpt && <span className="q-bin-tag is-correct">Kunci</span>}
@@ -130,10 +131,11 @@ export function QuestionDiscussion({
         Padanan huruf pembahasan ke opsi soal · {sourceLabels.map(([original, label]) => `${original} → ${label}`).join(" · ")}
       </p>}
       {blocks.map((block, index) => {
-        const rows = block.split(/\r?\n/);
+        const formatted = formatInlineMathNotation(block);
+        const rows = formatted.split(/\r?\n/);
         return rows.length > 1 && rows.every((row) => /^\d+[.)]\s/.test(row))
           ? <ol key={index}>{rows.map((row, step) => <li key={step}>{row.replace(/^\d+[.)]\s+/, "")}</li>)}</ol>
-          : <p key={index}>{block}</p>;
+          : <p key={index}>{formatted}</p>;
       })}
       {image && <img src={image} alt="Ilustrasi pembahasan soal" loading="lazy" onError={() => setFailedUrl(rawImage)} />}
       {!blocks.length && !image && <p className="mut">Pembahasan belum tersedia untuk soal ini.</p>}
