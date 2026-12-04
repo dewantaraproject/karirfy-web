@@ -383,50 +383,50 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         )}
 
-        {/* Top Hero & 3 Monochrome KPIs */}
+        {/* Top Hero & 3 Jewel Glass KPIs */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <div className="apple-card p-5">
-            <div className="flex items-center justify-between text-xs text-[var(--text-tertiary)]">
+          <div className="c-emerald p-5">
+            <div className="flex items-center justify-between text-xs text-white/80">
               <span>Rata-rata Skor</span>
               <TrendingUp className="w-4 h-4" />
             </div>
-            <div className="text-3xl font-bold amount mt-2 text-[var(--text-primary)]">
+            <div className="text-3xl font-bold amount mt-2 text-white">
               {isPrivacyMode ? "•••" : avgScore !== null ? `${avgScore}%` : "Belum diuji"}
             </div>
-            <div className="text-[11px] text-[var(--text-tertiary)] mt-1">
+            <div className="text-[11px] text-white/80 mt-1">
               Target {profile.target_accuracy}% · {attempts.length} sesi tersimpan
             </div>
           </div>
 
-          <div className="apple-card p-5">
-            <div className="flex items-center justify-between text-xs text-[var(--text-tertiary)]">
+          <div className="c-amber p-5">
+            <div className="flex items-center justify-between text-xs text-white/80">
               <span>Konsistensi Belajar</span>
               <Flame className="w-4 h-4" />
             </div>
-            <div className="text-3xl font-bold amount mt-2 text-[var(--text-primary)]">
+            <div className="text-3xl font-bold amount mt-2 text-white">
               {streak.currentStreak} hari
             </div>
-            <div className="text-[11px] text-[var(--text-tertiary)] mt-1">
+            <div className="text-[11px] text-white/80 mt-1">
               Total {streak.totalMinutes} mnt · {streak.totalQuestions} soal diselesaikan
             </div>
           </div>
 
-          <div className="apple-card p-5">
-            <div className="flex items-center justify-between text-xs text-[var(--text-tertiary)]">
-              <span>Bank Evaluasi SRS</span>
+          <div className="c-plum p-5">
+            <div className="flex items-center justify-between text-xs text-white/80">
+              <span>Riwayat &amp; Evaluasi SRS</span>
               <Target className="w-4 h-4" />
             </div>
-            <div className="text-3xl font-bold amount mt-2 text-[var(--text-primary)]">
+            <div className="text-3xl font-bold amount mt-2 text-white">
               {dueMistakeCount} soal
             </div>
-            <div className="mt-1 flex items-center justify-between text-[11px] text-[var(--text-tertiary)]">
+            <div className="mt-1 flex items-center justify-between text-[11px] text-white/80">
               <span>Siap diulang hari ini</span>
               <button
                 type="button"
                 onClick={() => onNavigateTab("mistakes")}
-                className="font-semibold text-[var(--text-primary)] hover:underline"
+                className="font-semibold text-white hover:underline"
               >
-                Buka Drill →
+                Buka Riwayat →
               </button>
             </div>
           </div>

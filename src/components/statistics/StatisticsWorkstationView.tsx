@@ -91,6 +91,61 @@ export const StatisticsWorkstationView: React.FC = () => {
         </div>
       </div>
 
+      {/* 3-Color Jewel Glass Summary Strip */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div className="c-emerald p-4 space-y-1">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-white/75">
+            Rata-rata &amp; Volume Sesi
+          </div>
+          <div className="text-2xl font-bold amount text-white">
+            {isPrivacyMode
+              ? "•••"
+              : attempts.length > 0
+                ? `${Math.round(attempts.reduce((s, a) => s + (Number(a.score) || 0), 0) / attempts.length)}%`
+                : "-"}
+          </div>
+          <div className="text-xs text-white/80">{attempts.length} total sesi tersimpan</div>
+        </div>
+        <div className="c-plum p-4 space-y-1">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-white/75">
+            Pilar Kompetensi Terkuat
+          </div>
+          {(() => {
+            const bestAxis = [...radar.axes]
+              .filter((ax) => ax.accuracy !== null)
+              .sort((a, b) => (b.accuracy ?? 0) - (a.accuracy ?? 0))[0];
+            return (
+              <>
+                <div className="text-lg font-bold text-white truncate">
+                  {bestAxis ? bestAxis.label : "Belum diuji"}
+                </div>
+                <div className="text-xs text-white/80">
+                  {bestAxis ? `Akurasi ${isPrivacyMode ? "••" : `${bestAxis.accuracy}%`}` : "Kerjakan latihan untuk memetakan radar"}
+                </div>
+              </>
+            );
+          })()}
+        </div>
+        <div className="c-amber p-4 space-y-1">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-white/75">
+            Prioritas Pacing
+          </div>
+          {(() => {
+            const priorityCount = pacing.filter((p) => p.quadrant !== "ready").length;
+            return (
+              <>
+                <div className="text-2xl font-bold amount text-white">
+                  {priorityCount > 0 ? `${priorityCount} Topik` : "Stabil"}
+                </div>
+                <div className="text-xs text-white/80">
+                  {priorityCount > 0 ? "Perlu peningkatan kecepatan atau akurasi" : "Semua topik memenuhi target pacing"}
+                </div>
+              </>
+            );
+          })()}
+        </div>
+      </div>
+
       {/* Top Charts Bento */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7 apple-card p-5 min-w-0">

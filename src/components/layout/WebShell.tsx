@@ -8,10 +8,10 @@ import {
   Clock,
   FileText,
   GraduationCap,
+  History,
   Home,
   Layers,
   Menu,
-  Mic,
   QrCode,
   Settings,
   X,
@@ -46,7 +46,6 @@ const VALID_NAV_TABS = new Set<NavTabId>([
   "statistics",
   "mistakes",
   "cv-studio",
-  "star-studio",
   "kraepelin",
   "artifacts",
   "settings",
@@ -76,13 +75,15 @@ const StatisticsWorkstationView = lazyWithRetry(() =>
     default: m.StatisticsWorkstationView,
   })),
 );
+const AssessmentHistoryPanel = lazyWithRetry(() =>
+  import("../assessment/AssessmentHistoryPanel").then((m) => ({
+    default: m.AssessmentHistoryPanel,
+  })),
+);
 const CvStudioWorkstationView = lazyWithRetry(() =>
   import("../career/CvStudioWorkstationView").then((m) => ({
     default: m.CvStudioWorkstationView,
   })),
-);
-const StarStudioView = lazyWithRetry(() =>
-  import("../career/StarStudioView").then((m) => ({ default: m.StarStudioView })),
 );
 const KraepelinLabView = lazyWithRetry(() =>
   import("../career/KraepelinLabView").then((m) => ({ default: m.KraepelinLabView })),
@@ -341,10 +342,11 @@ export const WebShell: React.FC = () => {
       label: "Latihan & Ujian",
       items: [
         { id: "exercises", label: `Exercises (${TOTAL_EXERCISE_TOPICS} Topik)`, icon: BookOpen },
+        { id: "assessment", label: "Assessment", icon: Clock },
         {
-          id: "assessment",
-          label: "Assessment",
-          icon: Clock,
+          id: "mistakes",
+          label: "Riwayat & Evaluasi",
+          icon: History,
           badge: dueMistakeCount > 0 ? String(dueMistakeCount) : undefined,
         },
       ],
@@ -353,7 +355,6 @@ export const WebShell: React.FC = () => {
       label: "Karier & Lab",
       items: [
         { id: "cv-studio", label: "Studio CV ATS", icon: FileText },
-        { id: "star-studio", label: "Interview STAR", icon: Mic },
         { id: "kraepelin", label: "Lab Kraepelin", icon: Activity },
       ],
     },
@@ -435,22 +436,15 @@ export const WebShell: React.FC = () => {
                       />
                     )}
                     {activeTab === "exercises" && <ExercisesView />}
-                    {activeTab === "assessment" && (
-                      <AssessmentView
-                        initialTab={
-                          new URLSearchParams(location.search).get("tab") === "history"
-                            ? "history"
-                            : "catalog"
-                        }
+                    {activeTab === "assessment" && <AssessmentView />}
+                    {activeTab === "statistics" && <StatisticsWorkstationView />}
+                    {activeTab === "mistakes" && (
+                      <AssessmentHistoryPanel
+                        onLaunchBatteryByType={launchAssessmentByType}
                         onOpenModule={openModuleById}
                       />
                     )}
-                    {activeTab === "statistics" && <StatisticsWorkstationView />}
-                    {activeTab === "mistakes" && (
-                      <AssessmentView initialTab="history" onOpenModule={openModuleById} />
-                    )}
                     {activeTab === "cv-studio" && <CvStudioWorkstationView />}
-                    {activeTab === "star-studio" && <StarStudioView />}
                     {activeTab === "kraepelin" && <KraepelinLabView />}
                     {activeTab === "artifacts" && (
                       <ArtifactsLibraryView
@@ -545,8 +539,7 @@ export const WebShell: React.FC = () => {
                   <div className="space-y-1">
                     {group.items.map((item) => {
                       const Icon = item.icon;
-                      const active =
-                        activeTab === item.id || (item.id === "assessment" && activeTab === "mistakes");
+                      const active = activeTab === item.id;
                       return (
                         <button
                           key={item.id}
@@ -618,8 +611,7 @@ export const WebShell: React.FC = () => {
             { id: "assessment" as const, label: "Assessment", icon: Clock },
           ].map((item) => {
             const Icon = item.icon;
-            const isActive =
-              activeTab === item.id || (item.id === "assessment" && activeTab === "mistakes");
+            const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
@@ -640,7 +632,7 @@ export const WebShell: React.FC = () => {
             aria-label="Semua Modul dan Pengaturan"
             onClick={() => setMobileMenuOpen(true)}
             className={`min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-full flex items-center justify-center gap-1.5 text-[11px] font-semibold transition-all ${
-              !["dashboard", "modules", "exercises", "assessment", "mistakes"].includes(activeTab)
+              !["dashboard", "modules", "exercises", "assessment"].includes(activeTab)
                 ? "dynamic-island-tab-active"
                 : "text-[var(--text-tertiary)]"
             }`}

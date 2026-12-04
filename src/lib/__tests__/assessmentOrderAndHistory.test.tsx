@@ -2,7 +2,8 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { AssessmentView } from "../../components/assessment/AssessmentView";
+import { AssessmentHistoryPanel } from "../../components/assessment/AssessmentHistoryPanel";
+import { Sidebar } from "../../components/layout/Sidebar";
 import { AuthProvider } from "../../contexts/AuthContext";
 import { KarirfyDataProvider } from "../../contexts/KarirfyDataContext";
 import { ThemeProvider } from "../../contexts/ThemeContext";
@@ -24,7 +25,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("Assessment category ordering, jewel glass palette & unified Riwayat & Evaluasi tab (Web)", () => {
+describe("Assessment order, jewel glass palette, Sidebar tabs & Riwayat Evaluasi (Web)", () => {
   it("places CPNS, BUMN & Kedinasan first above LPDP and wires all 4 approved jewel variants", () => {
     expect(ASSESSMENT_CATEGORIES[0]?.key).toBe("Government_BUMN");
     const lpdpIdx = ASSESSMENT_CATEGORIES.findIndex((c) => c.key === "LPDP_Scholastic");
@@ -39,7 +40,7 @@ describe("Assessment category ordering, jewel glass palette & unified Riwayat & 
     }
   });
 
-  it("switches to Riwayat & Evaluasi tab and shows attempt history, weak areas & Bank Evaluasi SRS", () => {
+  it("exposes dedicated Riwayat & Evaluasi tab in Sidebar, removes Interview STAR, and renders history + SRS", () => {
     const attempt: AttemptRecord = {
       id: "att-skd-1",
       user_id: "guest",
@@ -87,7 +88,12 @@ describe("Assessment category ordering, jewel glass palette & unified Riwayat & 
           <ThemeProvider>
             <AuthProvider>
               <KarirfyDataProvider>
-                <AssessmentView />
+                <Sidebar
+                  activeTab="mistakes"
+                  onSelectTab={() => {}}
+                  onOpenTrackSwitcher={() => {}}
+                />
+                <AssessmentHistoryPanel />
               </KarirfyDataProvider>
             </AuthProvider>
           </ThemeProvider>
@@ -95,15 +101,10 @@ describe("Assessment category ordering, jewel glass palette & unified Riwayat & 
       );
     });
 
-    const historyTab = Array.from(container.querySelectorAll("button[role='tab']")).find((b) =>
-      b.textContent?.includes("Riwayat"),
-    );
-    expect(historyTab).toBeTruthy();
-    act(() => {
-      (historyTab as HTMLButtonElement).click();
-    });
-
     const text = container.textContent || "";
+    expect(text).toContain("Riwayat & Evaluasi");
+    expect(text).not.toContain("Interview STAR");
+    expect(text).toContain("Riwayat Assessment & Evaluasi SRS");
     expect(text).toContain("Tryout SKD CPNS Paket 1 (110 Soal)");
     expect(text).toContain("55%");
     expect(text).toContain("Area yang Masih Kurang");

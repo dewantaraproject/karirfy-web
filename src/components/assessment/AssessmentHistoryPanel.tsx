@@ -9,7 +9,8 @@ import { MistakeBankView } from "../mistakes/MistakeBankView";
 import type { AssessmentBattery } from "../../types";
 
 export interface AssessmentHistoryPanelProps {
-  onLaunchBattery: (battery: AssessmentBattery) => void;
+  onLaunchBattery?: (battery: AssessmentBattery) => void;
+  onLaunchBatteryByType?: (batteryType: string) => void;
   onOpenModule?: (moduleId: string) => void;
 }
 
@@ -28,6 +29,7 @@ function normalizeBatteryKey(raw: string): string {
 
 export const AssessmentHistoryPanel: React.FC<AssessmentHistoryPanelProps> = ({
   onLaunchBattery,
+  onLaunchBatteryByType,
   onOpenModule,
 }) => {
   const { profile } = useAuth();
@@ -102,6 +104,15 @@ export const AssessmentHistoryPanel: React.FC<AssessmentHistoryPanelProps> = ({
 
   return (
     <div className="space-y-6">
+      <div>
+        <h1 className="text-xl font-bold text-[var(--text-primary)]">
+          Riwayat Assessment &amp; Evaluasi SRS
+        </h1>
+        <p className="text-xs text-[var(--text-tertiary)] mt-1">
+          Rekap simulasi yang pernah dikerjakan, status Passing Grade, area yang masih kurang, dan antrian ulang SRS.
+        </p>
+      </div>
+
       {/* 4 Ringkasan Statistik */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         <div className="c-emerald p-4 space-y-1.5">
@@ -265,7 +276,22 @@ export const AssessmentHistoryPanel: React.FC<AssessmentHistoryPanelProps> = ({
                   {battery && (
                     <button
                       type="button"
-                      onClick={() => onLaunchBattery(battery)}
+                      onClick={() => {
+                        if (onLaunchBattery) onLaunchBattery(battery);
+                        else if (onLaunchBatteryByType) onLaunchBatteryByType(battery.type);
+                        else {
+                          startQuizSession({
+                            category: battery.type,
+                            title: battery.title,
+                            totalQuestions: battery.defaultQuestions,
+                            timeLimit: battery.defaultMinutes,
+                            source: "assessment",
+                            assessmentCategories: battery.exerciseCategories,
+                            categoryQuotas: battery.categoryQuotas,
+                            tryoutPackageIndex: battery.tryoutPackageIndex,
+                          });
+                        }
+                      }}
                       className="inner-pseudo-glass px-3 py-1.5 rounded-full text-[11px] font-semibold text-[var(--text-primary)] inline-flex items-center gap-1"
                     >
                       <RotateCcw className="w-3 h-3" />

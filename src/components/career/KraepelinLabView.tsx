@@ -28,23 +28,28 @@ import { cn } from "../../lib/utils";
 
 const PRESET_META: Record<
   KraepelinPresetKey,
-  { badge: string; variant: "c-navy" | "c-red" | "c-pearl"; note: string; durationLabel: string }
+  {
+    badge: string;
+    variant: "c-navy" | "c-red" | "c-pearl" | "c-emerald" | "c-amber" | "c-plum";
+    note: string;
+    durationLabel: string;
+  }
 > = {
   sprint: {
     badge: "Gratis · Tanpa Kuota",
-    variant: "c-navy",
+    variant: "c-emerald",
     note: "Ideal untuk pemanasan jari dan ritme hitung sebelum sesi ujian utama.",
     durationLabel: "3 menit",
   },
   standard: {
     badge: "Standar Rekrutmen",
-    variant: "c-red",
+    variant: "c-amber",
     note: "Mengukur kestabilan ritme (Janker) dan akurasi (Tianker) setara tes BUMN & perbankan.",
     durationLabel: "6 menit",
   },
   endurance: {
     badge: "Ketahanan Penuh",
-    variant: "c-pearl",
+    variant: "c-plum",
     note: "Simulasi tekanan penuh 16 lajur untuk menguji daya tahan konsentrasi (Hanker).",
     durationLabel: "12 menit",
   },
@@ -347,23 +352,24 @@ export const KraepelinLabView: React.FC = () => {
                     type="button"
                     onClick={() => handleSelectPreset(key)}
                     className={cn(
-                      "apple-card p-4 text-left flex flex-col justify-between gap-2.5 transition-all",
-                      selected && "ring-2 ring-[var(--accent)]",
+                      meta.variant,
+                      "p-4 text-left flex flex-col justify-between gap-2.5 transition-all",
+                      selected && "ring-2 ring-white/85",
                     )}
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-white/75">
                         <span>{meta.durationLabel}</span>
                         <span>{item.columns} lajur</span>
                       </div>
-                      <div className="text-sm font-bold text-[var(--text-primary)] mt-1">
+                      <div className="text-sm font-bold text-white mt-1">
                         {item.title}
                       </div>
-                      <p className="text-[11px] text-[var(--text-tertiary)] mt-1 leading-relaxed">
+                      <p className="text-[11px] text-white/80 mt-1 leading-relaxed">
                         {item.secondsPerColumn} detik/lajur · {item.digitsPerColumn} angka
                       </p>
                     </div>
-                    <div className="text-[10px] font-semibold text-[var(--text-secondary)]">
+                    <div className="text-[10px] font-semibold text-white/90">
                       {selected ? "Mode Terpilih" : "Klik untuk pilih"}
                     </div>
                   </button>

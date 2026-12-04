@@ -13,9 +13,9 @@ import {
   FileText,
   FolderKanban,
   GraduationCap,
+  History,
   Home,
   Layers,
-  Mic,
   QrCode,
   Settings,
   ShieldCheck,
@@ -39,7 +39,6 @@ export type NavTabId =
   | "statistics"
   | "mistakes"
   | "cv-studio"
-  | "star-studio"
   | "kraepelin"
   | "artifacts"
   | "settings";
@@ -91,10 +90,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: "Latihan & Ujian",
       items: [
         { id: "exercises", label: `Exercises (${TOTAL_EXERCISE_TOPICS} Topik)`, icon: BookOpen },
+        { id: "assessment", label: "Assessment", icon: Clock },
         {
-          id: "assessment",
-          label: "Assessment",
-          icon: Clock,
+          id: "mistakes",
+          label: "Riwayat & Evaluasi",
+          icon: History,
           badge: dueMistakeCount > 0 ? String(dueMistakeCount) : undefined,
         },
       ],
@@ -103,7 +103,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: "Karier & Lab",
       items: [
         { id: "cv-studio", label: "Studio CV ATS", icon: FileText },
-        { id: "star-studio", label: "Interview STAR", icon: Mic },
         { id: "kraepelin", label: "Lab Kraepelin", icon: Activity },
       ],
     },
@@ -158,8 +157,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="space-y-0.5">
                 {group.items.map((item) => {
                   const Icon = item.icon;
-                  const active =
-                    activeTab === item.id || (item.id === "assessment" && activeTab === "mistakes");
+                  const active = activeTab === item.id;
                   return (
                     <button
                       key={item.id}

@@ -16,7 +16,15 @@ import { SpatialPopupSheet } from "../layout/SpatialPopupSheet";
 import { cn } from "../../lib/utils";
 import type { ArtifactItem } from "../../types";
 
-const ARTIFACT_VARIANTS = ["c-pearl", "c-navy", "c-milk"] as const;
+const ARTIFACT_VARIANTS = [
+  "c-emerald",
+  "c-navy",
+  "c-amber",
+  "c-plum",
+  "c-wine",
+  "c-pearl",
+  "c-milk",
+] as const;
 
 interface SectionAnchor {
   id: string;

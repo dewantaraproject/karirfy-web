@@ -41,9 +41,9 @@ function resolveRoadmapCardVariant(
   kind: "artifact" | "exercise" | "assessment",
   targetCategory: string,
   phaseNumber: number,
-): "c-navy" | "c-red" | "c-pearl" {
+): "c-navy" | "c-red" | "c-pearl" | "c-emerald" | "c-amber" | "c-plum" | "c-wine" {
   if (kind === "assessment") return "c-red";
-  if (kind === "artifact") return "c-pearl";
+  if (kind === "artifact") return "c-amber";
   const lower = targetCategory.toLowerCase();
   if (
     lower.includes("national") ||
@@ -60,9 +60,34 @@ function resolveRoadmapCardVariant(
     lower.includes("situational") ||
     lower.includes("tkp")
   ) {
-    return "c-pearl";
+    return "c-plum";
+  }
+  if (lower.includes("akhlak") || lower.includes("bumn") || lower.includes("case")) {
+    return "c-amber";
+  }
+  if (
+    lower.includes("bi") ||
+    lower.includes("monetary") ||
+    lower.includes("macro") ||
+    lower.includes("economy") ||
+    lower.includes("quantitative") ||
+    lower.includes("numerik") ||
+    lower.includes("algebra") ||
+    lower.includes("aljabar")
+  ) {
+    return "c-emerald";
+  }
+  if (
+    lower.includes("english") ||
+    lower.includes("verbal") ||
+    lower.includes("reading") ||
+    lower.includes("grammar")
+  ) {
+    return "c-wine";
   }
   if (phaseNumber === 4) return "c-red";
+  if (phaseNumber === 3) return "c-plum";
+  if (phaseNumber === 2) return "c-emerald";
   return "c-navy";
 }
 
