@@ -44,11 +44,11 @@ function makeWeightedQuestion(id: string, type: string): QuestionItem {
 }
 
 describe("Exam scoring accuracy, subtest taxonomy & 4-stage SRS regression", () => {
-  it("deduplicates curriculum topics (44 unique topics, 55 batteries)", () => {
+  it("deduplicates curriculum topics (44 unique topics, 59 batteries)", () => {
     const allTypes = EXERCISE_DOMAINS.flatMap((d) => d.topics.map((t) => t.type.toLowerCase()));
     expect(new Set(allTypes).size).toBe(allTypes.length);
     expect(TOTAL_EXERCISE_TOPICS).toBe(44);
-    expect(TOTAL_ASSESSMENT_BATTERIES).toBe(55);
+    expect(TOTAL_ASSESSMENT_BATTERIES).toBe(59);
   });
 
   it("eliminates 5x TKP/AKHLAK distortion on mixed SKD 110 sessions (maxPoints = 550)", () => {

@@ -241,9 +241,36 @@ export type VerbalLogicSubtype2026 =
   | "fallback_argumen"
   | "excluded_legacy";
 
+export type SkdPackageBand = "standard" | "hard" | "extreme";
+
+export const SKD_HARD_ID_PREFIX = "cpns26_hard_";
+export const SKD_EXTREME_ID_PREFIX = "cpns26_ext_";
+
+export function getSkdPackageBand(packageIndex?: number): SkdPackageBand {
+  const idx = Math.floor(packageIndex ?? 0);
+  if (idx >= 11) return "extreme";
+  if (idx >= 9) return "hard";
+  return "standard";
+}
+
+export function getSkdRelativePackageIndex(packageIndex: number): number {
+  const idx = Math.floor(packageIndex);
+  if (idx >= 11) return idx - 10;
+  if (idx >= 9) return idx - 8;
+  return Math.max(1, idx);
+}
+
+export function getQuestionSkdBand(q: Pick<QuestionItem, "id">): SkdPackageBand {
+  const idLower = String(q.id ?? "").trim().toLowerCase();
+  if (idLower.startsWith(SKD_EXTREME_ID_PREFIX)) return "extreme";
+  if (idLower.startsWith(SKD_HARD_ID_PREFIX)) return "hard";
+  return "standard";
+}
+
 export interface SkdFilterOptions {
   pure2026?: boolean;
   minNeeded?: number;
+  packageBand?: SkdPackageBand;
 }
 
 function isFiguralDomainItem(q: QuestionItem): boolean {
@@ -1020,6 +1047,17 @@ export function filterSkdCategoryPool(
     typeof minNeededOrOptions === "number"
       ? { minNeeded: minNeededOrOptions, pure2026: true }
       : { pure2026: true, minNeeded: 0, ...minNeededOrOptions };
+  if (opts.packageBand) {
+    const bandItems = candidates.filter((q) => getQuestionSkdBand(q) === opts.packageBand);
+    if (bandItems.length === 0 && opts.packageBand !== "standard") {
+      return [];
+    }
+    return filterSkdCategoryPool(
+      categoryType,
+      bandItems.length > 0 ? bandItems : candidates,
+      { ...opts, packageBand: undefined },
+    );
+  }
   const pure2026 = opts.pure2026 !== false;
   const minNeeded = Math.max(0, opts.minNeeded ?? 0);
   const catLower = categoryType.trim().toLowerCase();
@@ -1410,8 +1448,8 @@ export async function fetchQuizQuestions(
           () => {
             const query = supabase.from("questions").select(QUESTION_SELECT).eq("type", type);
             return config.tryoutPackageIndex
-              ? query.order("id", { ascending: true }).limit(300)
-              : query.limit(300);
+              ? query.order("id", { ascending: true }).limit(450)
+              : query.limit(450);
           },
           [type], 5500, batchOptions,
         )))).flat()
@@ -1601,12 +1639,23 @@ export async function fetchQuizQuestions(
       }
       if (target <= 0) continue;
 
+      const packageBand =
+        isSkdBlueprint && config.tryoutPackageIndex && config.tryoutPackageIndex >= 1
+          ? getSkdPackageBand(config.tryoutPackageIndex)
+          : undefined;
+      const relativePackageIndex =
+        config.tryoutPackageIndex && config.tryoutPackageIndex >= 1
+          ? isSkdBlueprint
+            ? getSkdRelativePackageIndex(config.tryoutPackageIndex)
+            : config.tryoutPackageIndex
+          : undefined;
+      const bandCapacity = packageBand === "standard" ? 8 : 2;
       const skdFilterOpts: SkdFilterOptions = {
         pure2026: isPure2026Skd,
-        minNeeded:
-          config.tryoutPackageIndex && config.tryoutPackageIndex >= 1
-            ? target * Math.max(8, config.tryoutPackageIndex)
-            : target,
+        packageBand,
+        minNeeded: relativePackageIndex
+          ? target * Math.max(bandCapacity, relativePackageIndex)
+          : target,
       };
       const rawMatching = pool.filter(
         (q) => isNotTaken(q) && (q.type === cat || q.category === cat),
@@ -1614,9 +1663,9 @@ export async function fetchQuizQuestions(
       const matching = isSkdBlueprint
         ? filterSkdCategoryPool(cat, rawMatching, skdFilterOpts)
         : rawMatching;
-      if (config.tryoutPackageIndex && config.tryoutPackageIndex >= 1) {
+      if (relativePackageIndex && relativePackageIndex >= 1) {
         let candidates = matching;
-        const desiredCount = target * config.tryoutPackageIndex;
+        const desiredCount = target * relativePackageIndex;
         if (candidates.length < desiredCount) {
           const localItems = await localTopicQuestions(cat, desiredCount + excluded.size);
           const filteredLocal = isSkdBlueprint
@@ -1636,15 +1685,18 @@ export async function fetchQuizQuestions(
             "Penalaran Analitis & Data",
             desiredCount + excluded.size,
           );
+          const filteredAnalytical = packageBand
+            ? analyticalLocal.filter((q) => getQuestionSkdBand(q) === packageBand)
+            : analyticalLocal;
           candidates = deduplicateQuestionContent([
             ...candidates,
-            ...analyticalLocal.filter(isNotTaken),
+            ...filteredAnalytical.filter(isNotTaken),
           ]);
         }
         const picked = pickTryoutPackageSlice(
           candidates,
           target,
-          config.tryoutPackageIndex,
+          relativePackageIndex,
           combinedIds,
         );
         const beforeLen = combined.length;

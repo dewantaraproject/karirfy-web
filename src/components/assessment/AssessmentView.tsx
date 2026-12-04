@@ -390,6 +390,8 @@ export const AssessmentView: React.FC = () => {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
                 {cat.batteries.map((bat) => {
+                  const batVariant = bat.cardVariant ?? cardVariant;
+                  const batIsMilk = batVariant === "c-milk";
                   const displayMinutes = getAdjustedMinutes(bat);
                   const pgLabel = getPassingBadgeLabel(bat);
                   const stat =
@@ -398,24 +400,36 @@ export const AssessmentView: React.FC = () => {
                   const topLeftLabel = bat.tryoutPackageIndex
                     ? stat
                       ? `Paket ${bat.tryoutPackageIndex} · Terbaik ${stat.best}%`
-                      : `Paket ${bat.tryoutPackageIndex} · Soal Unik`
+                      : `Paket ${bat.tryoutPackageIndex} · ${bat.difficultyLabel ?? "Soal Unik"}`
                     : stat
                       ? `${cat.shortLabel} · Terbaik ${stat.best}%`
                       : cat.shortLabel;
                   return (
                   <article
                     key={bat.type}
-                    className={cn(cardVariant, "p-5 flex flex-col justify-between gap-4")}
+                    className={cn(batVariant, "p-5 flex flex-col justify-between gap-4")}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider opacity-85">
                         <span className="truncate">{topLeftLabel}</span>
-                        {pgLabel && (
-                          <span className="inline-flex items-center gap-1 shrink-0 tabular-nums">
-                            <Award className="w-3 h-3" />
-                            {pgLabel}
-                          </span>
-                        )}
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {stat && bat.difficultyLabel && (
+                            <span
+                              className={cn(
+                                "px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider",
+                                batIsMilk ? "bg-black/10" : "bg-white/15",
+                              )}
+                            >
+                              {bat.difficultyLabel}
+                            </span>
+                          )}
+                          {pgLabel && (
+                            <span className="inline-flex items-center gap-1 tabular-nums">
+                              <Award className="w-3 h-3" />
+                              {pgLabel}
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <h3 className="text-base font-bold mt-2 leading-snug">{bat.title}</h3>
                       <p className="text-xs opacity-80 mt-1.5 line-clamp-2">{bat.desc}</p>
@@ -424,7 +438,7 @@ export const AssessmentView: React.FC = () => {
                     <div
                       className={cn(
                         "flex items-center justify-between pt-2.5 border-t",
-                        isMilk ? "border-[var(--glass-border)]" : "border-white/15",
+                        batIsMilk ? "border-[var(--glass-border)]" : "border-white/15",
                       )}
                     >
                       <div className="flex items-center gap-3 text-[11px] opacity-80">
@@ -439,7 +453,7 @@ export const AssessmentView: React.FC = () => {
                         onClick={() => handleLaunchBattery(bat)}
                         className={cn(
                           "px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 hover:opacity-90",
-                          isMilk
+                          batIsMilk
                             ? "bg-[var(--accent)] text-[var(--accent-ink)]"
                             : "bg-white text-black",
                         )}

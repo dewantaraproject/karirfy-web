@@ -14,7 +14,11 @@ import { getDiscussionForOptions, optionLabel } from "../questionOptions";
 import {
   deduplicateQuestionContent,
   filterSkdCategoryPool,
+  getQuestionSkdBand,
+  getSkdPackageBand,
+  getSkdRelativePackageIndex,
   isCpnsSkdAssessmentConfig,
+  isPureCpns2026AssessmentConfig,
   pickTryoutPackageSlice,
 } from "../questionService";
 import { themeQuestionSvg } from "../questionSvg";
@@ -572,5 +576,127 @@ describe("Wave 1A CPNS SKD Stratified Blueprint, SVG Fidelity, Remapper, Remedia
     );
     expect(logika001.sourceLabels).toEqual([]);
     expect(logika001.text).toContain("'Semua A adalah B'");
+  });
+
+  it("isolates Paket 1-8 (standard), Paket 9-10 (cpns26_hard_*), and Paket 11-12 (cpns26_ext_*) with zero leakage", () => {
+    expect(getSkdPackageBand(1)).toBe("standard");
+    expect(getSkdPackageBand(8)).toBe("standard");
+    expect(getSkdPackageBand(9)).toBe("hard");
+    expect(getSkdPackageBand(10)).toBe("hard");
+    expect(getSkdPackageBand(11)).toBe("extreme");
+    expect(getSkdPackageBand(12)).toBe("extreme");
+    expect(getSkdRelativePackageIndex(9)).toBe(1);
+    expect(getSkdRelativePackageIndex(10)).toBe(2);
+    expect(getSkdRelativePackageIndex(11)).toBe(1);
+    expect(getSkdRelativePackageIndex(12)).toBe(2);
+
+    const stdSpatial = TIU_FIGURAL_SPATIAL_QUESTIONS;
+    const hardMatriks = Array.from({ length: 4 }, (_, i) =>
+      makeItem(`cpns26_hard_fig_mat_${i + 1}`, "TIU Figural Spasial", "TIU Figural - Penalaran Matriks 3x3"),
+    );
+    const hardSerial = Array.from({ length: 4 }, (_, i) =>
+      makeItem(`cpns26_hard_fig_ser_${i + 1}`, "TIU Figural Spasial", "TIU Figural - Serial"),
+    );
+    const hardAnalogi = Array.from({ length: 2 }, (_, i) =>
+      makeItem(`cpns26_hard_fig_ana_${i + 1}`, "TIU Figural Spasial", "TIU Figural - Analogi"),
+    );
+    const extMatriks = Array.from({ length: 4 }, (_, i) =>
+      makeItem(`cpns26_ext_fig_mat_${i + 1}`, "TIU Figural Spasial", "TIU Figural - Penalaran Matriks 3x3"),
+    );
+    const extSerial = Array.from({ length: 4 }, (_, i) =>
+      makeItem(`cpns26_ext_fig_ser_${i + 1}`, "TIU Figural Spasial", "TIU Figural - Serial"),
+    );
+    const extAnalogi = Array.from({ length: 2 }, (_, i) =>
+      makeItem(`cpns26_ext_fig_ana_${i + 1}`, "TIU Figural Spasial", "TIU Figural - Analogi"),
+    );
+    const mixed = [...stdSpatial, ...hardMatriks, ...hardSerial, ...hardAnalogi, ...extMatriks, ...extSerial, ...extAnalogi];
+
+    const baselineStd = filterSkdCategoryPool("TIU Figural Spasial", stdSpatial, {
+      pure2026: true,
+      minNeeded: 40,
+    });
+    const isolatedStd = filterSkdCategoryPool("TIU Figural Spasial", mixed, {
+      pure2026: true,
+      packageBand: "standard",
+      minNeeded: 40,
+    });
+    for (let pkg = 1; pkg <= 8; pkg += 1) {
+      expect(pickTryoutPackageSlice(isolatedStd, 5, pkg).map((q) => q.id)).toEqual(
+        pickTryoutPackageSlice(baselineStd, 5, pkg).map((q) => q.id),
+      );
+    }
+
+    const hardPool = filterSkdCategoryPool("TIU Figural Spasial", mixed, {
+      pure2026: true,
+      packageBand: "hard",
+      minNeeded: 10,
+    });
+    const hardP9 = pickTryoutPackageSlice(hardPool, 5, getSkdRelativePackageIndex(9));
+    const hardP10 = pickTryoutPackageSlice(hardPool, 5, getSkdRelativePackageIndex(10));
+    expect(hardP9).toHaveLength(5);
+    expect(hardP10).toHaveLength(5);
+    expect([...hardP9, ...hardP10].every((q) => getQuestionSkdBand(q) === "hard")).toBe(true);
+    expect(new Set([...hardP9, ...hardP10].map((q) => q.id)).size).toBe(10);
+
+    const extPool = filterSkdCategoryPool("TIU Figural Spasial", mixed, {
+      pure2026: true,
+      packageBand: "extreme",
+      minNeeded: 10,
+    });
+    const extP11 = pickTryoutPackageSlice(extPool, 5, getSkdRelativePackageIndex(11));
+    const extP12 = pickTryoutPackageSlice(extPool, 5, getSkdRelativePackageIndex(12));
+    expect(extP11).toHaveLength(5);
+    expect(extP12).toHaveLength(5);
+    expect([...extP11, ...extP12].every((q) => getQuestionSkdBand(q) === "extreme")).toBe(true);
+    expect(new Set([...extP11, ...extP12].map((q) => q.id)).size).toBe(10);
+
+    expect(
+      filterSkdCategoryPool("TIU Figural Spasial", stdSpatial, {
+        pure2026: true,
+        packageBand: "hard",
+        minNeeded: 10,
+      }),
+    ).toEqual([]);
+  });
+
+  it("registers Paket 9-10 (c-plum hard) and Paket 11-12 (c-wine extreme) with full 110q KepmenPANRB quotas", () => {
+    const govt = ASSESSMENT_CATEGORIES.find((c) => c.key === "Government_BUMN");
+    expect(govt?.description).toContain("Paket 1-12");
+    expect(govt?.description).toContain("1.320 soal unik");
+
+    const pakets = Array.from({ length: 12 }, (_, i) =>
+      govt?.batteries.find((b) => b.tryoutPackageIndex === i + 1),
+    );
+    expect(pakets.every(Boolean)).toBe(true);
+
+    for (const pkg of pakets) {
+      expect(pkg!.defaultQuestions).toBe(110);
+      expect(pkg!.defaultMinutes).toBe(100);
+      expect(pkg!.exerciseCategories).toEqual(SKD_CPNS_2026_CATEGORIES);
+      expect(pkg!.categoryQuotas).toEqual(SKD_CPNS_2026_QUOTAS);
+      expect(
+        isPureCpns2026AssessmentConfig({
+          source: "assessment",
+          category: pkg!.type,
+          title: pkg!.title,
+        }),
+      ).toBe(true);
+    }
+
+    for (const idx of [9, 10]) {
+      const p = pakets[idx - 1]!;
+      expect(p.difficultyTier).toBe("hard");
+      expect(p.difficultyLabel).toContain("Zona Pusat 430+");
+      expect(p.cardVariant).toBe("c-plum");
+    }
+    for (const idx of [11, 12]) {
+      const p = pakets[idx - 1]!;
+      expect(p.difficultyTier).toBe("extreme");
+      expect(p.difficultyLabel).toContain("Top 1%");
+      expect(p.cardVariant).toBe("c-wine");
+    }
+    for (const idx of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      expect(pakets[idx - 1]!.cardVariant).toBeUndefined();
+    }
   });
 });

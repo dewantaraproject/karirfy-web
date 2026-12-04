@@ -48,6 +48,16 @@ export const AssessmentHistoryPanel: React.FC<AssessmentHistoryPanelProps> = ({
     return map;
   }, []);
 
+  const totalSkdPakets = useMemo(() => {
+    const nums = new Set<number>();
+    for (const cat of ASSESSMENT_CATEGORIES) {
+      for (const bat of cat.batteries) {
+        if (bat.tryoutPackageIndex) nums.add(bat.tryoutPackageIndex);
+      }
+    }
+    return nums.size || 8;
+  }, []);
+
   const assessmentRows = useMemo(() => {
     return attempts
       .filter((a) => a.attempt_type === "assessment")
@@ -119,7 +129,7 @@ export const AssessmentHistoryPanel: React.FC<AssessmentHistoryPanelProps> = ({
           <div className="text-[11px] font-bold uppercase tracking-wider opacity-80">Total Assessment</div>
           <div className="text-2xl font-bold amount">{stats.total} Sesi</div>
           <div className="text-xs opacity-80">
-            {stats.skdCount > 0 ? `${stats.skdCount}/8 Paket SKD unik dikerjakan` : "Lintas jalur CPNS, BUMN & LPDP"}
+            {stats.skdCount > 0 ? `${stats.skdCount}/${totalSkdPakets} Paket SKD unik dikerjakan` : "Lintas jalur CPNS, BUMN & LPDP"}
           </div>
         </div>
         <div className="c-plum p-4 space-y-1.5">

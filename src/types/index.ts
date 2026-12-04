@@ -470,6 +470,9 @@ export interface AssessmentBattery {
   categoryQuotas?: Record<string, number>;
   passingScore?: number;
   tryoutPackageIndex?: number;
+  difficultyTier?: "standard" | "hard" | "extreme";
+  difficultyLabel?: string;
+  cardVariant?: PrototypeCardVariant;
 }
 
 export interface AssessmentCategory {
