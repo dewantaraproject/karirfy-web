@@ -598,9 +598,9 @@ export function buildTrackPassingReadiness(
   }
 
   // CPNS & Kedinasan (SKD CAT BKN - KepmenPANRB 674/2026)
-  const twkAcc = avgGroupAccuracy(trends, ["national foundation", "government & public administration", "indonesian history", "bahasa indonesia"]);
-  const tiuAcc = avgGroupAccuracy(trends, ["verbal reasoning", "quantitative reasoning", "logical reasoning", "abstract reasoning", "numerical matrix", "aljabar", "analisis visual", "penalaran analitis & data"]);
-  const tkpAcc = avgGroupAccuracy(trends, ["work personality", "behavioral competencies", "situational judgement"]);
+  const twkAcc = avgGroupAccuracy(trends, ["national foundation", "twk integritas", "government & public administration", "indonesian history", "bahasa indonesia"]);
+  const tiuAcc = avgGroupAccuracy(trends, ["verbal reasoning", "quantitative reasoning", "tiu perbandingan kuantitatif", "logical reasoning", "abstract reasoning", "tiu figural spasial", "numerical matrix", "aljabar", "analisis visual", "penalaran analitis & data"]);
+  const tkpAcc = avgGroupAccuracy(trends, ["work personality", "behavioral competencies", "situational judgement", "tkp anti-radikalisme", "tkp tik & layanan digital"]);
 
   const projectedTotalScore =
     twkAcc !== null && tiuAcc !== null && tkpAcc !== null
@@ -609,13 +609,16 @@ export function buildTrackPassingReadiness(
 
   const isCumLaude = track === "CPNS" && cpnsQuotaTrack === "cumlaude_diaspora";
   const isDisabilitas = track === "CPNS" && cpnsQuotaTrack === "disabilitas_papua";
-  const tiuThreshold = isCumLaude ? 49 : isDisabilitas ? 34 : 46;
-  const targetPassingScore = isDisabilitas ? 286 : 311;
+  const isOlahragawan = track === "CPNS" && cpnsQuotaTrack === "olahragawan";
+  const tiuThreshold = isCumLaude ? 49 : isDisabilitas ? 34 : isOlahragawan ? 0 : 46;
+  const targetPassingScore = isDisabilitas ? 286 : isOlahragawan ? 0 : 311;
   const note = isCumLaude
     ? "KepmenPANRB 674/2026 Cum Laude & Diaspora: Kumulatif >= 311/550 dan TIU >= 85/175 (49%)."
     : isDisabilitas
       ? "KepmenPANRB 674/2026 Disabilitas & Papua: Kumulatif >= 286/550 dan TIU >= 60/175 (34%)."
-      : "Ambang SKD BKN: TWK >= 65/150 (43%), TIU >= 80/175 (46%), TKP >= 166/225 (74%).";
+      : isOlahragawan
+        ? "KepmenPANRB 674/2026 Olahragawan Berprestasi (Kemenpora): ambang batas adalah nilai terendah pelamar kebutuhan khusus tersebut (seri TKP -> TIU -> TWK)."
+        : "Ambang SKD BKN: TWK >= 65/150 (43%), TIU >= 80/175 (46%), TKP >= 166/225 (74%).";
 
   return {
     trackLabel: `Proyeksi Passing Grade SKD ${track}`,

@@ -57,6 +57,58 @@ export interface Cpns2026FinalScoreResult {
   tieBreakerOrder: string[];
 }
 
+export interface Cpns2026PassingGradeTrackSpec {
+  id: CpnsQuotaTrack;
+  label: string;
+  twkMin: number | null;
+  tiuMin: number | null;
+  tkpMin: number | null;
+  cumulativeMin: number | null;
+  dynamicLowestApplicantFloor?: boolean;
+  regulationNote: string;
+}
+
+export const CPNS_2026_PASSING_GRADE_TRACKS: readonly Cpns2026PassingGradeTrackSpec[] = [
+  {
+    id: "umum",
+    label: "Umum",
+    twkMin: 65,
+    tiuMin: 80,
+    tkpMin: 166,
+    cumulativeMin: 311,
+    regulationNote: "KepmenPANRB 674/2026: TWK >= 65, TIU >= 80, TKP >= 166 (total minimal 311).",
+  },
+  {
+    id: "cumlaude_diaspora",
+    label: "Cum Laude / Diaspora",
+    twkMin: null,
+    tiuMin: 85,
+    tkpMin: null,
+    cumulativeMin: 311,
+    regulationNote: "KepmenPANRB 674/2026: Kumulatif >= 311 dan TIU >= 85.",
+  },
+  {
+    id: "disabilitas_papua",
+    label: "Disabilitas / Putra-Putri Papua",
+    twkMin: null,
+    tiuMin: 60,
+    tkpMin: null,
+    cumulativeMin: 286,
+    regulationNote: "KepmenPANRB 674/2026: Kumulatif >= 286 dan TIU >= 60.",
+  },
+  {
+    id: "olahragawan",
+    label: "Olahragawan Berprestasi (Kemenpora)",
+    twkMin: null,
+    tiuMin: null,
+    tkpMin: null,
+    cumulativeMin: null,
+    dynamicLowestApplicantFloor: true,
+    regulationNote:
+      "KepmenPANRB 674/2026 (khusus Kemenpora, Permenpora 17/2023): nilai ambang batas adalah nilai terendah pelamar kebutuhan khusus tersebut.",
+  },
+];
+
 export const CPNS_2026_TIE_BREAKER_ORDER = [
   "Nilai Kumulatif SKD",
   "TKP",
@@ -98,6 +150,11 @@ export function evaluateSkd2026Eligibility(
     reason = passedPg
       ? "Memenuhi ambang Disabilitas/Papua (Total >= 286 dan TIU >= 60). Memenuhi syarat nilai SKD 2024 bila NIK, jenjang pendidikan, dan administrasi 2026 sesuai."
       : "Belum memenuhi ambang Disabilitas/Papua (Total >= 286 dan TIU >= 60).";
+  } else if (input.quotaTrack === "olahragawan") {
+    passedPg = totalSkd > 0;
+    reason = passedPg
+      ? "Jalur Khusus Olahragawan Berprestasi (Kemenpora, KepmenPANRB 674/2026): ambang batas ditetapkan dari nilai terendah pelamar kebutuhan khusus tersebut (tanpa batas angka tetap; peringkat 3x formasi memakai seri TKP -> TIU -> TWK)."
+      : "Belum ada skor SKD. Jalur Olahragawan Berprestasi (Kemenpora) memakai nilai terendah pelamar kebutuhan khusus tersebut sebagai ambang batas.";
   } else {
     passedPg = twk >= 65 && tiu >= 80 && tkp >= 166;
     reason = passedPg

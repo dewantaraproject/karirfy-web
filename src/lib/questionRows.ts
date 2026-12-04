@@ -4,7 +4,13 @@ import { applyReviewedQuestion } from "../data/questionBank/questionCorrections"
 export function normalizeNumericalMatrix<T extends Pick<QuestionItem, "type" | "question"> & {
   matrixData?: QuestionItem["matrixData"];
 }>(item: T): T & { matrixData?: QuestionItem["matrixData"] } {
-  if (item.matrixData || item.type.trim().toLowerCase() !== "numerical matrix") return item;
+  const typeLower = item.type.trim().toLowerCase();
+  if (
+    item.matrixData ||
+    (typeLower !== "numerical matrix" && typeLower !== "quantitative reasoning")
+  ) {
+    return item;
+  }
   const lines = item.question.trimEnd().split(/\r?\n/);
   const matches = lines.map((line) => {
     const row = line.match(/^\s*\[\s*(-?\d+|\?)\s*\|\s*(-?\d+|\?)\s*\|\s*(-?\d+|\?)\s*\]\s*$/);

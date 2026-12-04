@@ -116,7 +116,9 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
       ? "Cum Laude / Diaspora"
       : cpnsQuotaTrack === "disabilitas_papua"
         ? "Disabilitas / Papua"
-        : "Umum";
+        : cpnsQuotaTrack === "olahragawan"
+          ? "Olahragawan Berprestasi (Kemenpora)"
+          : "Umum";
 
   const handleCopySummary = async () => {
     const text = [
@@ -147,10 +149,12 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
         ? 85
         : cpnsQuotaTrack === "disabilitas_papua"
           ? 60
-          : 80;
+          : cpnsQuotaTrack === "olahragawan"
+            ? undefined
+            : 80;
     const tkpPassing = cpnsQuotaTrack === "umum" ? 166 : undefined;
     const twkPassed = twkPassing !== undefined ? result.skd.twk >= twkPassing : undefined;
-    const tiuPassed = result.skd.tiu >= tiuPassing;
+    const tiuPassed = tiuPassing !== undefined ? result.skd.tiu >= tiuPassing : undefined;
     const tkpPassed = tkpPassing !== undefined ? result.skd.tkp >= tkpPassing : undefined;
     const skbScore = Math.round(result.skbCatScale100);
     const agencyLabel = agencyType === "pusat" ? "Pusat" : "Daerah";
@@ -320,6 +324,7 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
               <option value="umum">Umum</option>
               <option value="cumlaude_diaspora">Cum Laude / Diaspora</option>
               <option value="disabilitas_papua">Disabilitas / Papua</option>
+              <option value="olahragawan">Olahragawan Berprestasi (Kemenpora)</option>
             </select>
           </div>
           <div>
@@ -535,7 +540,12 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
             {[
               {
                 label: "PG Minimal",
-                val: cpnsQuotaTrack === "disabilitas_papua" ? 286 : 311,
+                val:
+                  cpnsQuotaTrack === "disabilitas_papua"
+                    ? 286
+                    : cpnsQuotaTrack === "olahragawan"
+                      ? 0
+                      : 311,
                 isPgMinimal: true,
               },
               { label: "Zona Daerah", val: 395, isPgMinimal: false },

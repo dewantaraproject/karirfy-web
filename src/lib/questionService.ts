@@ -196,14 +196,20 @@ export function prioritizeUnseenQuestions(
 
 const GENERIC_CATEGORY_PREFIXES = new Set([
   "twk",
+  "twk 2026",
   "tiu",
   "tkp",
+  "tkp 2026",
   "sjt",
   "verbal",
   "numerical",
   "numerik",
   "figural",
+  "tiu figural",
+  "tiu numerik",
+  "tiu verbal",
   "logika",
+  "logical",
   "critical reasoning",
   "akhlak",
   "anti-radikalisme",
@@ -211,25 +217,341 @@ const GENERIC_CATEGORY_PREFIXES = new Set([
   "perbandingan kuantitatif",
 ]);
 
+export type FiguralSubtype2026 =
+  | "matriks"
+  | "serial"
+  | "analogi"
+  | "odd"
+  | "cube"
+  | "other_legacy";
+
+export type NumericSubtype2026 =
+  | "qk"
+  | "deret"
+  | "berhitung"
+  | "matriks_angka"
+  | "cerita"
+  | "visual_noncore";
+
+export type VerbalLogicSubtype2026 =
+  | "silogisme"
+  | "induktif"
+  | "analitis"
+  | "fallback_wacana"
+  | "fallback_argumen"
+  | "excluded_legacy";
+
+export interface SkdFilterOptions {
+  pure2026?: boolean;
+  minNeeded?: number;
+}
+
+function isFiguralDomainItem(q: QuestionItem): boolean {
+  const typeLower = (q.type ?? "").trim().toLowerCase();
+  if (typeLower === "abstract reasoning" || typeLower === "tiu figural spasial") {
+    return true;
+  }
+  if (q.visual?.kind === "figural-odd-one" || q.visual?.kind === "figural-cube-net") {
+    return true;
+  }
+  const catLower = (q.category ?? "").trim().toLowerCase();
+  return /^(?:tiu\s+)?figural\b|^spasial\s+3d|^spatial\b|^mekanika\s+visual|^pattern\s+(?:matrix|sequence|logic)|^logical\s+matrix|^odd[\s-]*one|^analogi\s+transformasi|^visual\s+(?:folding|rotation)/.test(
+    catLower,
+  );
+}
+
+export function classifyFiguralSubtype(q: QuestionItem): FiguralSubtype2026 {
+  const cat = (q.category ?? "").trim().toLowerCase();
+  const stem = (q.question ?? "").trim().toLowerCase();
+
+  // Category FIRST so in-place replaced IDs (e.g. cpns26_fig_odd_01..24 with
+  // category "TIU Figural - Penalaran Matriks 3x3") classify as pure 2026.
+  if (/matriks|matrix/i.test(cat)) return "matriks";
+  if (/\b(?:serial|deret|pattern\s+sequence|pattern\s+logic)\b/i.test(cat)) return "serial";
+  if (/\banalogi\b/i.test(cat)) return "analogi";
+
+  if (/^figural\s*-\s*pola$/i.test(cat)) {
+    if (/matriks/i.test(stem)) return "matriks";
+    if (/\banalogi\b/i.test(stem)) return "analogi";
+    if (/jaring-jaring|kubus/i.test(stem)) return "cube";
+    if (/pencerminan|bayangan\s+cermin|potongan|pecahan|penyusun/i.test(stem)) {
+      return "other_legacy";
+    }
+    return "serial";
+  }
+
+  if (q.visual?.kind === "figural-odd-one" || /ketidaksamaan|odd[\s-]*one/i.test(cat)) {
+    return "odd";
+  }
+  if (
+    q.visual?.kind === "figural-cube-net" ||
+    /kubus|dadu|cube[\s-]*net|3d\s+cubes|net\s+counting|sisi\s+berhadapan/i.test(cat)
+  ) {
+    return "cube";
+  }
+  if (
+    /roda\s+gigi|gear|katrol|lipat\s+kertas|paper\s+punch|folding|pencerminan|jam|mirror|reflection|hitung\s+balok|tampak\s+atas|tangram|konstruksi|spasial\s+3d|spatial|rotation|diagonal\s+count/i.test(
+      cat,
+    )
+  ) {
+    return "other_legacy";
+  }
+
+  if (!cat) {
+    if (/fig_odd/i.test(q.id)) return "odd";
+    if (/fig_cube|cube-net/i.test(q.id)) return "cube";
+  }
+  return "other_legacy";
+}
+
+export function isPure2026FiguralSubtype(subtype: FiguralSubtype2026): boolean {
+  return subtype === "matriks" || subtype === "serial" || subtype === "analogi";
+}
+
 function isFiguralOddItem(q: QuestionItem): boolean {
-  if (q.visual?.kind === "figural-odd-one") return true;
-  return /ketidaksamaan|fig_odd/i.test(`${q.id} ${q.category ?? ""}`);
+  return isFiguralDomainItem(q) && classifyFiguralSubtype(q) === "odd";
 }
 
 function isFiguralCubeItem(q: QuestionItem): boolean {
-  if (q.visual?.kind === "figural-cube-net") return true;
-  return /kubus|fig_cube|cube-net/i.test(`${q.id} ${q.category ?? ""}`);
+  return isFiguralDomainItem(q) && classifyFiguralSubtype(q) === "cube";
+}
+
+function isNumericDomainItem(q: QuestionItem): boolean {
+  const typeLower = (q.type ?? "").trim().toLowerCase();
+  return (
+    typeLower === "quantitative reasoning" ||
+    typeLower === "tiu perbandingan kuantitatif"
+  );
+}
+
+export function classifyNumericSubtype(q: QuestionItem): NumericSubtype2026 {
+  const cat = (q.category ?? "").trim().toLowerCase();
+  const stem = (q.question ?? "").trim().toLowerCase();
+  const visualKind = String((q.visual as { kind?: unknown } | undefined)?.kind ?? "")
+    .trim()
+    .toLowerCase();
+  const isVisual = Boolean(q.imageUrl || q.visual);
+
+  if (
+    /matriks\s*angka|matriks\s*numerik|pola\s+matriks|tabel\s*angka/i.test(cat) ||
+    visualKind === "matrix" ||
+    visualKind === "number-matrix" ||
+    (Array.isArray(q.matrixData) && q.matrixData.length > 0) ||
+    /^\s*\[\s*(?:-?\d+|\?)\s*\|\s*(?:-?\d+|\?)\s*\|\s*(?:-?\d+|\?)\s*\]\s*$/m.test(stem)
+  ) {
+    return "matriks_angka";
+  }
+
+  if (
+    /perbandingan\s+kuantitatif|quantitative\s+comparison|kecukupan\s+data|data\s+sufficiency/i.test(
+      cat,
+    ) ||
+    /kolom\s+a[\s\S]*kolom\s+b|hubungan\s+(?:yang\s+(?:tepat|benar)\s+)?antara\s+(?:kuantitas\s+)?(?:x\s+dan\s+y|p\s*,\s*q|p\s+dan\s+q|x\s*,\s*y)|bandingkan\s+kuantitas/i.test(
+      stem,
+    )
+  ) {
+    return "qk";
+  }
+
+  if (
+    isVisual &&
+    /geometri|garis\s+bilangan|irisan\s+interval|nilai\s+mutlak\s+visual|histogram|dot\s+plot|grafik|spinner|kotak\s+bola|diagram\s+venn/i.test(
+      cat,
+    )
+  ) {
+    return "visual_noncore";
+  }
+
+  if (
+    /deret\s+angka|pola\s+bilangan|barisan\s+bilangan/i.test(cat) ||
+    (/deret|barisan/i.test(cat) &&
+      !/aula|kursi|gedung|tabungan|gaji|produksi|pekerja/i.test(stem))
+  ) {
+    return "deret";
+  }
+
+  if (
+    /berhitung|identitas\s+kuadrat|operasi\s+hitung/i.test(cat) &&
+    !/larutan|pedagang|toko|pekerja|kendaraan|mesin|tabungan|proyek|jarak/i.test(stem)
+  ) {
+    return "berhitung";
+  }
+
+  return "cerita";
+}
+
+function isVerbalLogicDomainItem(q: QuestionItem): boolean {
+  const typeLower = (q.type ?? "").trim().toLowerCase();
+  return (
+    typeLower === "verbal reasoning" ||
+    typeLower === "logical reasoning" ||
+    typeLower === "penalaran analitis & data"
+  );
+}
+
+export function classifyVerbalLogicSubtype(q: QuestionItem): VerbalLogicSubtype2026 {
+  const cat = (q.category ?? "").trim().toLowerCase();
+  const id = (q.id ?? "").trim().toLowerCase();
+  const typeLower = (q.type ?? "").trim().toLowerCase();
+
+  // Check Penalaran Induktif FIRST so "Penalaran Induktif - Analogi" is never excluded as legacy Analogi.
+  if (/penalaran\s+induktif|\binduktif\b/i.test(cat)) return "induktif";
+
+  if (
+    /\b(?:sinonim|antonim|pengelompokan\s+(?:kata|konsep)|padanan\s+hubungan|analogi\s+(?:kata|kalimat|verbal))\b/i.test(
+      cat,
+    )
+  ) {
+    return "excluded_legacy";
+  }
+
+  const isBknAnalitisOrSilogisme =
+    /\b(?:silogisme|penalaran\s+analitis)\b/i.test(cat) ||
+    typeLower === "penalaran analitis & data";
+  if (
+    !isBknAnalitisOrSilogisme &&
+    (/^arch_criticalreasoning_/i.test(id) || /\bcritical\s+reasoning\b/i.test(cat))
+  ) {
+    return "excluded_legacy";
+  }
+
+  if (
+    /gerbang\s+(?:syarat|negasi|logika)|kisi\s+koordinat|arah\s+mata\s+angin|pohon\s+keluarga|struktur\s+organisasi|rentang\s+kendali|jaringan\s+rute/i.test(
+      cat,
+    )
+  ) {
+    return "excluded_legacy";
+  }
+
+  if (
+    typeLower === "penalaran analitis & data" ||
+    /penalaran\s+analitis|\banalitis\b|\bpuzzle\b|graf\s+peringkat|jalur\s+syarat|pohon\s+keputusan/i.test(
+      cat,
+    )
+  ) {
+    return "analitis";
+  }
+
+  if (
+    /silogisme|deduksi|kuantor|implikasi|diagram\s+euler|benar\/salah|logika\s*-\s*logika/i.test(
+      cat,
+    )
+  ) {
+    return "silogisme";
+  }
+
+  if (/penalaran\s+wacana/i.test(cat)) return "fallback_wacana";
+  if (/analisis\s+argumen/i.test(cat)) return "fallback_argumen";
+
+  return "excluded_legacy";
+}
+
+export function isPure2026VerbalSubtype(subtype: VerbalLogicSubtype2026): boolean {
+  return subtype === "silogisme" || subtype === "induktif" || subtype === "analitis";
+}
+
+const QUESTION_THEME_RULES: Array<[string, RegExp]> = [
+  ["netralitas-asn", /netralitas\s+(?:asn|program|birokrasi|aparatur)|dan\s+netralitas|kampanye.*pasangan\s+calon|pilkada.*media\s+sosial|deklarasi.*pasangan\s+calon/i],
+  ["penggelapan-jabatan", /penggelapan\s+dalam\s+jabatan|pasal\s+8\s+uu\s+tipikor/i],
+  ["pemalsuan-buku", /pemalsuan\s+(?:buku|daftar)|pasal\s+9\s+uu\s+tipikor|\(pasal\s+9\)/i],
+  ["perbuatan-curang-pengadaan", /perbuatan\s+curang|pasal\s+7\s+uu\s+tipikor|\(pasal\s+7\)/i],
+  ["pengembalian-kerugian", /pengembalian\s+kerugian\s+negara|pasal\s+4\s+uu\s+tipikor|\(pasal\s+4\)/i],
+  ["pemerasan-jabatan", /pemerasan\s+dalam\s+jabatan|pasal\s+12\s+huruf\s+e/i],
+  ["suap-aktif-pasif", /suap\s+aktif|suap\s+pasif/i],
+  ["gratifikasi", /gratifikasi/i],
+  ["benturan-kepentingan", /benturan\s+kepentingan|konflik\s+kepentingan|pasal\s+12\s+huruf\s+i/i],
+  ["whistleblowing", /whistleblow|pelapor(?:an)?\s+pelanggaran/i],
+  ["lhkpn", /\blhkpn\b/i],
+  ["aset-fasilitas-negara", /aset\s*(?:&|dan)\s*fasilitas\s+negara|pemisahan\s+aset\s+publik/i],
+  ["rahasia-jabatan", /rahasia\s+jabatan|kerahasiaan\s+(?:soal|informasi\s+strategis\s+jabatan)/i],
+  ["disiplin-pp94", /pp\s+(?:no\.?\s*)?94\s*(?:tahun\s+|\/)2021|sanksi\s+disiplin\s+pns|hukuman\s+disiplin\s+pp\s*94/i],
+  ["kesederhanaan-gaya-hidup", /kesederhanaan\s*(?:&|dan)\s*(?:gaya\s+hidup|legitimasi\s+publik)/i],
+  ["pungli", /pungutan\s+liar|\bpungli\b/i],
+  ["perjalanan-dinas", /perjalanan\s+dinas|manipulasi\s+spj/i],
+  ["integritas-akademik", /(?:integritas|kejujuran)\s+(?:akademik|ilmiah)/i],
+  ["laporan-kinerja-fiktif", /manipulasi\s+data\s+capaian|laporan\s+kinerja\s+fiktif/i],
+  ["zona-integritas-apip", /zona\s+integritas|wbk\/wbbm|\bapip\b/i],
+  ["keadilan-layanan", /keadilan.*layanan|tanpa\s+jalur\s+orang\s+dalam/i],
+  ["split-package-pengadaan", /split\s+package|pemecahan\s+paket|spesifikasi\s+mengarah\s+ke\s+merk|persaingan\s+sehat\s+spesifikasi\s+pengadaan/i],
+  ["uu-pdp", /\buu\s+pdp\b|pelindungan\s+data\s+pribadi|uu\s+(?:no\.?\s*)?27\s+tahun\s+2022/i],
+  ["tte-bsre", /tanda\s+tangan\s+elektronik|\btte\b|bsre/i],
+  ["phishing-otp", /\bphishing\b|verifikasi\s+otp|kode\s+otp|rekayasa\s+sosial/i],
+];
+
+const THEME_STOPWORDS = new Set([
+  "yang", "dan", "di", "ke", "dari", "pada", "dalam", "untuk", "dengan", "adalah",
+  "atau", "oleh", "sebagai", "tidak", "akan", "telah", "dapat", "harus", "saat",
+  "atas", "agar", "bagi", "secara", "sesuai", "terhadap", "tentang", "melalui",
+  "seorang", "tersebut", "sebuah", "bahwa", "namun", "tetapi", "serta", "juga",
+  "sudah", "belum", "lebih", "paling", "bukan", "antara", "karena", "sehingga",
+  "jika", "bila", "ketika", "berikut", "pilihan", "pernyataan", "manakah",
+  "tindakan", "sikap", "langkah", "asn", "pns", "twk", "tiu", "tkp", "nilai",
+  "integritas", "uu", "no", "tahun", "pasal",
+]);
+
+export function getQuestionThemeKey(q: QuestionItem): string | null {
+  if (
+    q.imageUrl ||
+    q.visual ||
+    q.matrixData ||
+    q.digitSymbolData ||
+    (isNumericDomainItem(q) && classifyNumericSubtype(q) === "matriks_angka")
+  ) {
+    return null;
+  }
+  const hay = `${q.category ?? ""} ${q.question ?? ""}`;
+  for (const [key, pattern] of QUESTION_THEME_RULES) {
+    if (pattern.test(hay)) return key;
+  }
+  return null;
+}
+
+function getQuestionContentTokens(q: QuestionItem): Set<string> | null {
+  if (
+    q.imageUrl ||
+    q.visual ||
+    q.matrixData ||
+    q.digitSymbolData ||
+    (isNumericDomainItem(q) && classifyNumericSubtype(q) !== "cerita")
+  ) {
+    return null;
+  }
+  const stem = (q.question ?? "").trim();
+  if (stem.length < 80) return null;
+  const raw = `${q.category ?? ""} ${stem}`
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 4 && !THEME_STOPWORDS.has(w));
+  return raw.length > 0 ? new Set(raw) : null;
+}
+
+function tokenJaccardSimilarity(a: Set<string> | null, b: Set<string> | null): number {
+  if (!a || !b || a.size === 0 || b.size === 0) return 0;
+  let intersection = 0;
+  for (const word of a) {
+    if (b.has(word)) intersection += 1;
+  }
+  return intersection / (a.size + b.size - intersection);
 }
 
 export function getQuestionStratumKey(q: QuestionItem): string {
   const raw = (q.category ?? "").trim().toLowerCase().replace(/\s+/g, " ");
-  if (isFiguralOddItem(q)) {
-    const sub = raw.includes(" - ") ? raw.split(" - ").slice(1).join(" - ").trim() : raw;
-    return `figural-odd:${sub || "general"}`;
+  if (isFiguralDomainItem(q)) {
+    const st = classifyFiguralSubtype(q);
+    if (st === "odd" || st === "cube") {
+      const sub = raw.includes(" - ") ? raw.split(" - ").slice(1).join(" - ").trim() : raw;
+      return `figural-${st}:${sub || "general"}`;
+    }
   }
-  if (isFiguralCubeItem(q)) {
+  if (isNumericDomainItem(q) && classifyNumericSubtype(q) === "qk") {
+    const stem = (q.question ?? "").toLowerCase();
+    const isThreeVar =
+      /3\s*(?:data|variabel)|tiga\s+data|\bp\s*,\s*q\s*,?\s*(?:dan\s+)?r\b|\bx\s*,\s*y\s*,?\s*(?:dan\s+)?z\b/i.test(
+        `${raw} ${stem}`,
+      );
     const sub = raw.includes(" - ") ? raw.split(" - ").slice(1).join(" - ").trim() : raw;
-    return `figural-cube:${sub || "general"}`;
+    return `${isThreeVar ? "qk-3var" : "qk-2var"}:${sub || "general"}`;
   }
   if (!raw) return "(default)";
   if (raw.includes(" - ")) {
@@ -288,45 +610,366 @@ function stratifyTier(items: QuestionItem[]): QuestionItem[] {
   return interleaved;
 }
 
-function stratifyVerifiedFirst(items: QuestionItem[]): QuestionItem[] {
-  const verified = items.filter((q) => Boolean(q.verifiedAt));
-  const unverified = items.filter((q) => !q.verifiedAt);
-  return [...stratifyTier(verified), ...stratifyTier(unverified)];
+function isCalibrated2026TiuCategory(q: QuestionItem): boolean {
+  const cat = (q.category ?? "").trim();
+  return (
+    /^tiu\s+verbal\s*-\s*(?:penalaran\s+induktif|silogisme|penalaran\s+analitis)\b/i.test(cat) ||
+    /^tiu\s+numerik\s*-\s*(?:perbandingan\s+kuantitatif|kecukupan\s+data|matriks\s+angka|deret\s+angka|berhitung|soal\s+cerita)\b/i.test(
+      cat,
+    )
+  );
 }
 
-function interleaveStratifiedPool(items: QuestionItem[]): QuestionItem[] {
-  const oddItems: QuestionItem[] = [];
-  const cubeItems: QuestionItem[] = [];
-  const otherItems: QuestionItem[] = [];
-  for (const q of items) {
-    if (isFiguralOddItem(q)) oddItems.push(q);
-    else if (isFiguralCubeItem(q)) cubeItems.push(q);
-    else otherItems.push(q);
-  }
+export function isCalibrated2026TwkCategory(q: QuestionItem): boolean {
+  const cat = (q.category ?? "").trim();
+  return /^twk\s*2026\s*-/i.test(cat);
+}
 
-  // Dedicated 3:2 interleaving (odd, cube, odd, cube, odd) for TIU Figural Spasial
-  // so every 5-item Paket gets 3 Ketidaksamaan + 2 Jaring Kubus (never 5 consecutive cube nets).
-  if (oddItems.length > 0 && cubeItems.length > 0) {
-    const orderedOdd = stratifyVerifiedFirst(oddItems);
-    const orderedCube = stratifyVerifiedFirst(cubeItems);
-    const orderedOther = stratifyVerifiedFirst(otherItems);
-    const pattern: Array<"odd" | "cube"> = ["odd", "cube", "odd", "cube", "odd"];
-    const result: QuestionItem[] = [];
-    let oi = 0;
-    let ci = 0;
-    while (oi < orderedOdd.length && ci < orderedCube.length) {
-      for (const slot of pattern) {
-        if (slot === "odd" && oi < orderedOdd.length) {
-          result.push(orderedOdd[oi++]);
-        } else if (slot === "cube" && ci < orderedCube.length) {
-          result.push(orderedCube[ci++]);
+export function isCalibrated2026TkpCategory(q: QuestionItem): boolean {
+  const cat = (q.category ?? "").trim();
+  return /^tkp\s*2026\s*-/i.test(cat);
+}
+
+function isCalibrated2026Category(q: QuestionItem): boolean {
+  return (
+    isCalibrated2026TiuCategory(q) ||
+    isCalibrated2026TwkCategory(q) ||
+    isCalibrated2026TkpCategory(q)
+  );
+}
+
+function stratifyVerifiedFirst(items: QuestionItem[]): QuestionItem[] {
+  const verifiedCalibrated = items.filter(
+    (q) => Boolean(q.verifiedAt) && isCalibrated2026Category(q),
+  );
+  const verifiedLegacy = items.filter(
+    (q) => Boolean(q.verifiedAt) && !isCalibrated2026Category(q),
+  );
+  const unverified = items.filter((q) => !q.verifiedAt);
+  return [
+    ...stratifyTier(verifiedCalibrated),
+    ...stratifyTier(verifiedLegacy),
+    ...stratifyTier(unverified),
+  ];
+}
+
+function interleaveBySubtypePattern<K extends string>(
+  buckets: Record<K, QuestionItem[]>,
+  pattern: K[],
+): QuestionItem[] {
+  const keys = Object.keys(buckets) as K[];
+  const ordered = {} as Record<K, QuestionItem[]>;
+  const cursors = {} as Record<K, number>;
+  let total = 0;
+  for (const key of keys) {
+    ordered[key] = stratifyVerifiedFirst(buckets[key]);
+    cursors[key] = 0;
+    total += ordered[key].length;
+  }
+  const activePattern = pattern.filter((key) => ordered[key].length > 0);
+  if (activePattern.length === 0 || total === 0) return [];
+
+  const result: QuestionItem[] = [];
+  while (result.length < total) {
+    let progressed = false;
+    for (const slot of activePattern) {
+      if (result.length >= total) break;
+      if (cursors[slot] < ordered[slot].length) {
+        result.push(ordered[slot][cursors[slot]++]);
+        progressed = true;
+      } else {
+        let bestKey: K | null = null;
+        let bestRemaining = 0;
+        for (const key of keys) {
+          const rem = ordered[key].length - cursors[key];
+          if (rem > bestRemaining) {
+            bestRemaining = rem;
+            bestKey = key;
+          }
+        }
+        if (bestKey) {
+          result.push(ordered[bestKey][cursors[bestKey]++]);
+          progressed = true;
         }
       }
     }
-    while (oi < orderedOdd.length) result.push(orderedOdd[oi++]);
-    while (ci < orderedCube.length) result.push(orderedCube[ci++]);
-    if (orderedOther.length > 0) result.push(...orderedOther);
-    return result;
+    if (!progressed) break;
+  }
+  return result;
+}
+
+function getSlotSubtypeKey(q: QuestionItem): string | null {
+  if (isFiguralDomainItem(q)) return `fig:${classifyFiguralSubtype(q)}`;
+  if (isNumericDomainItem(q)) return `num:${classifyNumericSubtype(q)}`;
+  if (isVerbalLogicDomainItem(q)) return `ver:${classifyVerbalLogicSubtype(q)}`;
+  return null;
+}
+
+function spaceThemeTwinsForWindow(ordered: QuestionItem[], windowSize: number): QuestionItem[] {
+  if (windowSize < 2 || ordered.length <= windowSize) return ordered;
+  const themes = ordered.map(getQuestionThemeKey);
+  const tokens = ordered.map(getQuestionContentTokens);
+  const subtypes = ordered.map(getSlotSubtypeKey);
+  const verified = ordered.map(
+    (q) => (q.verifiedAt ? 2 : 0) + (isCalibrated2026Category(q) ? 1 : 0),
+  );
+  const used = new Array<boolean>(ordered.length).fill(false);
+  const spaced: QuestionItem[] = [];
+
+  for (let winStart = 0; winStart < ordered.length; winStart += windowSize) {
+    const winThemes = new Set<string>();
+    const winTokens: Set<string>[] = [];
+
+    for (let s = 0; s < windowSize && winStart + s < ordered.length; s += 1) {
+      const slotIdx = winStart + s;
+      const reqSub = subtypes[slotIdx];
+      const reqVer = verified[slotIdx];
+      let chosen = -1;
+
+      const hasConflict = (idx: number): boolean => {
+        const theme = themes[idx];
+        if (theme && winThemes.has(theme)) return true;
+        const tok = tokens[idx];
+        if (tok && winTokens.some((wt) => tokenJaccardSimilarity(tok, wt) >= 0.3)) return true;
+        return false;
+      };
+
+      // 1. Prefer the exact stratified slot if unused and conflict-free
+      if (!used[slotIdx] && !hasConflict(slotIdx)) {
+        chosen = slotIdx;
+      }
+
+      // 2. Otherwise search earliest unused item preserving subtype, verified tier, and zero theme collision
+      if (chosen === -1) {
+        for (let j = 0; j < ordered.length; j += 1) {
+          if (used[j]) continue;
+          if (verified[j] !== reqVer) continue;
+          if (reqSub !== null && subtypes[j] !== reqSub) continue;
+          if (hasConflict(j)) continue;
+          chosen = j;
+          break;
+        }
+      }
+
+      // 3. Relax verified tier only if needed while keeping subtype + zero theme collision
+      if (chosen === -1) {
+        for (let j = 0; j < ordered.length; j += 1) {
+          if (used[j]) continue;
+          if (reqSub !== null && subtypes[j] !== reqSub) continue;
+          if (hasConflict(j)) continue;
+          chosen = j;
+          break;
+        }
+      }
+
+      // 4. Fallback: earliest unused preserving subtype
+      if (chosen === -1 && reqSub !== null) {
+        for (let j = 0; j < ordered.length; j += 1) {
+          if (!used[j] && subtypes[j] === reqSub) {
+            chosen = j;
+            break;
+          }
+        }
+      }
+
+      // 5. Final fallback: earliest unused item
+      if (chosen === -1) {
+        for (let j = 0; j < ordered.length; j += 1) {
+          if (!used[j]) {
+            chosen = j;
+            break;
+          }
+        }
+      }
+
+      used[chosen] = true;
+      spaced.push(ordered[chosen]);
+      const chosenTheme = themes[chosen];
+      if (chosenTheme) winThemes.add(chosenTheme);
+      const chosenTokens = tokens[chosen];
+      if (chosenTokens) winTokens.push(chosenTokens);
+    }
+  }
+
+  return spaced;
+}
+
+function interleaveStratifiedPool(items: QuestionItem[]): QuestionItem[] {
+  if (items.length === 0) return [];
+
+  // 1. Figural pools (Abstract Reasoning & TIU Figural Spasial):
+  //    Never allow odd/cube items to hijack pure 2026 Matriks 3x3, Serial, and Analogi pools.
+  if (items.every(isFiguralDomainItem)) {
+    const buckets: Record<FiguralSubtype2026, QuestionItem[]> = {
+      matriks: [],
+      serial: [],
+      analogi: [],
+      odd: [],
+      cube: [],
+      other_legacy: [],
+    };
+    for (const q of items) {
+      buckets[classifyFiguralSubtype(q)].push(q);
+    }
+
+    const pureCount =
+      buckets.matriks.length + buckets.serial.length + buckets.analogi.length;
+    if (pureCount > 0) {
+      const isSpatialTopic = items.every(
+        (q) => (q.type ?? "").trim().toLowerCase() === "tiu figural spasial",
+      );
+      // Abstract Reasoning (quota=6): 2 Matriks + 2 Serial + 2 Analogi
+      // TIU Figural Spasial (quota=5): 2 Matriks + 2 Serial + 1 Analogi
+      // Combined 11 slots/paket: 4 Matriks 3x3 + 4 Serial + 3 Analogi across Paket 1..8
+      const pattern: Array<"matriks" | "serial" | "analogi"> = isSpatialTopic
+        ? ["matriks", "serial", "analogi", "matriks", "serial"]
+        : ["matriks", "serial", "analogi", "matriks", "serial", "analogi"];
+      const pureOrdered = interleaveBySubtypePattern(
+        {
+          matriks: buckets.matriks,
+          serial: buckets.serial,
+          analogi: buckets.analogi,
+        },
+        pattern,
+      );
+      const legacyResidual = stratifyVerifiedFirst([
+        ...buckets.other_legacy,
+        ...buckets.odd,
+        ...buckets.cube,
+      ]);
+      return [...pureOrdered, ...legacyResidual];
+    }
+
+    // Legacy 3:2 interleaving applies ONLY when the pool is strictly odd + cube with 0 pure/other items.
+    if (
+      buckets.odd.length > 0 &&
+      buckets.cube.length > 0 &&
+      buckets.other_legacy.length === 0
+    ) {
+      return interleaveBySubtypePattern(
+        { odd: buckets.odd, cube: buckets.cube },
+        ["odd", "cube", "odd", "cube", "odd"],
+      );
+    }
+
+    return stratifyVerifiedFirst(items);
+  }
+
+  // 2. Numeric pools (Quantitative Reasoning & TIU Perbandingan Kuantitatif):
+  //    Balanced deterministic subtype interleaving across Berhitung, Deret Angka, Matriks Angka 3x3,
+  //    Perbandingan Kuantitatif (2-3 Data), and Soal Cerita, strictly before visual non-core filler.
+  if (items.every(isNumericDomainItem)) {
+    const buckets: Record<NumericSubtype2026, QuestionItem[]> = {
+      qk: [],
+      deret: [],
+      berhitung: [],
+      matriks_angka: [],
+      cerita: [],
+      visual_noncore: [],
+    };
+    for (const q of items) {
+      buckets[classifyNumericSubtype(q)].push(q);
+    }
+
+    const isCompareTopic = items.every(
+      (q) => (q.type ?? "").trim().toLowerCase() === "tiu perbandingan kuantitatif",
+    );
+    let coreOrdered: QuestionItem[];
+    if (isCompareTopic) {
+      const nonQk = [
+        ...buckets.cerita,
+        ...buckets.deret,
+        ...buckets.berhitung,
+        ...buckets.matriks_angka,
+      ];
+      coreOrdered =
+        buckets.qk.length > 0 && nonQk.length > 0
+          ? interleaveBySubtypePattern(
+              { qk: buckets.qk, nonQk },
+              ["qk", "nonQk", "qk", "nonQk", "qk"],
+            )
+          : stratifyVerifiedFirst([...buckets.qk, ...nonQk]);
+    } else {
+      const activeCoreTypes = (
+        ["deret", "berhitung", "matriks_angka", "cerita", "qk"] as const
+      ).filter((key) => buckets[key].length > 0);
+      const pattern: Array<"deret" | "berhitung" | "matriks_angka" | "cerita" | "qk"> =
+        buckets.matriks_angka.length > 0
+          ? ["deret", "berhitung", "matriks_angka", "deret", "cerita", "qk"]
+          : ["deret", "berhitung", "cerita", "deret", "cerita", "qk"];
+      coreOrdered =
+        activeCoreTypes.length >= 2
+          ? interleaveBySubtypePattern(
+              {
+                deret: buckets.deret,
+                berhitung: buckets.berhitung,
+                matriks_angka: buckets.matriks_angka,
+                cerita: buckets.cerita,
+                qk: buckets.qk,
+              },
+              pattern,
+            )
+          : stratifyVerifiedFirst([
+              ...buckets.deret,
+              ...buckets.berhitung,
+              ...buckets.matriks_angka,
+              ...buckets.cerita,
+              ...buckets.qk,
+            ]);
+    }
+    const visualTail = stratifyVerifiedFirst(buckets.visual_noncore);
+    return [...coreOrdered, ...visualTail];
+  }
+
+  // 3. Verbal & Logical pools: strictly prioritize pure 2026 Silogisme, Penalaran Induktif, and Analitis.
+  if (items.every(isVerbalLogicDomainItem)) {
+    const buckets: Record<VerbalLogicSubtype2026, QuestionItem[]> = {
+      silogisme: [],
+      induktif: [],
+      analitis: [],
+      fallback_wacana: [],
+      fallback_argumen: [],
+      excluded_legacy: [],
+    };
+    for (const q of items) {
+      buckets[classifyVerbalLogicSubtype(q)].push(q);
+    }
+    const pureCount =
+      buckets.silogisme.length + buckets.induktif.length + buckets.analitis.length;
+    if (pureCount > 0) {
+      const isLogicTopic = items.every(
+        (q) => (q.type ?? "").trim().toLowerCase() === "logical reasoning",
+      );
+      // Combined 13 slots/paket once Tahap 3 lands:
+      // Verbal Reasoning (7): 3 Silogisme + 2 Penalaran Induktif + 2 Analitis
+      // Logical Reasoning (6): 2 Silogisme + 2 Penalaran Induktif + 2 Analitis
+      // Total: 5 Silogisme + 4 Penalaran Induktif + 4 Analitis (with graceful pre-upload fallback)
+      const useTwoLogicInduktif =
+        buckets.induktif.length >= 16 ||
+        (buckets.induktif.length > 0 && buckets.induktif.length * 3 >= pureCount);
+      const pattern: Array<"silogisme" | "induktif" | "analitis"> = isLogicTopic
+        ? useTwoLogicInduktif
+          ? ["silogisme", "induktif", "analitis", "silogisme", "induktif", "analitis"]
+          : ["silogisme", "induktif", "analitis", "silogisme", "analitis", "silogisme"]
+        : buckets.analitis.length > 0
+          ? ["induktif", "silogisme", "analitis", "induktif", "silogisme", "analitis", "silogisme"]
+          : ["induktif", "silogisme", "induktif", "silogisme", "induktif", "silogisme", "silogisme"];
+      const pureOrdered = interleaveBySubtypePattern(
+        {
+          silogisme: buckets.silogisme,
+          induktif: buckets.induktif,
+          analitis: buckets.analitis,
+        },
+        pattern,
+      );
+      const fallbackOrdered = stratifyVerifiedFirst([
+        ...buckets.fallback_wacana,
+        ...buckets.fallback_argumen,
+      ]);
+      const legacyOrdered = stratifyVerifiedFirst(buckets.excluded_legacy);
+      return [...pureOrdered, ...fallbackOrdered, ...legacyOrdered];
+    }
+    return stratifyVerifiedFirst(items);
   }
 
   return stratifyVerifiedFirst(items);
@@ -356,40 +999,134 @@ export function isCpnsSkdAssessmentConfig(
   );
 }
 
+export function isPureCpns2026AssessmentConfig(
+  config: Pick<QuizSessionConfig, "source" | "category" | "title">,
+): boolean {
+  if (!isCpnsSkdAssessmentConfig(config)) return false;
+  const label = `${config.category} ${config.title ?? ""}`.toLowerCase();
+  return !label.includes("kedinasan");
+}
+
 const BKN_LOGIC_PRIORITY_ID = /^(?:arch_logika_|v2_logic_|v3_logic_|cpns26_tiu_)/i;
-const BKN_LOGIC_CATEGORY = /\b(?:silogisme|penalaran\s+analitis|deduksi|kuantor|implikasi|logika)\b/i;
+const BKN_LOGIC_CATEGORY = /\b(?:silogisme|penalaran\s+analitis|penalaran\s+induktif|deduksi|kuantor|implikasi|logika)\b/i;
 
 export function filterSkdCategoryPool(
   categoryType: string,
   candidates: QuestionItem[],
+  minNeededOrOptions: number | SkdFilterOptions = 0,
 ): QuestionItem[] {
   if (candidates.length === 0) return candidates;
+  const opts: SkdFilterOptions =
+    typeof minNeededOrOptions === "number"
+      ? { minNeeded: minNeededOrOptions, pure2026: true }
+      : { pure2026: true, minNeeded: 0, ...minNeededOrOptions };
+  const pure2026 = opts.pure2026 !== false;
+  const minNeeded = Math.max(0, opts.minNeeded ?? 0);
   const catLower = categoryType.trim().toLowerCase();
 
+  if (catLower === "abstract reasoning" || catLower === "tiu figural spasial") {
+    if (!pure2026) return candidates;
+    const pure = candidates.filter((q) =>
+      isPure2026FiguralSubtype(classifyFiguralSubtype(q)),
+    );
+    if (pure.length > 0 && (minNeeded <= 0 || pure.length >= minNeeded)) {
+      return pure;
+    }
+    if (pure.length > 0) {
+      const pureIds = new Set(pure.map((q) => q.id));
+      return [...pure, ...candidates.filter((q) => !pureIds.has(q.id))];
+    }
+    return candidates;
+  }
+
+  if (
+    catLower === "quantitative reasoning" ||
+    catLower === "tiu perbandingan kuantitatif"
+  ) {
+    if (!pure2026) return candidates;
+    const core = candidates.filter(
+      (q) => classifyNumericSubtype(q) !== "visual_noncore",
+    );
+    if (core.length > 0 && (minNeeded <= 0 || core.length >= minNeeded)) {
+      return core;
+    }
+    if (core.length > 0) {
+      const coreIds = new Set(core.map((q) => q.id));
+      return [...core, ...candidates.filter((q) => !coreIds.has(q.id))];
+    }
+    return candidates;
+  }
+
   if (catLower === "logical reasoning") {
-    const eligible = candidates.filter((q) => {
+    const nonGmat = candidates.filter((q) => {
       const cat = q.category ?? "";
-      const isBknTagged = /\b(?:silogisme|penalaran\s+analitis)\b/i.test(cat);
+      const isBknTagged = /\b(?:silogisme|penalaran\s+analitis|penalaran\s+induktif)\b/i.test(cat);
       const isGmat =
         /^arch_criticalreasoning_/i.test(q.id) || /\bcritical\s+reasoning\b/i.test(cat);
       return !isGmat || isBknTagged;
     });
-    if (eligible.length === 0) return candidates;
-    const prioritized = eligible.filter(
+    if (nonGmat.length === 0) return candidates;
+
+    if (pure2026) {
+      const pure = nonGmat.filter((q) =>
+        isPure2026VerbalSubtype(classifyVerbalLogicSubtype(q)),
+      );
+      if (pure.length > 0 && (minNeeded <= 0 || pure.length >= minNeeded)) {
+        return pure;
+      }
+      const tier2 = nonGmat.filter(
+        (q) => classifyVerbalLogicSubtype(q) === "fallback_argumen",
+      );
+      const combined = [...pure, ...tier2];
+      if (combined.length > 0 && (minNeeded <= 0 || combined.length >= minNeeded)) {
+        return combined;
+      }
+      if (combined.length > 0) {
+        const usedIds = new Set(combined.map((q) => q.id));
+        return [...combined, ...nonGmat.filter((q) => !usedIds.has(q.id))];
+      }
+      return nonGmat;
+    }
+
+    const prioritized = nonGmat.filter(
       (q) =>
         BKN_LOGIC_PRIORITY_ID.test(q.id) ||
         q.type.trim().toLowerCase() === "penalaran analitis & data" ||
         BKN_LOGIC_CATEGORY.test(q.category ?? ""),
     );
-    const residual = eligible.filter((q) => !prioritized.includes(q));
-    return prioritized.length > 0 ? [...prioritized, ...residual] : eligible;
+    const residual = nonGmat.filter((q) => !prioritized.includes(q));
+    return prioritized.length > 0 ? [...prioritized, ...residual] : nonGmat;
   }
 
   if (catLower === "verbal reasoning") {
-    const eligible = candidates.filter(
-      (q) => !/\b(?:sinonim|antonim)\b/i.test(q.category ?? ""),
+    const nonVocab = candidates.filter(
+      (q) =>
+        !/\b(?:sinonim|antonim|pengelompokan\s+(?:kata|konsep))\b/i.test(
+          q.category ?? "",
+        ),
     );
-    return eligible.length > 0 ? eligible : candidates;
+    if (!pure2026) {
+      return nonVocab.length > 0 ? nonVocab : candidates;
+    }
+
+    const pure = nonVocab.filter((q) =>
+      isPure2026VerbalSubtype(classifyVerbalLogicSubtype(q)),
+    );
+    if (pure.length > 0 && (minNeeded <= 0 || pure.length >= minNeeded)) {
+      return pure;
+    }
+    const tier2 = nonVocab.filter(
+      (q) => classifyVerbalLogicSubtype(q) === "fallback_wacana",
+    );
+    const combined = [...pure, ...tier2];
+    if (combined.length > 0 && (minNeeded <= 0 || combined.length >= minNeeded)) {
+      return combined;
+    }
+    if (combined.length > 0) {
+      const usedIds = new Set(combined.map((q) => q.id));
+      return [...combined, ...nonVocab.filter((q) => !usedIds.has(q.id))];
+    }
+    return nonVocab.length > 0 ? nonVocab : candidates;
   }
 
   if (catLower === "work personality") {
@@ -440,7 +1177,10 @@ export function pickTryoutPackageSlice(
       uniqueMap.set(q.id, q);
     }
   });
-  const ordered = interleaveStratifiedPool(Array.from(uniqueMap.values()));
+  const ordered = spaceThemeTwinsForWindow(
+    interleaveStratifiedPool(Array.from(uniqueMap.values())),
+    count,
+  );
   if (ordered.length === 0) return [];
 
   const pkgIdx = Math.max(0, Math.floor(packageIndex) - 1);
@@ -653,6 +1393,7 @@ export async function fetchQuizQuestions(
   ) {
     const categories = Array.from(new Set(config.assessmentCategories));
     const isSkdBlueprint = isCpnsSkdAssessmentConfig(config);
+    const isPure2026Skd = isPureCpns2026AssessmentConfig(config);
     const perCat = Math.floor(config.totalQuestions / categories.length);
     let remainder = config.totalQuestions % categories.length;
     const batchOptions = createBatchFetchOptions(options);
@@ -705,37 +1446,151 @@ export async function fetchQuizQuestions(
         combined.push(q);
       }
     };
+    const pickUnseenAvoidThemeTwins = (
+      items: QuestionItem[],
+      targetCount: number,
+    ): QuestionItem[] => {
+      if (targetCount <= 1 || items.length <= 1) {
+        return prioritizeUnseenQuestions(items, targetCount, seenIds);
+      }
+      const ordered = prioritizeUnseenQuestions(items, items.length, seenIds);
+      const picked: QuestionItem[] = [];
+      const deferred: QuestionItem[] = [];
+      const usedThemes = new Set<string>();
+      for (const q of ordered) {
+        if (picked.length >= targetCount) break;
+        const theme = getQuestionThemeKey(q);
+        if (theme && usedThemes.has(theme)) {
+          deferred.push(q);
+          continue;
+        }
+        picked.push(q);
+        if (theme) usedThemes.add(theme);
+      }
+      for (const q of deferred) {
+        if (picked.length >= targetCount) break;
+        picked.push(q);
+      }
+      return picked.slice(0, targetCount);
+    };
+
+    const pickBalancedFromGroups = (
+      groups: QuestionItem[][],
+      weights: number[],
+      allItems: QuestionItem[],
+      targetCount: number,
+    ): QuestionItem[] => {
+      const merged: QuestionItem[] = [];
+      const pickedIds = new Set<string>();
+      const nonEmptyIndices = groups
+        .map((g, idx) => (g.length > 0 ? idx : -1))
+        .filter((idx) => idx >= 0);
+      if (nonEmptyIndices.length === 0) {
+        return pickUnseenAvoidThemeTwins(allItems, targetCount);
+      }
+      const weightSum = nonEmptyIndices.reduce((s, idx) => s + (weights[idx] ?? 1), 0);
+      let allocated = 0;
+      const quotas = new Map<number, number>();
+      nonEmptyIndices.forEach((idx, pos) => {
+        const share =
+          pos === nonEmptyIndices.length - 1
+            ? Math.max(0, targetCount - allocated)
+            : Math.min(
+                groups[idx].length,
+                Math.max(1, Math.round((targetCount * (weights[idx] ?? 1)) / Math.max(1, weightSum))),
+              );
+        const bounded = Math.min(groups[idx].length, share, Math.max(0, targetCount - allocated));
+        quotas.set(idx, bounded);
+        allocated += bounded;
+      });
+      for (const idx of nonEmptyIndices) {
+        const qCount = quotas.get(idx) ?? 0;
+        if (qCount <= 0) continue;
+        const picked = prioritizeUnseenQuestions(groups[idx], qCount, seenIds);
+        for (const item of picked) {
+          if (!pickedIds.has(item.id)) {
+            pickedIds.add(item.id);
+            merged.push(item);
+          }
+        }
+      }
+      if (merged.length < targetCount) {
+        const residual = allItems.filter((q) => !pickedIds.has(q.id));
+        merged.push(...prioritizeUnseenQuestions(residual, targetCount - merged.length, seenIds));
+      }
+      return merged.slice(0, targetCount);
+    };
+
     const pickBalancedUnseen = (
       cat: string,
       items: QuestionItem[],
       targetCount: number,
     ): QuestionItem[] => {
-      if (cat.trim().toLowerCase() === "tiu figural spasial") {
-        const oddPool = items.filter(isFiguralOddItem);
-        const cubePool = items.filter(isFiguralCubeItem);
-        if (oddPool.length > 0 && cubePool.length > 0) {
-          const oddTarget = Math.min(oddPool.length, Math.ceil(targetCount * 0.6));
-          const pickedOdd = prioritizeUnseenQuestions(oddPool, oddTarget, seenIds);
-          const pickedCube = prioritizeUnseenQuestions(
-            cubePool,
-            Math.max(0, targetCount - pickedOdd.length),
-            seenIds,
+      const catKey = cat.trim().toLowerCase();
+      if (catKey === "abstract reasoning" || catKey === "tiu figural spasial") {
+        const matriksPool = items.filter((q) => classifyFiguralSubtype(q) === "matriks");
+        const serialPool = items.filter((q) => classifyFiguralSubtype(q) === "serial");
+        const analogiPool = items.filter((q) => classifyFiguralSubtype(q) === "analogi");
+        if (matriksPool.length + serialPool.length + analogiPool.length > 0) {
+          const weights = catKey === "tiu figural spasial" ? [2, 2, 1] : [2, 2, 2];
+          return pickBalancedFromGroups(
+            [matriksPool, serialPool, analogiPool],
+            weights,
+            [...matriksPool, ...serialPool, ...analogiPool, ...items],
+            targetCount,
           );
-          const pickedSet = new Set([...pickedOdd, ...pickedCube].map((q) => q.id));
-          const merged = [...pickedOdd, ...pickedCube];
-          if (merged.length < targetCount) {
-            merged.push(
-              ...prioritizeUnseenQuestions(
-                items.filter((q) => !pickedSet.has(q.id)),
-                targetCount - merged.length,
-                seenIds,
-              ),
-            );
+        }
+        if (catKey === "tiu figural spasial") {
+          const oddPool = items.filter(isFiguralOddItem);
+          const cubePool = items.filter(isFiguralCubeItem);
+          if (oddPool.length > 0 && cubePool.length > 0) {
+            return pickBalancedFromGroups([oddPool, cubePool], [3, 2], items, targetCount);
           }
-          return merged.slice(0, targetCount);
         }
       }
-      return prioritizeUnseenQuestions(items, targetCount, seenIds);
+      if (catKey === "tiu perbandingan kuantitatif") {
+        const qkPool = items.filter((q) => classifyNumericSubtype(q) === "qk");
+        const ceritaPool = items.filter((q) => {
+          const st = classifyNumericSubtype(q);
+          return st !== "qk" && st !== "visual_noncore";
+        });
+        if (qkPool.length > 0 && ceritaPool.length > 0) {
+          return pickBalancedFromGroups([qkPool, ceritaPool], [3, 2], items, targetCount);
+        }
+      }
+      if (catKey === "quantitative reasoning" && isPure2026Skd) {
+        const deretPool = items.filter((q) => classifyNumericSubtype(q) === "deret");
+        const berhitungPool = items.filter((q) => classifyNumericSubtype(q) === "berhitung");
+        const matriksPool = items.filter((q) => classifyNumericSubtype(q) === "matriks_angka");
+        const ceritaPool = items.filter((q) => classifyNumericSubtype(q) === "cerita");
+        const qkPool = items.filter((q) => classifyNumericSubtype(q) === "qk");
+        const activeCount = [deretPool, berhitungPool, matriksPool, ceritaPool, qkPool].filter(
+          (g) => g.length > 0,
+        ).length;
+        if (activeCount >= 2) {
+          return pickBalancedFromGroups(
+            [deretPool, berhitungPool, matriksPool, ceritaPool, qkPool],
+            matriksPool.length > 0 ? [2, 1, 1, 1, 1] : [2, 1, 0, 2, 1],
+            items,
+            targetCount,
+          );
+        }
+      }
+      if ((catKey === "verbal reasoning" || catKey === "logical reasoning") && isPure2026Skd) {
+        const silPool = items.filter((q) => classifyVerbalLogicSubtype(q) === "silogisme");
+        const indPool = items.filter((q) => classifyVerbalLogicSubtype(q) === "induktif");
+        const anaPool = items.filter((q) => classifyVerbalLogicSubtype(q) === "analitis");
+        if (silPool.length + indPool.length + anaPool.length > 0) {
+          const weights = catKey === "logical reasoning" ? [2, 2, 2] : [3, 2, 2];
+          return pickBalancedFromGroups(
+            [silPool, indPool, anaPool],
+            weights,
+            [...silPool, ...indPool, ...anaPool, ...items],
+            targetCount,
+          );
+        }
+      }
+      return pickUnseenAvoidThemeTwins(items, targetCount);
     };
 
     for (const cat of categories) {
@@ -746,17 +1601,26 @@ export async function fetchQuizQuestions(
       }
       if (target <= 0) continue;
 
+      const skdFilterOpts: SkdFilterOptions = {
+        pure2026: isPure2026Skd,
+        minNeeded:
+          config.tryoutPackageIndex && config.tryoutPackageIndex >= 1
+            ? target * Math.max(8, config.tryoutPackageIndex)
+            : target,
+      };
       const rawMatching = pool.filter(
         (q) => isNotTaken(q) && (q.type === cat || q.category === cat),
       );
-      const matching = isSkdBlueprint ? filterSkdCategoryPool(cat, rawMatching) : rawMatching;
+      const matching = isSkdBlueprint
+        ? filterSkdCategoryPool(cat, rawMatching, skdFilterOpts)
+        : rawMatching;
       if (config.tryoutPackageIndex && config.tryoutPackageIndex >= 1) {
         let candidates = matching;
         const desiredCount = target * config.tryoutPackageIndex;
         if (candidates.length < desiredCount) {
           const localItems = await localTopicQuestions(cat, desiredCount + excluded.size);
           const filteredLocal = isSkdBlueprint
-            ? filterSkdCategoryPool(cat, localItems)
+            ? filterSkdCategoryPool(cat, localItems, skdFilterOpts)
             : localItems;
           candidates = deduplicateQuestionContent([
             ...candidates,
@@ -789,7 +1653,7 @@ export async function fetchQuizQuestions(
         if (added < target) {
           const extraRaw = await localTopicQuestions(cat, target + added + excluded.size);
           const extraFiltered = isSkdBlueprint
-            ? filterSkdCategoryPool(cat, extraRaw)
+            ? filterSkdCategoryPool(cat, extraRaw, skdFilterOpts)
             : extraRaw;
           pushUnique(extraFiltered.filter(isNotTaken).slice(0, target - added));
         }
@@ -808,7 +1672,9 @@ export async function fetchQuizQuestions(
           if (!config.sessionMode) return [];
           const pickedIds = new Set(picked.map((q) => q.id));
           const localRaw = await localTopicQuestions(cat, target + picked.length + excluded.size);
-          const localFiltered = isSkdBlueprint ? filterSkdCategoryPool(cat, localRaw) : localRaw;
+          const localFiltered = isSkdBlueprint
+            ? filterSkdCategoryPool(cat, localRaw, skdFilterOpts)
+            : localRaw;
           const local = localFiltered.filter(
             (q) =>
               isNotTaken(q) &&
@@ -835,7 +1701,9 @@ export async function fetchQuizQuestions(
       if (added < target) {
         const needed = target - added;
         const localRaw = await localTopicQuestions(cat, target + added + excluded.size);
-        const localFiltered = isSkdBlueprint ? filterSkdCategoryPool(cat, localRaw) : localRaw;
+        const localFiltered = isSkdBlueprint
+          ? filterSkdCategoryPool(cat, localRaw, skdFilterOpts)
+          : localRaw;
         const local = localFiltered.filter(
           (q) =>
             isNotTaken(q) &&
@@ -850,7 +1718,9 @@ export async function fetchQuizQuestions(
           pushUnique(extra);
         } else if (added === 0) {
           const fbRaw = await normalizeFallbackList(cat, target + excluded.size);
-          const fbFiltered = isSkdBlueprint ? filterSkdCategoryPool(cat, fbRaw) : fbRaw;
+          const fbFiltered = isSkdBlueprint
+            ? filterSkdCategoryPool(cat, fbRaw, skdFilterOpts)
+            : fbRaw;
           const fb = fbFiltered.filter(
             (q) =>
               isNotTaken(q) &&

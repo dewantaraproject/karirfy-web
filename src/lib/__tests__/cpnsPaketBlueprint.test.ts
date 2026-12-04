@@ -85,16 +85,24 @@ describe("Wave 1A CPNS SKD Stratified Blueprint, SVG Fidelity, Remapper, Remedia
     ).toBe(false);
   });
 
-  it("stratifies Paket 1-8 across sub-categories without alphabetical clustering and serves 3 figural-odd-one + 2 figural-cube-net in every Paket 1-8", () => {
-    // 1. Real TIU Figural Spasial bank (38 odd-one-out + 37 cube-net): every Paket 1..8 gets 3 odd + 2 cube, 0 overlap
+  it("stratifies Paket 1-8 across sub-categories without alphabetical clustering and serves pure 2026 Figural (2 Matriks + 2 Serial + 1 Analogi) in every Paket 1-8", () => {
+    // 1. Real TIU Figural Spasial bank (24 Matriks 3x3 + 16 Serial + 8 Analogi + 27 Cube Nets):
+    //    every Paket 1..8 gets 2 Matriks 3x3 + 2 Serial + 1 Analogi, 0 overlap across 40 slots
+    const pureSpatial = filterSkdCategoryPool("TIU Figural Spasial", TIU_FIGURAL_SPATIAL_QUESTIONS, {
+      pure2026: true,
+      minNeeded: 40,
+    });
+    expect(pureSpatial).toHaveLength(48);
     const allPickedFiguralIds: string[] = [];
     for (let pkg = 1; pkg <= 8; pkg += 1) {
-      const slice = pickTryoutPackageSlice(TIU_FIGURAL_SPATIAL_QUESTIONS, 5, pkg);
+      const slice = pickTryoutPackageSlice(pureSpatial, 5, pkg);
       expect(slice.length).toBe(5);
-      const oddCount = slice.filter((q) => q.visual?.kind === "figural-odd-one").length;
-      const cubeCount = slice.filter((q) => q.visual?.kind === "figural-cube-net").length;
-      expect(oddCount, `Paket ${pkg} must have 3 figural-odd-one`).toBe(3);
-      expect(cubeCount, `Paket ${pkg} must have 2 figural-cube-net`).toBe(2);
+      const matriksCount = slice.filter((q) => /matriks/i.test(q.category ?? "")).length;
+      const serialCount = slice.filter((q) => /\bserial\b/i.test(q.category ?? "")).length;
+      const analogiCount = slice.filter((q) => /\banalogi\b/i.test(q.category ?? "")).length;
+      expect(matriksCount, `Paket ${pkg} must have 2 Penalaran Matriks 3x3`).toBe(2);
+      expect(serialCount, `Paket ${pkg} must have 2 Figural Serial`).toBe(2);
+      expect(analogiCount, `Paket ${pkg} must have 1 Figural Analogi`).toBe(1);
       allPickedFiguralIds.push(...slice.map((q) => q.id));
     }
     expect(new Set(allPickedFiguralIds).size).toBe(40);

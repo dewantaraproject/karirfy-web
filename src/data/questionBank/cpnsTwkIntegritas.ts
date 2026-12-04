@@ -14,258 +14,258 @@ const CPNS_TWK_INTEGRITAS_BASE: QuestionItem[] = [
   {
     id: "cpns26_twk_int_01",
     type: "TWK Integritas",
-    category: "Gratifikasi & Pelaporan KPK (Pasal 12C)",
+    category: "TWK 2026 - Integritas (Batas Pelaporan Penerimaan Hadiah ke UPG/KPK)",
     question:
-      "Seorang pejabat pembuat komitmen menerima parsel bernilai tinggi dari rekanan pengadaan yang diantarkan ke rumahnya saat ia sedang dinas luar kota. Ia baru mengetahui kiriman tersebut dua hari kemudian dan tidak sempat menolak secara langsung. Tindakan paling tepat sesuai ketentuan pemberantasan tindak pidana korupsi adalah:",
+      "Saat sedang menjalankan dinas luar kota, seorang pejabat pembuat komitmen dikabari istrinya bahwa sebuah paket kiriman parsel bernilai tinggi dari mitra rekanan pengadaan diantarkan ke alamat rumah pribadi. Ia baru mengetahui barang itu dua hari setelah kembali ke rumah. Langkah tepat sesuai prosedur hukum pengendalian penerimaan dari mitra kerja adalah ...",
     options: [
       {
         id: "a",
-        text: "Melaporkan penerimaan parsel kepada Inspektorat internal paling lambat 30 hari kalender disertai berita acara pengawasan.",
+        text: "Mengembalikan paket secara langsung ke kantor rekanan disertai foto serah terima di hadapan staf gudang",
       },
       {
         id: "b",
-        text: "Mengembalikan parsel kepada rekanan dengan berita acara serah terima disaksikan atasan langsung maksimal 14 hari kerja.",
+        text: "Melaporkan penerimaan itu kepada KPK atau melalui UPG instansi maksimal tiga puluh hari kerja setelah diterima",
       },
       {
         id: "c",
-        text: "Melaporkan penerimaan gratifikasi ke KPK atau melalui UPG instansi maksimal 30 hari kerja sejak tanggal diterima.",
+        text: "Mengirimkan pemberitahuan ke bagian inspektorat daerah maksimal empat belas hari kalender sejak paket dibuka",
       },
       {
         id: "d",
-        text: "Menyalurkan isi parsel ke panti asuhan setempat melalui bagian rumah tangga kantor disertai berita acara serah terima hibah.",
+        text: "Menyalurkan seluruh paket parsel tersebut ke lembaga sosial terdekat melalui bagian rumah tangga instansi",
       },
       {
         id: "e",
-        text: "Mencatat nilai parsel dalam pelaporan LHKPN tahunan serta melampirkan surat pernyataan independensi pada berkas lelang.",
+        text: "Mencatat taksiran nilai paket barang dalam laporan harta kekayaan tahunan serta lampiran pengadaan",
       },
     ],
-    correct: "c",
+    correct: "b",
     discussion:
-      "1. Berdasarkan Pasal 12C UU No. 20 Tahun 2001, ancaman pidana Pasal 12B gugur bila penerima melaporkan gratifikasi ke KPK (atau melalui UPG instansi) paling lambat 30 hari kerja sejak diterima untuk penetapan status kepemilikan.\n2. Kenapa bukan A atau B? Batas waktu hukum adalah 30 hari kerja ke KPK/UPG (bukan 30 hari kalender hanya ke Inspektorat seperti A), dan pengembalian sepihak ke rekanan (B) tidak memenuhi mekanisme penetapan status oleh KPK.",
+      "Berdasarkan Pasal 12C UU No. 20 Tahun 2001, penerima gratifikasi yang tidak sempat menolak wajib melaporkannya kepada KPK (atau melalui Unit Pengendalian Gratifikasi/UPG instansi) paling lambat 30 hari kerja terhitung sejak tanggal diterima untuk penetapan status kepemilikan agar ancaman pidana Pasal 12B gugur.",
   },
   {
     id: "cpns26_twk_int_02",
     type: "TWK Integritas",
-    category: "Pembuktian Terbalik Gratifikasi (Pasal 12B)",
+    category: "TWK 2026 - Integritas (Beban Pembuktian Gratifikasi Pasal 12B)",
     question:
-      "Berdasarkan Pasal 12B ayat (1) UU No. 20 Tahun 2001 tentang Perubahan atas UU Tipikor, seorang penyelenggara negara yang menerima gratifikasi berhubungan dengan jabatannya dengan nilai Rp15.000.000,00 dikenai mekanisme pembuktian sebagai berikut:",
+      "Dua pejabat pengawas perizinan menerima voucer wisata yang berkaitan dengan jabatan mereka dari perusahaan mitra tanpa pernah melaporkannya kepada lembaga berwenang hingga tenggat hukum terlewati. Pejabat pertama menerima voucer senilai Rp12.500.000,00, sedangkan pejabat kedua menerima voucer senilai Rp7.500.000,00. Berdasarkan ketentuan pembuktian dalam UU Pemberantasan Tindak Pidana Korupsi, perbedaan konsekuensi hukum atas keduanya adalah ...",
     options: [
       {
         id: "a",
-        text: "Beban pembuktian bahwa pemberian itu bukan suap berada pada penerima karena nilainya mencapai Rp10.000.000,00 atau lebih.",
+        text: "Kedua pejabat memikul pembuktian bukan suap karena kedua voucer melampaui batas wajar Rp5.000.000,00.",
       },
       {
         id: "b",
-        text: "Beban pembuktian tetap berada pada penuntut umum karena batas ambang pembuktian terbalik dimulai pada nilai Rp50.000.000,00.",
+        text: "Pejabat pertama memikul pembuktian bukan suap, sedangkan pejabat kedua dibuktikan oleh penuntut umum.",
       },
       {
         id: "c",
-        text: "Pembuktian dilakukan berimbang antara jaksa dan penerima karena nilai gratifikasi berada di rentang Rp10.000.000,00 hingga Rp25.000.000,00.",
+        text: "Penuntut umum memikul pembuktian keduanya karena batas pembuktian terbalik dimulai Rp25.000.000,00.",
       },
       {
         id: "d",
-        text: "Pemeriksaan bukti awal wajib diselesaikan Inspektorat Jenderal sebelum penuntut umum menentukan beban pembuktian di sidang.",
+        text: "Pejabat pertama diperiksa penuntut umum, sedangkan pejabat kedua diselesaikan inspektorat pembina.",
       },
       {
         id: "e",
-        text: "Pembuktian terbalik hanya berlaku bagi pejabat eselon tinggi, sedangkan pelaksana fungsional mengikuti pembuktian biasa oleh jaksa.",
+        text: "Pejabat kedua memikul pembuktian bukan suap, sedangkan pejabat pertama menyetor nilai ke kas daerah.",
       },
     ],
-    correct: "a",
+    correct: "b",
     discussion:
-      "1. Pasal 12B ayat (1) huruf a UU No. 20 Tahun 2001 menetapkan pembuktian terbalik: apabila nilai gratifikasi Rp10.000.000,00 atau lebih, penerima wajib membuktikan bahwa pemberian itu bukan suap. Karena Rp15.000.000,00 melampaui batas tersebut, pilihan A tepat.\n2. Kenapa bukan B atau C? Ambang batas bukan Rp50.000.000,00 (B), dan UU Tipikor tidak mengenal kategori pembuktian berimbang (C); beban ada pada jaksa hanya bila nilainya di bawah Rp10.000.000,00.",
+      "1. Pasal 12B ayat (1) UU No. 20 Tahun 2001 menetapkan batas tegas Rp10.000.000,00: bila nilai gratifikasi Rp10.000.000,00 atau lebih (pejabat pertama, Rp12.500.000,00), beban pembuktian bahwa pemberian itu bukan suap berada pada penerima (pembuktian terbalik); bila kurang dari Rp10.000.000,00 (pejabat kedua, Rp7.500.000,00), beban pembuktian bahwa itu suap berada pada penuntut umum.\n2. Opsi A dan C keliru menetapkan ambang batas nominal; opsi D salah karena gratifikasi di bawah Rp10 juta tetap dapat diproses pidana jika terbukti suap; dan opsi E terbalik dalam penempatan beban pembuktian.",
   },
   {
     id: "cpns26_twk_int_03",
     type: "TWK Integritas",
-    category: "Benturan Kepentingan dalam Pengadaan (Pasal 12 huruf i)",
+    category: "TWK 2026 - Integritas (Penarikan Diri dari Benturan Kepentingan Tender)",
     question:
-      "Ardi ditugaskan sebagai anggota pokja pemilihan pengadaan perangkat jaringan di instansinya. Ketika membuka daftar peserta tender, ia mengetahui bahwa direktur salah satu perusahaan peserta adalah kakak kandungnya sendiri. Sikap berintegritas yang wajib dilakukan Ardi adalah:",
+      "Dalam proses evaluasi teknis pengadaan perangkat jaringan kantor, salah satu peserta tender diketahui dimiliki oleh kakak kandung ketua kelompok kerja pemilihan yang juga ikut menentukan skor kelulusan administrasi. Tindakan pengendalian konflik kepentingan yang tepat dan menjunjung keadilan persaingan usaha adalah ...",
     options: [
       {
         id: "a",
-        text: "Tetap ikut mengevaluasi seluruh peserta tender dengan menandatangani pakta integritas tambahan guna menjamin penilaian objektif.",
+        text: "Mengundurkan diri dari tim evaluasi pengadaan terkait dan melaporkannya kepada pimpinan secara tertulis",
       },
       {
         id: "b",
-        text: "Mengusulkan pengguguran perusahaan kakaknya pada tahap prakualifikasi administratif demi menghindari tudingan konflik kepentingan.",
+        text: "Tetap memimpin rapat penilaian teknis sepanjang perusahaan kerabat tersebut menawarkan harga terendah",
       },
       {
         id: "c",
-        text: "Tetap berada dalam susunan pokja pemilihan tetapi mendelegasikan tanda tangan berita acara pemenang kepada anggota pokja lainnya.",
+        text: "Meminta perusahaan milik kakak kandung menggunakan nama direktur pinjaman agar dokumen tampak netral",
       },
       {
         id: "d",
-        text: "Mendeklarasikan benturan kepentingan secara tertulis kepada pimpinan UKPBJ dan mengundurkan diri dari pokja pemilihan.",
+        text: "Menggugurkan penawaran perusahaan kerabat tersebut sebelum pemeriksaan dokumen kualifikasi secara objektif",
       },
       {
         id: "e",
-        text: "Menyampaikan hubungan keluarga secara lisan kepada ketua pokja sambil tetap mengikuti klarifikasi teknis terhadap peserta lain.",
-      },
-    ],
-    correct: "d",
-    discussion:
-      "1. Pengendalian benturan kepentingan dalam pengadaan mewajibkan deklarasi tertulis (disclosure) atas hubungan afiliasi keluarga dan penarikan diri penuh (recusal) dari pokja agar terhindar dari pelanggaran Pasal 12 huruf i UU Tipikor.\n2. Kenapa bukan A, B, atau C? Pakta tambahan (A) maupun delegasi tanda tangan sebagian (C) tidak menghilangkan bias dalam proses evaluasi, sedangkan menggugurkan sepihak tanpa pemeriksaan dokumen (B) melanggar prinsip keadilan tender.",
-  },
-  {
-    id: "cpns26_twk_int_04",
-    type: "TWK Integritas",
-    category: "Pembedaan Suap, Gratifikasi & Pemerasan",
-    question:
-      "Seorang petugas perizinan menahan penerbitan izin usaha yang sebenarnya sudah lengkap syaratnya selama dua minggu, lalu memberi isyarat kepada pemohon bahwa berkas baru bisa diproses hari ini apabila pemohon menyerahkan 'uang percepatan'. Perbuatan petugas tersebut paling tepat dikategorikan sebagai:",
-    options: [
-      {
-        id: "a",
-        text: "Suap pasif menurut Pasal 12 huruf a UU Tipikor karena terbentuk kesepakatan transaksional antara petugas loket dan pemohon izin.",
-      },
-      {
-        id: "b",
-        text: "Pemerasan dalam jabatan menurut Pasal 12 huruf e UU Tipikor karena petugas menyalahgunakan kuasa memaksa pemohon membayar.",
-      },
-      {
-        id: "c",
-        text: "Gratifikasi terlarang menurut Pasal 12B UU Tipikor karena pemberian dana berasal dari pemohon layanan yang berhubungan dengan jabatan.",
-      },
-      {
-        id: "d",
-        text: "Penggelapan dalam jabatan menurut Pasal 8 UU Tipikor karena petugas sengaja menahan berkas perizinan resmi milik pemohon layanan.",
-      },
-      {
-        id: "e",
-        text: "Penyalahgunaan wewenang administratif menurut Pasal 3 UU Tipikor yang diselesaikan lewat mekanisme pembinaan Inspektorat Daerah.",
-      },
-    ],
-    correct: "b",
-    discussion:
-      "1. Pasal 12 huruf e UU No. 20 Tahun 2001 merumuskan pemerasan dalam jabatan sebagai perbuatan pegawai negeri yang menyalahgunakan kekuasaannya untuk memaksa seseorang memberikan sesuatu atau membayar demi keuntungan melawan hukum.\n2. Kenapa bukan A atau C? Pada suap (A) ada pertemuan kehendak sukarela dua arah, dan pada gratifikasi (C) pemberian bersifat tanam budi tanpa penyanderaan layanan; sedangkan menahan izin lengkap untuk menuntut bayaran berciri khas paksaan pejabat.",
-  },
-  {
-    id: "cpns26_twk_int_05",
-    type: "TWK Integritas",
-    category: "Pengembalian Kerugian Negara (Pasal 4 UU Tipikor)",
-    question:
-      "Dalam audit inspektorat, seorang bendahara terbukti memakai uang kas kegiatan negara sebesar Rp40.000.000,00 untuk kebutuhan pribadi selama tiga bulan. Saat mulai diperiksa, ia segera mengembalikan seluruh uang tersebut ke kas negara. Menurut Pasal 4 UU No. 31 Tahun 1999 jo. UU No. 20 Tahun 2001, akibat hukum dari pengembalian uang tersebut adalah:",
-    options: [
-      {
-        id: "a",
-        text: "Perkara pidana korupsi gugur demi hukum sepanjang penyetoran kembali ke kas negara tuntas sebelum diterbitkannya surat penyidikan.",
-      },
-      {
-        id: "b",
-        text: "Penyelesaian dialihkan menjadi mekanisme Tuntutan Ganti Rugi administratif di bawah pengawasan Inspektorat Jenderal dan BPK.",
-      },
-      {
-        id: "c",
-        text: "Pelaku dibebaskan dari pidana penjara pokok tetapi tetap dijatuhi pidana denda serta sanksi penurunan jabatan selama dua belas bulan.",
-      },
-      {
-        id: "d",
-        text: "Penuntut umum wajib menghentikan perkara berdasarkan asas pemulihan aset karena kerugian keuangan negara telah pulih seluruhnya.",
-      },
-      {
-        id: "e",
-        text: "Tidak menghapuskan sifat dipidananya pelaku, meskipun dapat dipertimbangkan hakim sebagai keadaan yang meringankan pidana.",
-      },
-    ],
-    correct: "e",
-    discussion:
-      "1. Pasal 4 UU No. 31 Tahun 1999 menegaskan bahwa pengembalian kerugian keuangan negara tidak menghapuskan dipidananya pelaku tindak pidana sebagaimana Pasal 2 dan Pasal 3; pengembalian hanya dapat dipertimbangkan hakim untuk meringankan hukuman.\n2. Kenapa bukan A atau B? Pengembalian sebelum penyidikan (A) maupun mekanisme TGR administratif (B) tidak menggugurkan unsur pidana perbuatan melawan hukum yang telah terjadi.",
-  },
-  {
-    id: "cpns26_twk_int_06",
-    type: "TWK Integritas",
-    category: "9 Nilai Integritas KPK - Keberanian & Kejujuran",
-    question:
-      "Saat menyusun laporan realisasi perjalanan dinas tim, ketua tim meminta Rina menaikkan tarif hotel pada kuitansi agar sisa anggarannya bisa digunakan membeli konsumsi rapat bulanan unit. Rina menolak mengubah kuitansi dan melaporkan permintaan tersebut melalui mekanisme pengawasan internal. Tindakan Rina terutama mencerminkan nilai integritas:",
-    options: [
-      {
-        id: "a",
-        text: "Jujur dan berani, karena menjaga kesesuaian bukti keuangan dengan fakta riil serta teguh menolak rekayasa meski diminta atasan.",
-      },
-      {
-        id: "b",
-        text: "Sederhana dan peduli, karena menjaga efisiensi belanja konsumsi rapat bulanan agar anggaran unit kerja tetap hemat.",
-      },
-      {
-        id: "c",
-        text: "Mandiri dan kerja keras, karena menuntaskan penyusunan laporan perjalanan dinas tepat waktu tanpa bantuan tim.",
-      },
-      {
-        id: "d",
-        text: "Disiplin dan tanggung jawab, karena menertibkan berkas administrasi perjalanan dinas sebelum jadwal pemeriksaan.",
-      },
-      {
-        id: "e",
-        text: "Adil dan peduli, karena memastikan pembagian anggaran konsumsi rapat bulanan seluruh anggota tim dilakukan secara proporsional.",
+        text: "Menandatangani pakta pernyataan netralitas di hadapan panitia sambil tetap memegang hak suara penilaian",
       },
     ],
     correct: "a",
     discussion:
-      "1. Dalam 9 Nilai Integritas KPK, menolak pemalsuan kuitansi (mark-up) menampilkan nilai jujur (kesesuaian laporan dengan bukti riil), sedangkan melaporkan instruksi menyimpang dari atasan langsung menampilkan nilai berani.\n2. Kenapa bukan D? Meski disiplin dan tanggung jawab penting dalam administrasi, inti dilema pada kasus ini adalah perlawanan aktif terhadap pemalsuan bukti keuangan atas tekanan atasan, bukan sekadar kepatuhan jadwal.",
+      "Benturan kepentingan dalam pengadaan (sebagaimana diatur Perpres Pengadaan Barang/Jasa dan Pasal 12 huruf i UU Tipikor jika terlibat langsung) wajib dikendalikan secara konkret dengan menyatakan potensi konflik secara tertulis (disclosure) dan menarik diri (recusal) dari proses pengambilan keputusan.",
   },
   {
-    id: "cpns26_twk_int_07",
+    id: "cpns26_twk_int_04",
     type: "TWK Integritas",
-    category: "Netralitas ASN (UU No. 20 Tahun 2023)",
+    category: "TWK 2026 - Integritas (Pemerasan dalam Jabatan vs Suap Pasif)",
     question:
-      "Menjelang pemilihan kepala daerah, seorang ASN membagikan poster kampanye salah satu pasangan calon di akun media sosial pribadinya sambil menuliskan dukungan terbuka di luar jam kerja. Berdasarkan UU No. 20 Tahun 2023 tentang ASN, tindakan tersebut dinilai:",
+      "Seorang koordinator verifikasi izin lingkungan menahan penerbitan rekomendasi operasional pabrik selama tiga pekan padahal seluruh dokumen analisis dampak lingkungan telah lengkap dan memenuhi standar. Ia kemudian menghubungi pengelola pabrik serta menyatakan berkas baru dapat ditandatangani hari itu jika perusahaan menyerahkan uang jasa percepatan di luar tarif resmi. Klasifikasi delik korupsi yang paling akurat atas tindakan pejabat tersebut adalah ...",
     options: [
       {
         id: "a",
-        text: "Diperbolehkan sebagai ekspresi hak politik warga negara sepanjang dilakukan di luar jam kantor memakai perangkat pribadi.",
+        text: "Pemerasan jabatan Pasal 12 huruf e karena pejabat memaksa pemohon membayar memakai tekanan kewenangan.",
       },
       {
         id: "b",
-        text: "Melanggar asas netralitas ASN karena pegawai wajib bebas dari pengaruh dan intervensi semua golongan serta partai politik.",
+        text: "Suap pasif Pasal 12 huruf a karena terbentuk kesepakatan transaksional timbal balik pejabat dan pemohon.",
       },
       {
         id: "c",
-        text: "Dapat dibenarkan sepanjang akun media sosial diatur pada mode privat serta tidak menampilkan logo instansi ataupun seragam dinas.",
+        text: "Gratifikasi ilegal Pasal 12B karena uang percepatan berhubungan dengan jabatan dan melampaui tenggat.",
       },
       {
         id: "d",
-        text: "Hanya dikenai pembinaan etika ringan bagi jabatan pelaksana, sedangkan larangan kampanye ketat berlaku bagi pejabat eselon II ke atas.",
+        text: "Benturan kepentingan Pasal 12 huruf i karena pejabat ikut mengarahkan proses izin usaha pihak swasta.",
       },
       {
         id: "e",
-        text: "Sah dilakukan pada tahapan sebelum penetapan daftar calon tetap oleh KPU selama tidak memakai fasilitas maupun anggaran satuan kerja.",
+        text: "Perbuatan curang Pasal 7 karena penahanan rekomendasi merugikan kelancaran operasi fasilitas produksi.",
+      },
+    ],
+    correct: "a",
+    discussion:
+      "1. Garis pembeda kunci antara suap dan pemerasan dalam jabatan terletak pada inisiatif dan unsur paksaan. Pada kasus ini, syarat izin sudah lengkap namun pejabat sengaja menahannya untuk memaksa pemohon menyerahkan uang. Hal itu memenuhi Pasal 12 huruf e UU No. 20 Tahun 2001 (pemerasan dalam jabatan).\n2. Opsi B (suap pasif) mensyaratkan kesepakatan transaksional yang lahir dari niat bersama tanpa pemaksaan sepihak; opsi C (gratifikasi) bersifat pemberian tanpa syarat paksaan eksplisit; opsi D (Pasal 12 huruf i) berlaku untuk turut serta dalam pengadaan/pemborongan; dan opsi E (Pasal 7) menyangkut kecurangan konstruksi atau pasokan pertahanan.",
+  },
+  {
+    id: "cpns26_twk_int_05",
+    type: "TWK Integritas",
+    category: "TWK 2026 - Integritas (Pengembalian Kerugian Negara Pasal 4)",
+    question:
+      "Setelah laporan awal pemeriksaan keuangan mengungkap penggelembungan harga pada kontrak alat laboratorium daerah sebesar Rp450.000.000,00, pejabat pembuat komitmen segera menyetorkan kembali seluruh selisih kerugian tersebut ke kas daerah disertai surat penyesalan resmi. Kuasa hukumnya kemudian mengajukan penghentian penyidikan karena keuangan negara dianggap sudah pulih sepenuhnya. Berdasarkan asas hukum pemberantasan korupsi, penilaian paling tepat atas pengajuan tersebut adalah ...",
+    options: [
+      {
+        id: "a",
+        text: "Penyidikan patut dihentikan karena asas ultimum remedium mengutamakan pemulihan kas dibanding pidana.",
+      },
+      {
+        id: "b",
+        text: "Perkara beralih ke mekanisme tuntutan ganti rugi administrasi bila setoran tuntas sebelum dakwaan.",
+      },
+      {
+        id: "c",
+        text: "Tuntutan pidana dapat gugur apabila penyetoran dilengkapi persetujuan tertulis badan pemeriksa resmi.",
+      },
+      {
+        id: "d",
+        text: "Pengembalian kerugian negara tidak menghapus pidana pelaku tetapi menjadi pertimbangan meringankan.",
+      },
+      {
+        id: "e",
+        text: "Proses perkara tidak berlanjut ke pidana karena pemulihan kas dialihkan menuju hukuman disiplin berat.",
+      },
+    ],
+    correct: "d",
+    discussion:
+      "1. Pasal 4 UU No. 31 Tahun 1999 menegaskan secara eksplisit bahwa pengembalian kerugian keuangan negara atau perekonomian negara tidak menghapuskan dipidananya pelaku tindak pidana sebagaimana dimaksud dalam Pasal 2 dan Pasal 3. Penjelasan Pasal 4 menyatakan pengembalian tersebut hanya menjadi salah satu faktor yang meringankan hukuman di persidangan.\n2. Opsi A, B, C, dan E semuanya keliru menganggap pemulihan kas negara atau persetujuan administratif mampu menggugurkan proses pidana korupsi.",
+  },
+  {
+    id: "cpns26_twk_int_06",
+    type: "TWK Integritas",
+    category: "TWK 2026 - Integritas (Nilai Sikap Keberanian Moral KPK)",
+    question:
+      "Saat memverifikasi berkas pengawasan lapangan, seorang auditor muda menemukan selisih tarif penginapan yang telah disetujui kepala bidangnya yang dulu membimbingnya sejak masa prajabatan. Di tengah saran rekan senior agar selisih kecil itu dibahas secara kekeluargaan, ia tetap menuangkan temuan tersebut dalam kertas kerja resmi dan mempertahankannya pada forum paparan hasil audit. Dimensi utama yang paling mencerminkan keteguhan auditor tersebut dalam kerangka sembilan nilai integritas adalah ...",
+    options: [
+      {
+        id: "a",
+        text: "Nilai kedisiplinan kelompok inti karena ia menepati tenggat kertas kerja dan menjaga ketertiban audit.",
+      },
+      {
+        id: "b",
+        text: "Nilai keberanian kelompok sikap karena ia menyuarakan kebenaran temuan yang menantang desakan senior.",
+      },
+      {
+        id: "c",
+        text: "Nilai kemandirian kelompok etos karena ia menuntaskan telaah kuitansi secara swadaya bebas intervensi.",
+      },
+      {
+        id: "d",
+        text: "Nilai kesederhanaan kelompok etos karena ia menjaga kewajaran biaya dinas dan mencegah belanja berlebih.",
+      },
+      {
+        id: "e",
+        text: "Nilai kepedulian kelompok sikap karena ia merawat ketenteraman tim pengawas serta wibawa unit auditnya.",
       },
     ],
     correct: "b",
     discussion:
-      "1. Pasal 2 huruf f dan Pasal 9 ayat (2) UU No. 20 Tahun 2023 menegaskan asas netralitas: setiap pegawai ASN harus bebas dari pengaruh dan intervensi semua golongan dan partai politik, melekat baik di dalam maupun di luar jam kerja serta di ruang digital.\n2. Kenapa bukan C atau E? Mode akun privat (C) maupun status sebelum penetapan calon tetap (E) tetap melanggar larangan keberpihakan ASN sesuai SKB Netralitas ASN.",
+      "1. Dalam sembilan nilai integritas KPK, keberanian termasuk kelompok nilai sikap (bersama adil dan peduli), yang bermakna keteguhan hati menyatakan kebenaran dan menolak penyimpangan meskipun menghadapi risiko sosial, relasi kedekatan, atau tekanan senioritas.\n2. Opsi A (kedisiplinan) hanya menyoroti ketepatan waktu dan ketertiban jadwal; opsi C (kemandirian) berfokus pada kemampuan bekerja tanpa bergantung pada orang lain; opsi D (kesederhanaan) menyangkut gaya hidup proporsional; dan opsi E (kepedulian) tidak tepat bila dimaknai sebagai kompromi demi keharmonisan semu.",
+  },
+  {
+    id: "cpns26_twk_int_07",
+    type: "TWK Integritas",
+    category: "TWK 2026 - Integritas (Independensi Pendataan Sosial dan Netralitas)",
+    question:
+      "Menjelang pemutakhiran data terpadu kesejahteraan sosial di tahun politik, seorang koordinator relawan calon anggota legislatif mendatangi petugas verifikasi dinas sosial sambil membawa daftar seratus keluarga miskin yang diklaim belum terdata. Ia menawarkan bantuan sukarela timnya untuk mempercepat survei lapangan agar warga miskin segera menerima bantuan. Tindakan paling tepat bagi petugas verifikasi demi menjaga kemurnian tata kelola data publik adalah ...",
+    options: [
+      {
+        id: "a",
+        text: "Menggunakan daftar relawan sebagai rujukan awal dan mempercepat verifikasi rumah tangga agar merata.",
+      },
+      {
+        id: "b",
+        text: "Melibatkan relawan kandidat dalam pendataan lapangan serta mewajibkan rompi netral beridentitas.",
+      },
+      {
+        id: "c",
+        text: "Menerima daftar usulan secara terbatas bagi warga luar daerah pemilihan lalu memasukkannya ke basis data.",
+      },
+      {
+        id: "d",
+        text: "Menunda pemutakhiran data kelurahan setempat dan mengalihkan jadwal survei selepas pemungutan suara.",
+      },
+      {
+        id: "e",
+        text: "Mengarahkan usulan warga pada musyawarah kelurahan dan verifikasi mandiri bebas perantara partisan.",
+      },
+    ],
+    correct: "e",
+    discussion:
+      "1. Integritas data publik dan netralitas birokrasi (UU No. 20 Tahun 2023) menuntut agar pendataan penerima bantuan sosial dijalankan murni melalui mekanisme resmi negara (musyawarah desa/kelurahan dan verifikasi objektif petugas berwenang), bebas dari intervensi atau klaim jasa pihak partisan, meskipun tujuannya dibungkus alasan percepatan.\n2. Opsi A, B, dan C membuka celah politisasi bansos dan konflik netralitas; sedangkan opsi D merugikan hak warga miskin yang memang berhak atas pemutakhiran data berkala.",
   },
   {
     id: "cpns26_twk_int_08",
     type: "TWK Integritas",
-    category: "Core Values BerAKHLAK - Akuntabel",
+    category: "TWK 2026 - Integritas (Kejujuran Pelaporan Capaian Kinerja Unit)",
     question:
-      "Seorang analis data di dinas sosial menemukan kesalahan rumus pada laporan penyaluran bantuan yang sudah telanjur ia kirim ke pimpinan satu jam sebelumnya. Meskipun pimpinan belum menyadari kekeliruan itu, ia segera mengirim revisi disertai catatan letak kesalahannya dan memperbaiki SOP verifikasi agar tidak terulang. Perilaku ini paling kuat mencerminkan panduan nilai BerAKHLAK aspek:",
+      "Menjelang penutupan evaluasi tahunan kinerja instansi, capaian penyaluran bantuan alat pertanian di lapangan baru mencapai enam puluh persen. Atasan meminta staf penyusun laporan mengubah angka realisasi menjadi seratus persen dengan alasan sisa barang akan dikirim pada awal bulan depan supaya predikat unit tetap unggul. Sikap berintegritas staf penyusun laporan adalah ...",
     options: [
       {
         id: "a",
-        text: "Kompeten, karena analis data menguasai rumus pengolah angka lanjutan dan mampu meningkatkan kapasitas teknis pengelolaan data.",
+        text: "Mencantumkan angka capaian seratus persen agar citra pimpinan daerah tetap baik selama masa penilaian",
       },
       {
         id: "b",
-        text: "Loyal, karena segera menjaga reputasi pimpinan serta mencegah beredarnya kesalahan laporan dinas ke hadapan masyarakat luas.",
+        text: "Menyajikan data realisasi sesuai fakta enam puluh persen serta menjelaskan kendala distribusi apa adanya",
       },
       {
         id: "c",
-        text: "Akuntabel, karena melaksanakan tugas secara jujur, cermat, bertanggung jawab, dan terbuka memperbaiki kekeliruan data.",
+        text: "Menunda pengiriman laporan kinerja tahunan selama tiga bulan hingga sisa barang seluruhnya tiba di desa",
       },
       {
         id: "d",
-        text: "Adaptif, karena tanggap menyesuaikan alur verifikasi data secara cepat ketika menghadapi perubahan kondisi penyaluran bantuan.",
+        text: "Mengubah indikator target tahunan di dokumen perencanaan supaya persentase serapan tampak menyentuh puncak",
       },
       {
         id: "e",
-        text: "Kolaboratif, karena membuka komunikasi lintas bidang dalam pemutakhiran SOP verifikasi agar kinerja tim berjalan lebih selaras.",
+        text: "Membubuhkan catatan kaki terpisah sambil tetap mencetak angka penuh pada ringkasan eksekutif untuk atasan",
       },
     ],
-    correct: "c",
+    correct: "b",
     discussion:
-      "1. Dalam Core Values ASN BerAKHLAK (SE MenPANRB No. 20/2021 dan UU No. 20/2023), Akuntabel mencakup pelaksanaan tugas dengan jujur, bertanggung jawab, cermat, disiplin, dan berintegritas tinggi termasuk berani mengakui serta mengoreksi kesalahan data secara transparan.\n2. Kenapa bukan A atau D? Kompeten (A) menitikberatkan keahlian teknis dan Adaptif (D) pada inovasi menghadapi perubahan, sedangkan inti kasus ini adalah kejujuran mengakui kekeliruan yang belum diketahui atasan.",
+      "Integritas akuntabilitas dan kejujuran menuntut pelaporan capaian kinerja disusun sesuai bukti lapangan yang sah. Manipulasi data realisasi (laporan kinerja fiktif) merusak pengambilan keputusan kebijakan dan mengaburkan pengawasan penggunaan anggaran negara.",
   },
   {
     id: "cpns26_twk_int_09",
@@ -302,98 +302,98 @@ const CPNS_TWK_INTEGRITAS_BASE: QuestionItem[] = [
   {
     id: "cpns26_twk_int_10",
     type: "TWK Integritas",
-    category: "Penggelapan dalam Jabatan (Pasal 8 UU Tipikor)",
+    category: "TWK 2026 - Integritas (Penggelapan dalam Jabatan Pasal 8)",
     question:
-      "Seorang petugas loket retribusi daerah menerima pembayaran tunai dari 40 pedagang pasar, namun hanya menyetorkan dana dari 32 pedagang ke kas daerah dan menghapus catatan 8 transaksi lainnya dari buku penerimaan. Unsur tindak pidana korupsi yang paling tepat menggambarkan perbuatan tersebut adalah:",
+      "Seorang bendahara penerimaan retribusi pasar menempatkan dana setoran tunai para pedagang sebesar Rp80.000.000,00 ke rekening deposito pribadinya selama tiga pekan untuk memperoleh bunga bagi kepentingan sendiri, lalu menyetorkan seluruh pokok dana ke kas daerah sehari sebelum rekonsiliasi bulanan. Berdasarkan kualifikasi delik dalam UU Pemberantasan Tindak Pidana Korupsi, perbuatan bendahara tersebut paling tepat memenuhi unsur ...",
     options: [
       {
         id: "a",
-        text: "Penggelapan dalam jabatan menurut Pasal 8 UU Tipikor karena mengalihkan uang yang dikelola akibat jabatannya secara melawan hukum.",
+        text: "Perbuatan curang Pasal 7 karena bendahara mengurangi penerimaan daerah yang melemahkan keandalan anggaran.",
       },
       {
         id: "b",
-        text: "Pemerasan dalam jabatan menurut Pasal 12 huruf e UU Tipikor karena petugas menerima pembayaran tunai langsung dari pedagang di loket.",
+        text: "Pemalsuan buku Pasal 9 karena bendahara menunda pencatatan setoran kas untuk menukar waktu rekonsiliasi.",
       },
       {
         id: "c",
-        text: "Gratifikasi tidak dilaporkan menurut Pasal 12B UU Tipikor karena uang diterima dari para pedagang pasar yang sedang mengakses layanan.",
+        text: "Pemerasan jabatan Pasal 12 huruf e karena bendahara menekan pedagang pasar demi meraih keuntungan pribadi.",
       },
       {
         id: "d",
-        text: "Suap pasif menurut Pasal 11 UU Tipikor karena dana yang ditahan petugas berkaitan erat dengan kewenangan penerbitan karcis retribusi.",
+        text: "Gratifikasi ilegal Pasal 12B karena bendahara menikmati bunga simpanan dari pengelolaan dana retribusi.",
       },
       {
         id: "e",
-        text: "Perbuatan curang dalam pelayanan menurut Pasal 7 UU Tipikor karena menimbulkan selisih antara jumlah pedagang dan catatan kas daerah.",
+        text: "Penggelapan jabatan Pasal 8 karena bendahara memakai uang kas simpanan tugasnya bagi keuntungan pribadi.",
       },
     ],
-    correct: "a",
+    correct: "e",
     discussion:
-      "1. Pasal 8 UU No. 20 Tahun 2001 memidana pegawai negeri yang dengan sengaja menggelapkan uang atau surat berharga yang disimpan karena jabatannya; menahan setoran retribusi resmi dari 8 pedagang masuk langsung kategori ini (disertai pemalsuan catatan Pasal 9).\n2. Kenapa bukan B atau D? Pedagang membayar tarif retribusi resmi tanpa paksaan ilegal (bukan pemerasan Pasal 12 huruf e) dan tanpa kesepakatan suap (bukan Pasal 11).",
+      "1. Pasal 8 UU No. 20 Tahun 2001 memidana pegawai negeri atau orang yang menjalankan jabatan umum yang dengan sengaja menggelapkan uang atau surat berharga yang disimpan karena jabatannya. Mengalihkan uang kas retribusi negara ke rekening deposito pribadi sudah menyempurnakan unsur penggelapan dalam jabatan meskipun pokok dana kemudian disetor kembali.\n2. Opsi A (Pasal 7) berlaku khusus bagi perbuatan curang pemborong/pengawas bangunan atau pasokan TNI/Polri; opsi B (Pasal 9) mensyaratkan pemalsuan buku/daftar pemeriksaan administrasi; opsi C (Pasal 12 huruf e) mensyaratkan pemaksaan kepada pembayar; dan opsi D (Pasal 12B) menyangkut pemberian pihak lain yang berhubungan dengan jabatan.",
   },
   {
     id: "cpns26_twk_int_11",
     type: "TWK Integritas",
-    category: "Keteladanan Integritas Tokoh Bangsa",
+    category: "TWK 2026 - Integritas (Pemisahan Aset Publik dan Privat)",
     question:
-      "Semasa menjabat Wakil Presiden RI, Mohammad Hatta pernah mengembalikan sisa uang perjalanan dinas ke kas negara karena merasa dana tersebut milik rakyat, serta menolak memanfaatkan fasilitas negara untuk kepentingan keluarga pribadinya. Nilai integritas yang paling menonjol dari keteladanan tersebut bagi ASN masa kini adalah:",
+      "Meneladani ketegasan tokoh penegak hukum Baharuddin Lopa yang memisahkan secara ketat fasilitas negara dari kebutuhan keluarga, seorang kepala balai baru menolak memakai mobil dinas yang sedang kosong pada akhir pekan untuk mengantar pindahan kuliah anaknya meskipun ia sanggup menanggung sendiri seluruh biaya bahan bakar dan tol. Makna keteladanan integritas paling substansial dari sikap pejabat tersebut adalah ...",
     options: [
       {
         id: "a",
-        text: "Prinsip penghematan ekstrem dengan membatasi seluruh perjalanan dinas luar daerah agar serapan anggaran kementerian selalu rendah.",
+        text: "Menekan beban perawatan kendaraan operasional guna menjaga efisiensi pagu belanja kantor setiap tahun.",
       },
       {
         id: "b",
-        text: "Pemisahan tegas antara hak pribadi dan amanah keuangan negara melalui kejujuran, kesederhanaan, serta tanggung jawab atas uang rakyat.",
+        text: "Menghindari kendala klaim asuransi untuk mengantisipasi kerusakan armada di luar hari kerja kedinasan.",
       },
       {
         id: "c",
-        text: "Prinsip kemandirian finansial pejabat dengan membiayai seluruh kebutuhan dinas memakai harta pribadi di luar alokasi resmi APBN.",
+        text: "Menunjukkan tertib pencatatan inventaris barang milik negara pada daftar arsip bagian rumah tangga.",
       },
       {
         id: "d",
-        text: "Delegasi akuntabilitas keuangan dengan menyerahkan seluruh verifikasi belanja dinas kepada bendahara tanpa keterlibatan pejabat.",
+        text: "Menegakkan batas amanah publik dari urusan privat agar pemakaian fasilitas kantor tidak dinormalisasi.",
       },
       {
         id: "e",
-        text: "Transparansi mutlak rumah tangga pejabat dengan memublikasikan rincian daftar belanja keluarga pribadi secara berkala ke publik.",
+        text: "Menjaga kesiapan armada kendaraan dinas untuk kelancaran penjemputan tamu pimpinan pada akhir pekan.",
       },
     ],
-    correct: "b",
+    correct: "d",
     discussion:
-      "1. Keteladanan Mohammad Hatta menegaskan garis batas mutlak antara kepemilikan pribadi dan amanah uang/fasilitas negara: anggaran dinas dipakai secukupnya untuk tugas resmi, sisanya dikembalikan ke kas negara, dan aset negara tidak dipakai keluarga.\n2. Kenapa bukan A atau C? Integritas bukan berarti menolak perjalanan dinas yang memang dibutuhkan negara (A) atau wajib membiayai tugas negara dengan uang pribadi (C), melainkan memakai hak dinas secara jujur dan proporsional.",
+      "1. Inti keteladanan Baharuddin Lopa adalah prinsip etika publik bahwa barang dan kewenangan negara merupakan amanah rakyat yang tidak boleh dicampuradukkan dengan kepentingan pribadi sekecil apa pun, meski biaya operasional ditanggung sendiri. Keteladanan pimpinan (tone at the top) mencegah normalisasi penyalahgunaan aset negara oleh bawahan.\n2. Opsi A, B, C, dan E semuanya merupakan manfaat administratif atau teknis yang wajar, namun bukan substansi moral integritas yang membedakan sikap berprinsip dari sekadar kehati-hatian prosedural.",
   },
   {
     id: "cpns26_twk_int_12",
     type: "TWK Integritas",
-    category: "Sila Kelima & Keadilan Pelayanan Publik",
+    category: "TWK 2026 - Integritas (Keadilan Antrean Tanpa Jalur Khusus Kerabat)",
     question:
-      "Di sebuah loket layanan kependudukan yang sedang antre panjang, seorang kenalan lama petugas datang dan meminta berkasnya didahulukan agar tidak perlu menunggu antrean reguler. Petugas menolak permintaan itu dengan sopan dan tetap memproses pemohon sesuai nomor urut antrean, kecuali bagi pemohon prioritas lansia/disabilitas sesuai SOP. Sikap petugas ini merupakan wujud nyata integritas nilai:",
+      "Saat loket pelayanan sertifikasi halal penuh oleh puluhan pelaku usaha mikro yang mengantre sejak subuh, seorang kerabat atasan datang terlambat sambil menyerahkan map permohonan lewat pintu samping agar segera dicetak lebih dahulu pada pagi itu juga. Tindakan petugas loket yang menegakkan prinsip keadilan pelayanan publik adalah ...",
     options: [
       {
         id: "a",
-        text: "Kemandirian dan kerja keras, karena petugas menyelesaikan antrean dokumen kependudukan secara tertib tanpa melimpahkan tugas ke loket lain.",
+        text: "Memproses permohonan kerabat atasan di meja belakang guna menjaga kelancaran hubungan kerja internal",
       },
       {
         id: "b",
-        text: "Kepedulian sosial dan harmonis, karena petugas tetap menjaga hubungan baik dan kesopanan saat merespons permintaan mendesak warga.",
+        text: "Membuka loket tambahan dadakan khusus tamu pejabat pimpinan supaya antrean umum tidak merasa terganggu",
       },
       {
         id: "c",
-        text: "Adil dan disiplin, karena menolak keistimewaan berbasis kedekatan personal serta konsisten menegakkan SOP antrean resmi.",
+        text: "Meminta tamu tersebut mengambil nomor antrean reguler sehingga seluruh warga dilayani sesuai urutan loket",
       },
       {
         id: "d",
-        text: "Tanggung jawab dan loyalitas, karena petugas menjaga target jumlah dokumen terbit harian agar indeks kinerja instansi tetap tercapai.",
+        text: "Menitipkan berkas kerabat atasan kepada petugas arsip untuk dicetak khusus pada jam istirahat makan siang",
       },
       {
         id: "e",
-        text: "Jujur dan sederhana, karena petugas tidak meminta imbalan tambahan dari kenalan lama maupun warga pemohon layanan sepanjang hari kerja.",
+        text: "Mendahulukan pencetakan berkas tamu kehormatan apabila telah mengantongi surat pengantar dari kepala bidang",
       },
     ],
     correct: "c",
     discussion:
-      "1. Menolak mendahulukan kenalan merupakan wujud nilai Adil (persamaan perlakuan sesuai Sila Kelima Pancasila) dan Disiplin terhadap SOP antrean. Jalur khusus bagi lansia/disabilitas adalah keadilan proporsional yang diatur resmi dalam UU Pelayanan Publik.\n2. Kenapa bukan B? Keramahan dan kepedulian sosial (B) adalah cara berkomunikasi, sedangkan substansi keputusan menolak pilih kasih demi kesetaraan antrean merupakan esensi nilai Adil dan Disiplin.",
+      "Nilai keadilan dan anti-diskriminasi menuntut aparatur melayani seluruh masyarakat sesuai urutan dan prosedur yang berlaku tanpa keistimewaan karena kedekatan kekerabatan atau jabatan (tanpa jalur orang dalam), demi menjaga integritas birokrasi dan kesetaraan hak warga.",
   },
   {
     id: "cpns26_twk_int_13",
@@ -430,66 +430,66 @@ const CPNS_TWK_INTEGRITAS_BASE: QuestionItem[] = [
   {
     id: "cpns26_twk_int_14",
     type: "TWK Integritas",
-    category: "Penggunaan Aset & Fasilitas Negara",
+    category: "TWK 2026 - Integritas (Disiplin Pemakaian Kendaraan Operasional Dinas)",
     question:
-      "Pada akhir pekan, seorang kepala subbagian meminjam mobil dinas berpelat merah untuk keperluan berwisata keluarga ke luar kota sambil mengganti pelat nomornya sementara dengan pelat hitam pribadi. Dari perspektif etika dan integritas ASN, tindakan tersebut melanggar prinsip:",
+      "Akhir pekan menjelang liburan sekolah, seorang kepala seksi meminta kunci mobil dinas kantor kepada petugas garasi dengan alasan hendak mengantar keluarganya menghadiri acara pernikahan di luar provinsi agar lebih hemat bahan bakar pribadi. Sikap tepat petugas pengelola barang milik negara yang mencerminkan integritas penggunaan fasilitas publik adalah ...",
     options: [
       {
         id: "a",
-        text: "Tata tertib registrasi kendaraan bermotor, sedangkan pemakaian mobil dapat ditoleransi apabila seluruh biaya BBM ditanggung pribadi.",
+        text: "Menolak peminjaman mobil dinas untuk keperluan pribadi keluarga dan mencatat dalam kendali garasi",
       },
       {
         id: "b",
-        text: "Disiplin jam kerja dan administrasi peminjaman, yang cukup diselesaikan melalui penggantian biaya perawatan ke bendahara barang.",
+        text: "Meminjamkan kendaraan dinas selama kepala seksi bersedia mengganti biaya bahan bakar serta biaya tol pribadi",
       },
       {
         id: "c",
-        text: "Kerahasiaan profil jabatan, karena keberadaan pejabat beserta fasilitas instansi di lokasi wisata berpotensi menurunkan wibawa lembaga.",
+        text: "Mengizinkan pemakaian mobil dinas asalkan pelat nomor kendaraan diganti sementara menggunakan pelat hitam",
       },
       {
         id: "d",
-        text: "Efisiensi belanja operasional, yang seharusnya dapat dibenarkan apabila penggunaan akhir pekan telah mendapat izin lisan kepala bagian.",
+        text: "Meminta persetujuan lisan bendahara pengeluaran supaya penggunaan akhir pekan tetap masuk jam tugas luar",
       },
       {
         id: "e",
-        text: "Integritas pengelolaan barang milik negara, karena kendaraan dinas khusus tugas kedinasan dan penggantian pelat merupakan manipulasi.",
-      },
-    ],
-    correct: "e",
-    discussion:
-      "1. Kendaraan dinas adalah Barang Milik Negara/Daerah (BMN/BMD) yang hanya diperuntukkan bagi pelaksanaan tugas kedinasan; mengganti pelat merah menjadi hitam menambah unsur ketidakjujuran serta pelanggaran hukum lalu lintas.\n2. Kenapa bukan A atau D? Menanggung BBM sendiri (A) maupun izin lisan atasan (D) tidak mengubah ketentuan hukum bahwa fasilitas dinas dilarang dipakai untuk rekreasi keluarga pribadi.",
-  },
-  {
-    id: "cpns26_twk_int_15",
-    type: "TWK Integritas",
-    category: "Penyalahgunaan Data & Rahasia Jabatan",
-    question:
-      "Seorang pegawai yang bertugas mengelola sistem seleksi pengadaan menerima pesan dari teman kuliahnya yang menanyakan kisaran rincian Harga Perkiraan Sendiri (HPS) rahasia beserta detail penawaran pesaing sebelum masa pembukaan dokumen. Sikap berintegritas yang harus diambil adalah:",
-    options: [
-      {
-        id: "a",
-        text: "Menolak tegas permintaan tersebut, menjaga kerahasiaan dokumen pengadaan, serta mencatat potensi upaya intervensi pengadaan.",
-      },
-      {
-        id: "b",
-        text: "Menyampaikan kisaran pagu global tanpa rincian komponen biaya satuan sebagai wujud pelayanan informasi terbuka kepada calon penyedia.",
-      },
-      {
-        id: "c",
-        text: "Mengirimkan ringkasan dokumen penawaran pesaing kepada seluruh peserta tender secara serentak agar prinsip kesetaraan tetap terjaga.",
-      },
-      {
-        id: "d",
-        text: "Mengarahkan temannya menghubungi anggota pokja pemilihan lainnya agar kewenangan pemberian informasi tidak melekat pada dirinya.",
-      },
-      {
-        id: "e",
-        text: "Menjelaskan struktur perhitungan rincian HPS secara informal di luar forum aanwijzing resmi selama tidak mengirimkan berkas digital.",
+        text: "Menyerahkan kunci mobil operasional setelah kepala seksi berjanji menuliskan laporan perjalanan kunjungan",
       },
     ],
     correct: "a",
     discussion:
-      "1. Menurut Perpres Pengadaan Barang/Jasa Pemerintah, rincian perhitungan HPS dan dokumen penawaran sebelum pembukaan bersifat rahasia (yang terbuka adalah nilai total HPS). Menolak tegas dan mencatat indikasi intervensi menjaga integritas persaingan sehat.\n2. Kenapa bukan B atau E? Memberi informasi rincian secara informal di luar forum penjelasan resmi/aanwijzing (E) atau memberi bocoran parsial (B) menciptakan asimetri informasi dan membuka celah persekongkolan tender.",
+      "Kendaraan dinas adalah barang milik negara yang hanya boleh digunakan untuk tugas kedinasan. Menjaga pemisahan aset publik dan keperluan pribadi keluarga merupakan wujud nilai integritas disiplin, jujur, dan tanggung jawab aparatur terhadap pengelolaan kekayaan negara.",
+  },
+  {
+    id: "cpns26_twk_int_15",
+    type: "TWK Integritas",
+    category: "TWK 2026 - Integritas (Kerahasiaan Nilai Perkiraan Sendiri Pengadaan)",
+    question:
+      "Dua pekan sebelum pembukaan penawaran lelang pembangunan puskesmas, seorang staf teknis pengadaan memberikan rincian harga perkiraan sendiri beserta bocoran kriteria penilaian teknis kepada seorang kenalan direktur perusahaan konstruksi agar dokumen penawarannya tepat sasaran. Dampak hukum dan etika utama tindakan staf teknis tersebut adalah ...",
+    options: [
+      {
+        id: "a",
+        text: "Membantu panitia pengadaan memperoleh calon penyedia berpengalaman agar proyek puskesmas segera berjalan lancar",
+      },
+      {
+        id: "b",
+        text: "Mempercepat proses verifikasi administrasi karena peserta sudah memahami batas atas anggaran sebelum rapat",
+      },
+      {
+        id: "c",
+        text: "Merupakan bentuk pendampingan teknis terbuka supaya pelaku usaha lokal mampu bersaing secara berimbang",
+      },
+      {
+        id: "d",
+        text: "Pelanggaran tata tertib ringan yang dapat diselesaikan cukup dengan memindahkan staf ke subbagian kearsipan",
+      },
+      {
+        id: "e",
+        text: "Pembocoran dokumen strategis merusak persaingan usaha sehat sekaligus melanggar kode etik kerahasiaan jabatan",
+      },
+    ],
+    correct: "e",
+    discussion:
+      "Rincian Harga Perkiraan Sendiri (HPS) terperinci dan dokumen evaluasi internal sebelum waktunya termasuk informasi rahasia yang wajib dijaga. Membocorkannya kepada satu peserta meniadakan prinsip persaingan sehat dan berpotensi menyeret aparatur ke persekongkolan tindak pidana pengadaan.",
   },
   {
     id: "cpns26_twk_int_16",
@@ -526,98 +526,98 @@ const CPNS_TWK_INTEGRITAS_BASE: QuestionItem[] = [
   {
     id: "cpns26_twk_int_17",
     type: "TWK Integritas",
-    category: "Integritas Akademik & Administrasi Kepegawaian",
+    category: "TWK 2026 - Integritas (Kejujuran Ilmiah dan Sistem Merit ASN)",
     question:
-      "Dalam proses seleksi jabatan fungsional, seorang kandidat diminta mengunggah bukti karya tulis ilmiah. Ia tergoda menyalin sebagian besar laporan penelitian rekan kerjanya lalu mengganti nama penulisnya karena tenggat waktu tinggal dua jam. Tindakan yang seharusnya dipilih sesuai nilai integritas ASN adalah:",
+      "Untuk memenuhi angka kredit publikasi kenaikan jenjang analis kebijakan madya, seorang ketua tim menugaskan staf analis muda menyusun seluruh naskah kajian kebijakan mulai dari pengumpulan data lapangan hingga penulisan analisis. Setelah melakukan penyuntingan tata letak singkat, ketua tim mengajukan naskah tersebut ke jurnal profesi dengan mencantumkan namanya sebagai penulis tunggal atas dasar kedudukan strukturalnya. Prinsip integritas yang dilanggar dalam kasus tersebut adalah ...",
     options: [
       {
         id: "a",
-        text: "Menyalin kerangka dan analisis laporan rekan dengan mencantumkan nama atasan serta rekan tersebut sebagai penulis pendamping.",
+        text: "Kepatuhan hierarki jabatan karena penyuntingan tata letak naskah merupakan kewenangan redaksi jurnal.",
       },
       {
         id: "b",
-        text: "Mengunggah laporan rekan tersebut guna memenuhi tenggat sistem, lalu meminta persetujuan lisan pemakaian naskah setelah lolos.",
+        text: "Kejujuran ilmiah meritokrasi karena pengakuan penulis wajib sesuai dengan kontribusi intelektual nyata.",
       },
       {
         id: "c",
-        text: "Memparafrasakan judul serta urutan paragraf karya rekan agar tingkat kemiripan naskah berada di bawah batas sistem pemeriksa.",
+        text: "Efektivitas pembinaan staf karena ketua tim semestinya membagi beban survei lapangan ke seluruh analis.",
       },
       {
         id: "d",
-        text: "Menggunakan jasa penulis profesional eksternal untuk menyusun naskah cepat supaya kualitas dokumen memenuhi standar penilaian.",
+        text: "Keterbukaan data instansi karena publikasi kajian lapangan wajib disetujui sekretaris unit sebelum terbit.",
       },
       {
         id: "e",
-        text: "Mengunggah karya orisinal sesuai kemampuan riil atau menunda pengusulan hingga naskah asli selesai disusun secara jujur.",
-      },
-    ],
-    correct: "e",
-    discussion:
-      "1. Plagiarisme (termasuk parafrasa terselubung tanpa kontribusi intelektual seperti C) dan joki karya ilmiah (D) mencederai kejujuran akademik, asas kemandirian, dan kode etik ASN serta dapat berujung pembatalan pengangkatan maupun sanksi disiplin berat.\n2. Kenapa bukan A atau B? Mencantumkan nama penulis tanpa kontribusi dan persetujuan (A) atau meminta izin belakangan (B) tetap melanggar integritas kepenulisan ilmiah.",
-  },
-  {
-    id: "cpns26_twk_int_18",
-    type: "TWK Integritas",
-    category: "LHKPN & Transparansi Penyelenggara Negara",
-    question:
-      "Kewajiban pelaporan Laporan Harta Kekayaan Penyelenggara Negara (LHKPN) secara periodik kepada KPK pada hakikatnya dirancang sebagai instrumen pencegahan korupsi karena berfungsi untuk:",
-    options: [
-      {
-        id: "a",
-        text: "Menjadi dasar penetapan besaran gaji pokok, tunjangan kinerja, serta kelayakan promosi struktural pejabat setiap tahun anggaran.",
-      },
-      {
-        id: "b",
-        text: "Menggantikan kewajiban pelaporan Surat Pemberitahuan Tahunan pajak penghasilan bagi seluruh pejabat wajib lapor di kementerian.",
-      },
-      {
-        id: "c",
-        text: "Membatasi hak penyelenggara negara memiliki tabungan pribadi, warisan, maupun instrumen investasi resmi selama menduduki jabatan.",
-      },
-      {
-        id: "d",
-        text: "Memastikan transparansi profil harta pejabat agar lonjakan kekayaan tidak wajar dapat dideteksi dan diuji akuntabilitasnya.",
-      },
-      {
-        id: "e",
-        text: "Memberikan pengecualian dari audit pemeriksaan keuangan negara bagi pejabat yang menyampaikan pelaporan harta secara tepat waktu.",
-      },
-    ],
-    correct: "d",
-    discussion:
-      "1. Berdasarkan UU No. 28 Tahun 1999 dan Peraturan KPK tentang LHKPN, pelaporan harta kekayaan secara berkala menjadi instrumen pengawasan preventif untuk membandingkan perkembangan aset pejabat dengan profil penghasilan sahnya.\n2. Kenapa bukan B atau E? LHKPN bersifat komplementer dan tidak menggantikan kewajiban SPT pajak tahunan (B) maupun memberikan kekebalan terhadap audit BPK atau APIP (E).",
-  },
-  {
-    id: "cpns26_twk_int_19",
-    type: "TWK Integritas",
-    category: "Perbuatan Curang dalam Pengadaan (Pasal 7 UU Tipikor)",
-    question:
-      "Seorang pemborong pembangunan jembatan milik pemerintah daerah sengaja mengurangi ketebalan besi tulangan dari spesifikasi kontrak demi memperbesar keuntungan, sementara pengawas lapangan yang mengetahui hal itu membiarkannya karena sudah menerima uang tutup mulut. Dampak terbesar dari integritas yang runtuh pada kasus ini adalah:",
-    options: [
-      {
-        id: "a",
-        text: "Timbulnya denda keterlambatan kontrak serta kewajiban penyedia melakukan perbaikan minor selama masa pemeliharaan konstruksi.",
-      },
-      {
-        id: "b",
-        text: "Kerugian keuangan negara sekaligus ancaman langsung terhadap keselamatan jiwa masyarakat pengguna jembatan tersebut.",
-      },
-      {
-        id: "c",
-        text: "Menurunnya minat kontraktor lokal berpartisipasi pada tender proyek infrastruktur pemerintah daerah di tahun anggaran berikutnya.",
-      },
-      {
-        id: "d",
-        text: "Tertundanya penandatanganan berita acara serah terima pekerjaan sehingga target serapan belanja modal daerah mengalami koreksi.",
-      },
-      {
-        id: "e",
-        text: "Munculnya sengketa perdata antara pemborong utama dan pemasok material besi terkait ketidaksesuaian spesifikasi pengiriman barang.",
+        text: "Kemandirian fungsional karena staf analis muda belum berwenang menyusun telaah kebijakan lintas bidang.",
       },
     ],
     correct: "b",
     discussion:
-      "1. Pengurangan spesifikasi bangunan oleh pemborong dan pembiaran sengaja oleh pengawas memenuhi unsur perbuatan curang Pasal 7 ayat (1) UU Tipikor yang tidak hanya merugikan keuangan negara, tetapi secara langsung mengancam keselamatan jiwa pengguna fasilitas publik.\n2. Kenapa bukan A atau E? Perkara ini bukan sekadar wanprestasi kontrak perdata (E) atau denda pemeliharaan (A) karena terdapat kesengajaan curang yang membahayakan keamanan orang dan barang.",
+      "1. Dalam etika publikasi ilmiah dan sistem merit ASN (UU No. 20 Tahun 2023), jabatan struktural atau supervisi administratif tidak memberikan hak atas kepenulisan tunggal (ghost/gift authorship). Pengakuan penulis wajib didasarkan pada kontribusi intelektual yang jujur dan proporsional agar kenaikan jenjang karier benar-benar mencerminkan kompetensi nyata.\n2. Opsi A, C, D, dan E meleset dari inti pelanggaran berupa perampasan kredit intelektual dan manipulasi syarat meritokrasi.",
+  },
+  {
+    id: "cpns26_twk_int_18",
+    type: "TWK Integritas",
+    category: "TWK 2026 - Integritas (Kepatuhan dan Akurasi Pelaporan LHKPN)",
+    question:
+      "Seorang pejabat pengawas proyek baru saja membeli sebidang tanah menggunakan kredit bank resmi namun sengaja tidak mencantumkannya pada pelaporan harta penyelenggara negara tahun berjalan karena menganggap cicilan kreditnya belum lunas penuh. Kelemahan sikap pejabat tersebut berdasarkan prinsip keterbukaan kekayaan aparatur adalah ...",
+    options: [
+      {
+        id: "a",
+        text: "Pelaporan LHKPN cukup mencantumkan rekening tabungan tunai sedangkan aset tanah dilaporkan seusai pensiun",
+      },
+      {
+        id: "b",
+        text: "Kewajiban lapor aset hanya berlaku bagi pejabat yang terindikasi menerima pengaduan masyarakat tertulis",
+      },
+      {
+        id: "c",
+        text: "Aset yang masih dalam masa angsuran perbankan dibebaskan dari pencatatan harta wajib lapor hingga lunas",
+      },
+      {
+        id: "d",
+        text: "Seluruh aset maupun kewajiban utang tetap wajib dilaporkan jujur dalam LHKPN sebagai kontrol transparansi",
+      },
+      {
+        id: "e",
+        text: "Pelaporan harta benda atas nama pasangan tidak perlu dimuat sepanjang penghasilan utama berasal dari usaha",
+      },
+    ],
+    correct: "d",
+    discussion:
+      "Laporan Harta Kekayaan Penyelenggara Negara (LHKPN) berdasarkan UU No. 28 Tahun 1999 dan Peraturan KPK wajib memuat seluruh harta bergerak, tidak bergerak, surat berharga, kas, serta utang/kewajiban secara jujur termasuk kepemilikan pasangan/anak dalam tanggungan, bukan menunggu cicilan lunas.",
+  },
+  {
+    id: "cpns26_twk_int_19",
+    type: "TWK Integritas",
+    category: "TWK 2026 - Integritas (Sistem Pelaporan Pelanggaran dan Bukti)",
+    question:
+      "Seorang analis pengadaan menemukan bukti kuat bahwa spesifikasi harga perkiraan sendiri proyek renovasi gedung telah dinaikkan secara terstruktur dengan melibatkan dua senior di bagiannya. Ia ingin pelanggaran tersebut ditindak tuntas sekaligus menjaga keabsahan alat bukti dan keamanan dirinya dari tekanan balasan di tempat kerja. Mekanisme pelaporan yang paling mencerminkan integritas sekaligus ketepatan prosedur hukum adalah ...",
+    options: [
+      {
+        id: "a",
+        text: "Menyampaikan laporan bukti terdokumentasi ke kanal resmi APIP maupun KPK untuk perlindungan hukum.",
+      },
+      {
+        id: "b",
+        text: "Memublikasikan salinan dokumen harga proyek di forum terbuka dan menggalang pengawasan masyarakat.",
+      },
+      {
+        id: "c",
+        text: "Mengungkap dugaan penyimpangan pada rapat evaluasi bulanan guna mengajak rekan kerja menilai bersama.",
+      },
+      {
+        id: "d",
+        text: "Menyimpan rapi salinan bukti awal hingga jadwal pemeriksaan reguler badan pemeriksa tiba semester depan.",
+      },
+      {
+        id: "e",
+        text: "Menyampaikan ringkasan temuan lisan kepada rekan senior lintas bidang untuk meminta saran penanganan.",
+      },
+    ],
+    correct: "a",
+    discussion:
+      "1. Dalam kerangka Whistleblowing System (WBS) serta perlindungan pelapor (UU No. 31 Tahun 2014 dan PP No. 43 Tahun 2018), penyampaian laporan disertai bukti awal yang sah melalui kanal resmi (APIP/Inspektorat atau KPK) menjamin kerahasiaan identitas pelapor, keutuhan rantai pembuktian, dan perlindungan hukum dari tindakan balasan.\n2. Opsi B berisiko merusak kerahasiaan penyidikan, memicu penghilangan barang bukti, dan membuka potensi pelanggaran informasi rahasia; opsi C memberi peluang pelaku mengaburkan jejak; opsi D membiarkan kerugian negara terlanjur terjadi; dan opsi E tidak akuntabel serta rawan kebocoran.",
   },
   {
     id: "cpns26_twk_int_20",
@@ -686,66 +686,66 @@ const CPNS_TWK_INTEGRITAS_BASE: QuestionItem[] = [
   {
     id: "cpns26_twk_int_22",
     type: "TWK Integritas",
-    category: "Pungutan Liar & Maladministrasi (UU Pelayanan Publik)",
+    category: "TWK 2026 - Integritas (Pencegahan Pungutan Liar dalam Layanan Catatan Sipil)",
     question:
-      "Seorang petugas kelurahan meminta biaya administrasi sebesar Rp50.000,00 untuk penerbitan surat keterangan domisili padahal peraturan daerah menetapkan layanan tersebut gratis, lalu beralasan uang itu dipakai membeli air minum dan kertas kantor. Penilaian hukum paling tepat terhadap perbuatan tersebut adalah:",
+      "Meskipun pemerintah menetapkan penerbitan kutipan akta kelahiran dan kartu keluarga gratis tanpa biaya, oknum petugas dinas kependudukan tetap meminta biaya cetak dokumen kepada warga kurang mampu yang datang ke loket kelurahan. Klasifikasi pelanggaran hukum dan administrasi dari perbuatan oknum petugas tersebut adalah ...",
     options: [
       {
         id: "a",
-        text: "Termasuk pungutan liar melawan hukum karena tanpa dasar peraturan resmi meskipun alasannya untuk operasional kantor.",
+        text: "Jasa ketik tambahan sukarela yang diperbolehkan selama besarannya disepakati lisan oleh pemohon di loket",
       },
       {
         id: "b",
-        text: "Dapat dibenarkan secara administratif sepanjang warga pemohon layanan menyatakan persetujuan lisan atas kontribusi operasional itu.",
+        text: "Biaya operasional pemeliharaan mesin cetak kelurahan yang boleh dipungut guna menutupi kekurangan kertas",
       },
       {
         id: "c",
-        text: "Bukan termasuk maladministrasi maupun pelanggaran integritas selama dana dicatat pada buku kas internal bukan rekening pribadi.",
+        text: "Pungutan liar dan maladministrasi layanan gratis yang bukan bagian dari ketentuan tarif resmi negara",
       },
       {
         id: "d",
-        text: "Diperbolehkan sementara waktu pada awal tahun anggaran apabila pencairan dana alat tulis kantor kelurahan mengalami keterlambatan.",
+        text: "Retribusi administratif sementara daerah sambil menunggu penerbitan peraturan bupati tentang tarif layanan baru",
       },
       {
         id: "e",
-        text: "Dikategorikan sebagai sumbangan sukarela masyarakat apabila petugas menyediakan kotak partisipasi terbuka dan tanda terima loket.",
+        text: "Kontribusi pembinaan arsip warga yang hasilnya digunakan mendukung kegiatan sosial rukun warga setempat",
       },
     ],
-    correct: "a",
+    correct: "c",
     discussion:
-      "1. Berdasarkan UU No. 25 Tahun 2009 tentang Pelayanan Publik, setiap biaya layanan wajib memiliki dasar hukum resmi (UU/PP tentang PNBP atau Perda tentang Retribusi). Memungut uang di luar aturan adalah pungutan liar (pungli) dan maladministrasi.\n2. Kenapa bukan C atau D? Pencatatan pada kas internal (C) atau keterlambatan anggaran ATK (D) tidak pernah membenarkan penarikan pungutan tanpa dasar hukum; kebutuhan operasional kantor harus dibiayai APBD/APBN.",
+      "Meminta bayaran atas layanan publik yang berdasarkan undang-undang bersifat gratis merupakan pungutan liar (pungli) sekaligus maladministrasi dalam UU No. 25 Tahun 2009 tentang Pelayanan Publik serta melanggar nilai integritas keadilan dan amanah jabatan.",
   },
   {
     id: "cpns26_twk_int_23",
     type: "TWK Integritas",
-    category: "Manipulasi SPJ & Perjalanan Dinas Fiktif",
+    category: "TWK 2026 - Integritas (Pemalsuan Daftar Pemeriksaan Pasal 9)",
     question:
-      "Setelah menghadiri rapat koordinasi di luar kota selama dua hari, seorang pegawai diminta staf keuangan menandatangani kuitansi hotel untuk empat malam agar sisa anggarannya bisa digunakan untuk acara makan bersama akhir tahun unit. Sikap berintegritas yang harus diambil pegawai tersebut adalah:",
+      "Setelah mengikuti rapat koordinasi nasional selama dua hari yang seluruh akomodasi hotelnya telah dibiayai panitia kementerian pusat, seorang peserta utusan daerah mengubah nomor folio dan tanggal bukti penginapan pada buku kendali pengeluaran resmi satuan kerjanya agar dapat mencairkan klaim biaya penginapan penuh sesuai batas atas perjalanan dinas. Delik khusus dalam UU Pemberantasan Tindak Pidana Korupsi yang secara spesifik menjerat perbuatan mengubah catatan resmi tersebut adalah ...",
     options: [
       {
         id: "a",
-        text: "Menandatangani kuitansi empat malam tersebut selama nilai tagihannya tetap berada di bawah pagu maksimal standar biaya masukan.",
+        text: "Pemerasan jabatan Pasal 12 huruf e karena pegawai menuntut pencairan tinggi kepada bendahara pengeluaran.",
       },
       {
         id: "b",
-        text: "Menyetujui penandatanganan kuitansi dengan syarat selisih dana digunakan bagi kegiatan resmi unit dan tidak masuk rekening pribadi.",
+        text: "Penerimaan gratifikasi Pasal 12B karena pegawai menikmati fasilitas kamar gratis dari panitia kementerian.",
       },
       {
         id: "c",
-        text: "Menunda tanda tangan bukti pertanggungjawaban hingga akhir tahun anggaran sambil menunggu persetujuan tertulis kepala subbagian.",
+        text: "Perbuatan curang Pasal 7 karena perubahan faktur menurunkan ketepatan arsip keuangan di satuan kerjanya.",
       },
       {
         id: "d",
-        text: "Mengusulkan pengalihan selisih dua malam menjadi belanja konsumsi rapat koordinasi melalui berita acara kesepakatan internal tim.",
+        text: "Pemalsuan buku administrasi Pasal 9 karena pegawai sengaja mengubah daftar pemeriksaan dinas negara.",
       },
       {
         id: "e",
-        text: "Menolak kuitansi fiktif, menyerahkan bukti riil dua malam sesuai fakta, serta mengingatkan risiko pidana pemalsuan SPJ.",
+        text: "Benturan kepentingan Pasal 12 huruf i karena pegawai bersepakat dengan pengelola hotel penyedia kamar.",
       },
     ],
-    correct: "e",
+    correct: "d",
     discussion:
-      "1. Pertanggungjawaban biaya penginapan perjalanan dinas menganut prinsip at cost (sesuai biaya riil yang benar-benar dikeluarkan). Menggelembungkan jumlah malam termasuk pemalsuan dokumen SPJ (Pasal 9) dan merugikan keuangan negara (Pasal 2/3 UU Tipikor).\n2. Kenapa bukan A atau B? Pagu Standar Biaya Masukan (A) adalah batas tertinggi, bukan hak otomatis, dan pemanfaatan selisih untuk kegiatan unit (B) tetap melanggar hukum pengelolaan APBN/APBD.",
+      "1. Pasal 9 UU No. 20 Tahun 2001 secara khusus memidana pegawai negeri atau orang selain pegawai negeri yang diberi tugas menjalankan suatu jabatan umum secara terus-menerus atau sementara waktu, yang dengan sengaja memalsu buku-buku atau daftar-daftar yang khusus untuk pemeriksaan administrasi.\n2. Opsi A (Pasal 12 huruf e) mensyaratkan pemaksaan terhadap pihak lain; opsi B (Pasal 12B) salah karena fasilitas resmi panitia dinas bukan gratifikasi ilegal melainkan melarang klaim ganda (prinsip at cost); opsi C (Pasal 7) menyangkut kecurangan konstruksi/barang pertahanan; dan opsi E (Pasal 12 huruf i) menyangkut keikutsertaan pejabat dalam pengadaan.",
   },
   {
     id: "cpns26_twk_int_24",
@@ -814,130 +814,130 @@ const CPNS_TWK_INTEGRITAS_BASE: QuestionItem[] = [
   {
     id: "cpns26_twk_int_26",
     type: "TWK Integritas",
-    category: "Integritas Netralitas ASN di Media Sosial Pemilu",
+    category: "TWK 2026 - Integritas (Netralitas Program dan Aset Daerah)",
     question:
-      "Menjelang pemilihan kepala daerah, seorang ASN aktif mengunggah foto dirinya berpose dengan simbol nomor urut salah satu pasangan calon sambil menuliskan ajakan memilih calon tersebut di akun media sosial pribadinya dengan alasan dilakukan pada hari Minggu di luar jam kantor. Menurut aturan netralitas ASN, tindakan tersebut:",
+      "Tiga bulan sebelum pemungutan suara pemilihan kepala daerah, seorang camat diminta menyesuaikan jadwal bazar pemberdayaan usaha mikro yang dibiayai APBD agar digelar bersebelahan dengan rapat akbar salah satu kandidat petahana, lengkap dengan kemasan bantuan bertuliskan semboyan kampanye kandidat tersebut. Alasan paling mendasar bagi camat untuk menolak penggabungan agenda itu sesuai ketentuan kepegawaian adalah ...",
     options: [
       {
         id: "a",
-        text: "Diperbolehkan sebagai penggunaan hak ekspresi warga negara karena dilakukan pada hari libur di luar jadwal jam kerja dinas.",
+        text: "Larangan rangkap jabatan ASN karena camat tidak berwenang menjadi panitia kegiatan usaha mikro.",
       },
       {
         id: "b",
-        text: "Dapat dibenarkan secara administratif selama pegawai tidak mengenakan seragam dinas maupun atribut satuan kerja saat berfoto.",
+        text: "Kewajiban uji kompetensi jabatan karena perubahan jadwal bazar wajib dikaji pejabat fungsional.",
       },
       {
         id: "c",
-        text: "Hanya dilarang bagi pejabat pimpinan tinggi, sedangkan staf pelaksana memiliki ruang ekspresi politik terbatas.",
+        text: "Ketentuan rahasia jabatan pegawai karena rincian penerima bazar dilarang diumumkan secara terbuka.",
       },
       {
         id: "d",
-        text: "Tidak memenuhi unsur pelanggaran netralitas apabila privasi akun dibatasi khusus bagi daftar kerabat dekat.",
+        text: "Aturan pembagian kewenangan dinas karena penyelenggaraan bazar mikro berada di luar tugas camat.",
       },
       {
         id: "e",
-        text: "Tetap melanggar asas netralitas ASN karena kewajiban netral melekat pada status kepegawaian kapan pun termasuk di media sosial.",
+        text: "Asas netralitas aparatur sipil karena program dan aset daerah dilarang dipakai menguntungkan calon.",
       },
     ],
     correct: "e",
     discussion:
-      "1. Berdasarkan UU No. 20 Tahun 2023 dan SKB Pedoman Pembinaan dan Pengawasan Netralitas Pegawai ASN, larangan mengunggah pose simbol nomor urut dan ajakan memilih berlaku penuh kapan pun, baik di dalam maupun di luar jam kerja serta di ruang media sosial.\n2. Kenapa bukan B atau D? Melepas seragam dinas (B) atau mengatur akun privat (D) tidak menghapus status kepegawaian ASN; hak pilih tetap disalurkan secara rahasia di bilik suara.",
+      "1. UU No. 20 Tahun 2023 tentang ASN (asas netralitas) dan PP No. 94 Tahun 2021 tentang Disiplin PNS (Pasal 5 huruf n dan Pasal 14 huruf i) melarang keras PNS memberi dukungan kepada calon kepala daerah dengan memanfaatkan fasilitas, program, anggaran, atau keputusan terkait jabatan yang menguntungkan salah satu pasangan calon.\n2. Opsi A, B, C, dan D keliru mengaitkan kasus dengan larangan rangkap jabatan, uji kompetensi, rahasia jabatan, atau pembagian tugas kewenangan camat, padahal pelanggaran inti dalam kasus adalah politisasi program dan aset APBD yang melanggar asas netralitas ASN.",
   },
   {
     id: "cpns26_twk_int_27",
     type: "TWK Integritas",
-    category: "9 Nilai Integritas KPK - Kesederhanaan & Gaya Hidup ASN",
+    category: "TWK 2026 - Integritas (Keteladanan Kesederhanaan Pejabat di Media Sosial)",
     question:
-      "Beberapa pegawai di instansi pelayanan publik kerap memamerkan barang mewah berharga fantastis di media sosial sehingga memicu kecurigaan masyarakat terhadap integritas lembaga. Dalam kerangka 9 nilai antikorupsi KPK, nilai utama yang sedang ditekankan melalui larangan gaya hidup hedonis (flexing) bagi aparatur negara adalah:",
+      "Seorang kepala bidang pengawasan pelayanan publik mengunggah foto penggunaan jam tangan mewah serta kendaraan pribadi keluaran terbaru di akun media sosial pribadinya, lalu berargumen bahwa seluruh barang itu dibeli dari penghasilan sah di luar dinas. Penilaian etika jabatan paling tepat atas perilaku pejabat publik tersebut adalah ...",
     options: [
       {
         id: "a",
-        text: "Kemandirian, untuk mendorong aparatur mengembangkan usaha sampingan legal agar mampu membiayai gaya hidup modern di luar gaji.",
+        text: "Penayangan gaya hidup pribadi di media sosial merupakan hak privat penuh apabila tidak memakai uang dinas",
       },
       {
         id: "b",
-        text: "Kepatuhan formal, untuk membatasi aktivitas penggunaan media sosial pribadi seluruh aparatur negara baik di dalam maupun luar jam kerja.",
+        text: "Pamer kemewahan pejabat publik melemahkan kepercayaan masyarakat dan menyimpangi etika kesederhanaan aparatur",
       },
       {
         id: "c",
-        text: "Tanggung jawab administratif, agar seluruh pegawai memusatkan perhatian pada ketepatan waktu pelaporan harta tanpa sorotan publik.",
+        text: "Larangan pamer harta hanya berlaku bagi aparat penegak hukum sehingga bidang pelayanan sipil dikecualikan",
       },
       {
         id: "d",
-        text: "Kesederhanaan, untuk menekan dorongan konsumtif pemicu perilaku koruptif serta menjaga empati dan kepercayaan publik.",
+        text: "Unggahan barang mewah diperbolehkan sepanjang akun media sosial memakai nama keluarga serta bukan nama dinas",
       },
       {
         id: "e",
-        text: "Kerja keras, untuk memastikan seluruh aparatur memfokuskan energi pada pencapaian target layanan dibanding aktivitas media sosial.",
-      },
-    ],
-    correct: "d",
-    discussion:
-      "1. Kesederhanaan merupakan satu dari 9 nilai antikorupsi KPK (jujur, peduli, mandiri, disiplin, tanggung jawab, kerja keras, sederhana, berani, adil). Hidup bersahaja menekan keserakahan (greed) pemicu korupsi sekaligus memelihara empati kepada pembayar pajak.\n2. Kenapa bukan B atau C? Larangan flexing bukan pelarangan total memakai media sosial (B) dan bukan sekadar urusan administrasi pelaporan harta (C), melainkan pembinaan karakter hidup wajar sesuai profil penghasilan sah.",
-  },
-  {
-    id: "cpns26_twk_int_28",
-    type: "TWK Integritas",
-    category: "Peran Pengawas Internal (APIP) & Zona Integritas WBK/WBBM",
-    question:
-      "Sebuah kantor pelayanan mengejar predikat Wilayah Bebas dari Korupsi (WBK), tetapi pimpinan unit hanya memasang spanduk antikorupsi dan mempercepat proses hanya ketika tim penilai datang melakukan survei. Kelemahan mendasar dari pendekatan tersebut dalam pembangunan Zona Integritas adalah:",
-    options: [
-      {
-        id: "a",
-        text: "Integritas direduksi menjadi pencitraan seremonial tanpa reformasi pengendalian internal, transparansi, dan budaya kerja nyata.",
-      },
-      {
-        id: "b",
-        text: "Kurangnya alokasi anggaran publikasi digital untuk menyebarluaskan capaian inovasi layanan kepada responden survei kepuasan.",
-      },
-      {
-        id: "c",
-        text: "Terlalu banyak pegawai pelaksana yang dilibatkan dalam penyusunan SOP pelayanan sehingga evaluasi internal menjadi berlarut.",
-      },
-      {
-        id: "d",
-        text: "Belum terpenuhinya standar kemegahan fisik ruang tunggu serta gedung yang menjadi indikator penentu utama WBK.",
-      },
-      {
-        id: "e",
-        text: "Ketidaktepatan jadwal survei persepsi masyarakat yang seharusnya digelar setelah dokumen perubahan ditetapkan.",
-      },
-    ],
-    correct: "a",
-    discussion:
-      "1. Pembangunan Zona Integritas menuju WBK/WBBM menuntut perubahan substantif pada 6 area pengungkit (manajemen perubahan, tata laksana, SDM, akuntabilitas, pengawasan, dan pelayanan publik) serta hasil nyata bebas pungli, bukan seremoni saat tim penilai datang.\n2. Kenapa bukan D atau B? Predikat WBK tidak ditentukan oleh kemegahan gedung (D) maupun gencarnya publikasi (B), melainkan konsistensi pelayanan bersih dan kepuasan riil masyarakat.",
-  },
-  {
-    id: "cpns26_twk_int_29",
-    type: "TWK Integritas",
-    category: "Suap Aktif vs Suap Pasif (UU Tipikor)",
-    question:
-      "Seorang kontraktor secara sengaja menyerahkan sejumlah uang kepada pejabat pembuat komitmen agar perusahaannya dimenangkan dalam lelang proyek perbaikan jalan, dan pejabat tersebut menyetujui serta menerima uangnya. Dalam UU Pemberantasan Tipikor, pihak yang dapat dipidana adalah:",
-    options: [
-      {
-        id: "a",
-        text: "Hanya pejabat pembuat komitmen selaku penyelenggara negara penerima uang karena melanggar sumpah jabatan dan kewenangan publik.",
-      },
-      {
-        id: "b",
-        text: "Baik kontraktor pemberi suap (suap aktif) maupun pejabat penerima suap (suap pasif) sama-sama dijerat pidana korupsi.",
-      },
-      {
-        id: "c",
-        text: "Hanya kontraktor pemberi uang karena berinisiatif mempengaruhi hasil evaluasi lelang, sedangkan pejabat diproses disiplin ASN.",
-      },
-      {
-        id: "d",
-        text: "Keduanya tidak dapat dijerat pidana korupsi sepanjang spesifikasi konstruksi jalan yang dikerjakan nantinya memenuhi mutu kontrak.",
-      },
-      {
-        id: "e",
-        text: "Hanya pokja pemilihan dan panitia lelang secara administratif tanpa pertanggungjawaban pidana pribadi bagi direktur perusahaan.",
+        text: "Pejabat cukup memberi keterangan sumber warisan keluarga pada kolom komentar guna meredam kritik warga",
       },
     ],
     correct: "b",
     discussion:
-      "1. UU No. 31 Tahun 1999 jo. UU No. 20 Tahun 2001 menjerat kedua belah pihak dalam transaksi suap: pemberi suap (suap aktif, Pasal 5 ayat 1 / Pasal 13) dan pegawai negeri penerima suap (suap pasif, Pasal 5 ayat 2 / Pasal 12 huruf a dan b).\n2. Kenapa bukan A atau D? Suap bersifat delik kesepakatan dua arah sehingga pemberi tidak berstatus korban (bukan hanya pejabat seperti A), dan terpenuhinya mutu jalan (D) tidak menghapus tindak pidana suap yang sudah selesai terjadi.",
+      "Nilai kesederhanaan dalam sembilan nilai integritas KPK serta etika ASN (UU No. 20 Tahun 2023 jo. SE KemenPANRB/Mendagri tentang pola hidup sederhana) menekankan bahwa pejabat publik wajib menjaga kepatutan dan kewajaran gaya hidup demi menjaga legitimasi dan kepercayaan publik, sekalipun kekayaan berasal dari sumber sah.",
+  },
+  {
+    id: "cpns26_twk_int_28",
+    type: "TWK Integritas",
+    category: "TWK 2026 - Integritas (Zona Integritas dan Kontrol Diskresi)",
+    question:
+      "Sebuah kantor layanan perizinan menargetkan predikat Wilayah Bebas dari Korupsi dengan memasang anjungan pendaftaran digital dan poster pakta integritas di ruang tunggu. Namun, kewenangan menyetujui percepatan berkas dan membebaskan persyaratan teknis tambahan masih terpusat pada satu kepala seksi tanpa jejak audit sistem maupun kanal pengaduan independen. Langkah pembenahan kelembagaan paling mendasar agar pencegahan korupsi efektif adalah ...",
+    options: [
+      {
+        id: "a",
+        text: "Memangkas monopoli diskresi tertutup lewat standar keputusan baku dan jejak audit sistem terbuka.",
+      },
+      {
+        id: "b",
+        text: "Memperbanyak anjungan pendaftaran terpadu dan memperpendek antrean pemohon di ruang tunggu utama.",
+      },
+      {
+        id: "c",
+        text: "Menambah intensitas pembinaan kode etik serta pembacaan pakta integritas berkala pada apel pegawai.",
+      },
+      {
+        id: "d",
+        text: "Memperluas kanal survei indeks kepuasan warga dan memantau ketepatan terbit izin tiap triwulan.",
+      },
+      {
+        id: "e",
+        text: "Meningkatkan skema tunjangan petugas verifikasi serta pembaruan perangkat keras loket pendaftaran.",
+      },
+    ],
+    correct: "a",
+    discussion:
+      "1. Dalam rumus pencegahan korupsi Robert Klitgaard (Corruption = Monopoly + Discretion - Accountability) serta prinsip Zona Integritas WBK/WBBM, akar kerawanan korupsi layanan publik adalah monopoli kewenangan dan diskresi tertutup tanpa akuntabilitas yang dapat diaudit. Pemangkasan diskresi subjektif disertai jejak audit objektif menutup celah penyimpangan di sumbernya.\n2. Opsi B, C, D, dan E semuanya merupakan perbaikan layanan yang baik, tetapi tidak menyentuh celah struktural berupa kewenangan sepihak kepala seksi yang luput dari pengujian audit.",
+  },
+  {
+    id: "cpns26_twk_int_29",
+    type: "TWK Integritas",
+    category: "TWK 2026 - Integritas (Suap Aktif vs Suap Pasif Tanpa Penyerahan)",
+    question:
+      "Seorang direktur perusahaan alat kesehatan mendatangi ketua kelompok kerja pengadaan rumah sakit daerah dan menjanjikan komisi lima persen dari nilai kontrak apabila spesifikasi teknis lelang diarahkan ke produknya. Ketua kelompok kerja segera menolak tawaran tersebut, menghentikan pertemuan, dan melaporkan peristiwa itu beserta bukti rekaman pesan kepada aparat pengawas. Status hukum perbuatan kedua pihak menurut UU Pemberantasan Tindak Pidana Korupsi adalah ...",
+    options: [
+      {
+        id: "a",
+        text: "Belum terpenuhi delik Pasal 5 karena tawaran ditolak serta belum ada serah terima uang maupun kerugian.",
+      },
+      {
+        id: "b",
+        text: "Kedua pihak dijerat Pasal 15 tentang percobaan suap hingga hakim menguji itikad ketua kelompok lelang.",
+      },
+      {
+        id: "c",
+        text: "Perbuatan direktur termasuk gratifikasi Pasal 12B yang langsung gugur karena pejabat menolak tawaran.",
+      },
+      {
+        id: "d",
+        text: "Perbuatan direktur masuk delik Pasal 7 pengadaan karena unsur kerugian keuangan negara belum terwujud.",
+      },
+      {
+        id: "e",
+        text: "Direktur memenuhi delik suap aktif Pasal 5 karena janji komisi sekalipun pejabat tegas menolak tawarannya.",
+      },
+    ],
+    correct: "e",
+    discussion:
+      "1. Pasal 5 ayat (1) huruf a UU No. 20 Tahun 2001 merumuskan suap aktif sebagai perbuatan memberi ATAU MENJANJIKAN sesuatu kepada pegawai negeri/penyelenggara negara agar berbuat atau tidak berbuat sesuatu dalam jabatannya yang bertentangan dengan kewajibannya. Delik ini bersifat formil: cukup dengan adanya janji komisi, perbuatan pemberi sudah selesai secara hukum meski ditolak dan tanpa kerugian negara, sedangkan pejabat yang tegas menolak dan melapor bebas dari delik suap pasif.\n2. Opsi A dan D keliru mensyaratkan serah terima uang atau kerugian negara; opsi B salah menuduh pejabat yang menolak terlibat percobaan suap; dan opsi C mencampuradukkan janji suap transaksional dengan gratifikasi.",
   },
   {
     id: "cpns26_twk_int_30",
@@ -1102,162 +1102,162 @@ const CPNS_TWK_INTEGRITAS_BASE: QuestionItem[] = [
   {
     id: "cpns26_twk_int_35",
     type: "TWK Integritas",
-    category: "Gratifikasi dalam Bentuk Fasilitas & Diskon Khusus Rekanan",
+    category: "TWK 2026 - Integritas (Gratifikasi Wajib Lapor vs Berlaku Umum)",
     question:
-      "Sebuah hotel yang sering digunakan untuk rapat resmi kementerian menawarkan potongan harga kamar 70% khusus bagi pejabat pengadaan dan keluarganya saat liburan pribadi, padahal promo tersebut tidak tersedia bagi masyarakat umum. Sikap paling tepat sesuai etika antikorupsi adalah:",
+      "Seorang anggota kelompok kerja pengadaan menginap bersama keluarganya saat cuti di sebuah hotel yang rutin menjadi lokasi rapat kementeriannya. Hotel tersebut menyediakan potongan tarif 15 persen secara terbuka di situs web bagi seluruh pemegang kartu debit bank nasional, namun manajer pemasaran hotel juga menawarkan tambahan potongan khusus 40 persen khusus bagi pejabat pengadaan kementerian itu. Klasifikasi pengendalian gratifikasi yang paling tepat atas kedua potongan tersebut adalah ...",
     options: [
       {
         id: "a",
-        text: "Menerima potongan harga tersebut karena pejabat tetap membayar 30% tarif kamar sehingga bukan merupakan pemberian cuma-cuma.",
+        text: "Kedua potongan bebas dari pelaporan KPK karena pemakaian kamar berlangsung di masa cuti keluarga.",
       },
       {
         id: "b",
-        text: "Menerima penawaran tersebut memakai nama anggota keluarga saat pemesanan agar tidak tercatat sebagai fasilitas kedinasan pejabat.",
+        text: "Potongan 15 persen berlaku umum bebas lapor, sementara potongan khusus 40 persen wajib dilaporkan.",
       },
       {
         id: "c",
-        text: "Menerima fasilitas diskon sepanjang pejabat menandatangani surat pernyataan bahwa promo tidak mempengaruhi tender.",
+        text: "Kedua potongan wajib dilaporkan ke KPK dalam 30 hari kerja karena hotel merupakan mitra kementerian.",
       },
       {
         id: "d",
-        text: "Menolak diskon khusus tersebut karena rabat istimewa terkait jabatan termasuk gratifikasi yang berpotensi memicu konflik kepentingan.",
+        text: "Potongan khusus 40 persen bebas lapor selama penghematan totalnya berada di bawah Rp10.000.000,00.",
       },
       {
         id: "e",
-        text: "Menyetujui potongan harga selama tidak disertai pemberian uang tunai maupun fasilitas tambahan lain di luar tarif kamar hotel.",
-      },
-    ],
-    correct: "d",
-    discussion:
-      "1. Penjelasan Pasal 12B UU No. 20 Tahun 2001 mendefinisikan gratifikasi dalam arti luas meliputi uang, barang, rabat (diskon), komisi, tiket perjalanan, serta fasilitas penginapan. Diskon 70% yang tidak berlaku umum dari rekanan wajib ditolak.\n2. Kenapa bukan A atau C? Membayar sebagian 30% (A) tetap mengandung unsur rabat terlarang, dan surat pernyataan objektivitas (C) tidak menghapus potensi tanam budi maupun benturan kepentingan di pengadaan berikutnya.",
-  },
-  {
-    id: "cpns26_twk_int_36",
-    type: "TWK Integritas",
-    category: "Teori GONE dalam Pencegahan Korupsi",
-    question:
-      "Dalam teori GONE yang dikemukakan Jack Bologna (Greed, Opportunity, Need, Exposure), sebuah instansi memperketat audit digital transaksi, memisahkan fungsi pembuat komitmen dan bendahara, serta menerapkan sanksi tegas yang dipublikasikan secara berkala kepada pegawai. Langkah tersebut terutama ditujukan untuk menutup faktor:",
-    options: [
-      {
-        id: "a",
-        text: "Need (kebutuhan dasar) karena reformasi pengawasan otomatis memperbaiki kecukupan penghasilan seluruh pegawai.",
-      },
-      {
-        id: "b",
-        text: "Greed (keserakahan) secara langsung melalui pembinaan kesadaran moral tanpa mengubah prosedur pengendalian internal.",
-      },
-      {
-        id: "c",
-        text: "Opportunity melalui pemisahan tugas dan audit digital, serta Exposure melalui penegakan sanksi tegas untuk membangun efek jera.",
-      },
-      {
-        id: "d",
-        text: "Rationalization (pembenaran) melalui pembinaan mental agar pegawai tidak lagi mencari alasan atas penyimpangan.",
-      },
-      {
-        id: "e",
-        text: "Pressure (tekanan kinerja) dengan mengurangi beban verifikasi berlapis agar pencairan anggaran lebih fleksibel.",
-      },
-    ],
-    correct: "c",
-    discussion:
-      "1. Dalam teori GONE (Jack Bologna), Greed dan Need bersumber dari faktor individu, sedangkan Opportunity (celah sistem) dan Exposure (konsekuensi pengungkapan dan sanksi) bersifat organisasional. Pemisahan tugas + audit menutup Opportunity, sedangkan sanksi tegas memperkuat Exposure.\n2. Kenapa bukan D atau E? Rationalization (D) dan Pressure (E) merupakan terminologi dari teori Fraud Triangle (Donald Cressey), bukan empat unsur teori GONE.",
-  },
-  {
-    id: "cpns26_twk_int_37",
-    type: "TWK Integritas",
-    category: "Keadilan Layanan Tanpa Jalur Orang Dalam",
-    question:
-      "Saat antrean pengurusan dokumen kependudukan sedang panjang, seorang kenalan lama datang langsung ke balik meja Anda sambil menyelipkan map berkasnya agar diproses lebih dulu dibanding warga lain yang sudah mengantre sejak pagi. Tindakan yang paling mencerminkan nilai keadilan dan integritas adalah:",
-    options: [
-      {
-        id: "a",
-        text: "Menolak permintaan secara ramah dan tegas, menjelaskan aturan antrean setara, lalu mengarahkannya mengambil nomor antrean resmi.",
-      },
-      {
-        id: "b",
-        text: "Memproses berkas kenalan tersebut pada sela waktu istirahat makan siang agar tidak memotong alokasi jam antrean warga di ruang tunggu.",
-      },
-      {
-        id: "c",
-        text: "Mengarahkan kenalan tersebut kepada petugas loket sebelah yang antreannya lebih pendek agar Anda tetap menjaga netralitas di loket.",
-      },
-      {
-        id: "d",
-        text: "Memproses berkasnya lebih dahulu dengan syarat tidak ada penyerahan imbalan uang sehingga unsur gratifikasi maupun pungli tidak terjadi.",
-      },
-      {
-        id: "e",
-        text: "Menolak seluruh komunikasi serta enggan menjelaskan alur pengambilan nomor antrean sebagai bentuk ketegasan menolak nepotisme.",
-      },
-    ],
-    correct: "a",
-    discussion:
-      "1. Layanan publik berdiri di atas asas persamaan perlakuan dan non-diskriminasi (UU No. 25 Tahun 2009). Menolak jalur orang dalam secara santun sambil tetap memandu prosedur antrean resmi memadukan keadilan dengan etika pelayanan prima.\n2. Kenapa bukan B atau D? Memproses di jam istirahat (B) atau tanpa imbalan uang (D) tetap merupakan perlakuan diskriminatif berbasis kedekatan personal yang merampas hak warga lain yang mengantre tertib.",
-  },
-  {
-    id: "cpns26_twk_int_38",
-    type: "TWK Integritas",
-    category: "Pengadaan Barang/Jasa - Pengaturan Spesifikasi Mengarah ke Merk Tertentu",
-    question:
-      "Dalam menyusun dokumen spesifikasi teknis pengadaan laptop kantor, seorang pejabat sengaja menuliskan rincian teknis yang sangat sempit sehingga hanya cocok dengan satu merek milik kenalan distributornya, padahal perangkat setara dari merek lain mampu memenuhi kebutuhan kerja dengan harga lebih hemat. Tindakan tersebut mencederai prinsip pengadaan pemerintah yaitu:",
-    options: [
-      {
-        id: "a",
-        text: "Prinsip kerahasiaan tunggal yang bertujuan menyederhanakan penunjukan langsung kepada penyedia barang berkinerja baik.",
-      },
-      {
-        id: "b",
-        text: "Prinsip terbuka, bersaing, adil, dan akuntabel karena spesifikasi diarahkan untuk menutup persaingan usaha yang sehat.",
-      },
-      {
-        id: "c",
-        text: "Prinsip efisiensi anggaran yang mewajibkan pemilihan harga termurah meskipun spesifikasi kinerja perangkat tidak sesuai kebutuhan kerja.",
-      },
-      {
-        id: "d",
-        text: "Prinsip sentralisasi pengadaan nasional yang melarang instansi daerah menyusun rincian teknis kebutuhan perangkat secara mandiri.",
-      },
-      {
-        id: "e",
-        text: "Prinsip kearifan lokal yang mewajibkan seluruh paket belanja perangkat elektronik instansi menggunakan distributor berdomisili lokal.",
+        text: "Potongan 15 persen dilaporkan ke UPG instansi, sementara potongan khusus 40 persen dicatat LHKPN.",
       },
     ],
     correct: "b",
     discussion:
-      "1. Pasal 6 Perpres No. 16 Tahun 2018 jo. Perpres No. 12 Tahun 2021 menetapkan prinsip pengadaan: efisien, efektif, transparan, terbuka, bersaing, adil, dan akuntabel. Mengarahkan spesifikasi (directed specification) ke satu merek tanpa alasan teknis sah melanggar persaingan sehat.\n2. Kenapa bukan C? Prinsip efisiensi tidak menuntut barang termurah berkualitas rendah, melainkan nilai manfaat terbaik (value for money) melalui persaingan terbuka dari berbagai penyedia setara.",
+      "1. Berdasarkan Peraturan KPK tentang Pelaporan Gratifikasi (negative list), diskon, rabat, atau voucer yang berlaku umum bagi masyarakat luas tanpa memandang jabatan (potongan 15 persen di situs web) tidak wajib dilaporkan. Sebaliknya, potongan khusus 40 persen yang diberikan eksklusif karena jabatan pengadaan wajib ditolak, atau jika terlanjur diterima wajib dilaporkan ke KPK paling lambat 30 hari kerja sejak diterima (Pasal 12C UU 20/2001).\n2. Opsi A keliru karena status cuti tidak menghapus keterkaitan jabatan; opsi C terlalu luas karena potongan publik berlaku umum dikecualikan; opsi D salah kaprah karena batas Rp10 juta hanya mengatur beban pembuktian (Pasal 12B), bukan batas boleh menerima gratifikasi; dan opsi E salah prosedur.",
   },
   {
-    id: "cpns26_twk_int_39",
+    id: "cpns26_twk_int_36",
     type: "TWK Integritas",
-    category: "Kepatuhan Tindak Lanjut Rekomendasi Audit BPK",
+    category: "TWK 2026 - Integritas (Faktor Sistemik dan Individual Teori GONE)",
     question:
-      "Hasil pemeriksaan Badan Pemeriksa Keuangan (BPK) menemukan kelebihan pembayaran kontrak proyek sebesar Rp120.000.000,00 pada sebuah dinas dan merekomendasikan penyetoran kembali ke kas daerah dalam batas waktu 60 hari. Wujud akuntabilitas dan integritas instansi yang tepat adalah:",
+      "Sebuah instansi telah menaikkan tunjangan kinerja pegawai secara signifikan dan mewajibkan pelatihan etika publik setiap triwulan. Meski demikian, praktik penggelembungan nota pengadaan barang habis pakai masih berulang karena satu petugas yang sama memegang kendali pemesanan, penerimaan barang, sekaligus persetujuan tagihan, sementara pelanggar yang tertangkap hanya mendapat teguran lisan. Dalam kerangka Teori GONE Jack Bologna, akar masalah yang belum tersentuh reformasi instansi itu adalah ...",
     options: [
       {
         id: "a",
-        text: "Menunda penagihan hingga periode audit berikutnya karena laporan keuangan instansi tetap memperoleh opini Wajar Tanpa Pengecualian.",
+        text: "Faktor individual berupa keserakahan dan kebutuhan karena kesejahteraan pegawai dinilai masih perlu naik.",
       },
       {
         id: "b",
-        text: "Menerbitkan surat teguran penagihan formal kepada penyedia sebagai bukti pemenuhan administrasi tanpa memantau penyetoran riil.",
+        text: "Faktor individual berupa kebutuhan dan pengungkapan karena pegawai belum mendalami standar etika belanja.",
       },
       {
         id: "c",
-        text: "Menutup selisih kelebihan pembayaran tersebut melalui efisiensi pos belanja kegiatan lain pada tahun anggaran berikutnya agar kas seimbang.",
+        text: "Faktor generik berupa keserakahan dan kesempatan karena perilaku konsumtif memicu monopoli wewenang.",
       },
       {
         id: "d",
-        text: "Menyimpan laporan hasil pemeriksaan tersebut sebagai arsip internal terbatas agar tidak menimbulkan kegaduhan di lingkungan dinas.",
+        text: "Faktor individual berupa kesempatan dan rasionalisasi karena pelatihan etika belum menyasar perencana.",
       },
       {
         id: "e",
-        text: "Menindaklanjuti rekomendasi maksimal 60 hari dengan menagih penyedia menyetor ke kas daerah serta membenahi sistem verifikasi.",
+        text: "Faktor generik berupa kesempatan dan pengungkapan karena fungsi menyatu dengan sanksi terlalu ringan.",
       },
     ],
     correct: "e",
     discussion:
-      "1. Pasal 20 ayat (3) UU No. 15 Tahun 2004 mewajibkan pejabat menindaklanjuti rekomendasi LHP BPK selambat-lambatnya 60 hari setelah laporan diterima. Penagihan nyata kepada penyedia hingga disetor ke kas daerah dan perbaikan kontrol internal adalah akuntabilitas sejati.\n2. Kenapa bukan A atau C? Opini WTP (A) tidak menghapus kewajiban menindaklanjuti temuan kerugian daerah, dan menutup kelebihan bayar dari pos anggaran lain (C) justru menyimpangkan alokasi APBD.",
+      "1. Teori GONE (Jack Bologna) membagi penyebab korupsi menjadi dua faktor individual (Greed/keserakahan dan Need/kebutuhan) serta dua faktor generik/sistemik organisasi (Opportunity/kesempatan akibat lemahnya kontrol dan pemisahan fungsi, serta Exposure/pengungkapan dan konsekuensi hukuman yang tidak menjerakan). Kenaikan tunjangan dan pelatihan etika baru menyentuh sisi individual, sementara monopoli tiga fungsi oleh satu orang (Opportunity) dan sanksi ringan berupa teguran lisan (Exposure) belum dibenahi.\n2. Opsi A, B, C, dan D keliru mengelompokkan faktor individual vs generik atau mencampurkan istilah Fraud Triangle (rasionalisasi) ke dalam Teori GONE.",
+  },
+  {
+    id: "cpns26_twk_int_37",
+    type: "TWK Integritas",
+    category: "TWK 2026 - Integritas (Kepatuhan Etik Menolak Suap Percepatan Izin)",
+    question:
+      "Seorang kenalan lama pengusaha mendatangi meja kerja analis verifikasi perizinan berusaha sambil menyelipkan amplop berisi uang tunai di dalam berkas permohonan izin klinik guna mempercepat penerbitan persetujuan sebelum pemeriksaan lokasi selesai. Langkah awal paling tegas dan sesuai standar pengendalian integritas adalah ...",
+    options: [
+      {
+        id: "a",
+        text: "Menolak amplop seketika di tempat secara tegas dan memproses permohonan izin sesuai tahapan verifikasi resmi",
+      },
+      {
+        id: "b",
+        text: "Menerima amplop itu terlebih dahulu sebagai dana titipan administrasi supaya tamu tidak tersinggung saat rapat",
+      },
+      {
+        id: "c",
+        text: "Mengalihkan isi amplop ke kotak sumbangan panti asuhan agar tidak tercatat sebagai penerimaan dana pribadi",
+      },
+      {
+        id: "d",
+        text: "Meminta staf loket mengembalikan amplop melalui kurir besok paginya sesudah berkas perizinan selesai dicetak",
+      },
+      {
+        id: "e",
+        text: "Menyimpan amplop pada laci meja kerja guna diserahkan kepada inspektorat apabila audit tahunan berlangsung",
+      },
+    ],
+    correct: "a",
+    discussion:
+      "Pemberian yang disertai kesepakatan atau niat memengaruhi keputusan jabatan (mempercepat izin tanpa prosedur verifikasi) merupakan unsur suap (Pasal 5/12 UU Tipikor). Penolakan secara tegas dan langsung menjaga kemurnian keputusan jabatan tanpa perlu menunggu pelaporan.",
+  },
+  {
+    id: "cpns26_twk_int_38",
+    type: "TWK Integritas",
+    category: "TWK 2026 - Integritas (Persaingan Sehat Spesifikasi Pengadaan)",
+    question:
+      "Ketika menyusun dokumen spesifikasi teknis pengadaan tiga ratus unit komputer jinjing untuk perangkat daerah, seorang perencana memasukkan fitur perangkat keras eksklusif milik satu merek tertentu karena teknisi kantornya sudah akrab dengan layanan purnajual merek tersebut dan ingin meminimalkan kendala pemeliharaan. Ditinjau dari prinsip tata kelola pengadaan barang dan jasa pemerintah yang berintegritas, kelemahan mendasar tindakan tersebut adalah ...",
+    options: [
+      {
+        id: "a",
+        text: "Prinsip efisiensi pengadaan karena pemilihan satu merek menaikkan biaya perawatan jangka panjang.",
+      },
+      {
+        id: "b",
+        text: "Prinsip akuntabilitas kontrak karena teknisi kantor dilarang memberi masukan bagi perencana unit.",
+      },
+      {
+        id: "c",
+        text: "Prinsip persaingan sehat karena spesifikasi lelang wajib berbasis fungsi teknis bukan satu merek.",
+      },
+      {
+        id: "d",
+        text: "Prinsip keterbukaan informasi karena spesifikasi komputer jinjing wajib disetujui dewan daerah.",
+      },
+      {
+        id: "e",
+        text: "Prinsip efektivitas belanja karena pengadaan ratusan komputer wajib memakai penunjukan langsung.",
+      },
+    ],
+    correct: "c",
+    discussion:
+      "1. Sesuai prinsip pengadaan barang dan jasa pemerintah (Perpres No. 16 Tahun 2018 jo. Perpres No. 12 Tahun 2021), spesifikasi teknis dalam tender terbuka wajib disusun berbasis kinerja fungsional yang menjamin persaingan usaha sehat dan dilarang mengarah pada merek tertentu kecuali pada pengecualian terbatas (suku cadang, bagian sistem eksisting, atau e-purchasing katalog).\n2. Opsi A meleset karena persoalan pokok bukan jaminan biaya perawatan; opsi B keliru karena masukan teknis objektif diperbolehkan selama tidak mengunci merek; opsi D dan E salah menyebutkan kewenangan persetujuan DPRD maupun kewajiban penunjukan langsung.",
+  },
+  {
+    id: "cpns26_twk_int_39",
+    type: "TWK Integritas",
+    category: "TWK 2026 - Integritas (Tindak Lanjut Rekomendasi Pemeriksaan Keuangan)",
+    question:
+      "Laporan hasil pemeriksaan badan audit eksternal mencatat adanya kelebihan pembayaran kontrak pengadaan buku pelajaran dan mewajibkan penyetoran kembali ke kas daerah. Pejabat penanggung jawab berencana menunda tindak lanjut hingga tahun anggaran berikutnya dengan alasan menunggu rapat evaluasi pergantian kepala dinas. Berdasarkan ketentuan pemeriksaan keuangan negara, batas hukum kewajiban tindak lanjut tersebut adalah ...",
+    options: [
+      {
+        id: "a",
+        text: "Pejabat boleh menangguhkan penyetoran pengembalian negara hingga dua tahun selama surat keberatan diajukan",
+      },
+      {
+        id: "b",
+        text: "Kewajiban pengembalian kas daerah cukup dialihkan menjadi pemotongan alokasi anggaran pemeliharaan kantor",
+      },
+      {
+        id: "c",
+        text: "Tanggung jawab tindak lanjut otomatis berpindah ke pejabat pengganti apabila kontrak ditandatangani lama",
+      },
+      {
+        id: "d",
+        text: "Pejabat wajib menindaklanjuti rekomendasi audit selambatnya enam puluh hari sesudah laporan resmi diterima",
+      },
+      {
+        id: "e",
+        text: "Rekomendasi badan pemeriksa bersifat saran administratif tahunan sehingga sanksinya hanya teguran tertulis",
+      },
+    ],
+    correct: "d",
+    discussion:
+      "Pasal 20 ayat (2) dan (3) UU No. 15 Tahun 2004 tentang Pemeriksaan Pengelolaan dan Tanggung Jawab Keuangan Negara mewajibkan pejabat menindaklanjuti rekomendasi hasil pemeriksaan BPK serta menyampaikan jawaban paling lambat 60 hari setelah laporan diterima. Ketidakpatuhan dapat berujung sanksi administratif maupun pidana.",
   },
   {
     id: "cpns26_twk_int_40",

@@ -310,7 +310,9 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [cpnsQuotaTrack, setCpnsQuotaTrackState] = useState<CpnsQuotaTrack>(() => {
     try {
       const val = localStorage.getItem(CPNS_QUOTA_KEY);
-      if (val === "cumlaude_diaspora" || val === "disabilitas_papua") return val;
+      if (val === "cumlaude_diaspora" || val === "disabilitas_papua" || val === "olahragawan") {
+        return val;
+      }
     } catch {
       // ignore
     }

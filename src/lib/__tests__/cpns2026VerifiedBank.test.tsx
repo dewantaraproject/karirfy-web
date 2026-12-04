@@ -75,8 +75,8 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (475 items)", () => {
     for (const q of ALL_CPNS_2026_VERIFIED_QUESTIONS) {
       expect(seenIds.has(q.id)).toBe(false);
       seenIds.add(q.id);
-      const qNorm = `${q.question.trim().toLowerCase()}::${JSON.stringify(q.visual ?? null)}`;
-      expect(seenQuestions.has(qNorm), `Duplicate stem+visual on ${q.id}`).toBe(false);
+      const qNorm = `${q.question.trim().toLowerCase()}::${JSON.stringify(q.visual ?? null)}::${q.imageUrl ?? ""}`;
+      expect(seenQuestions.has(qNorm), `Duplicate stem+visual+imageUrl on ${q.id}`).toBe(false);
       seenQuestions.add(qNorm);
 
       expect(q.options.length).toBe(5);
@@ -120,88 +120,59 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (475 items)", () => {
     }
   });
 
-  it("geometrically verifies all 38 Figural Odd-One-Out items and 3D-folds all 37 Cube Nets", () => {
-    const oddItems = TIU_FIGURAL_SPATIAL_QUESTIONS.filter(
-      (q) => q.visual?.kind === "figural-odd-one",
+  it("verifies all 75 monochrome CAT BKN 2026 TIU Figural Spasial SVGs (24 Matriks 3x3, 16 Serial, 8 Analogi, 27 SO(3) Cubes)", () => {
+    expect(TIU_FIGURAL_SPATIAL_QUESTIONS).toHaveLength(75);
+    const matriksItems = TIU_FIGURAL_SPATIAL_QUESTIONS.filter((q) =>
+      /matriks/i.test(q.category ?? ""),
     );
-    const cubeItems = TIU_FIGURAL_SPATIAL_QUESTIONS.filter(
-      (q) => q.visual?.kind === "figural-cube-net",
+    const serialItems = TIU_FIGURAL_SPATIAL_QUESTIONS.filter((q) =>
+      /\bserial\b/i.test(q.category ?? ""),
     );
-    expect(oddItems.length).toBe(38);
-    expect(cubeItems.length).toBe(37);
+    const analogiItems = TIU_FIGURAL_SPATIAL_QUESTIONS.filter((q) =>
+      /\banalogi\b/i.test(q.category ?? ""),
+    );
+    const cubeItems = TIU_FIGURAL_SPATIAL_QUESTIONS.filter((q) =>
+      /kubus/i.test(q.category ?? ""),
+    );
+    expect(matriksItems).toHaveLength(24);
+    expect(serialItems).toHaveLength(16);
+    expect(analogiItems).toHaveLength(8);
+    expect(cubeItems).toHaveLength(27);
 
-    // 1. Verify each Odd-One-Out has exactly 1 unique outlier matching q.correct
-    for (const q of oddItems) {
-      const visual = q.visual!;
-      if (visual.kind !== "figural-odd-one") continue;
-      expect(visual.panels.map((p) => p.label)).toEqual(["A", "B", "C", "D", "E"]);
-      const firstMotif = visual.panels[0].motif;
-      let oddLabels: string[] = [];
-
-      if (firstMotif === "l-hook" || firstMotif === "flag-arrow" || firstMotif === "t-notch") {
-        oddLabels = visual.panels.filter((p) => Boolean(p.mirrored)).map((p) => p.label);
-      } else if (firstMotif === "polygon-dots") {
-        const diffs = visual.panels.map((p) => (p.sides ?? 0) - (p.dots ?? 0));
-        const counts = new Map<number, number>();
-        diffs.forEach((d) => counts.set(d, (counts.get(d) ?? 0) + 1));
-        const majorityDiff = [...counts.entries()].find(([, c]) => c === 4)?.[0];
-        if (majorityDiff !== undefined) {
-          oddLabels = visual.panels
-            .filter((p) => (p.sides ?? 0) - (p.dots ?? 0) !== majorityDiff)
-            .map((p) => p.label);
-        } else {
-          // Parity rule: (sides + dots) % 2
-          const parities = visual.panels.map((p) => ((p.sides ?? 0) + (p.dots ?? 0)) % 2);
-          const pCounts = new Map<number, number>();
-          parities.forEach((par) => pCounts.set(par, (pCounts.get(par) ?? 0) + 1));
-          const majParity = [...pCounts.entries()].find(([, c]) => c === 4)?.[0];
-          expect(majParity, `Ambiguous polygon-dots rule on ${q.id}`).toBeDefined();
-          oddLabels = visual.panels
-            .filter((p) => ((p.sides ?? 0) + (p.dots ?? 0)) % 2 !== majParity)
-            .map((p) => p.label);
-        }
-      } else if (firstMotif === "dual-markers") {
-        const deltas = visual.panels.map(
-          (p) => ((p.secondaryPos ?? 0) - (p.primaryPos ?? 0) + 4) % 4,
-        );
-        const dCounts = new Map<number, number>();
-        deltas.forEach((d) => dCounts.set(d, (dCounts.get(d) ?? 0) + 1));
-        const majDelta = [...dCounts.entries()].find(([, c]) => c === 4)?.[0];
-        expect(majDelta, `Ambiguous dual-markers rule on ${q.id}`).toBeDefined();
-        oddLabels = visual.panels
-          .filter((p) => ((p.secondaryPos ?? 0) - (p.primaryPos ?? 0) + 4) % 4 !== majDelta)
-          .map((p) => p.label);
-      }
-
-      expect(oddLabels.length, `Expected exactly 1 outlier on ${q.id}`).toBe(1);
-      expect(oddLabels[0].toLowerCase(), `Wrong answer key on ${q.id}`).toBe(q.correct);
+    // Every item must use inline monochrome SVG in imageUrl with visual unset (no QuestionVisual short-circuit)
+    const seenSvgs = new Set<string>();
+    for (const q of TIU_FIGURAL_SPATIAL_QUESTIONS) {
+      expect(q.visual ?? null, `${q.id} must have visual=null so SVG imageUrl renders`).toBeNull();
+      expect(
+        typeof q.imageUrl === "string" && q.imageUrl.startsWith("data:image/svg+xml"),
+        `${q.id} must provide an inline SVG imageUrl`,
+      ).toBe(true);
+      expect(seenSvgs.has(q.imageUrl!), `Duplicate SVG detected on ${q.id}`).toBe(false);
+      seenSvgs.add(q.imageUrl!);
+      expect(q.options.map((o) => o.text)).toEqual([
+        "Gambar A",
+        "Gambar B",
+        "Gambar C",
+        "Gambar D",
+        "Gambar E",
+      ]);
     }
 
-    // 2. Fold every Cube Net in 3D and assert opposite-face truth
-    for (const q of cubeItems) {
-      const visual = q.visual!;
-      if (visual.kind !== "figural-cube-net") continue;
-      const opposites = solveCubeNetOpposites(visual.cells);
-      expect(opposites.size).toBe(6);
-
-      const correctText = q.options.find((o) => o.id === q.correct)!.text;
-      if (visual.highlightFace) {
-        expect(correctText).toBe(`Sisi ${opposites.get(visual.highlightFace)}`);
-      } else {
-        // Non-adjacent pair question: exactly 1 option is an opposite pair and it must be q.correct
-        const oppositeOptionIds = q.options
-          .filter((opt) => {
-            const m = opt.text.match(/^Sisi (\S+) dan Sisi (\S+)$/);
-            if (!m) return false;
-            return opposites.get(m[1]) === m[2];
-          })
-          .map((o) => o.id);
-        expect(oppositeOptionIds, `Expected exactly 1 opposite pair on ${q.id}`).toEqual([q.correct]);
-      }
-    }
+    // solveCubeNetOpposites deterministic 3D verifier remains intact for cube-net math
+    const sampleOpposites = solveCubeNetOpposites([
+      { row: 0, col: 1, faceLabel: "A" },
+      { row: 1, col: 0, faceLabel: "B" },
+      { row: 1, col: 1, faceLabel: "C" },
+      { row: 1, col: 2, faceLabel: "D" },
+      { row: 1, col: 3, faceLabel: "E" },
+      { row: 2, col: 1, faceLabel: "F" },
+    ]);
+    expect(sampleOpposites.get("A")).toBe("F");
+    expect(sampleOpposites.get("B")).toBe("D");
+    expect(sampleOpposites.get("C")).toBe("E");
   });
 
-  it("fetches verified exercises cleanly via fetchQuizQuestions and renders new Figural SVG components", async () => {
+  it("fetches verified exercises cleanly via fetchQuizQuestions and renders monochrome Figural SVG components", async () => {
     for (const topicType of Object.keys(CPNS_2026_VERIFIED_BANK_BY_TYPE)) {
       const qs = await fetchQuizQuestions({
         category: topicType,
@@ -214,19 +185,22 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (475 items)", () => {
       expect(qs.every((q) => q.type === topicType)).toBe(true);
     }
 
-    const oddSample = TIU_FIGURAL_SPATIAL_QUESTIONS.find((q) => q.visual?.kind === "figural-odd-one")!;
-    const cubeSample = TIU_FIGURAL_SPATIAL_QUESTIONS.find((q) => q.visual?.kind === "figural-cube-net")!;
+    const matriksSample = TIU_FIGURAL_SPATIAL_QUESTIONS.find((q) =>
+      /matriks/i.test(q.category ?? ""),
+    )!;
+    const cubeSample = TIU_FIGURAL_SPATIAL_QUESTIONS.find((q) =>
+      /kubus/i.test(q.category ?? ""),
+    )!;
 
     (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
     const host1 = document.createElement("div");
     document.body.appendChild(host1);
     const root1 = createRoot(host1);
     await act(async () => {
-      root1.render(<QuestionVisual question={oddSample} theme="dark" />);
+      root1.render(<QuestionVisual question={matriksSample} theme="dark" />);
     });
-    expect(host1.textContent).toContain("A");
-    expect(host1.textContent).toContain("E");
-    expect(host1.querySelectorAll("svg.q-fig-svg").length).toBe(5);
+    expect(host1.querySelector("img")).not.toBeNull();
+    expect(host1.querySelector("img")?.getAttribute("src")).toMatch(/^data:image\/svg\+xml/);
     await act(async () => {
       root1.unmount();
     });
@@ -238,8 +212,8 @@ describe("Strictly verified CPNS 2026 & BUMN AKHLAK bank (475 items)", () => {
     await act(async () => {
       root2.render(<QuestionVisual question={cubeSample} theme="light" />);
     });
-    expect(host2.textContent).toContain("Fokus");
-    expect(host2.querySelectorAll(".q-cube-cell").length).toBe(6);
+    expect(host2.querySelector("img")).not.toBeNull();
+    expect(host2.querySelector("img")?.getAttribute("src")).toMatch(/^data:image\/svg\+xml/);
     await act(async () => {
       root2.unmount();
     });

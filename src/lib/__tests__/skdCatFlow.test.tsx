@@ -149,7 +149,7 @@ describe("CPNS SKD CAT runner, blank-TKP warning, results, and 5->1 TKP discussi
 
     // Q1 (TWK): Indonesian badge, +5/0 rule, and subtest navigation tabs in Peta Soal (SpatialPopupSheet portals to document.body)
     const runnerText = document.body.textContent || "";
-    expect(runnerText).toContain("TWK · Pancasila & Pilar Negara");
+    expect(runnerText).toContain("TWK · Nasionalisme & Empat Konsensus");
     expect(runnerText).toContain("Benar +5 · Salah 0");
     expect(runnerText).toContain("TWK 0/1");
     expect(runnerText).toContain("TIU 0/1");
@@ -551,7 +551,7 @@ describe("CPNS SKD CAT runner, blank-TKP warning, results, and 5->1 TKP discussi
 
     // Before answer lock: displayTopicLabel is shown, but sub-topic/statute category pill MUST NOT leak
     const beforeLockText = document.body.textContent || "";
-    expect(beforeLockText).toContain("TWK · Pancasila & Pilar Negara");
+    expect(beforeLockText).toContain("TWK · Nasionalisme & Empat Konsensus");
     expect(beforeLockText).not.toContain("Pasal 12C");
     expect(beforeLockText).not.toContain("Gratifikasi & Pelaporan KPK");
 
@@ -746,7 +746,7 @@ describe("CPNS SKD CAT runner, blank-TKP warning, results, and 5->1 TKP discussi
     expect(resultsText).toContain("Insting Stabil (0 Ganti Jawaban)");
     expect(resultsText).toContain("TKP · Anti-RadikalismeSkor 1/5 (20%)");
     expect(resultsText).not.toContain("TKP · Anti-Radikalisme0/1 benar");
-    expect(resultsText).toContain("TIU · Figural Ketidaksamaan & Spasial0/1 benar");
+    expect(resultsText).toContain("TIU · Penalaran Matriks 3x3 & Spasial0/1 benar");
 
     act(() => root.unmount());
     container.remove();

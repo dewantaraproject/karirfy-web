@@ -7,14 +7,27 @@ import type {
 
 function getToneColors(theme: ThemeMode) {
   return {
-    navy: theme === "dark" ? "#60a5fa" : "#1d3a5c",
-    navyFill: theme === "dark" ? "rgba(59, 130, 246, 0.24)" : "rgba(29, 58, 92, 0.14)",
-    red: theme === "dark" ? "#f87171" : "#b91c1c",
-    redFill: theme === "dark" ? "rgba(248, 113, 113, 0.24)" : "rgba(185, 28, 28, 0.14)",
-    pearl: theme === "dark" ? "#cbd5e1" : "#475569",
-    pearlFill: theme === "dark" ? "rgba(203, 213, 225, 0.16)" : "rgba(71, 85, 105, 0.12)",
-    gridStroke: theme === "dark" ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 23, 42, 0.16)",
+    navy: theme === "dark" ? "#f4f4f5" : "#18181b",
+    navyFill: theme === "dark" ? "rgba(244, 244, 245, 0.16)" : "rgba(24, 24, 27, 0.10)",
+    red: theme === "dark" ? "#d4d4d8" : "#3f3f46",
+    redFill: theme === "dark" ? "rgba(212, 212, 216, 0.14)" : "rgba(63, 63, 70, 0.12)",
+    pearl: theme === "dark" ? "#a1a1aa" : "#71717a",
+    pearlFill: theme === "dark" ? "rgba(161, 161, 170, 0.12)" : "rgba(113, 113, 122, 0.10)",
+    gridStroke: theme === "dark" ? "rgba(255, 255, 255, 0.22)" : "rgba(24, 24, 27, 0.22)",
   };
+}
+
+function resolvePanelTone(
+  tone: FiguralOddPanel["tone"],
+  colors: ReturnType<typeof getToneColors>,
+) {
+  if (tone === "red") {
+    return { primary: colors.red, fill: colors.redFill, accent: colors.navy };
+  }
+  if (tone === "pearl") {
+    return { primary: colors.pearl, fill: colors.pearlFill, accent: colors.navy };
+  }
+  return { primary: colors.navy, fill: colors.navyFill, accent: colors.red };
 }
 
 function regularPolygonPoints(sides: number, cx: number, cy: number, r: number): string {
@@ -79,6 +92,7 @@ const CARDINAL_STATIONS: Record<0 | 1 | 2 | 3, [number, number]> = {
 
 function OddPanelSvg({ panel, theme }: { panel: FiguralOddPanel; theme: ThemeMode }) {
   const colors = getToneColors(theme);
+  const tone = resolvePanelTone(panel.tone, colors);
   const transform = `rotate(${panel.rotation} 50 50)${
     panel.mirrored ? " translate(100 0) scale(-1 1)" : ""
   }`;
@@ -90,7 +104,7 @@ function OddPanelSvg({ panel, theme }: { panel: FiguralOddPanel; theme: ThemeMod
           <path
             d="M36 22 L36 74 L72 74"
             fill="none"
-            stroke={colors.navy}
+            stroke={tone.primary}
             strokeWidth="10"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -103,7 +117,7 @@ function OddPanelSvg({ panel, theme }: { panel: FiguralOddPanel; theme: ThemeMod
             rx="3"
             fill={colors.pearl}
           />
-          <circle cx="53" cy="57" r="7.5" fill={colors.red} />
+          <circle cx="53" cy="57" r="7.5" fill={tone.accent} />
         </g>
       </svg>
     );
@@ -118,12 +132,12 @@ function OddPanelSvg({ panel, theme }: { panel: FiguralOddPanel; theme: ThemeMod
             y1="82"
             x2="50"
             y2="28"
-            stroke={colors.navy}
+            stroke={tone.primary}
             strokeWidth="8"
             strokeLinecap="round"
           />
-          <polygon points="50,13 36,33 64,33" fill={colors.navy} />
-          <polygon points="54,37 83,47 54,58" fill={colors.red} />
+          <polygon points="50,13 36,33 64,33" fill={tone.primary} />
+          <polygon points="54,37 83,47 54,58" fill={tone.accent} />
           <circle cx="34" cy="70" r="6.5" fill={colors.pearl} />
         </g>
       </svg>
@@ -139,7 +153,7 @@ function OddPanelSvg({ panel, theme }: { panel: FiguralOddPanel; theme: ThemeMod
             y1="82"
             x2="50"
             y2="30"
-            stroke={colors.navy}
+            stroke={tone.primary}
             strokeWidth="8.5"
             strokeLinecap="round"
           />
@@ -148,12 +162,21 @@ function OddPanelSvg({ panel, theme }: { panel: FiguralOddPanel; theme: ThemeMod
             y1="30"
             x2="78"
             y2="30"
-            stroke={colors.navy}
+            stroke={tone.primary}
             strokeWidth="8.5"
             strokeLinecap="round"
           />
-          <polygon points="54,34 75,34 54,55" fill={colors.red} />
-          <rect x="14" y="23" width="13" height="14" rx="3" fill={colors.navy} stroke={colors.pearl} strokeWidth="2" />
+          <polygon points="54,34 75,34 54,55" fill={tone.accent} />
+          <rect
+            x="14"
+            y="23"
+            width="13"
+            height="14"
+            rx="3"
+            fill={tone.primary}
+            stroke={colors.pearl}
+            strokeWidth="2"
+          />
         </g>
       </svg>
     );
@@ -164,16 +187,18 @@ function OddPanelSvg({ panel, theme }: { panel: FiguralOddPanel; theme: ThemeMod
     const dots = getDotCoords(panel.dots ?? 2);
     return (
       <svg viewBox="0 0 100 100" className="q-fig-svg" aria-hidden="true">
-        <polygon
-          points={regularPolygonPoints(sides, 50, 50, 38)}
-          fill={colors.navyFill}
-          stroke={colors.navy}
-          strokeWidth="4.5"
-          strokeLinejoin="round"
-        />
-        {dots.map(([dx, dy], idx) => (
-          <circle key={idx} cx={dx} cy={dy} r="5.2" fill={colors.red} />
-        ))}
+        <g transform={transform}>
+          <polygon
+            points={regularPolygonPoints(sides, 50, 50, 38)}
+            fill={tone.fill}
+            stroke={tone.primary}
+            strokeWidth="4.5"
+            strokeLinejoin="round"
+          />
+          {dots.map(([dx, dy], idx) => (
+            <circle key={idx} cx={dx} cy={dy} r="5.2" fill={tone.accent} />
+          ))}
+        </g>
       </svg>
     );
   }
@@ -185,18 +210,20 @@ function OddPanelSvg({ panel, theme }: { panel: FiguralOddPanel; theme: ThemeMod
 
   return (
     <svg viewBox="0 0 100 100" className="q-fig-svg" aria-hidden="true">
-      <circle
-        cx="50"
-        cy="50"
-        r="33"
-        fill="none"
-        stroke={colors.gridStroke}
-        strokeWidth="3"
-      />
-      <line x1="50" y1="22" x2="50" y2="78" stroke={colors.gridStroke} strokeWidth="1.5" strokeDasharray="3 3" />
-      <line x1="22" y1="50" x2="78" y2="50" stroke={colors.gridStroke} strokeWidth="1.5" strokeDasharray="3 3" />
-      <circle cx={pPos[0]} cy={pPos[1]} r="8.5" fill={colors.navy} />
-      <polygon points={triPoints} fill={colors.red} />
+      <g transform={transform}>
+        <circle
+          cx="50"
+          cy="50"
+          r="33"
+          fill="none"
+          stroke={colors.gridStroke}
+          strokeWidth="3"
+        />
+        <line x1="50" y1="22" x2="50" y2="78" stroke={colors.gridStroke} strokeWidth="1.5" strokeDasharray="3 3" />
+        <line x1="22" y1="50" x2="78" y2="50" stroke={colors.gridStroke} strokeWidth="1.5" strokeDasharray="3 3" />
+        <circle cx={pPos[0]} cy={pPos[1]} r="8.5" fill={tone.primary} />
+        <polygon points={triPoints} fill="none" stroke={tone.accent} strokeWidth="3" />
+      </g>
     </svg>
   );
 }
@@ -237,11 +264,10 @@ export const FiguralOddOneVisual: React.FC<{
   theme: ThemeMode;
   selected?: string | null;
   onSelect?: (id: string) => void;
-}> = ({ caption, panels, theme, selected, onSelect }) => {
+}> = ({ caption: _caption, panels, theme, selected, onSelect }) => {
   return (
     <figure className="glass q-visual q-fig-odd-card">
-      <figcaption>{caption}</figcaption>
-      <div className="q-fig-odd-grid" role="group" aria-label={caption}>
+      <div className="q-fig-odd-grid" role="group" aria-label="Lima panel gambar pilihan">
         {panels.map((panel) => {
           const optId = panel.label.toLowerCase();
           const isSelected = selected?.toLowerCase() === optId;
@@ -274,7 +300,7 @@ export const FiguralCubeNetVisual: React.FC<{
   cells: FiguralCubeCell[];
   highlightFace?: string;
   theme: ThemeMode;
-}> = ({ caption, cells, highlightFace, theme }) => {
+}> = ({ caption: _caption, cells, highlightFace, theme }) => {
   const colors = getToneColors(theme);
   const minRow = Math.min(...cells.map((c) => c.row));
   const maxRow = Math.max(...cells.map((c) => c.row));
@@ -285,14 +311,13 @@ export const FiguralCubeNetVisual: React.FC<{
 
   return (
     <figure className="glass q-visual q-cube-card">
-      <figcaption>
-        {caption}
-        {highlightFace ? ` · Fokus Sisi ${highlightFace}` : ""}
-      </figcaption>
+      {highlightFace ? (
+        <figcaption>{`Fokus Sisi ${highlightFace}`}</figcaption>
+      ) : null}
       <div
         className="q-cube-grid"
         role="img"
-        aria-label={`${caption} dengan ${cells.length} sisi kubus`}
+        aria-label={`Jaring-jaring kubus dengan ${cells.length} sisi`}
         style={{
           gridTemplateColumns: `repeat(${colCount}, minmax(50px, 68px))`,
           gridTemplateRows: `repeat(${rowCount}, minmax(50px, 68px))`,

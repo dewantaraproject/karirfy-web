@@ -93,7 +93,11 @@ export interface PendingOfflineAttempt {
 
 export type WeekendTrack = "CPNS" | "BUMN" | "Bank Indonesia" | "Beasiswa LPDP";
 export type StudyTrack = WeekendTrack | "PPPK" | "Kedinasan";
-export type CpnsQuotaTrack = "umum" | "cumlaude_diaspora" | "disabilitas_papua";
+export type CpnsQuotaTrack =
+  | "umum"
+  | "cumlaude_diaspora"
+  | "disabilitas_papua"
+  | "olahragawan";
 export type SkillId = "verbal" | "numeracy" | "patterns";
 export type StudySession =
   | { track: StudyTrack; kind: "diagnostic" | "tryout" }

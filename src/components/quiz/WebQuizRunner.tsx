@@ -82,6 +82,12 @@ function getCpnsTrackBriefingLabel(track: CpnsQuotaTrack): { name: string; rule:
   if (track === "disabilitas_papua") {
     return { name: "Disabilitas / Putra-Putri Papua", rule: "Total minimal 286 · TIU minimal 60" };
   }
+  if (track === "olahragawan") {
+    return {
+      name: "Olahragawan Berprestasi (Kemenpora)",
+      rule: "Nilai terendah pelamar kebutuhan khusus tersebut",
+    };
+  }
   return { name: "Formasi Umum", rule: "TWK 65 · TIU 80 · TKP 166" };
 }
 

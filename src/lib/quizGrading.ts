@@ -33,17 +33,17 @@ export function getSkdSubtestKey(type: string | undefined | null): SkdSubtestKey
 }
 
 const SKD_TOPIC_LABELS: Record<string, string> = {
-  "national foundation": "TWK · Pancasila & Pilar Negara",
-  "government & public administration": "TWK · UUD 1945 & Administrasi Publik",
-  "indonesian history": "TWK · Sejarah & Bela Negara",
+  "national foundation": "TWK · Nasionalisme & Empat Konsensus",
+  "government & public administration": "TWK · Empat Konsensus Kebangsaan",
+  "indonesian history": "TWK · Bela Negara & Sejarah",
   "bahasa indonesia": "TWK · Bahasa Indonesia",
   "twk integritas": "TWK · Integritas & Anti-Korupsi",
   "verbal reasoning": "TIU · Kemampuan Verbal",
   "quantitative reasoning": "TIU · Kemampuan Numerik",
-  "tiu perbandingan kuantitatif": "TIU · Perbandingan Kuantitatif (X vs Y)",
-  "logical reasoning": "TIU · Penalaran Logis",
+  "tiu perbandingan kuantitatif": "TIU · Perbandingan Kuantitatif (2-3 Data)",
+  "logical reasoning": "TIU · Silogisme, Induktif & Analitis",
   "abstract reasoning": "TIU · Penalaran Figural",
-  "tiu figural spasial": "TIU · Figural Ketidaksamaan & Spasial",
+  "tiu figural spasial": "TIU · Penalaran Matriks 3x3 & Spasial",
   "numerical matrix": "TIU · Matriks Numerik",
   aljabar: "TIU · Aljabar Visual",
   "penalaran analitis & data": "TIU · Penalaran Analitis",
@@ -52,7 +52,7 @@ const SKD_TOPIC_LABELS: Record<string, string> = {
   "behavioral competencies": "TKP · Profesionalisme & Jejaring Kerja",
   "situational judgement": "TKP · Dilema Situasional ASN",
   "tkp anti-radikalisme": "TKP · Anti-Radikalisme",
-  "tkp tik & layanan digital": "TKP · TIK & Layanan Digital",
+  "tkp tik & layanan digital": "TKP · Adaptasi Perkembangan TIK",
   "core values akhlak": "BUMN · Core Values AKHLAK",
 };
 
@@ -255,7 +255,9 @@ export function computeOfficialScoreSummary(
       ? 85 / 175
       : quotaTrack === "disabilitas_papua"
         ? 60 / 175
-        : 80 / 175;
+        : quotaTrack === "olahragawan"
+          ? 0
+          : 80 / 175;
     const twkRatio = quotaTrack === "umum" ? 65 / 150 : 0;
     const tkpRatio = quotaTrack === "umum" ? 166 / 225 : 0;
 
@@ -296,12 +298,15 @@ export function computeOfficialScoreSummary(
       const disabilitasMin = Math.round(maxPoints * (286 / 550));
       const tiuDisabilitasMin = tiuSub ? Math.round(tiuSub.maxPoints * (60 / 175)) : 0;
       const disabilitasPassed = totalPoints >= disabilitasMin && (!tiuSub || tiuSub.points >= tiuDisabilitasMin);
+      const olahragawanPassed = totalPoints > 0;
 
       const passed = quotaTrack === "cumlaude_diaspora"
         ? cumLaudePassed
         : quotaTrack === "disabilitas_papua"
           ? disabilitasPassed
-          : umumPassed;
+          : quotaTrack === "olahragawan"
+            ? olahragawanPassed
+            : umumPassed;
 
       const examLabel = isKedinasan
         ? "Acuan Passing Grade SKD Kedinasan"
@@ -309,7 +314,9 @@ export function computeOfficialScoreSummary(
           ? "Passing Grade SKD (Cum Laude / Diaspora)"
           : quotaTrack === "disabilitas_papua"
             ? "Passing Grade SKD (Disabilitas / Papua)"
-            : "Acuan Passing Grade SKD CPNS";
+            : quotaTrack === "olahragawan"
+              ? "Passing Grade SKD (Olahragawan Berprestasi)"
+              : "Acuan Passing Grade SKD CPNS";
 
       const isFullScale = questions.length >= 100;
       const thresholdText = quotaTrack === "cumlaude_diaspora"
@@ -320,9 +327,25 @@ export function computeOfficialScoreSummary(
           ? (isFullScale
             ? "Ambang Disabilitas & Papua 2026: Kumulatif >= 286/550 · TIU >= 60/175."
             : "Ambang proporsional Disabilitas/Papua setara Kumulatif >= 286/550 · TIU >= 60/175.")
-          : (isFullScale
-            ? "Acuan ambang batas: TWK >= 65/150 · TIU >= 80/175 · TKP >= 166/225."
-            : "Ambang batas proporsional setara TWK 65/150 · TIU 80/175 · TKP 166/225.");
+          : quotaTrack === "olahragawan"
+            ? "Ambang Olahragawan Berprestasi 2026 (Kemenpora): nilai terendah pelamar kebutuhan khusus tersebut (tanpa ambang angka tetap)."
+            : (isFullScale
+              ? "Acuan ambang batas: TWK >= 65/150 · TIU >= 80/175 · TKP >= 166/225."
+              : "Ambang batas proporsional setara TWK 65/150 · TIU 80/175 · TKP 166/225.");
+
+      const tierBenchmarks = isKedinasan
+        ? [{ label: "Ambang SKD Kedinasan", minPoints: umumMin, reached: umumPassed }]
+        : quotaTrack === "olahragawan"
+          ? [
+              { label: "Olahragawan (Kemenpora)", minPoints: 0, reached: olahragawanPassed },
+              { label: "Disabilitas/Papua", minPoints: disabilitasMin, reached: disabilitasPassed },
+              { label: "Umum", minPoints: umumMin, reached: umumPassed },
+            ]
+          : [
+              { label: "Umum", minPoints: umumMin, reached: umumPassed },
+              { label: "Cum Laude/Diaspora", minPoints: cumLaudeMin, reached: cumLaudePassed },
+              { label: "Disabilitas/Papua", minPoints: disabilitasMin, reached: disabilitasPassed },
+            ];
 
       return {
         examLabel,
@@ -331,13 +354,7 @@ export function computeOfficialScoreSummary(
         passed,
         scaleNote: `${thresholdText} Prioritas seri 3x formasi: TKP -> TIU -> TWK.`,
         subtests,
-        tierBenchmarks: isKedinasan
-          ? [{ label: "Ambang SKD Kedinasan", minPoints: umumMin, reached: umumPassed }]
-          : [
-              { label: "Umum", minPoints: umumMin, reached: umumPassed },
-              { label: "Cum Laude/Diaspora", minPoints: cumLaudeMin, reached: cumLaudePassed },
-              { label: "Disabilitas/Papua", minPoints: disabilitasMin, reached: disabilitasPassed },
-            ],
+        tierBenchmarks,
       };
     }
 
@@ -350,7 +367,9 @@ export function computeOfficialScoreSummary(
           ? " (Cum Laude / Diaspora)"
           : quotaTrack === "disabilitas_papua"
             ? " (Disabilitas / Papua)"
-            : "";
+            : quotaTrack === "olahragawan"
+              ? " (Olahragawan Berprestasi)"
+              : "";
       const examLabel = `Acuan Passing Grade ${sub.label} SKD CPNS${trackSuffix}`;
 
       if (sub.label === "TIU") {
@@ -367,15 +386,17 @@ export function computeOfficialScoreSummary(
               ? (isFullSub
                 ? "Ambang TIU Disabilitas & Papua 2026: >= 60/175 (5 poin/benar)."
                 : `Ambang TIU proporsional Disabilitas/Papua: >= ${disabilitasMin}/${maxPoints} (setara 60/175).`)
-              : (isFullSub
-                ? "Acuan ambang batas TIU Umum: >= 80/175 (5 poin/benar)."
-                : `Ambang batas TIU proporsional Umum: >= ${umumMin}/${maxPoints} (setara 80/175).`);
+              : quotaTrack === "olahragawan"
+                ? "Jalur Olahragawan Berprestasi (Kemenpora) memakai nilai terendah pelamar kebutuhan khusus tersebut tanpa ambang TIU tetap."
+                : (isFullSub
+                  ? "Acuan ambang batas TIU Umum: >= 80/175 (5 poin/benar)."
+                  : `Ambang batas TIU proporsional Umum: >= ${umumMin}/${maxPoints} (setara 80/175).`);
 
         return {
           examLabel,
           totalPoints,
           maxPoints,
-          passed: sub.passed,
+          passed: quotaTrack === "olahragawan" ? totalPoints > 0 : sub.passed,
           scaleNote,
           subtests,
           tierBenchmarks: [
@@ -399,13 +420,15 @@ export function computeOfficialScoreSummary(
             : (isFullSub
               ? "Acuan ambang batas TKP Umum: >= 166/225 (skala 1-5 per soal)."
               : `Ambang batas TKP proporsional Umum: >= ${umumMin}/${maxPoints} (setara 166/225).`)
-          : `Jalur ${quotaTrack === "cumlaude_diaspora" ? "Cum Laude/Diaspora" : "Disabilitas/Papua"} tidak mematok ambang batas ${sub.label} terpisah (acuan Umum >= ${umumMin}/${maxPoints}; poin tetap berkontribusi ke kumulatif SKD).`;
+          : quotaTrack === "olahragawan"
+            ? `Jalur Olahragawan Berprestasi (Kemenpora) memakai nilai terendah pelamar kebutuhan khusus tersebut tanpa ambang ${sub.label} terpisah (poin tetap berkontribusi ke kumulatif SKD).`
+            : `Jalur ${quotaTrack === "cumlaude_diaspora" ? "Cum Laude/Diaspora" : "Disabilitas/Papua"} tidak mematok ambang batas ${sub.label} terpisah (acuan Umum >= ${umumMin}/${maxPoints}; poin tetap berkontribusi ke kumulatif SKD).`;
 
       return {
         examLabel,
         totalPoints,
         maxPoints,
-        passed: sub.passed,
+        passed: quotaTrack === "olahragawan" ? totalPoints > 0 : sub.passed,
         scaleNote,
         subtests,
         tierBenchmarks: [

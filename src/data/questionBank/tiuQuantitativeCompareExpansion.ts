@@ -8,155 +8,155 @@ export const TIU_QUANTITATIVE_COMPARE_EXPANSION: QuestionItem[] = [
   {
     id: "cpns26_tiu_qk_26",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Pecahan Istimewa",
+    category: "TIU Numerik - Perbandingan Kuantitatif 3 Data",
     question:
-      "Diketahui X = 62,5% dari 480 dan Y = 7/9 dari 360. Manakah hubungan yang tepat antara kuantitas X dan Y?",
+      "Tiga mesin pencetak memproses dokumen identik dengan catatan berikut: Mesin P mencetak 180 lembar dalam 4 menit, Mesin Q mencetak 264 lembar dalam 6 menit, dan Mesin R mencetak 315 lembar dalam 7 menit. Jika P, Q, dan R berturut-turut menyatakan laju cetak (lembar per menit) tiap mesin, hubungan yang tepat adalah:",
     options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "X = 2Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+      { id: "a", text: "P < Q < R" },
+      { id: "b", text: "Q < P < R" },
+      { id: "c", text: "Q < P = R" },
+      { id: "d", text: "P = Q < R" },
+      { id: "e", text: "R < Q < P" },
     ],
-    correct: "a",
+    correct: "c",
     discussion:
-      "1. Pecahan istimewa 62,5% = 5/8. Maka X = (5/8) x 480 = 5 x 60 = 300.\n2. Hitung Y = (7/9) x 360 = 7 x 40 = 280.\n3. Karena 300 > 280, hubungan yang tepat adalah X > Y (A).",
+      "1. Hitung laju cetak per menit masing-masing mesin: P = 180 / 4 = 45 lembar/menit.\n2. Q = 264 / 6 = 44 lembar/menit, dan R = 315 / 7 = 45 lembar/menit.\n3. Karena 44 < 45 = 45, hubungan yang tepat adalah Q < P = R (C).",
   },
   {
     id: "cpns26_tiu_qk_27",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Pecahan Istimewa",
+    category: "TIU Numerik - Perbandingan Kuantitatif 3 Data",
     question:
-      "Jika X = 87,5% dari 320 dan Y = 5/6 dari 360, manakah hubungan yang benar antara X dan Y?",
+      "Sebuah kursi kerja berharga awal Rp2.000.000 ditawarkan dalam tiga skema diskon. X adalah harga akhir setelah diskon 30% lalu diskon tambahan 10% dari harga terdiskon. Y adalah harga akhir setelah diskon tunggal 38%. Z adalah harga akhir setelah diskon 20% lalu diskon tambahan 20% dari harga terdiskon. Hubungan X, Y, dan Z yang tepat adalah:",
     options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "2X = Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+      { id: "a", text: "X < Y < Z" },
+      { id: "b", text: "Y < X < Z" },
+      { id: "c", text: "Z < X < Y" },
+      { id: "d", text: "X = Z < Y" },
+      { id: "e", text: "Y < Z < X" },
     ],
     correct: "b",
     discussion:
-      "1. Ubah 87,5% = 7/8. Maka X = (7/8) x 320 = 7 x 40 = 280.\n2. Hitung Y = (5/6) x 360 = 5 x 60 = 300.\n3. Karena 280 < 300, maka X < Y (B).",
+      "1. Hitung faktor bayar tiap skema: X = 0,70 x 0,90 = 0,63 (Rp1.260.000; diskon efektif 37%).\n2. Y = 1 - 0,38 = 0,62 (Rp1.240.000; diskon 38%).\n3. Z = 0,80 x 0,80 = 0,64 (Rp1.280.000; diskon efektif 36%).\n4. Urutan harga akhir dari termurah ke termahal adalah Y < X < Z (B).",
   },
   {
     id: "cpns26_tiu_qk_28",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Desimal & Persentase",
+    category: "TIU Numerik - Perbandingan Kuantitatif 3 Data",
     question:
-      "Diketahui X = 12,5% dari 720 dan Y = 15% dari 600. Manakah hubungan yang tepat antara X dan Y?",
+      "Diketahui tiga kuantitas P = 1/4 dari 280, Q = 37,5% dari 240, dan R = 5/6 dari 132. Manakah pernyataan hubungan yang tepat di antara P, Q, dan R?",
     options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "X = 2Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+      { id: "a", text: "P + R = 2Q" },
+      { id: "b", text: "P + R > 2Q" },
+      { id: "c", text: "P + R < 2Q" },
+      { id: "d", text: "2P + Q = 2R" },
+      { id: "e", text: "Q + R = 3P" },
     ],
-    correct: "c",
+    correct: "a",
     discussion:
-      "1. 12,5% = 1/8, sehingga X = (1/8) x 720 = 90.\n2. Y = (15/100) x 600 = 15 x 6 = 90.\n3. Karena X = 90 dan Y = 90, maka X = Y (C).",
+      "1. Hitung nilai eksak masing-masing: P = (1/4) x 280 = 70; Q = (3/8) x 240 = 90; dan R = (5/6) x 132 = 110.\n2. Periksa setiap opsi: P + R = 70 + 110 = 180 dan 2Q = 2(90) = 180, sehingga P + R = 2Q benar (A).\n3. Opsi lain salah karena 2P + Q = 230 != 220 (2R) dan Q + R = 200 != 210 (3P).",
   },
   {
     id: "cpns26_tiu_qk_29",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Relasi Linear X dan Y",
+    category: "TIU Numerik - Perbandingan Kuantitatif 3 Data",
     question:
-      "Diketahui X = 4/5 dari 225 dan Y = 3/4 dari 160. Manakah persamaan yang tepat menggambarkan hubungan X dan Y?",
+      "Diketahui tiga bilangan P = akar(18) + akar(8), Q = akar(50), dan R = akar(26) + 2. Manakah hubungan yang tepat di antara P, Q, dan R?",
     options: [
-      { id: "a", text: "X = Y" },
-      { id: "b", text: "X = 2Y" },
-      { id: "c", text: "3X = 2Y" },
-      { id: "d", text: "2X = 3Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+      { id: "a", text: "R < P = Q" },
+      { id: "b", text: "P < Q < R" },
+      { id: "c", text: "P = Q = R" },
+      { id: "d", text: "Q < P < R" },
+      { id: "e", text: "P = Q < R" },
     ],
-    correct: "d",
+    correct: "e",
     discussion:
-      "1. X = (4/5) x 225 = 4 x 45 = 180.\n2. Y = (3/4) x 160 = 3 x 40 = 120.\n3. Uji rasio: 2X = 2(180) = 360 dan 3Y = 3(120) = 360, sehingga 2X = 3Y (D).",
+      "1. Sederhanakan P: akar(18) + akar(8) = 3 akar(2) + 2 akar(2) = 5 akar(2) = akar(50) = Q, sehingga P = Q.\n2. Bandingkan R dan Q dengan menguadratkan kedua bilangan positif: R^2 = (akar(26) + 2)^2 = 30 + 4 akar(26) dan Q^2 = 50.\n3. Karena akar(26) > akar(25) = 5, maka 4 akar(26) > 20, sehingga R^2 > 50 = Q^2 (R > Q). Jadi P = Q < R (E).",
   },
   {
     id: "cpns26_tiu_qk_30",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Jebakan Nilai Mutlak",
+    category: "TIU Numerik - Perbandingan Kuantitatif 3 Data",
     question:
-      "Diketahui |a - 3| = 5 dan b = 4. Jika X = a + b dan Y = 6, manakah hubungan yang tepat antara X dan Y?",
+      "Tiga bidang datar memiliki luas sebagai berikut: X adalah luas persegi dengan panjang diagonal 12 akar(2) cm, Y adalah luas segitiga siku-siku dengan panjang kedua sisi siku-sikunya 16 cm dan 18 cm, serta Z adalah luas trapesium dengan sisi sejajar 15 cm dan 21 cm serta tinggi 7,5 cm. Hubungan X, Y, dan Z adalah:",
     options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "X = 2Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+      { id: "a", text: "X = Y < Z" },
+      { id: "b", text: "X < Z < Y" },
+      { id: "c", text: "Y < Z < X" },
+      { id: "d", text: "Z < X = Y" },
+      { id: "e", text: "X = Y = Z" },
     ],
-    correct: "e",
+    correct: "d",
     discussion:
-      "1. Persamaan |a - 3| = 5 memiliki dua solusi: a - 3 = 5 (a = 8) atau a - 3 = -5 (a = -2).\n2. Jika a = 8, maka X = 8 + 4 = 12 (X > Y). Namun jika a = -2, maka X = -2 + 4 = 2 (X < Y).\n3. Karena ada dua kemungkinan hubungan berlawanan, hubungan X dan Y tidak dapat ditentukan (E).",
+      "1. Pada persegi, diagonal d = s akar(2) = 12 akar(2) -> sisi s = 12 cm, sehingga luas X = 12 x 12 = 144 cm^2.\n2. Luas segitiga siku-siku Y = (1/2) x 16 x 18 = 144 cm^2.\n3. Luas trapesium Z = (1/2) x (15 + 21) x 7,5 = 18 x 7,5 = 135 cm^2.\n4. Karena 135 < 144 = 144, hubungan yang tepat adalah Z < X = Y (D).",
   },
   {
     id: "cpns26_tiu_qk_31",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Diskon & PPN",
+    category: "TIU Numerik - Kecukupan Data",
     question:
-      "Sebuah laptop berharga awal Rp10.000.000. X adalah harga akhir jika diberi diskon 10% lalu dikenai PPN 10% dari harga terdiskon. Y adalah harga awal Rp10.000.000. Hubungan X dan Y adalah:",
+      "Apakah bilangan bulat n merupakan bilangan genap?\nPutuskan apakah pernyataan (1) dan (2) berikut cukup untuk menjawab pertanyaan tersebut.\n(1) 3n + 5 adalah bilangan ganjil.\n(2) n^2 + n adalah bilangan genap.",
     options: [
-      { id: "a", text: "X < Y" },
-      { id: "b", text: "X > Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "X + Y = Rp19.000.000" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+      { id: "a", text: "Pernyataan (1) SAJA cukup untuk menjawab pertanyaan, tetapi pernyataan (2) SAJA tidak cukup." },
+      { id: "b", text: "Pernyataan (2) SAJA cukup untuk menjawab pertanyaan, tetapi pernyataan (1) SAJA tidak cukup." },
+      { id: "c", text: "DUA pernyataan BERSAMA-SAMA cukup untuk menjawab pertanyaan, tetapi SATU pernyataan SAJA tidak cukup." },
+      { id: "d", text: "Pernyataan (1) SAJA cukup untuk menjawab pertanyaan dan pernyataan (2) SAJA juga sudah cukup." },
+      { id: "e", text: "Pernyataan (1) dan pernyataan (2) tidak cukup untuk menjawab pertanyaan yang diberikan." },
     ],
     correct: "a",
     discussion:
-      "1. Setelah diskon 10%, harga menjadi 0,90 x Rp10.000.000 = Rp9.000.000.\n2. Setelah PPN 10%, X = 1,10 x Rp9.000.000 = Rp9.900.000 (faktor efektif 0,9 x 1,1 = 0,99).\n3. Karena Rp9.900.000 < Rp10.000.000, maka X < Y (A).",
+      "1. Uji pernyataan (1): agar 3n + 5 ganjil, maka 3n harus genap. Karena 3 ganjil, n PASTI bilangan genap. Pernyataan (1) SAJA cukup menjawab \"Ya\".\n2. Uji pernyataan (2): n^2 + n = n(n + 1) adalah hasil kali dua bilangan bulat berurutan sehingga SELALU genap untuk setiap n. Contoh: n = 2 (genap) dan n = 3 (ganjil) sama-sama memenuhi (2). Pernyataan (2) SAJA tidak cukup.\n3. Jadi jawaban yang tepat adalah A.",
   },
   {
     id: "cpns26_tiu_qk_32",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Pangkat & Eksponen",
+    category: "TIU Numerik - Kecukupan Data",
     question:
-      "Diketahui X = 3^6 dan Y = 9^3 + 7. Manakah hubungan yang tepat antara X dan Y?",
+      "Diketahui x dan y adalah bilangan real. Berapakah nilai dari 2x - 6y?\nPutuskan apakah pernyataan (1) dan (2) berikut cukup untuk menjawab pertanyaan tersebut.\n(1) x + y = 11.\n(2) x - 3y = 7.",
     options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "2X = Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+      { id: "a", text: "Pernyataan (1) SAJA cukup untuk menjawab pertanyaan, tetapi pernyataan (2) SAJA tidak cukup." },
+      { id: "b", text: "Pernyataan (2) SAJA cukup untuk menjawab pertanyaan, tetapi pernyataan (1) SAJA tidak cukup." },
+      { id: "c", text: "DUA pernyataan BERSAMA-SAMA cukup untuk menjawab pertanyaan, tetapi SATU pernyataan SAJA tidak cukup." },
+      { id: "d", text: "Pernyataan (1) SAJA cukup untuk menjawab pertanyaan dan pernyataan (2) SAJA juga sudah cukup." },
+      { id: "e", text: "Pernyataan (1) dan pernyataan (2) tidak cukup untuk menjawab pertanyaan yang diberikan." },
     ],
     correct: "b",
     discussion:
-      "1. Samakan basis: 9^3 = (3^2)^3 = 3^6 = 729.\n2. Maka X = 729 sedangkan Y = 729 + 7 = 736.\n3. Karena 729 < 736, maka X < Y (B).",
+      "1. Uji pernyataan (1): dari x + y = 11, pasangan (x = 11, y = 0) menghasilkan 2x - 6y = 22, sedangkan (x = 6, y = 5) menghasilkan 2x - 6y = -18. Pernyataan (1) SAJA tidak cukup.\n2. Uji pernyataan (2): perhatikan bahwa 2x - 6y = 2(x - 3y) = 2(7) = 14. Nilai tersebut tunggal tanpa perlu mengetahui x dan y secara terpisah. Pernyataan (2) SAJA cukup.\n3. Jadi jawaban yang tepat adalah B.",
   },
   {
     id: "cpns26_tiu_qk_33",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Selisih Kuadrat Aljabar",
+    category: "TIU Numerik - Kecukupan Data",
     question:
-      "Diketahui X = 53^2 - 47^2 dan Y = 600. Manakah hubungan yang tepat antara X dan Y?",
+      "Berapakah luas sebuah persegi panjang ABCD?\nPutuskan apakah pernyataan (1) dan (2) berikut cukup untuk menjawab pertanyaan tersebut.\n(1) Keliling persegi panjang ABCD adalah 42 cm.\n(2) Panjang diagonal persegi panjang ABCD adalah 15 cm.",
     options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "X = 2Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+      { id: "a", text: "Pernyataan (1) SAJA cukup untuk menjawab pertanyaan, tetapi pernyataan (2) SAJA tidak cukup." },
+      { id: "b", text: "Pernyataan (2) SAJA cukup untuk menjawab pertanyaan, tetapi pernyataan (1) SAJA tidak cukup." },
+      { id: "c", text: "DUA pernyataan BERSAMA-SAMA cukup untuk menjawab pertanyaan, tetapi SATU pernyataan SAJA tidak cukup." },
+      { id: "d", text: "Pernyataan (1) SAJA cukup untuk menjawab pertanyaan dan pernyataan (2) SAJA juga sudah cukup." },
+      { id: "e", text: "Pernyataan (1) dan pernyataan (2) tidak cukup untuk menjawab pertanyaan yang diberikan." },
     ],
     correct: "c",
     discussion:
-      "1. Gunakan identitas selisih kuadrat a^2 - b^2 = (a + b)(a - b).\n2. X = (53 + 47)(53 - 47) = 100 x 6 = 600.\n3. Karena X = 600 dan Y = 600, maka X = Y (C).",
+      "1. Misalkan panjang p dan lebar l. Pernyataan (1) memberi p + l = 21. Pasangan (12, 9) memberi luas 108 cm^2, sedangkan (11, 10) memberi luas 110 cm^2 -> (1) SAJA tidak cukup.\n2. Pernyataan (2) memberi p^2 + l^2 = 225. Pasangan (12, 9) memberi luas 108 cm^2, sedangkan p = l = 15/akar(2) memberi luas 112,5 cm^2 -> (2) SAJA tidak cukup.\n3. Gabungan (1) dan (2): (p + l)^2 = p^2 + l^2 + 2pl -> 441 = 225 + 2pl -> pl = 108 cm^2 secara tunggal. Kedua pernyataan bersama-sama cukup (C).",
   },
   {
     id: "cpns26_tiu_qk_34",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Geometri Kubus & Balok",
+    category: "TIU Numerik - Kecukupan Data",
     question:
-      "X adalah volume kubus dengan panjang rusuk 6 cm. Y adalah volume balok berukuran 9 cm x 6 cm x 4 cm. Hubungan antara X dan Y adalah:",
+      "Diketahui lima bilangan bulat berurutan a, b, c, d, dan e dengan urutan a < b < c < d < e. Berapakah rata-rata kelima bilangan tersebut?\nPutuskan apakah pernyataan (1) dan (2) berikut cukup untuk menjawab pertanyaan tersebut.\n(1) Jumlah bilangan pertama dan kelima adalah 34.\n(2) Nilai bilangan ketiga (c) adalah 17.",
     options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = 2Y" },
-      { id: "d", text: "X = Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+      { id: "a", text: "Pernyataan (1) SAJA cukup untuk menjawab pertanyaan, tetapi pernyataan (2) SAJA tidak cukup." },
+      { id: "b", text: "Pernyataan (2) SAJA cukup untuk menjawab pertanyaan, tetapi pernyataan (1) SAJA tidak cukup." },
+      { id: "c", text: "DUA pernyataan BERSAMA-SAMA cukup untuk menjawab pertanyaan, tetapi SATU pernyataan SAJA tidak cukup." },
+      { id: "d", text: "Pernyataan (1) SAJA cukup untuk menjawab pertanyaan dan pernyataan (2) SAJA juga sudah cukup." },
+      { id: "e", text: "Pernyataan (1) dan pernyataan (2) tidak cukup untuk menjawab pertanyaan yang diberikan." },
     ],
     correct: "d",
     discussion:
-      "1. Volume kubus X = 6^3 = 216 cm^3.\n2. Volume balok Y = 9 x 6 x 4 = 216 cm^3.\n3. Karena X = 216 dan Y = 216, maka X = Y (D).",
+      "1. Lima bilangan bulat berurutan dapat ditulis c - 2, c - 1, c, c + 1, c + 2, sehingga rata-ratanya selalu sama dengan suku tengah c.\n2. Dari (1): a + e = (c - 2) + (c + 2) = 2c = 34 -> c = 17, maka rata-rata = 17. Pernyataan (1) SAJA cukup.\n3. Dari (2): langsung diketahui c = 17, maka rata-rata = 17. Pernyataan (2) SAJA juga cukup.\n4. Jadi jawaban yang tepat adalah D.",
   },
   {
     id: "cpns26_tiu_qk_35",
@@ -556,19 +556,19 @@ export const TIU_QUANTITATIVE_COMPARE_EXPANSION: QuestionItem[] = [
   {
     id: "cpns26_tiu_qk_58",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Produktivitas - Pembagian Beban Kerja Rasio",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Sebuah paket anggaran Rp72.000.000 dibagi untuk tiga kegiatan A, B, dan C dengan perbandingan 2 : 3 : 4. Selisih alokasi antara kegiatan C dan kegiatan A adalah:",
+      "Pagu anggaran operasional sebesar Rp180.000.000 semula dialokasikan ke Bidang A, Bidang B, dan Bidang C dengan perbandingan 2 : 3 : 4. Setelah evaluasi tengah tahun, 15% alokasi awal Bidang C dipindahkan ke Bidang A, dan 10% alokasi awal Bidang B dipindahkan ke Bidang C. Berapakah selisih alokasi akhir antara Bidang C dan Bidang A setelah realokasi tersebut?",
     options: [
-      { id: "a", text: "Rp8.000.000" },
-      { id: "b", text: "Rp12.000.000" },
-      { id: "c", text: "Rp16.000.000" },
-      { id: "d", text: "Rp24.000.000" },
-      { id: "e", text: "Rp32.000.000" },
+      { id: "a", text: "Rp16.000.000" },
+      { id: "b", text: "Rp20.000.000" },
+      { id: "c", text: "Rp22.000.000" },
+      { id: "d", text: "Rp28.000.000" },
+      { id: "e", text: "Rp40.000.000" },
     ],
     correct: "c",
     discussion:
-      "1. Jumlah rasio = 2 + 3 + 4 = 9 bagian. Nilai 1 bagian = Rp72.000.000 / 9 = Rp8.000.000.\n2. Selisih rasio C dan A = 4 - 2 = 2 bagian.\n3. Selisih nominal = 2 x Rp8.000.000 = Rp16.000.000 (C).",
+      "1. Jumlah rasio = 2 + 3 + 4 = 9 bagian, sehingga 1 bagian = Rp180.000.000 / 9 = Rp20.000.000. Alokasi awal: A = Rp40.000.000, B = Rp60.000.000, dan C = Rp80.000.000.\n2. Pemindahan pertama (15% dari C ke A) = 0,15 x Rp80.000.000 = Rp12.000.000.\n3. Pemindahan kedua (10% dari B ke C) = 0,10 x Rp60.000.000 = Rp6.000.000.\n4. Alokasi akhir: A = 40 + 12 = Rp52.000.000 dan C = 80 - 12 + 6 = Rp74.000.000, sehingga selisih C - A = Rp74.000.000 - Rp52.000.000 = Rp22.000.000 (C).",
   },
   {
     id: "cpns26_tiu_qk_59",
@@ -590,19 +590,19 @@ export const TIU_QUANTITATIVE_COMPARE_EXPANSION: QuestionItem[] = [
   {
     id: "cpns26_tiu_qk_60",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Produktivitas - Perbandingan Berantai 3 Rasio",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Perbandingan jumlah pegawai unit P dan Q adalah 2 : 3, sedangkan perbandingan pegawai unit Q dan R adalah 4 : 5. Jika jumlah pegawai unit P sebanyak 24 orang, maka jumlah pegawai unit R adalah:",
+      "Dari 6 analis pria dan 5 analis wanita, akan dibentuk sebuah tim evaluasi beranggotakan 4 orang dengan syarat terdapat paling sedikit 3 analis wanita di dalam tim. Berapa banyak susunan tim berbeda yang dapat dibentuk?",
     options: [
-      { id: "a", text: "36 orang" },
-      { id: "b", text: "40 orang" },
-      { id: "c", text: "42 orang" },
-      { id: "d", text: "48 orang" },
-      { id: "e", text: "45 orang" },
+      { id: "a", text: "55 susunan" },
+      { id: "b", text: "65 susunan" },
+      { id: "c", text: "60 susunan" },
+      { id: "d", text: "70 susunan" },
+      { id: "e", text: "75 susunan" },
     ],
-    correct: "e",
+    correct: "b",
     discussion:
-      "1. Samakan rasio Q (KPK dari 3 dan 4 adalah 12): P : Q = 8 : 12 dan Q : R = 12 : 15, sehingga P : Q : R = 8 : 12 : 15.\n2. Karena P = 24 orang (8 bagian), maka 1 bagian = 24 / 8 = 3 orang.\n3. Jumlah pegawai R = 15 x 3 = 45 orang (E).",
+      "1. Syarat paling sedikit 3 analis wanita dari 4 anggota tim terbagi menjadi dua kasus saling lepas.\n2. Kasus 1 (3 wanita dan 1 pria): C(5, 3) x C(6, 1) = 10 x 6 = 60 susunan.\n3. Kasus 2 (4 wanita dan 0 pria): C(5, 4) x C(6, 0) = 5 x 1 = 5 susunan.\n4. Total susunan tim berbeda = 60 + 5 = 65 susunan (B). Opsi C (60) keliru karena melupakan kasus keempat anggota wanita seluruhnya.",
   },
 
   // =========================================================================
@@ -662,36 +662,36 @@ export const TIU_QUANTITATIVE_COMPARE_EXPANSION: QuestionItem[] = [
   {
     id: "cpns26_tiu_qk_64",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Kecepatan - Waktu Berpapasan Beda Jam Berangkat",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Jarak Kota X dan Kota Y adalah 310 km. Mobil A berangkat dari X ke Y pukul 07.00 WIB dengan kecepatan 60 km/jam. Pukul 08.00 WIB, mobil B berangkat dari Y ke X dengan kecepatan 65 km/jam. Kedua mobil berpapasan pada pukul:",
+      "Pada pukul 06.30 WIB, sebuah truk logistik berangkat dari Kota M menuju Kota N dengan kecepatan rata-rata 48 km/jam. Pukul 07.15 WIB, sebuah mobil pengawal berangkat dari Kota M melewati rute yang sama dengan kecepatan 72 km/jam untuk menyusul truk tersebut. Setelah melaju tepat 1 jam, mobil pengawal mengalami hambatan lalu lintas sehingga kecepatannya turun menjadi 60 km/jam hingga berhasil menyusul truk. Pada pukul berapakah mobil pengawal tepat menyusul truk?",
     options: [
-      { id: "a", text: "09.00 WIB" },
-      { id: "b", text: "09.30 WIB" },
-      { id: "c", text: "10.30 WIB" },
-      { id: "d", text: "10.00 WIB" },
-      { id: "e", text: "11.00 WIB" },
+      { id: "a", text: "08.30 WIB" },
+      { id: "b", text: "08.45 WIB" },
+      { id: "c", text: "09.00 WIB" },
+      { id: "d", text: "09.30 WIB" },
+      { id: "e", text: "09.15 WIB" },
     ],
-    correct: "d",
+    correct: "e",
     discussion:
-      "1. Pada pukul 07.00 sampai 08.00 (1 jam), mobil A sudah menempuh 60 km sehingga sisa jarak pukul 08.00 = 310 - 60 = 250 km.\n2. Mulai pukul 08.00 keduanya saling mendekat dengan laju 60 + 65 = 125 km/jam.\n3. Waktu tersisa = 250 / 125 = 2 jam -> pukul 08.00 + 2 jam = 10.00 WIB (D).",
+      "1. Dari pukul 06.30 hingga 07.15 (45 menit = 3/4 jam), truk sudah unggul jarak 48 x (3/4) = 36 km.\n2. Selama 1 jam pertama pengejaran (07.15 sampai 08.15), selisih kecepatan 72 - 48 = 24 km/jam memperkecil jarak sebesar 24 km, menyisakan jarak 36 - 24 = 12 km pada pukul 08.15.\n3. Mulai pukul 08.15, selisih kecepatan menjadi 60 - 48 = 12 km/jam sehingga sisa 12 km terkejar dalam 12 / 12 = 1 jam.\n4. Mobil pengawal tepat menyusul truk pada pukul 08.15 + 1 jam = 09.15 WIB (E), dengan jarak tempuh sama-sama 132 km.",
   },
   {
     id: "cpns26_tiu_qk_65",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Umur - Selisih & Masa Lampau",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Saat ini umur ayah adalah 3 kali umur anaknya. Sepuluh tahun yang lalu, jumlah umur ayah dan anak adalah 40 tahun. Umur ayah saat ini adalah:",
+      "Lima tahun yang lalu, perbandingan umur Ibu dan umur Anak sulung adalah 5 : 2, sedangkan umur Anak bungsu saat itu tepat setengah dari umur Anak sulung. Enam tahun yang akan datang, jumlah umur Ibu dan kedua anaknya adalah 105 tahun. Berapakah selisih umur Ibu dan Anak bungsu saat ini?",
     options: [
-      { id: "a", text: "36 tahun" },
-      { id: "b", text: "39 tahun" },
-      { id: "c", text: "42 tahun" },
-      { id: "d", text: "48 tahun" },
+      { id: "a", text: "27 tahun" },
+      { id: "b", text: "36 tahun" },
+      { id: "c", text: "32 tahun" },
+      { id: "d", text: "41 tahun" },
       { id: "e", text: "45 tahun" },
     ],
-    correct: "e",
+    correct: "b",
     discussion:
-      "1. Sepuluh tahun lalu jumlah umur keduanya 40 tahun, sehingga jumlah umur saat ini = 40 + 10 + 10 = 60 tahun.\n2. Perbandingan saat ini Ayah : Anak = 3 : 1 (total 4 bagian).\n3. Umur ayah saat ini = (3/4) x 60 = 45 tahun (dan anak 15 tahun; 10 tahun lalu 35 + 5 = 40) (E).",
+      "1. Misalkan umur 5 tahun lalu adalah Ibu = 5k, Sulung = 2k, dan Bungsu = k, sehingga jumlah umur mereka 5 tahun lalu = 8k.\n2. Rentang dari 5 tahun lalu menuju 6 tahun yang akan datang adalah 11 tahun per orang, sehingga total umur ketiga orang bertambah 3 x 11 = 33 tahun.\n3. Diperoleh 8k + 33 = 105 => 8k = 72 => k = 9. Umur 5 tahun lalu: Ibu = 45 tahun, Sulung = 18 tahun, Bungsu = 9 tahun (umur saat ini: 50, 23, dan 14 tahun).\n4. Selisih umur Ibu dan Anak bungsu selalu tetap = 50 - 14 = 36 tahun (B).",
   },
   {
     id: "cpns26_tiu_qk_66",
@@ -713,53 +713,53 @@ export const TIU_QUANTITATIVE_COMPARE_EXPANSION: QuestionItem[] = [
   {
     id: "cpns26_tiu_qk_67",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Aritmatika Sosial - Harga Jual Target Laba Setelah Diskon",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Sebuah barang dibeli dengan modal Rp300.000. Pemilik toko ingin memberi diskon 20% dari harga label namun tetap memperoleh keuntungan 20% dari modal. Harga label yang harus dipasang adalah:",
+      "Seorang distributor membeli perangkat pemindai dengan harga modal Rp1.200.000 per unit dan menanggung biaya pengiriman Rp60.000 per unit. Pada penjualan ritel, ia menetapkan diskon bertingkat 20% + 10% dari harga label (diskon 10% dihitung dari harga setelah diskon 20%). Jika distributor menginginkan laba bersih tepat 25% dari total biaya perolehan (modal ditambah pengiriman), berapakah harga label yang harus dipasang?",
     options: [
-      { id: "a", text: "Rp420.000" },
-      { id: "b", text: "Rp450.000" },
-      { id: "c", text: "Rp440.000" },
-      { id: "d", text: "Rp480.000" },
-      { id: "e", text: "Rp400.000" },
+      { id: "a", text: "Rp2.085.000" },
+      { id: "b", text: "Rp2.125.000" },
+      { id: "c", text: "Rp2.250.000" },
+      { id: "d", text: "Rp2.187.500" },
+      { id: "e", text: "Rp2.312.500" },
     ],
-    correct: "b",
+    correct: "d",
     discussion:
-      "1. Harga jual target (laba 20% dari modal) = 1,20 x Rp300.000 = Rp360.000.\n2. Harga jual tersebut adalah 80% dari harga label (setelah diskon 20%): 0,80 x Label = Rp360.000.\n3. Harga label = Rp360.000 / 0,80 = Rp450.000 (B).",
+      "1. Total biaya perolehan per unit = Rp1.200.000 + Rp60.000 = Rp1.260.000.\n2. Target harga jual bersih untuk laba 25% = 1,25 x Rp1.260.000 = Rp1.575.000.\n3. Diskon bertingkat 20% + 10% menghasilkan faktor bayar 0,80 x 0,90 = 0,72 dari harga label (diskon efektif 28%, bukan 30%).\n4. Harga label = Rp1.575.000 / 0,72 = Rp2.187.500 (D). Opsi C (Rp2.250.000) keliru karena menjumlahkan diskon menjadi 30%.",
   },
   {
     id: "cpns26_tiu_qk_68",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Kombinatorika - Pemilihan Panitia (Kombinasi)",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Dari 7 kandidat analis kebijakan yang lolos tahap akhir, akan dipilih 3 orang secara acak untuk menjadi anggota tim perumus (tanpa pembedaan jabatan). Banyak cara pemilihan yang mungkin adalah:",
+      "Dari 8 kandidat auditor internal yang terdiri atas 5 auditor senior dan 3 auditor junior, akan dibentuk sebuah tim berisi 1 ketua tim, 1 sekretaris, dan 2 anggota pemeriksa. Ketua tim wajib berasal dari auditor senior, sedangkan sekretaris dan kedua anggota pemeriksa dapat dipilih dari sisa kandidat mana pun tanpa pembedaan jabatan di antara kedua anggota pemeriksa. Berapa banyak susunan tim berbeda yang dapat dibentuk?",
     options: [
-      { id: "a", text: "21 cara" },
-      { id: "b", text: "28 cara" },
-      { id: "c", text: "35 cara" },
-      { id: "d", text: "42 cara" },
-      { id: "e", text: "210 cara" },
+      { id: "a", text: "525 susunan" },
+      { id: "b", text: "175 susunan" },
+      { id: "c", text: "225 susunan" },
+      { id: "d", text: "840 susunan" },
+      { id: "e", text: "1.050 susunan" },
     ],
-    correct: "c",
+    correct: "a",
     discussion:
-      "1. Karena tidak membedakan urutan/jabatan, gunakan kombinasi C(7, 3) = (7 x 6 x 5) / (3 x 2 x 1).\n2. C(7, 3) = 210 / 6 = 35 cara (C).",
+      "1. Pemilihan ketua tim (wajib dari 5 auditor senior) = 5 cara, menyisakan 7 kandidat.\n2. Pemilihan sekretaris dari 7 kandidat tersisa = 7 cara, menyisakan 6 kandidat.\n3. Pemilihan 2 anggota pemeriksa tanpa pembedaan jabatan dari 6 kandidat tersisa menggunakan kombinasi: C(6, 2) = (6 x 5) / 2 = 15 cara.\n4. Total susunan tim berbeda = 5 x 7 x 15 = 525 susunan (A).",
   },
   {
     id: "cpns26_tiu_qk_69",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Peluang Dasar - Dua Dadu Bersamaan",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Dua buah dadu bermata enam yang setimbang dilempar bersamaan satu kali. Peluang munculnya jumlah mata kedua dadu sama dengan 9 adalah:",
+      "Di dalam sebuah kotak arsip terdapat 5 berkas berlabel prioritas dan 4 berkas berlabel reguler yang ukuran serta warna amplopnya identik. Seorang verifikator mengambil 3 berkas secara acak sekaligus tanpa pengembalian. Berapakah peluang terambilnya paling sedikit 2 berkas berlabel prioritas?",
     options: [
-      { id: "a", text: "1/12" },
-      { id: "b", text: "1/6" },
-      { id: "c", text: "5/36" },
-      { id: "d", text: "1/9" },
-      { id: "e", text: "1/8" },
+      { id: "a", text: "10/21" },
+      { id: "b", text: "17/42" },
+      { id: "c", text: "11/21" },
+      { id: "d", text: "19/42" },
+      { id: "e", text: "25/42" },
     ],
-    correct: "d",
+    correct: "e",
     discussion:
-      "1. Total ruang sampel dua dadu = 6 x 6 = 36 pasangan.\n2. Pasangan berjumlah 9 ada 4 kejadian: (3,6), (4,5), (5,4), dan (6,3).\n3. Peluang = 4/36 = 1/9 (D).",
+      "1. Banyak seluruh cara memilih 3 berkas dari 9 berkas = C(9, 3) = (9 x 8 x 7) / (3 x 2 x 1) = 84.\n2. Kasus tepat 2 prioritas dan 1 reguler = C(5, 2) x C(4, 1) = 10 x 4 = 40 cara.\n3. Kasus tepat 3 prioritas dan 0 reguler = C(5, 3) x C(4, 0) = 10 x 1 = 10 cara.\n4. Total kejadian paling sedikit 2 prioritas = 40 + 10 = 50 cara, sehingga peluangnya = 50 / 84 = 25/42 (E).",
   },
   {
     id: "cpns26_tiu_qk_70",
@@ -798,58 +798,58 @@ export const TIU_QUANTITATIVE_COMPARE_EXPANSION: QuestionItem[] = [
   {
     id: "cpns26_tiu_qk_72",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Geometri Terapan - Pagar & Lampu Keliling",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Taman kantor berbentuk persegi panjang berukuran 48 m x 32 m. Di sekeliling tepinya akan dipasang tiang lampu dengan jarak antar-tiang 8 m. Banyak tiang lampu yang dibutuhkan adalah:",
+      "Lahan balai pelatihan berbentuk persegi panjang berukuran 52 m x 36 m akan dipagari di sekeliling tepinya dengan menyisakan satu bukaan gerbang masuk selebar 8 m pada salah satu sisi panjang yang tidak dipasangi pagar. Di sepanjang tepi pagar tersebut (termasuk tepat di kedua ujung gerbang) dipasang tiang lampu setiap jarak 4 m, sedangkan di dalam bukaan gerbang selebar 8 m tidak dipasang tiang lampu. Jika biaya pemasangan pagar Rp250.000 per meter dan harga satu tiang lampu Rp400.000, berapakah total biaya pagar dan lampu tersebut?",
     options: [
-      { id: "a", text: "18 tiang" },
-      { id: "b", text: "20 tiang" },
-      { id: "c", text: "21 tiang" },
-      { id: "d", text: "22 tiang" },
-      { id: "e", text: "24 tiang" },
+      { id: "a", text: "Rp58.800.000" },
+      { id: "b", text: "Rp59.600.000" },
+      { id: "c", text: "Rp59.200.000" },
+      { id: "d", text: "Rp61.200.000" },
+      { id: "e", text: "Rp61.600.000" },
     ],
-    correct: "b",
+    correct: "c",
     discussion:
-      "1. Keliling taman = 2 x (48 + 32) = 2 x 80 = 160 m.\n2. Pada lintasan tertutup (keliling), banyak tiang = Keliling / jarak antar-tiang = 160 / 8 = 20 tiang (B).",
+      "1. Keliling lahan = 2 x (52 + 36) = 176 m. Karena dikurangi satu bukaan gerbang 8 m, panjang pagar = 176 - 8 = 168 m.\n2. Biaya pagar = 168 x Rp250.000 = Rp42.000.000.\n3. Sepanjang jalur pagar terbuka sepanjang 168 m yang dipasangi tiang tiap 4 m termasuk kedua ujung gerbang, banyak tiang = (168 / 4) + 1 = 42 + 1 = 43 tiang (setara keliling tertutup 176/4 = 44 titik dikurangi 1 titik di tengah gerbang 8 m).\n4. Biaya lampu = 43 x Rp400.000 = Rp17.200.000, sehingga total biaya = Rp42.000.000 + Rp17.200.000 = Rp59.200.000 (C).",
   },
   {
     id: "cpns26_tiu_qk_73",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Kombinatorika - Pengambilan Bola Berwarna",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Dalam sebuah kotak terdapat 4 kartu merah dan 6 kartu biru. Jika diambil 2 kartu sekaligus secara acak, peluang terambilnya kedua kartu berwarna biru adalah:",
+      "Jarak antara Kota P dan Kota Q adalah 328 km. Pada pukul 07.15 WIB, Bus A berangkat dari Kota P menuju Kota Q dengan kecepatan konstan 64 km/jam. Pada pukul 08.00 WIB, Bus B berangkat dari Kota Q menuju Kota P melalui jalur yang sama dengan kecepatan konstan 76 km/jam. Berapakah jarak titik berpapasan kedua bus diukur dari Kota Q?",
     options: [
-      { id: "a", text: "1/4" },
-      { id: "b", text: "2/5" },
-      { id: "c", text: "1/3" },
-      { id: "d", text: "3/10" },
-      { id: "e", text: "3/5" },
+      { id: "a", text: "128 km" },
+      { id: "b", text: "144 km" },
+      { id: "c", text: "152 km" },
+      { id: "d", text: "164 km" },
+      { id: "e", text: "176 km" },
     ],
     correct: "c",
     discussion:
-      "1. Total cara memilih 2 dari 10 kartu = C(10, 2) = (10 x 9) / 2 = 45.\n2. Cara memilih 2 dari 6 kartu biru = C(6, 2) = (6 x 5) / 2 = 15.\n3. Peluang = 15/45 = 1/3 (C).",
+      "1. Dari pukul 07.15 hingga 08.00 WIB (45 menit = 3/4 jam), Bus A sudah menempuh 64 x (3/4) = 48 km, sehingga sisa jarak antar-bus pada pukul 08.00 WIB = 328 - 48 = 280 km.\n2. Kecepatan saling mendekat = 64 + 76 = 140 km/jam, sehingga keduanya berpapasan setelah 280 / 140 = 2 jam dari pukul 08.00 WIB (pukul 10.00 WIB).\n3. Jarak titik papasan dari Kota Q sama dengan jarak tempuh Bus B = 76 x 2 = 152 km (C). Opsi E (176 km) adalah jarak dari Kota P.",
   },
   {
     id: "cpns26_tiu_qk_74",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Aritmatika Sosial - Pajak & Pendapatan Bersih",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Honorarium bruto seorang narasumber adalah Rp4.000.000 dan dikenai potongan pajak penghasilan final sebesar 5% serta biaya transfer bank Rp6.500. Total dana bersih yang diterima di rekening adalah:",
+      "Suatu unit layanan menerapkan tarif cetak dokumen progresif: 200 lembar pertama dikenai Rp400 per lembar, 300 lembar berikutnya dikenai Rp350 per lembar, dan setiap lembar di atas 500 lembar dikenai Rp250 per lembar. Jika total tagihan seorang pemohon adalah Rp247.500 (sudah termasuk biaya administrasi tetap Rp12.500), berapakah total lembar dokumen yang dicetak pemohon tersebut?",
     options: [
-      { id: "a", text: "Rp3.800.000" },
-      { id: "b", text: "Rp3.795.000" },
-      { id: "c", text: "Rp3.783.500" },
-      { id: "d", text: "Rp3.793.500" },
-      { id: "e", text: "Rp3.806.500" },
+      { id: "a", text: "650 lembar" },
+      { id: "b", text: "680 lembar" },
+      { id: "c", text: "720 lembar" },
+      { id: "d", text: "700 lembar" },
+      { id: "e", text: "750 lembar" },
     ],
     correct: "d",
     discussion:
-      "1. Pajak 5% x Rp4.000.000 = Rp200.000, sehingga sisa setelah pajak = Rp3.800.000.\n2. Dikurangi biaya transfer Rp6.500: Rp3.800.000 - Rp6.500 = Rp3.793.500 (D).",
+      "1. Biaya cetak murni tanpa biaya administrasi = Rp247.500 - Rp12.500 = Rp235.000.\n2. Biaya 200 lembar pertama = 200 x Rp400 = Rp80.000; biaya 300 lembar berikutnya = 300 x Rp350 = Rp105.000; subtotal 500 lembar = Rp185.000.\n3. Sisa biaya cetak pada tarif ketiga = Rp235.000 - Rp185.000 = Rp50.000, yang setara 50.000 / 250 = 200 lembar.\n4. Total lembar dicetak = 500 + 200 = 700 lembar (D). Opsi E (750) adalah jebakan jika lupa mengurangkan biaya administrasi Rp12.500.",
   },
   {
     id: "cpns26_tiu_qk_75",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Pertumbuhan Persentase Beruntun",
+    category: "Soal Cerita - Pertumbuhan Persentase Beruntun",
     question:
       "Volume layanan digital suatu instansi naik 25% pada semester I, lalu kembali naik 20% pada semester II dibanding akhir semester I. Kenaikan kumulatif total dalam satu tahun dibandingkan kondisi awal adalah:",
     options: [
@@ -866,26 +866,52 @@ export const TIU_QUANTITATIVE_COMPARE_EXPANSION: QuestionItem[] = [
 ];
 
 export const TIU_QUANT_EXPANSION_TRUTH_CHECKS: Record<string, () => string> = {
-  cpns26_tiu_qk_26: () => (0.625 * 480 === 300 && (7 / 9) * 360 === 280 && 300 > 280 ? "a" : "invalid"),
-  cpns26_tiu_qk_27: () => (0.875 * 320 === 280 && (5 / 6) * 360 === 300 && 280 < 300 ? "b" : "invalid"),
-  cpns26_tiu_qk_28: () => (0.125 * 720 === 90 && 0.15 * 600 === 90 ? "c" : "invalid"),
+  cpns26_tiu_qk_26: () => (180 / 4 === 45 && 264 / 6 === 44 && 315 / 7 === 45 ? "c" : "invalid"),
+  cpns26_tiu_qk_27: () => {
+    const x = Math.round(2_000_000 * 0.7 * 0.9);
+    const y = Math.round(2_000_000 * 0.62);
+    const z = Math.round(2_000_000 * 0.8 * 0.8);
+    return x === 1_260_000 && y === 1_240_000 && z === 1_280_000 && y < x && x < z ? "b" : "invalid";
+  },
+  cpns26_tiu_qk_28: () => {
+    const p = 280 / 4;
+    const q = 0.375 * 240;
+    const r = (5 / 6) * 132;
+    return p === 70 && q === 90 && r === 110 && p + r === 2 * q ? "a" : "invalid";
+  },
   cpns26_tiu_qk_29: () => {
-    const x = (4 / 5) * 225;
-    const y = (3 / 4) * 160;
-    return x === 180 && y === 120 && 2 * x === 3 * y ? "d" : "invalid";
+    const p = Math.sqrt(18) + Math.sqrt(8);
+    const q = Math.sqrt(50);
+    const r = Math.sqrt(26) + 2;
+    return Math.abs(p - q) < 1e-12 && q < r ? "e" : "invalid";
   },
   cpns26_tiu_qk_30: () => {
-    const x1 = 8 + 4;
-    const x2 = -2 + 4;
-    return Math.abs(8 - 3) === 5 && Math.abs(-2 - 3) === 5 && x1 > 6 && x2 < 6 ? "e" : "invalid";
+    const x = 12 * 12;
+    const y = 0.5 * 16 * 18;
+    const z = 0.5 * (15 + 21) * 7.5;
+    return x === 144 && y === 144 && z === 135 && z < x ? "d" : "invalid";
   },
   cpns26_tiu_qk_31: () => {
-    const x = Math.round(10_000_000 * 0.9 * 1.1);
-    return x === 9_900_000 && x < 10_000_000 ? "a" : "invalid";
+    const s1OnlyEven = [-4, -2, 0, 2, 4].every((n) => Math.abs(3 * n + 5) % 2 === 1) &&
+      [-3, -1, 1, 3].every((n) => Math.abs(3 * n + 5) % 2 === 0);
+    const s2BothParities = (2 * 2 + 2) % 2 === 0 && (3 * 3 + 3) % 2 === 0;
+    return s1OnlyEven && s2BothParities ? "a" : "invalid";
   },
-  cpns26_tiu_qk_32: () => (3 ** 6 === 729 && 9 ** 3 + 7 === 736 && 729 < 736 ? "b" : "invalid"),
-  cpns26_tiu_qk_33: () => (53 ** 2 - 47 ** 2 === 600 ? "c" : "invalid"),
-  cpns26_tiu_qk_34: () => (6 ** 3 === 216 && 9 * 6 * 4 === 216 ? "d" : "invalid"),
+  cpns26_tiu_qk_32: () => {
+    const s1Ambiguous = 11 + 0 === 11 && 6 + 5 === 11 && 2 * 11 - 6 * 0 !== 2 * 6 - 6 * 5;
+    const s2Unique = [[7, 0], [10, 1], [-2, -3]].every(([x, y]) => x - 3 * y === 7 && 2 * x - 6 * y === 14);
+    return s1Ambiguous && s2Unique ? "b" : "invalid";
+  },
+  cpns26_tiu_qk_33: () => {
+    const s1Ambiguous = 2 * (12 + 9) === 42 && 2 * (11 + 10) === 42 && 12 * 9 !== 11 * 10;
+    const combinedArea = (21 * 21 - 15 * 15) / 2;
+    return s1Ambiguous && combinedArea === 108 ? "c" : "invalid";
+  },
+  cpns26_tiu_qk_34: () => {
+    const mean1 = 34 / 2;
+    const mean2 = 17;
+    return mean1 === 17 && mean2 === 17 ? "d" : "invalid";
+  },
   cpns26_tiu_qk_35: () => (4 > 2 && 16 > 4 && -1 > -5 && 1 < 25 ? "e" : "invalid"),
   cpns26_tiu_qk_36: () => ((22 / 7) * 14 * 14 === 616 && 24 * 24 === 576 && 616 > 576 ? "a" : "invalid"),
   cpns26_tiu_qk_37: () => {
@@ -935,18 +961,36 @@ export const TIU_QUANT_EXPANSION_TRUTH_CHECKS: Record<string, () => string> = {
   cpns26_tiu_qk_55: () => ((12 * 75 + 8 * 85) / 20 === 79 ? "e" : "invalid"),
   cpns26_tiu_qk_56: () => (10 * 82 - 9 * 80 === 100 ? "a" : "invalid"),
   cpns26_tiu_qk_57: () => (3600 / 2 / 60 === 30 ? "b" : "invalid"),
-  cpns26_tiu_qk_58: () => (((4 - 2) / 9) * 72_000_000 === 16_000_000 ? "c" : "invalid"),
+  cpns26_tiu_qk_58: () => {
+    const a0 = 40_000_000;
+    const b0 = 60_000_000;
+    const c0 = 80_000_000;
+    const moveCA = 0.15 * c0;
+    const moveBC = 0.1 * b0;
+    const diff = c0 - moveCA + moveBC - (a0 + moveCA);
+    return Math.abs(diff - 22_000_000) < 1e-6 ? "c" : "invalid";
+  },
   cpns26_tiu_qk_59: () => ((126 / 9) * 15 === 210 ? "d" : "invalid"),
-  cpns26_tiu_qk_60: () => ((24 / 8) * 15 === 45 ? "e" : "invalid"),
+  cpns26_tiu_qk_60: () => {
+    const c53 = (5 * 4 * 3) / (3 * 2 * 1);
+    const c61 = 6;
+    const c54 = 5;
+    return c53 * c61 + c54 === 65 ? "b" : "invalid";
+  },
   cpns26_tiu_qk_61: () => (Math.round(1_530_000 / 0.85) === 1_800_000 ? "a" : "invalid"),
   cpns26_tiu_qk_62: () => (5 * (50 * 0.98) * 14_000 === 3_430_000 ? "b" : "invalid"),
   cpns26_tiu_qk_63: () => (8 + 270 / (50 + 40) === 11 ? "c" : "invalid"),
-  cpns26_tiu_qk_64: () => (8 + (310 - 60) / (60 + 65) === 10 ? "d" : "invalid"),
+  cpns26_tiu_qk_64: () => {
+    const gap0 = 48 * 0.75;
+    const gap1 = gap0 - (72 - 48) * 1;
+    const t2 = gap1 / (60 - 48);
+    const catchUpMins = 7 * 60 + 15 + (1 + t2) * 60;
+    return catchUpMins === 9 * 60 + 15 && 48 * 2.75 === 72 + 60 ? "e" : "invalid";
+  },
   cpns26_tiu_qk_65: () => {
-    const sumNow = 40 + 20;
-    const ayah = (3 / 4) * sumNow;
-    const anak = (1 / 4) * sumNow;
-    return ayah === 45 && ayah - 10 + (anak - 10) === 40 ? "e" : "invalid";
+    const k = (105 - 33) / 8;
+    const diff = 5 * k - k;
+    return k === 9 && diff === 36 ? "b" : "invalid";
   },
   cpns26_tiu_qk_66: () => {
     const sugar = 0.2 * 50;
@@ -954,24 +998,36 @@ export const TIU_QUANT_EXPANSION_TRUTH_CHECKS: Record<string, () => string> = {
     return 50 - newVol === 10 ? "a" : "invalid";
   },
   cpns26_tiu_qk_67: () => {
-    const targetSell = 300_000 * 1.2;
-    const label = targetSell / 0.8;
-    return label === 450_000 ? "b" : "invalid";
+    const targetSell = (1_200_000 + 60_000) * 1.25;
+    const label = targetSell / (0.8 * 0.9);
+    return Math.abs(label - 2_187_500) < 1e-6 ? "d" : "invalid";
   },
-  cpns26_tiu_qk_68: () => ((7 * 6 * 5) / 6 === 35 ? "c" : "invalid"),
+  cpns26_tiu_qk_68: () => (5 * 7 * ((6 * 5) / 2) === 525 ? "a" : "invalid"),
   cpns26_tiu_qk_69: () => {
-    let hit = 0;
-    for (let d1 = 1; d1 <= 6; d1++) for (let d2 = 1; d2 <= 6; d2++) if (d1 + d2 === 9) hit++;
-    return hit === 4 && Math.abs(hit / 36 - 1 / 9) < 1e-12 ? "d" : "invalid";
+    const total = (9 * 8 * 7) / 6;
+    const fav = ((5 * 4) / 2) * 4 + ((5 * 4 * 3) / 6);
+    return total === 84 && fav === 50 && Math.abs(fav / total - 25 / 42) < 1e-12 ? "e" : "invalid";
   },
   cpns26_tiu_qk_70: () => (28 + 25 - (45 - 6) === 14 ? "e" : "invalid"),
   cpns26_tiu_qk_71: () => ((10 / 2) * (50_000 + 140_000) === 950_000 ? "a" : "invalid"),
-  cpns26_tiu_qk_72: () => ((2 * (48 + 32)) / 8 === 20 ? "b" : "invalid"),
-  cpns26_tiu_qk_73: () => {
-    const num = (6 * 5) / 2;
-    const den = (10 * 9) / 2;
-    return num === 15 && den === 45 && Math.abs(num / den - 1 / 3) < 1e-12 ? "c" : "invalid";
+  cpns26_tiu_qk_72: () => {
+    const fence = 2 * (52 + 36) - 8;
+    const lamps = fence / 4 + 1;
+    const total = fence * 250_000 + lamps * 400_000;
+    return fence === 168 && lamps === 43 && total === 59_200_000 ? "c" : "invalid";
   },
-  cpns26_tiu_qk_74: () => (4_000_000 * 0.95 - 6_500 === 3_793_500 ? "d" : "invalid"),
+  cpns26_tiu_qk_73: () => {
+    const headStartKm = 64 * 0.75;
+    const remKm = 328 - headStartKm;
+    const meetHrs = remKm / (64 + 76);
+    const distFromQ = 76 * meetHrs;
+    return meetHrs === 2 && distFromQ === 152 && headStartKm + 64 * meetHrs + distFromQ === 328 ? "c" : "invalid";
+  },
+  cpns26_tiu_qk_74: () => {
+    const printBill = 247_500 - 12_500;
+    const tier12 = 200 * 400 + 300 * 350;
+    const tier3Sheets = (printBill - tier12) / 250;
+    return 500 + tier3Sheets === 700 ? "d" : "invalid";
+  },
   cpns26_tiu_qk_75: () => (Math.abs(1.25 * 1.2 - 1.5) < 1e-12 ? "e" : "invalid"),
 };

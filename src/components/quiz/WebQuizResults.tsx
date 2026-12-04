@@ -115,6 +115,7 @@ function deriveShareCardSubtitle(
   if (examTag === "SKD CPNS") {
     if (quotaTrack === "cumlaude_diaspora") return "Seleksi Kompetensi Dasar · Cum Laude";
     if (quotaTrack === "disabilitas_papua") return "Seleksi Kompetensi Dasar · Disabilitas/Papua";
+    if (quotaTrack === "olahragawan") return "Seleksi Kompetensi Dasar · Olahragawan (Kemenpora)";
     return "Seleksi Kompetensi Dasar";
   }
   if (examTag === "SKD KEDINASAN") return "Seleksi Kompetensi Dasar Kedinasan";

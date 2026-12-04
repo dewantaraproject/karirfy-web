@@ -26,6 +26,7 @@ const CPNS_TRACK_OPTIONS: { id: CpnsQuotaTrack; label: string; hint: string }[] 
   { id: "umum", label: "Umum", hint: "TWK 65 · TIU 80 · TKP 166" },
   { id: "cumlaude_diaspora", label: "Cum Laude / Diaspora", hint: "Total 311 · TIU 85" },
   { id: "disabilitas_papua", label: "Disabilitas / Papua", hint: "Total 286 · TIU 60" },
+  { id: "olahragawan", label: "Olahragawan Berprestasi", hint: "Kemenpora · Nilai Terendah Pelamar" },
 ];
 
 const CATEGORY_VARIANT_MAP: Record<AssessmentCategoryKey, string> = {
@@ -176,10 +177,12 @@ export const AssessmentView: React.FC = () => {
       if (isKedinasanBattery(battery)) return "PG 65 · 80 · 166";
       if (cpnsQuotaTrack === "cumlaude_diaspora") return "PG 311 · TIU 85";
       if (cpnsQuotaTrack === "disabilitas_papua") return "PG 286 · TIU 60";
+      if (cpnsQuotaTrack === "olahragawan") return "PG Kemenpora · Dinamis";
       return "PG 65 · 80 · 166";
     }
     if (key.includes("wawasan kebangsaan")) return "PG 65 / 150";
     if (key.includes("intelegensia umum")) {
+      if (cpnsQuotaTrack === "olahragawan") return "PG Dinamis (Kemenpora)";
       const tiuPg = cpnsQuotaTrack === "cumlaude_diaspora" ? 85 : cpnsQuotaTrack === "disabilitas_papua" ? 60 : 80;
       return `PG ${tiuPg} / 175`;
     }

@@ -560,7 +560,7 @@ export const PHASE5_MODULES: LearningModule[] = [
     ],
     examBridge: {
       cpnsApplication:
-        "Klaster Pilar Negara (UUD NRI 1945, NKRI, dan lembaga negara) rutin muncul 6 hingga 9 soal di TWK SKD CPNS. Pertanyaan tentang uji materi `MK` vs `MA`, urutan `UU 12/2011`, dan `Pasal 14` adalah langganan tetap lintas periode seleksi.",
+        "Klaster Empat Konsensus Kebangsaan (Pancasila, UUD NRI 1945, NKRI, dan Bhinneka Tunggal Ika) rutin muncul 6 hingga 9 soal di TWK SKD CPNS. Pertanyaan tentang uji materi `MK` vs `MA`, urutan `UU 12/2011`, dan `Pasal 14` adalah langganan tetap lintas periode seleksi.",
       bumnApplication:
         "Di seleksi BUMN dan instansi regulator (seperti OJK atau Bank Indonesia), pemahaman hierarki hukum (`UU`, `PP`, `Perpres`, peraturan lembaga) dan asas konflik norma langsung terpakai saat membaca regulasi tata kelola.",
       lpdpScoringImpact:

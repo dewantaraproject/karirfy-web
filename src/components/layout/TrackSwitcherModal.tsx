@@ -24,6 +24,7 @@ const CPNS_QUOTA_OPTIONS: { id: CpnsQuotaTrack; title: string; sub: string }[] =
   { id: "umum", title: "Umum", sub: "65 / 80 / 166" },
   { id: "cumlaude_diaspora", title: "Cumlaude", sub: "TIU 85 · 311" },
   { id: "disabilitas_papua", title: "Disabilitas / Papua", sub: "TIU 60 · 286" },
+  { id: "olahragawan", title: "Olahragawan", sub: "Kemenpora · Dinamis" },
 ];
 
 interface TrackSwitcherModalProps {

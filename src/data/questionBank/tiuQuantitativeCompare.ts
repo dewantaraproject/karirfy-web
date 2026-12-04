@@ -13,179 +13,43 @@ const TIU_QUANTITATIVE_COMPARE_CORE: QuestionItem[] = [
   {
     id: "cpns26_tiu_qk_01",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Pecahan & Persen",
+    category: "TIU Numerik - Perbandingan Kuantitatif",
     question:
-      "Diketahui X = 37,5% dari 640 dan Y = 3/5 dari 420. Manakah hubungan yang tepat antara kuantitas X dan Y?",
+      "Diketahui n adalah sembarang bilangan real. X adalah rata-rata dari 5n, 3n, dan 14, sedangkan Y adalah rata-rata dari 2n, 6n, dan 17. Manakah hubungan yang tepat antara kuantitas X dan Y?",
     options: [
       { id: "a", text: "X > Y" },
       { id: "b", text: "X < Y" },
       { id: "c", text: "X = Y" },
-      { id: "d", text: "X = 2Y" },
+      { id: "d", text: "X + Y = 31" },
       { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
     ],
     correct: "b",
     discussion:
-      "1. Ubah 37,5% ke pecahan istimewa: 37,5% = 3/8. Maka X = (3/8) x 640 = 3 x 80 = 240.\n2. Hitung Y = (3/5) x 420 = 3 x 84 = 252.\n3. Karena 240 < 252, hubungan yang tepat adalah X < Y (B).",
+      "1. Hitung X = (5n + 3n + 14) / 3 = (8n + 14) / 3.\n2. Hitung Y = (2n + 6n + 17) / 3 = (8n + 17) / 3.\n3. Kurangkan kedua kuantitas: Y - X = (8n + 17 - 8n - 14) / 3 = 3 / 3 = 1 > 0. Variabel n saling meniadakan sehingga untuk setiap bilangan real n selalu berlaku X < Y (B).",
   },
   {
     id: "cpns26_tiu_qk_02",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Diskon Bertingkat",
+    category: "TIU Numerik - Perbandingan Kuantitatif",
     question:
-      "Sebuah buku referensi berharga awal Rp400.000. X adalah harga akhir setelah diskon 20% lalu diskon tambahan 10% dari harga terdiskon. Y adalah harga akhir setelah diskon tunggal 30%. Hubungan X dan Y adalah:",
+      "Diketahui dua bilangan real p dan q memenuhi p - q = 7. Jika X = 3p - 3q + 4 dan Y = 5(p - q) - 10, manakah hubungan yang tepat antara kuantitas X dan Y?",
     options: [
       { id: "a", text: "X > Y" },
       { id: "b", text: "X < Y" },
       { id: "c", text: "X = Y" },
-      { id: "d", text: "X + Y = Rp600.000" },
+      { id: "d", text: "X = 2Y" },
       { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
     ],
-    correct: "a",
+    correct: "c",
     discussion:
-      "1. Untuk X (diskon bertingkat 20% lalu 10%): harga = 400.000 x 0,80 x 0,90 = 400.000 x 0,72 = Rp288.000 (diskon efektif hanya 28%, bukan 30%).\n2. Untuk Y (diskon tunggal 30%): harga = 400.000 x 0,70 = Rp280.000.\n3. Karena Rp288.000 > Rp280.000, maka X > Y (A).",
+      "1. Faktorkan bentuk X: X = 3(p - q) + 4 = 3(7) + 4 = 21 + 4 = 25.\n2. Substitusikan p - q = 7 ke Y: Y = 5(7) - 10 = 35 - 10 = 25.\n3. Meskipun nilai p dan q masing-masing tidak diketahui, X dan Y keduanya bernilai tetap 25 sehingga X = Y (C).",
   },
   {
     id: "cpns26_tiu_qk_03",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Jebakan Akar Kuadrat",
+    category: "TIU Numerik - Perbandingan Kuantitatif",
     question:
-      "Diketahui p^2 = 16 dan q = 4. Jika X = p + q dan Y = 4, manakah hubungan yang tepat antara X dan Y?",
-    options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "X = 2Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
-    ],
-    correct: "e",
-    discussion:
-      "1. Persamaan p^2 = 16 memiliki dua akar real, yaitu p = 4 atau p = -4.\n2. Jika p = 4, maka X = 4 + 4 = 8 (sehingga X > Y). Namun jika p = -4, maka X = -4 + 4 = 0 (sehingga X < Y).\n3. Karena terdapat lebih dari satu kemungkinan hubungan, maka hubungan X dan Y tidak dapat ditentukan (E).",
-  },
-  {
-    id: "cpns26_tiu_qk_04",
-    type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Kecepatan Rata-Rata",
-    question:
-      "Sebuah mobil menempuh perjalanan Kota A ke Kota B sejauh 120 km dengan kecepatan 60 km/jam, lalu pulang kembali ke Kota A lewat rute sama dengan kecepatan 40 km/jam. X adalah kecepatan rata-rata pulang-pergi (km/jam) dan Y = 50 km/jam. Hubungan X dan Y adalah:",
-    options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "2X = Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
-    ],
-    correct: "b",
-    discussion:
-      "1. Waktu pergi = 120 / 60 = 2 jam. Waktu pulang = 120 / 40 = 3 jam. Total jarak = 240 km dan total waktu = 5 jam.\n2. Kecepatan rata-rata X = Total jarak / Total waktu = 240 / 5 = 48 km/jam (bukan rata-rata biasa (60+40)/2 = 50).\n3. Karena 48 < 50, maka X < Y (B).",
-  },
-  {
-    id: "cpns26_tiu_qk_05",
-    type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Perbandingan Berbalik Nilai",
-    question:
-      "Suatu pekerjaan diselesaikan 12 pekerja dalam 20 hari. X adalah jumlah hari yang dibutuhkan jika pekerjaan sama dikerjakan 15 pekerja dengan kecepatan kerja identik. Diketahui Y = 16 hari. Hubungan X dan Y adalah:",
-    options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "X = 2Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
-    ],
-    correct: "c",
-    discussion:
-      "1. Beban kerja total = 12 pekerja x 20 hari = 240 orang-hari.\n2. Dengan 15 pekerja, waktu X = 240 / 15 = 16 hari.\n3. Karena X = 16 dan Y = 16, hubungan yang tepat adalah X = Y (C).",
-  },
-  {
-    id: "cpns26_tiu_qk_06",
-    type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Selisih Kuadrat",
-    question:
-      "Diketahui X = 47^2 - 43^2 dan Y = 4 x 90. Manakah hubungan yang benar antara X dan Y?",
-    options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "X = 2Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
-    ],
-    correct: "c",
-    discussion:
-      "1. Gunakan identitas aljabar a^2 - b^2 = (a - b)(a + b) agar tidak perlu menguadratkan manual.\n2. X = (47 - 43)(47 + 43) = 4 x 90 = 360.\n3. Nilai Y = 4 x 90 = 360. Maka X = Y (C).",
-  },
-  {
-    id: "cpns26_tiu_qk_07",
-    type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Perubahan Persentase Beruntun",
-    question:
-      "Harga awal suatu komoditas adalah M (dengan M > 0). Pada minggu pertama harganya naik 25%, lalu pada minggu kedua turun 20% dari harga minggu pertama. X adalah harga akhir minggu kedua dan Y = M. Hubungan X dan Y adalah:",
-    options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "X = 1,05Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
-    ],
-    correct: "c",
-    discussion:
-      "1. Setelah naik 25%, harga menjadi 1,25M = (5/4)M.\n2. Setelah turun 20% dari harga baru, harga akhir X = (4/5) x (5/4)M = 1,00M = M.\n3. Karena X = M dan Y = M untuk setiap M > 0, maka X = Y (C). Waspadai jebakan mengurangkan 25% - 20% = 5%.",
-  },
-  {
-    id: "cpns26_tiu_qk_08",
-    type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Sistem Persamaan Linear",
-    question:
-      "Diketahui 3a + 2b = 26 dan a - b = 2. Jika X = a dan Y = b + 3, manakah hubungan yang tepat antara X dan Y?",
-    options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "X = 2Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
-    ],
-    correct: "b",
-    discussion:
-      "1. Dari a - b = 2 diperoleh a = b + 2. Substitusikan ke 3a + 2b = 26: 3(b + 2) + 2b = 26 -> 5b + 6 = 26 -> 5b = 20 -> b = 4.\n2. Maka a = 4 + 2 = 6. Diperoleh X = 6 dan Y = b + 3 = 4 + 3 = 7.\n3. Karena 6 < 7, maka X < Y (B).",
-  },
-  {
-    id: "cpns26_tiu_qk_09",
-    type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Bilangan Berpangkat",
-    question:
-      "Diketahui X = 2^12 dan Y = 8^4 + 1. Manakah hubungan yang benar antara X dan Y?",
-    options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "X = 2Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
-    ],
-    correct: "b",
-    discussion:
-      "1. Samakan basis pangkat: 8 = 2^3, sehingga 8^4 = (2^3)^4 = 2^12 = 4.096.\n2. Maka X = 2^12 = 4.096, sedangkan Y = 2^12 + 1 = 4.097.\n3. Jelas X < Y (B) tanpa perlu menghitung manual seluruh digit.",
-  },
-  {
-    id: "cpns26_tiu_qk_10",
-    type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Geometri Keliling & Luas",
-    question:
-      "Sebuah persegi P dan persegi panjang Q memiliki keliling yang sama, yaitu 40 cm. Lebar persegi panjang Q adalah 8 cm. Jika X adalah luas P (cm^2) dan Y adalah luas Q (cm^2), hubungan X dan Y adalah:",
-    options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "X = 2Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
-    ],
-    correct: "a",
-    discussion:
-      "1. Sisi persegi P = 40 / 4 = 10 cm, sehingga luas X = 10 x 10 = 100 cm^2.\n2. Pada persegi panjang Q: 2(p + l) = 40 -> p + 8 = 20 -> p = 12 cm. Luas Y = 12 x 8 = 96 cm^2.\n3. Karena 100 > 96, maka X > Y (A). Untuk keliling sama, persegi selalu memiliki luas lebih besar daripada persegi panjang bukan persegi.",
-  },
-  {
-    id: "cpns26_tiu_qk_11",
-    type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Pertidaksamaan Bilangan Real",
-    question:
-      "Diketahui a dan b adalah bilangan real bukan nol yang memenuhi a > b. Jika X = a^2 dan Y = b^2, manakah hubungan yang tepat antara X dan Y?",
+      "Diketahui a adalah bilangan real yang memenuhi 0 < a < 1. Jika X = a^3 - a^2 dan Y = a^2 - a, manakah hubungan yang pasti benar antara kuantitas X dan Y?",
     options: [
       { id: "a", text: "X > Y" },
       { id: "b", text: "X < Y" },
@@ -193,16 +57,16 @@ const TIU_QUANTITATIVE_COMPARE_CORE: QuestionItem[] = [
       { id: "d", text: "X + Y = 0" },
       { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
     ],
-    correct: "e",
+    correct: "a",
     discussion:
-      "1. Uji dua contoh nilai yang sama-sama memenuhi a > b.\n2. Jika a = 3 dan b = 1, maka X = 9 dan Y = 1 (X > Y). Jika a = -1 dan b = -3, maka X = 1 dan Y = 9 (X < Y). Jika a = 2 dan b = -2, maka X = Y = 4.\n3. Karena tanda a dan b tidak dibatasi positif, hubungan X dan Y tidak dapat ditentukan (E).",
+      "1. Tinjau selisih X - Y = (a^3 - a^2) - (a^2 - a) = a^3 - 2a^2 + a = a(a - 1)^2.\n2. Karena 0 < a < 1, berlaku a > 0 dan (a - 1)^2 > 0, sehingga a(a - 1)^2 > 0 untuk semua a pada interval tersebut.\n3. Uji contoh a = 1/2: X = 1/8 - 1/4 = -1/8 dan Y = 1/4 - 1/2 = -1/4. Karena -1/8 > -1/4, selalu berlaku X > Y (A).",
   },
   {
-    id: "cpns26_tiu_qk_12",
+    id: "cpns26_tiu_qk_04",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Rata-Rata Gabungan",
+    category: "TIU Numerik - Perbandingan Kuantitatif",
     question:
-      "Rata-rata nilai ujian 10 peserta ruang A adalah 78, sedangkan rata-rata nilai 15 peserta ruang B adalah 83. X adalah rata-rata gabungan seluruh 25 peserta dan Y = 80,5. Hubungan X dan Y adalah:",
+      "Diketahui bilangan real x memenuhi persamaan kuadrat x^2 - 4x - 21 = 0 dan y = 2. Jika X = x + 3 dan Y = 3y, manakah hubungan yang tepat antara kuantitas X dan Y?",
     options: [
       { id: "a", text: "X > Y" },
       { id: "b", text: "X < Y" },
@@ -210,128 +74,264 @@ const TIU_QUANTITATIVE_COMPARE_CORE: QuestionItem[] = [
       { id: "d", text: "2X = Y" },
       { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
     ],
+    correct: "e",
+    discussion:
+      "1. Faktorkan persamaan kuadrat: (x - 7)(x + 3) = 0, sehingga diperoleh dua akar real x = 7 atau x = -3.\n2. Nilai Y = 3(2) = 6. Jika x = 7, maka X = 7 + 3 = 10 (sehingga X > Y). Namun jika x = -3, maka X = -3 + 3 = 0 (sehingga X < Y).\n3. Karena muncul dua hubungan berlawanan, hubungan X dan Y tidak dapat ditentukan (E).",
+  },
+  {
+    id: "cpns26_tiu_qk_05",
+    type: "TIU Perbandingan Kuantitatif",
+    category: "TIU Numerik - Perbandingan Kuantitatif",
+    question:
+      "Diketahui X = 33 1/3% dari 48% dari 750 dan Y = 16 2/3% dari 96% dari 750. Manakah hubungan yang tepat antara kuantitas X dan Y?",
+    options: [
+      { id: "a", text: "X > Y" },
+      { id: "b", text: "X < Y" },
+      { id: "c", text: "X = Y" },
+      { id: "d", text: "X = 2Y" },
+      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+    ],
+    correct: "c",
+    discussion:
+      "1. Ubah persen istimewa ke pecahan: 33 1/3% = 1/3 dan 16 2/3% = 1/6.\n2. Maka X = (1/3) x (48/100) x 750 = 16% x 750 = 120.\n3. Sementara Y = (1/6) x (96/100) x 750 = 16% x 750 = 120.\n4. Karena X = 120 dan Y = 120, hubungan yang tepat adalah X = Y (C).",
+  },
+  {
+    id: "cpns26_tiu_qk_06",
+    type: "TIU Perbandingan Kuantitatif",
+    category: "TIU Numerik - Perbandingan Kuantitatif",
+    question:
+      "Diketahui X = (73^2 - 27^2) / 23 dan Y = (48^2 - 32^2) / 8. Manakah persamaan yang tepat menyatakan hubungan antara kuantitas X dan Y?",
+    options: [
+      { id: "a", text: "X = Y" },
+      { id: "b", text: "X = 2Y" },
+      { id: "c", text: "5X = 4Y" },
+      { id: "d", text: "4X = 5Y" },
+      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+    ],
+    correct: "d",
+    discussion:
+      "1. Sederhanakan X dengan identitas selisih kuadrat: (73 + 27)(73 - 27) / 23 = (100 x 46) / 23 = 100 x 2 = 200.\n2. Sederhanakan Y: (48 + 32)(48 - 32) / 8 = (80 x 16) / 8 = 80 x 2 = 160.\n3. Bandingkan rasio X : Y = 200 : 160 = 5 : 4, sehingga 4X = 5Y (4 x 200 = 800 dan 5 x 160 = 800) (D).",
+  },
+  {
+    id: "cpns26_tiu_qk_07",
+    type: "TIU Perbandingan Kuantitatif",
+    category: "TIU Numerik - Perbandingan Kuantitatif",
+    question:
+      "Dua toko membeli barang identik dengan modal awal M (M > 0). Toko A menaikkan harga 40% dari modal lalu memberi diskon 25%. Toko B menaikkan harga 25% dari modal lalu memberi diskon 15%. Jika X adalah harga jual akhir Toko A dan Y adalah harga jual akhir Toko B, hubungan X dan Y adalah:",
+    options: [
+      { id: "a", text: "X > Y" },
+      { id: "b", text: "X < Y" },
+      { id: "c", text: "X = Y" },
+      { id: "d", text: "X = 1,05Y" },
+      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+    ],
+    correct: "b",
+    discussion:
+      "1. Harga jual akhir Toko A: X = M x 1,40 x 0,75 = 1,05M (laba bersih 5%).\n2. Harga jual akhir Toko B: Y = M x 1,25 x 0,85 = 1,0625M (laba bersih 6,25%).\n3. Karena M > 0 dan 1,05 < 1,0625, berlaku X < Y (B). Waspadai jebakan mengurangkan persen secara langsung (40% - 25% = 15% vs 25% - 15% = 10%).",
+  },
+  {
+    id: "cpns26_tiu_qk_08",
+    type: "TIU Perbandingan Kuantitatif",
+    category: "TIU Numerik - Perbandingan Kuantitatif",
+    question:
+      "Seorang kurir menempuh rute dari Kantor A ke Kantor B sejauh s km (s > 0) dengan kecepatan konstan 45 km/jam, lalu segera kembali ke Kantor A melewati rute yang sama dengan kecepatan konstan 75 km/jam. Jika X adalah kecepatan rata-rata perjalanan pulang-pergi (dalam km/jam) dan Y = 56,25 km/jam, hubungan X dan Y adalah:",
+    options: [
+      { id: "a", text: "X > Y" },
+      { id: "b", text: "X < Y" },
+      { id: "c", text: "X = Y" },
+      { id: "d", text: "2X = Y" },
+      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+    ],
+    correct: "c",
+    discussion:
+      "1. Total jarak pulang-pergi = 2s, sedangkan total waktu = s/45 + s/75 = s(5 + 3)/225 = 8s/225 jam.\n2. Kecepatan rata-rata X = Total jarak / Total waktu = 2s / (8s/225) = 450 / 8 = 56,25 km/jam (variabel s saling meniadakan).\n3. Karena X = 56,25 dan Y = 56,25, maka X = Y (C). Rata-rata harmonik selalu lebih kecil daripada rata-rata biasa (45 + 75)/2 = 60.",
+  },
+  {
+    id: "cpns26_tiu_qk_09",
+    type: "TIU Perbandingan Kuantitatif",
+    category: "TIU Numerik - Perbandingan Kuantitatif",
+    question:
+      "Dua buah lingkaran memiliki jari-jari r1 dan r2 (r1 > 0) dengan ketentuan r2 = 1,2 r1. Jika X adalah persentase kenaikan luas lingkaran kedua terhadap luas lingkaran pertama dan Y = 40%, manakah hubungan yang tepat antara X dan Y?",
+    options: [
+      { id: "a", text: "X > Y" },
+      { id: "b", text: "X < Y" },
+      { id: "c", text: "X = Y" },
+      { id: "d", text: "X = 2Y" },
+      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+    ],
     correct: "a",
     discussion:
-      "1. Total nilai = (10 x 78) + (15 x 83) = 780 + 1.245 = 2.025.\n2. Rata-rata gabungan X = 2.025 / 25 = 81.\n3. Karena bobot ruang B (15 orang) lebih besar daripada ruang A (10 orang), rata-rata gabungan tertarik di atas titik tengah 80,5. Jadi 81 > 80,5 -> X > Y (A).",
+      "1. Luas lingkaran sebanding dengan kuadrat jari-jari: L2 / L1 = (r2 / r1)^2 = (1,2)^2 = 1,44.\n2. Persentase kenaikan luas X = (1,44 - 1) x 100% = 44% (tidak bergantung pada nilai r1).\n3. Karena 44% > 40%, hubungan yang tepat adalah X > Y (A).",
+  },
+  {
+    id: "cpns26_tiu_qk_10",
+    type: "TIU Perbandingan Kuantitatif",
+    category: "TIU Numerik - Perbandingan Kuantitatif",
+    question:
+      "Diketahui a dan b adalah bilangan real positif yang memenuhi a > b > 0 dan a + b = 10. Jika X = a x b dan Y = 21, manakah hubungan yang tepat antara kuantitas X dan Y?",
+    options: [
+      { id: "a", text: "X > Y" },
+      { id: "b", text: "X < Y" },
+      { id: "c", text: "X = Y" },
+      { id: "d", text: "X + Y = 45" },
+      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+    ],
+    correct: "e",
+    discussion:
+      "1. Uji dua pasangan bilangan real yang sama-sama memenuhi a > b > 0 dan a + b = 10.\n2. Jika a = 6 dan b = 4, maka X = 6 x 4 = 24 (sehingga X > Y). Jika a = 9 dan b = 1, maka X = 9 x 1 = 9 (sehingga X < Y). Jika a = 7 dan b = 3, maka X = 21 = Y.\n3. Karena ketiga kemungkinan dapat terjadi, hubungan X dan Y tidak dapat ditentukan (E).",
+  },
+  {
+    id: "cpns26_tiu_qk_11",
+    type: "TIU Perbandingan Kuantitatif",
+    category: "TIU Numerik - Perbandingan Kuantitatif",
+    question:
+      "Diketahui X = 3^14 + 3^14 + 3^14 dan Y = 9^7 + 9^7. Manakah persamaan yang tepat menyatakan hubungan antara kuantitas X dan Y?",
+    options: [
+      { id: "a", text: "X = Y" },
+      { id: "b", text: "X = 3Y" },
+      { id: "c", text: "3X = 2Y" },
+      { id: "d", text: "2X = 3Y" },
+      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+    ],
+    correct: "d",
+    discussion:
+      "1. Sederhanakan X ke basis 3: X = 3 x 3^14 = 3^15.\n2. Ubah 9^7 = (3^2)^7 = 3^14, sehingga Y = 3^14 + 3^14 = 2 x 3^14.\n3. Perbandingan X : Y = (3 x 3^14) : (2 x 3^14) = 3 : 2, sehingga berlaku 2X = 3Y (D).",
+  },
+  {
+    id: "cpns26_tiu_qk_12",
+    type: "TIU Perbandingan Kuantitatif",
+    category: "TIU Numerik - Perbandingan Kuantitatif",
+    question:
+      "Diketahui x adalah sembarang bilangan real. Jika X = x^2 - 6x + 14 dan Y = 4, manakah hubungan yang pasti benar antara kuantitas X dan Y?",
+    options: [
+      { id: "a", text: "X > Y" },
+      { id: "b", text: "X < Y" },
+      { id: "c", text: "X = Y" },
+      { id: "d", text: "X + Y = 18" },
+      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+    ],
+    correct: "a",
+    discussion:
+      "1. Lengkapi bentuk kuadrat sempurna pada X: X = (x^2 - 6x + 9) + 5 = (x - 3)^2 + 5.\n2. Untuk setiap bilangan real x berlaku (x - 3)^2 >= 0, sehingga nilai minimum X adalah 5 (tercapai saat x = 3).\n3. Karena X >= 5 sedangkan Y = 4, untuk semua bilangan real x selalu berlaku X > Y (A).",
   },
   {
     id: "cpns26_tiu_qk_13",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Bunga Tunggal",
+    category: "TIU Numerik - Perbandingan Kuantitatif 3 Data",
     question:
-      "Modal Rp6.000.000 disimpan dengan bunga tunggal 8% per tahun selama 9 bulan. X adalah total bunga yang diterima (dalam rupiah) dan Y = Rp350.000. Hubungan X dan Y adalah:",
+      "Diketahui tiga kuantitas P = 5/8, Q = 64%, dan R = 7/11. Manakah urutan hubungan yang tepat di antara P, Q, dan R?",
     options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "X = 2Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+      { id: "a", text: "P < Q < R" },
+      { id: "b", text: "P < R < Q" },
+      { id: "c", text: "R < P < Q" },
+      { id: "d", text: "Q < R < P" },
+      { id: "e", text: "Q < P < R" },
     ],
-    correct: "a",
+    correct: "b",
     discussion:
-      "1. Bunga 1 tahun penuh = 8% x Rp6.000.000 = Rp480.000.\n2. Untuk 9 bulan (9/12 = 3/4 tahun): X = (3/4) x Rp480.000 = Rp360.000.\n3. Karena Rp360.000 > Rp350.000, maka X > Y (A).",
+      "1. Konversi ketiganya ke bentuk desimal empat angka di belakang koma: P = 5/8 = 0,6250; Q = 64% = 0,6400; dan R = 7/11 = 0,6363...\n2. Dapat pula dicek lewat perkalian silang: 5/8 vs 7/11 -> 55 < 56 (P < R), lalu 7/11 vs 64/100 -> 700 < 704 (R < Q).\n3. Maka urutan yang tepat dari terkecil ke terbesar adalah P < R < Q (B).",
   },
   {
     id: "cpns26_tiu_qk_14",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Skala & Luas Lahan",
+    category: "TIU Numerik - Perbandingan Kuantitatif 3 Data",
     question:
-      "Pada peta berskala 1 : 50.000, sebuah kawasan berbentuk persegi panjang tergambar berukuran 4 cm x 3 cm. X adalah luas sebenarnya kawasan tersebut dalam satuan hektare (1 ha = 10.000 m^2) dan Y = 300 ha. Hubungan X dan Y adalah:",
+      "Diketahui tiga bilangan berpangkat P = 2^30, Q = 3^20, dan R = 5^10. Manakah urutan hubungan yang tepat di antara P, Q, dan R?",
     options: [
-      { id: "a", text: "X > Y" },
-      { id: "b", text: "X < Y" },
-      { id: "c", text: "X = Y" },
-      { id: "d", text: "X = 2Y" },
-      { id: "e", text: "Hubungan X dan Y tidak dapat ditentukan" },
+      { id: "a", text: "P < Q < R" },
+      { id: "b", text: "P < R < Q" },
+      { id: "c", text: "R < P < Q" },
+      { id: "d", text: "R < Q < P" },
+      { id: "e", text: "Q < P < R" },
     ],
     correct: "c",
     discussion:
-      "1. Skala 1 : 50.000 berarti 1 cm di peta = 50.000 cm = 500 m sebenarnya.\n2. Panjang sebenarnya = 4 x 500 m = 2.000 m; lebar sebenarnya = 3 x 500 m = 1.500 m.\n3. Luas sebenarnya = 2.000 x 1.500 = 3.000.000 m^2 = 300 ha. Karena X = 300 dan Y = 300, maka X = Y (C).",
+      "1. Samakan pangkat ketiganya ke pangkat 10 menggunakan FPB(30, 20, 10) = 10.\n2. P = (2^3)^10 = 8^10, Q = (3^2)^10 = 9^10, dan R = 5^10.\n3. Karena basis positif 5 < 8 < 9 dan pangkat sama-sama 10, urutan yang tepat adalah R < P < Q (C).",
   },
   {
     id: "cpns26_tiu_qk_15",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Perbandingan Kuantitatif - Persamaan Rasio Eksak",
+    category: "TIU Numerik - Perbandingan Kuantitatif 3 Data",
     question:
-      "Diketahui X = (3/4 + 1/6) x 24 dan Y = (5/6 + 1/3) x 36 + 2. Manakah pernyataan persamaan berikut yang TEPAT?",
+      "Diketahui n adalah bilangan real dengan syarat n > 1. Jika X = (n + 1)/n, Y = (n + 2)/(n + 1), dan Z = n/(n + 1), manakah urutan hubungan yang pasti benar?",
     options: [
-      { id: "a", text: "X = Y" },
-      { id: "b", text: "X = 2Y" },
-      { id: "c", text: "2X = Y" },
-      { id: "d", text: "X + Y = 70" },
-      { id: "e", text: "Y - X = 20" },
+      { id: "a", text: "X < Y < Z" },
+      { id: "b", text: "Y < X < Z" },
+      { id: "c", text: "Z < X < Y" },
+      { id: "d", text: "Z < Y < X" },
+      { id: "e", text: "Y < Z < X" },
     ],
-    correct: "c",
+    correct: "d",
     discussion:
-      "1. Hitung X secara distributif: (3/4 x 24) + (1/6 x 24) = 18 + 4 = 22.\n2. Hitung Y secara distributif: (5/6 x 36) + (1/3 x 36) + 2 = 30 + 12 + 2 = 44.\n3. Periksa tiap opsi: 2X = 2(22) = 44 = Y (C benar). Opsi lain salah karena X + Y = 66 dan Y - X = 22.",
+      "1. Uraikan masing-masing pecahan: X = 1 + 1/n, Y = 1 + 1/(n + 1), dan Z = 1 - 1/(n + 1).\n2. Karena n > 1, berlaku 0 < 1/(n + 1) < 1/n, sehingga Z < 1 < Y < X.\n3. Uji n = 2: Z = 2/3, Y = 4/3, X = 3/2. Urutan yang pasti benar adalah Z < Y < X (D).",
   },
   {
     id: "cpns26_tiu_qk_16",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Soal Cerita - Laju Kerja Sama 2 Mesin",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Mesin cetak A mampu mencetak satu paket naskah ujian dalam 6 jam, sedangkan Mesin B mampu mencetak paket yang sama dalam 12 jam. Jika kedua mesin dijalankan bersamaan, berapa jam waktu yang dibutuhkan untuk menyelesaikan satu paket tersebut?",
+      "Pembangunan gedung layanan ditargetkan selesai dalam 45 hari oleh 24 pekerja. Setelah dikerjakan 15 hari, proyek terhenti 6 hari akibat kendala pasokan material. Pimpinan proyek lalu meminta proyek selesai 4 hari lebih cepat dari jadwal semula. Berapa tambahan pekerja minimal (dengan kecepatan kerja identik) yang diperlukan pada sisa waktu tersebut?",
     options: [
-      { id: "a", text: "3 jam" },
-      { id: "b", text: "4 jam" },
-      { id: "c", text: "4,5 jam" },
-      { id: "d", text: "6 jam" },
-      { id: "e", text: "9 jam" },
+      { id: "a", text: "6 pekerja" },
+      { id: "b", text: "9 pekerja" },
+      { id: "c", text: "12 pekerja" },
+      { id: "d", text: "15 pekerja" },
+      { id: "e", text: "36 pekerja" },
     ],
-    correct: "b",
+    correct: "c",
     discussion:
-      "1. Laju kerja gabungan: 1/t = 1/6 + 1/12 = 2/12 + 1/12 = 3/12 = 1/4 paket per jam.\n2. Maka waktu selesai t = 4 jam (B).\n3. Cek logika cepat: hasil kerja bersama harus lebih cepat daripada mesin tercepat (6 jam), sehingga opsi D (6 jam) dan E (9 jam) langsung gugur.",
+      "1. Sisa beban kerja setelah 15 hari = 24 pekerja x (45 - 15) hari = 24 x 30 = 720 orang-hari.\n2. Karena terhenti 6 hari dan harus selesai 4 hari lebih cepat, sisa hari kerja efektif = 45 - 15 - 6 - 4 = 20 hari.\n3. Total pekerja dibutuhkan = 720 / 20 = 36 pekerja, sehingga tambahan pekerja = 36 - 24 = 12 pekerja (C). Opsi A (6) melupakan percepatan 4 hari, sedangkan opsi E (36) adalah total pekerja.",
   },
   {
     id: "cpns26_tiu_qk_17",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Soal Cerita - Tambahan Pekerja Proyek Berhenti",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Pembangunan gedung arsip ditargetkan selesai dalam 30 hari oleh 20 pekerja. Setelah dikerjakan selama 6 hari, pekerjaan terpaksa terhenti selama 4 hari akibat cuaca ekstrem. Berapa TAMBAHAN pekerja minimal yang diperlukan agar proyek selesai tepat sesuai jadwal semula?",
+      "Sebuah truk logistik berangkat dari Gudang P pukul 06.30 WIB menuju Kota Q dengan kecepatan konstan 54 km/jam dan sempat berhenti istirahat selama 20 menit pada pukul 07.00 sampai 07.20 WIB. Mobil patroli berangkat dari titik yang sama pukul 07.50 WIB menyusuri rute identik tanpa berhenti dengan kecepatan 72 km/jam. Pada pukul berapakah mobil patroli tepat menyusul truk logistik?",
     options: [
-      { id: "a", text: "2 pekerja" },
-      { id: "b", text: "3 pekerja" },
-      { id: "c", text: "4 pekerja" },
-      { id: "d", text: "6 pekerja" },
-      { id: "e", text: "24 pekerja" },
+      { id: "a", text: "10.20 WIB" },
+      { id: "b", text: "11.10 WIB" },
+      { id: "c", text: "11.30 WIB" },
+      { id: "d", text: "10.50 WIB" },
+      { id: "e", text: "11.50 WIB" },
     ],
-    correct: "c",
+    correct: "d",
     discussion:
-      "1. Sisa beban kerja setelah 6 hari = 20 pekerja x (30 - 6) hari = 20 x 24 = 480 orang-hari.\n2. Sisa waktu tersedia setelah libur 4 hari = 30 - 6 - 4 = 20 hari.\n3. Total pekerja dibutuhkan = 480 / 20 = 24 pekerja. Karena sudah ada 20 pekerja, tambahan pekerja = 24 - 20 = 4 pekerja (C). Hati-hati jebakan opsi E (24 adalah total, bukan tambahan).",
+      "1. Selisih waktu keberangkatan 06.30 sampai 07.50 WIB adalah 80 menit. Karena truk istirahat 20 menit, waktu jalan efektif truk sebelum pukul 07.50 adalah 60 menit = 1 jam.\n2. Jarak tempuh awal truk saat pukul 07.50 = 54 x 1 = 54 km. Kecepatan relatif menyusul = 72 - 54 = 18 km/jam.\n3. Waktu menyusul = 54 / 18 = 3 jam setelah pukul 07.50 WIB, yaitu pukul 10.50 WIB (D). Uji balik: truk melaju 4 jam (216 km), mobil patroli 3 jam (216 km).",
   },
   {
     id: "cpns26_tiu_qk_18",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Soal Cerita - Aritmatika Sosial (Harga Beli)",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Sebuah toko menjual perangkat pemindai dokumen seharga Rp276.000 dan memperoleh keuntungan 15% dari harga beli. Berapakah harga beli perangkat tersebut?",
+      "Sebuah instansi memiliki 96 pegawai yang terbagi ke dalam divisi Teknis dan divisi Administrasi. Rata-rata nilai asesmen divisi Teknis adalah 86, divisi Administrasi adalah 78, dan rata-rata gabungan seluruh pegawai adalah 81. Jika kemudian 6 pegawai divisi Administrasi dipindahkan ke divisi Teknis tanpa mengubah total pegawai, berapakah perbandingan baru jumlah pegawai divisi Teknis terhadap divisi Administrasi?",
     options: [
-      { id: "a", text: "Rp234.600" },
-      { id: "b", text: "Rp240.000" },
-      { id: "c", text: "Rp245.000" },
-      { id: "d", text: "Rp250.000" },
-      { id: "e", text: "Rp261.000" },
+      { id: "a", text: "3 : 5" },
+      { id: "b", text: "5 : 7" },
+      { id: "c", text: "7 : 8" },
+      { id: "d", text: "9 : 7" },
+      { id: "e", text: "7 : 9" },
     ],
-    correct: "b",
+    correct: "e",
     discussion:
-      "1. Harga jual = 115% dari harga beli, sehingga 1,15 x Harga Beli = Rp276.000.\n2. Harga Beli = 276.000 / 1,15 = 276.000 x (100/115) = 276.000 x (20/23) = 12.000 x 20 = Rp240.000 (B).\n3. Kenapa bukan A? Mengambil 85% x 276.000 = Rp234.600 keliru karena 15% dihitung dari harga beli, bukan dari harga jual.",
+      "1. Gunakan rasio jarak terhadap rata-rata gabungan: n_Teknis : n_Admin = (81 - 78) : (86 - 81) = 3 : 5.\n2. Dari 96 pegawai (8 bagian, 1 bagian = 12): awal Teknis = 3 x 12 = 36 orang dan Admin = 5 x 12 = 60 orang.\n3. Setelah 6 orang pindah dari Admin ke Teknis: Teknis = 36 + 6 = 42 orang dan Admin = 60 - 6 = 54 orang.\n4. Perbandingan baru Teknis : Admin = 42 : 54 = 7 : 9 (E).",
   },
   {
     id: "cpns26_tiu_qk_19",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Soal Cerita - Susul-Menyusul (Kecepatan Relatif)",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Bus A berangkat dari terminal pukul 07.00 dengan kecepatan konstan 60 km/jam. Mobil B berangkat dari titik yang sama pukul 07.30 menyusuri rute identik dengan kecepatan 75 km/jam. Pada pukul berapakah Mobil B tepat menyusul Bus A?",
+      "Dari 120 pelamar yang disurvei penguasaan perangkat kerjanya, 62 orang menguasai Spreadsheet, 52 orang menguasai Basis Data, dan 46 orang menguasai Visualisasi Data. Tercatat 22 orang menguasai Spreadsheet dan Basis Data, 20 orang menguasai Spreadsheet dan Visualisasi Data, 18 orang menguasai Basis Data dan Visualisasi Data, serta 12 orang tidak menguasai ketiganya. Berapakah banyak pelamar yang menguasai ketiga perangkat tersebut sekaligus?",
     options: [
-      { id: "a", text: "08.30" },
-      { id: "b", text: "09.00" },
-      { id: "c", text: "09.30" },
-      { id: "d", text: "10.00" },
-      { id: "e", text: "10.30" },
+      { id: "a", text: "8 orang" },
+      { id: "b", text: "6 orang" },
+      { id: "c", text: "10 orang" },
+      { id: "d", text: "12 orang" },
+      { id: "e", text: "14 orang" },
     ],
-    correct: "c",
+    correct: "a",
     discussion:
-      "1. Saat Mobil B berangkat pukul 07.30 (selisih 0,5 jam), Bus A sudah berada di depan sejauh 60 x 0,5 = 30 km.\n2. Selisih kecepatan (kecepatan menyusul) = 75 - 60 = 15 km/jam.\n3. Waktu menyusul = 30 / 15 = 2 jam setelah pukul 07.30, yaitu pukul 09.30 (C). Uji balik: Bus A menempuh 2,5 x 60 = 150 km; Mobil B menempuh 2 x 75 = 150 km.",
+      "1. Banyak pelamar yang menguasai minimal satu perangkat = 120 - 12 = 108 orang.\n2. Terapkan prinsip inklusi-eksklusi 3 himpunan: |A U B U C| = |A| + |B| + |C| - (|A n B| + |A n C| + |B n C|) + |A n B n C|.\n3. Substitusikan data: 108 = (62 + 52 + 46) - (22 + 20 + 18) + x -> 108 = 160 - 60 + x -> 108 = 100 + x -> x = 8 orang (A).",
   },
   {
     id: "cpns26_tiu_qk_20",
@@ -370,36 +370,36 @@ const TIU_QUANTITATIVE_COMPARE_CORE: QuestionItem[] = [
   {
     id: "cpns26_tiu_qk_22",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Soal Cerita - Pipa Pengisi & Penguras",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Sebuah tandon kosong dapat diisi penuh oleh Pipa A dalam 4 jam, diisi penuh oleh Pipa B dalam 6 jam, dan dapat dikuras habis oleh Pipa C dalam 12 jam. Jika ketiga pipa dibuka bersamaan dari keadaan kosong, berapa jam tandon terisi penuh?",
+      "Sebuah bak penampungan air berkapasitas 3.600 liter dalam keadaan kosong diisi menggunakan Pipa A (mampu mengisi penuh dalam 6 jam) dan Pipa B (mampu mengisi penuh dalam 9 jam). Kedua pipa dibuka bersamaan selama 2 jam pertama. Mulai jam ke-3, katup pembuangan C yang mampu menguras bak penuh dalam 18 jam ikut terbuka secara tidak sengaja sementara Pipa A dan Pipa B tetap menyala. Berapa jam total waktu yang dibutuhkan sejak awal hingga bak terisi penuh?",
     options: [
-      { id: "a", text: "2 jam" },
-      { id: "b", text: "2,5 jam" },
-      { id: "c", text: "3 jam" },
-      { id: "d", text: "4 jam" },
-      { id: "e", text: "6 jam" },
+      { id: "a", text: "4 jam" },
+      { id: "b", text: "3,6 jam" },
+      { id: "c", text: "4,5 jam" },
+      { id: "d", text: "5 jam" },
+      { id: "e", text: "5,5 jam" },
     ],
-    correct: "c",
+    correct: "a",
     discussion:
-      "1. Pipa pengisi bertanda positif dan pipa penguras bertanda negatif: laju bersih = 1/4 + 1/6 - 1/12.\n2. Samakan penyebut ke 12: (3 + 2 - 1)/12 = 4/12 = 1/3 bagian per jam.\n3. Maka tandon penuh dalam 3 jam (C).",
+      "1. Laju pengisian Pipa A = 1/6 bagian/jam (600 L/jam), Pipa B = 1/9 bagian/jam (400 L/jam), dan laju pengurasan Katup C = 1/18 bagian/jam (200 L/jam).\n2. Selama 2 jam pertama (A + B): terisi 2 x (1/6 + 1/9) = 2 x (5/18) = 5/9 bagian (2.000 liter), sehingga sisa yang perlu diisi = 4/9 bagian (1.600 liter).\n3. Mulai jam ke-3, laju bersih (A + B - C) = 1/6 + 1/9 - 1/18 = 4/18 = 2/9 bagian/jam (800 L/jam).\n4. Waktu mengisi sisa 4/9 bagian = (4/9) / (2/9) = 2 jam, sehingga total waktu sejak awal = 2 + 2 = 4 jam (A).",
   },
   {
     id: "cpns26_tiu_qk_23",
     type: "TIU Perbandingan Kuantitatif",
-    category: "Soal Cerita - Peluang Kombinasi",
+    category: "TIU Numerik - Soal Cerita",
     question:
-      "Di dalam sebuah kotak terdapat 5 bola merah dan 3 bola biru yang identik ukurannya. Jika diambil 2 bola sekaligus secara acak, berapakah peluang terambil tepat 1 bola merah dan 1 bola biru?",
+      "Sebuah laboratorium menyimpan 60 liter larutan disinfektan berkadar alkohol 40%. Sebanyak 15 liter larutan tersebut diambil lalu digantikan dengan 15 liter air murni. Selanjutnya, ke dalam larutan baru ditambahkan lagi 15 liter alkohol murni (100%). Berapakah kadar alkohol akhir pada larutan tersebut?",
     options: [
-      { id: "a", text: "15/64" },
-      { id: "b", text: "15/56" },
-      { id: "c", text: "15/28" },
-      { id: "d", text: "5/14" },
-      { id: "e", text: "1/2" },
+      { id: "a", text: "40%" },
+      { id: "b", text: "42%" },
+      { id: "c", text: "45%" },
+      { id: "d", text: "48%" },
+      { id: "e", text: "44%" },
     ],
-    correct: "c",
+    correct: "e",
     discussion:
-      "1. Banyak cara mengambil 2 bola sekaligus dari 8 bola = C(8,2) = (8 x 7) / 2 = 28.\n2. Banyak cara memilih 1 merah dari 5 dan 1 biru dari 3 = C(5,1) x C(3,1) = 5 x 3 = 15.\n3. Peluang = 15/28 (C). Opsi A (15/64) salah karena menganggap pengambilan dengan pengembalian dan urutan tetap.",
+      "1. Volume alkohol awal = 40% x 60 = 24 liter. Saat 15 liter larutan diambil, alkohol yang ikut terambil = 40% x 15 = 6 liter, sehingga tersisa 18 liter alkohol dalam 45 liter larutan.\n2. Penambahan 15 liter air murni mengembalikan total larutan menjadi 60 liter dengan alkohol tetap 18 liter.\n3. Penambahan 15 liter alkohol murni membuat volume alkohol menjadi 18 + 15 = 33 liter dan total larutan menjadi 60 + 15 = 75 liter.\n4. Kadar alkohol akhir = (33 / 75) x 100% = (11 / 25) x 100% = 44% (E).",
   },
   {
     id: "cpns26_tiu_qk_24",
@@ -443,99 +443,106 @@ const TIU_QUANTITATIVE_COMPARE_CORE: QuestionItem[] = [
  */
 export const TIU_QUANT_TRUTH_CHECKS: Record<string, () => string> = {
   cpns26_tiu_qk_01: () => {
-    const x = 0.375 * 640;
-    const y = (3 / 5) * 420;
-    return x < y ? "b" : "invalid";
+    const samples = [-10, 0, 5, 100];
+    const ok = samples.every((n) => (5 * n + 3 * n + 14) / 3 < (2 * n + 6 * n + 17) / 3);
+    return ok ? "b" : "invalid";
   },
   cpns26_tiu_qk_02: () => {
-    const x = 400000 * 0.8 * 0.9;
-    const y = 400000 * 0.7;
-    return x === 288000 && y === 280000 && x > y ? "a" : "invalid";
+    const samples = [-5, 0, 4, 20];
+    const ok = samples.every((qVal) => {
+      const pVal = qVal + 7;
+      return 3 * pVal - 3 * qVal + 4 === 25 && 5 * (pVal - qVal) - 10 === 25;
+    });
+    return ok ? "c" : "invalid";
   },
   cpns26_tiu_qk_03: () => {
-    const xPos = 4 + 4;
-    const xNeg = -4 + 4;
-    const y = 4;
-    return xPos > y && xNeg < y ? "e" : "invalid";
+    const samples = [0.1, 0.25, 0.5, 0.75, 0.9];
+    const ok = samples.every((a) => a ** 3 - a ** 2 > a ** 2 - a);
+    return ok ? "a" : "invalid";
   },
   cpns26_tiu_qk_04: () => {
-    const x = (120 + 120) / (120 / 60 + 120 / 40);
-    const y = 50;
-    return x === 48 && x < y ? "b" : "invalid";
+    const r1 = 7;
+    const r2 = -3;
+    const y = 3 * 2;
+    return r1 * r1 - 4 * r1 - 21 === 0 && r2 * r2 - 4 * r2 - 21 === 0 && r1 + 3 > y && r2 + 3 < y
+      ? "e"
+      : "invalid";
   },
   cpns26_tiu_qk_05: () => {
-    const x = (12 * 20) / 15;
-    return x === 16 ? "c" : "invalid";
+    const x = Math.round((1 / 3) * 0.48 * 750);
+    const y = Math.round((1 / 6) * 0.96 * 750);
+    return x === 120 && y === 120 ? "c" : "invalid";
   },
   cpns26_tiu_qk_06: () => {
-    const x = 47 * 47 - 43 * 43;
-    const y = 4 * 90;
-    return x === y && x === 360 ? "c" : "invalid";
+    const x = (73 * 73 - 27 * 27) / 23;
+    const y = (48 * 48 - 32 * 32) / 8;
+    return x === 200 && y === 160 && 4 * x === 5 * y ? "d" : "invalid";
   },
   cpns26_tiu_qk_07: () => {
-    const factor = 1.25 * 0.8;
-    return Math.abs(factor - 1) < 1e-12 ? "c" : "invalid";
+    const fA = 1.4 * 0.75;
+    const fB = 1.25 * 0.85;
+    return Math.abs(fA - 1.05) < 1e-12 && Math.abs(fB - 1.0625) < 1e-12 && fA < fB ? "b" : "invalid";
   },
   cpns26_tiu_qk_08: () => {
-    const b = (26 - 6) / 5;
-    const a = b + 2;
-    const x = a;
-    const y = b + 3;
-    return 3 * a + 2 * b === 26 && a - b === 2 && x < y ? "b" : "invalid";
+    const x = (2 * 45 * 75) / (45 + 75);
+    return Math.abs(x - 56.25) < 1e-12 ? "c" : "invalid";
   },
   cpns26_tiu_qk_09: () => {
-    const x = 2 ** 12;
-    const y = 8 ** 4 + 1;
-    return x === 4096 && y === 4097 && x < y ? "b" : "invalid";
+    const incPct = Math.round((1.2 * 1.2 - 1) * 100);
+    return incPct === 44 && incPct > 40 ? "a" : "invalid";
   },
   cpns26_tiu_qk_10: () => {
-    const x = (40 / 4) ** 2;
-    const pQ = 40 / 2 - 8;
-    const y = pQ * 8;
-    return x === 100 && y === 96 && x > y ? "a" : "invalid";
+    return 6 > 4 && 6 + 4 === 10 && 6 * 4 > 21 && 9 > 1 && 9 + 1 === 10 && 9 * 1 < 21 ? "e" : "invalid";
   },
   cpns26_tiu_qk_11: () => {
-    const case1 = 3 ** 2 > 1 ** 2;
-    const case2 = (-1) ** 2 < (-3) ** 2;
-    return case1 && case2 ? "e" : "invalid";
+    const x = 3n * 3n ** 14n;
+    const y = 2n * 9n ** 7n;
+    return 2n * x === 3n * y ? "d" : "invalid";
   },
   cpns26_tiu_qk_12: () => {
-    const x = (10 * 78 + 15 * 83) / 25;
-    return x === 81 && x > 80.5 ? "a" : "invalid";
+    const samples = [-10, 0, 2, 3, 4, 15];
+    const ok = samples.every((x) => x * x - 6 * x + 14 >= 5 && x * x - 6 * x + 14 > 4);
+    return ok ? "a" : "invalid";
   },
   cpns26_tiu_qk_13: () => {
-    const x = 6000000 * 0.08 * (9 / 12);
-    return x === 360000 && x > 350000 ? "a" : "invalid";
+    const p = 5 / 8;
+    const q = 0.64;
+    const r = 7 / 11;
+    return p < r && r < q ? "b" : "invalid";
   },
   cpns26_tiu_qk_14: () => {
-    const lengthM = (4 * 50000) / 100;
-    const widthM = (3 * 50000) / 100;
-    const xHa = (lengthM * widthM) / 10000;
-    return xHa === 300 ? "c" : "invalid";
+    const p = 2n ** 30n;
+    const q = 3n ** 20n;
+    const r = 5n ** 10n;
+    return r < p && p < q ? "c" : "invalid";
   },
   cpns26_tiu_qk_15: () => {
-    const x = Math.round((3 / 4 + 1 / 6) * 24);
-    const y = Math.round((5 / 6 + 1 / 3) * 36 + 2);
-    return x === 22 && y === 44 && 2 * x === y && x + y !== 70 && y - x !== 20 ? "c" : "invalid";
+    const samples = [1.5, 2, 5, 100];
+    const ok = samples.every((n) => n / (n + 1) < (n + 2) / (n + 1) && (n + 2) / (n + 1) < (n + 1) / n);
+    return ok ? "d" : "invalid";
   },
   cpns26_tiu_qk_16: () => {
-    const t = 1 / (1 / 6 + 1 / 12);
-    return Math.abs(t - 4) < 1e-12 ? "b" : "invalid";
+    const remWork = 24 * (45 - 15);
+    const remDays = 45 - 15 - 6 - 4;
+    const added = remWork / remDays - 24;
+    return added === 12 ? "c" : "invalid";
   },
   cpns26_tiu_qk_17: () => {
-    const remWork = 20 * (30 - 6);
-    const remDays = 30 - 6 - 4;
-    const added = remWork / remDays - 20;
-    return added === 4 ? "c" : "invalid";
+    const headStartKm = 54 * 1;
+    const catchupHours = headStartKm / (72 - 54);
+    return catchupHours === 3 && 54 * 4 === 72 * 3 ? "d" : "invalid";
   },
   cpns26_tiu_qk_18: () => {
-    const buy = Math.round(276000 / 1.15);
-    return buy === 240000 && Math.round(buy * 1.15) === 276000 ? "b" : "invalid";
+    const nT = (96 * (81 - 78)) / (86 - 78);
+    const nA = 96 - nT;
+    const nT2 = nT + 6;
+    const nA2 = nA - 6;
+    return nT === 36 && nA === 60 && nT2 === 42 && nA2 === 54 && nT2 * 9 === nA2 * 7 ? "e" : "invalid";
   },
   cpns26_tiu_qk_19: () => {
-    const headStartKm = 60 * 0.5;
-    const catchupHours = headStartKm / (75 - 60);
-    return catchupHours === 2 && 60 * 2.5 === 75 * 2 ? "c" : "invalid";
+    const union = 120 - 12;
+    const triple = union - (62 + 52 + 46) + (22 + 20 + 18);
+    return triple === 8 ? "a" : "invalid";
   },
   cpns26_tiu_qk_20: () => {
     const currentSum = 48 - 8;
@@ -550,14 +557,18 @@ export const TIU_QUANT_TRUTH_CHECKS: Record<string, () => string> = {
     return Math.abs(addedWater - 10) < 1e-12 ? "c" : "invalid";
   },
   cpns26_tiu_qk_22: () => {
-    const rate = 1 / 4 + 1 / 6 - 1 / 12;
-    const hours = 1 / rate;
-    return Math.abs(hours - 3) < 1e-12 ? "c" : "invalid";
+    const done1 = 2 * (1 / 6 + 1 / 9);
+    const rem = 1 - done1;
+    const netRate = 1 / 6 + 1 / 9 - 1 / 18;
+    const totalHours = 2 + rem / netRate;
+    return Math.abs(totalHours - 4) < 1e-12 ? "a" : "invalid";
   },
   cpns26_tiu_qk_23: () => {
-    const ways = 5 * 3;
-    const total = (8 * 7) / 2;
-    return ways === 15 && total === 28 ? "c" : "invalid";
+    const remainingAlc = 0.4 * 60 - 0.4 * 15;
+    const finalAlc = remainingAlc + 15;
+    const finalVol = 60 + 15;
+    const pct = (finalAlc / finalVol) * 100;
+    return Math.abs(pct - 44) < 1e-12 ? "e" : "invalid";
   },
   cpns26_tiu_qk_24: () => {
     const factor = 1.2 * 0.85;
