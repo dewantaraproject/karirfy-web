@@ -151,18 +151,20 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
   }, [query, phaseFilter, statusFilter, completedSet, bookmarkedSet, moduleById]);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="space-y-1">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-          KURIKULUM LENGKAP NUMERIK, LOGIKA, FIGURAL, TWK, TKP &amp; AKHLAK · {LEARNING_MODULE_PHASES.length} FASE
-        </p>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-          Modul Belajar Karirfy
-        </h1>
-        <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-2xl">
-          {LEARNING_MODULE_COUNT} modul konsep terstruktur dalam {LEARNING_MODULE_PHASES.length} fase berjenjang untuk CPNS SKD (TWK, TIU, TKP), Rekrutmen BUMN (TKD &amp; AKHLAK), dan TBS LPDP, lengkap dengan diagram interaktif, matriks rumus, dan latihan kuis.
-        </p>
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+            Modul Belajar Karirfy
+          </h1>
+          <p className="text-xs text-[var(--text-tertiary)] mt-1">
+            {LEARNING_MODULE_COUNT} modul konsep terstruktur dalam {LEARNING_MODULE_PHASES.length} fase untuk CPNS SKD (TWK, TIU, TKP), BUMN AKHLAK, dan TBS LPDP beserta diagram interaktif &amp; latihan kuis.
+          </p>
+        </div>
+        <span className="shrink-0 w-fit px-3 py-1.5 rounded-full apple-sub-box text-[11px] font-semibold text-[var(--text-secondary)] whitespace-nowrap">
+          {LEARNING_MODULE_PHASES.length} Fase · {LEARNING_MODULE_COUNT} Modul · TWK, TIU, TKP &amp; AKHLAK
+        </span>
       </div>
 
       {/* Hero Continue Banner (Jewel Crimson Glass) */}

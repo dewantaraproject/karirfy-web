@@ -411,14 +411,44 @@ body,
     0 4px 12px -2px rgba(25, 30, 48, 0.07) !important;
 }
 
+.sidebar-nav-btn {
+  border: 1px solid transparent;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sidebar-nav-btn:hover {
+  background: linear-gradient(135deg, #252730 0%, #191a21 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.nav-active-item,
+.sidebar-nav-btn[data-active="true"] {
+  background: linear-gradient(135deg, #323542 0%, #20222b 58%, #16171e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 6px 16px -6px rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.light .sidebar-nav-btn:hover,
+:root[data-theme="light"] .sidebar-nav-btn:hover {
+  background: linear-gradient(135deg, #f5f6fa 0%, #e7eaf3 100%);
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #09090b;
+}
+
 .light [data-active="true"],
 .light .nav-active-item,
 :root[data-theme="light"] [data-active="true"],
 :root[data-theme="light"] .nav-active-item {
-  background: rgba(255, 255, 255, 0.88) !important;
-  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  background: linear-gradient(135deg, #ffffff 0%, #e9edf7 100%) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
   box-shadow:
-    0 3px 10px -2px rgba(25, 30, 48, 0.06),
+    0 4px 12px -3px rgba(25, 30, 48, 0.1),
     inset 0 1px 0.5px #ffffff !important;
   color: #09090b !important;
   font-weight: 700 !important;

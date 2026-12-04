@@ -545,11 +545,12 @@ export const WebShell: React.FC = () => {
                           key={item.id}
                           type="button"
                           onClick={() => selectTab(item.id)}
+                          data-active={active ? "true" : "false"}
                           className={cn(
-                            "w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-2xl text-[13px] transition-all border border-transparent",
+                            "sidebar-nav-btn w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-2xl text-[13px]",
                             active
-                              ? "nav-active-item bg-white/15 border-white/20 text-[var(--text-primary)] font-bold"
-                              : "font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]",
+                              ? "nav-active-item"
+                              : "font-medium text-[var(--text-secondary)]",
                           )}
                         >
                           <span className="flex items-center gap-2.5 truncate">

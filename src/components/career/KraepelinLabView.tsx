@@ -292,12 +292,13 @@ export const KraepelinLabView: React.FC = () => {
         </div>
       </div>
 
-      {/* IDLE / READY WORKSPACE (Full-width balanced 12-col layout) */}
+      {/* IDLE / READY WORKSPACE (Balanced 2-row Bento) */}
       {!running && !evaluation && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-          {/* Left 7 Cols: Active Preset Hero Card + 3 Preset Deck + 4 Psychometric Factors */}
-          <div className="xl:col-span-7 space-y-4">
-            <section className={cn(activeMeta.variant, "p-6 space-y-5")}>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+            {/* Left 7 Cols: Active Preset Hero Card + 3 Preset Deck */}
+            <div className="xl:col-span-7 flex flex-col gap-3.5">
+              <section className={cn(activeMeta.variant, "p-6 space-y-5 flex-1 flex flex-col justify-between")}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1.5">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wider text-white">
@@ -376,40 +377,10 @@ export const KraepelinLabView: React.FC = () => {
                 );
               })}
             </div>
-
-            {/* 4 Factor Breakdown */}
-            <div className="apple-card p-5 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                  4 Indikator Psikometri yang Dinilai
-                </h3>
-                <span className="text-[11px] text-[var(--text-tertiary)]">Skala 0-100</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {FACTOR_GUIDE.map((f) => {
-                  const Icon = f.icon;
-                  return (
-                    <div key={f.code} className="apple-sub-box p-3.5 flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/10 flex items-center justify-center shrink-0">
-                        <Icon className="w-4 h-4 text-[var(--text-primary)]" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-[var(--text-primary)]">
-                          {f.code} · {f.title}
-                        </div>
-                        <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5 leading-relaxed">
-                          {f.desc}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
             </div>
-          </div>
 
-          {/* Right 5 Cols: Visual Example Strip + Keyboard Guide + Personal History */}
-          <div className="xl:col-span-5 space-y-4">
+            {/* Right 5 Cols: Visual Example Strip + Keyboard Guide + Personal History */}
+            <div className="xl:col-span-5 flex flex-col gap-3.5">
             <section className="apple-card p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
@@ -456,7 +427,7 @@ export const KraepelinLabView: React.FC = () => {
               </ul>
             </section>
 
-            <section className="apple-card p-5 space-y-3">
+            <section className="apple-card p-5 space-y-3 flex-1">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                   Riwayat Latihan Kraepelin
@@ -501,6 +472,37 @@ export const KraepelinLabView: React.FC = () => {
             </section>
           </div>
         </div>
+
+        {/* Full-width Row 2: 4 Psychometric Factors */}
+        <div className="apple-card p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+              4 Indikator Psikometri yang Dinilai
+            </h3>
+            <span className="text-[11px] text-[var(--text-tertiary)]">Skala 0-100</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            {FACTOR_GUIDE.map((f) => {
+              const Icon = f.icon;
+              return (
+                <div key={f.code} className="apple-sub-box p-3.5 flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/10 flex items-center justify-center shrink-0">
+                    <Icon className="w-4 h-4 text-[var(--text-primary)]" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-[var(--text-primary)]">
+                      {f.code} · {f.title}
+                    </div>
+                    <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5 leading-relaxed">
+                      {f.desc}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
       )}
 
       {/* ACTIVE RUNNING COCKPIT */}

@@ -354,56 +354,58 @@ export const SettingsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-5">
       <div>
         <h1 className="text-xl font-bold text-[var(--text-primary)]">
           Pengaturan Akun, Tampilan &amp; Continuity
         </h1>
         <p className="text-xs text-[var(--text-tertiary)] mt-1">
-          Sinkronisasi iOS/iPadOS via QR Code, tema tampilan, dan profil belajar.
+          Sinkronisasi iOS/iPadOS via QR Code, tema tampilan, target seleksi, dan profil belajar.
         </p>
       </div>
 
       {/* Status Akun & Paket Pro Card */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="apple-card p-5 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-            <QrCode className="w-4 h-4" />
-            <span>Status Sesi &amp; QR Continuity</span>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+        <div className="c-navy p-5 flex flex-col justify-between gap-3">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/75">
+              <QrCode className="w-4 h-4" />
+              <span>Status Sesi &amp; QR Continuity</span>
+            </div>
+            <div className="text-base font-bold text-white">
+              {user ? `Terhubung (${user.email || "Akun Apple/Google"})` : "Mode Tamu Lokal"}
+            </div>
+            <p className="text-xs text-white/80">
+              {lastSyncedAt
+                ? `Terakhir sinkron cloud: ${new Date(lastSyncedAt).toLocaleTimeString("id-ID")}`
+                : "Data tersimpan lokal di peramban ini."}
+            </p>
           </div>
-          <div className="text-base font-bold text-[var(--text-primary)]">
-            {user ? `Terhubung (${user.email || "Akun Apple/Google"})` : "Mode Tamu Lokal"}
-          </div>
-          <p className="text-xs text-[var(--text-tertiary)]">
-            {lastSyncedAt
-              ? `Terakhir sinkron cloud: ${new Date(lastSyncedAt).toLocaleTimeString("id-ID")}`
-              : "Data tersimpan lokal di peramban ini."}
-          </p>
           <button
             type="button"
             disabled={syncingAll}
             onClick={() => void handleSyncNow()}
-            className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)] disabled:opacity-50"
+            className="w-fit px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold disabled:opacity-50"
           >
             {syncingAll ? "Menyinkronkan..." : "Sinkronkan Ulang Sekarang"}
           </button>
         </div>
 
-        <div className="apple-card p-5 space-y-3 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+        <div className="c-plum p-5 flex flex-col justify-between gap-3">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/75">
               <Award className="w-4 h-4" />
               <span>Status Langganan Karirfy</span>
             </div>
-            <div className="text-base font-bold text-[var(--text-primary)] mt-1">{tierLabel}</div>
-            <p className="text-xs text-[var(--text-tertiary)] mt-1">
+            <div className="text-base font-bold text-white">{tierLabel}</div>
+            <p className="text-xs text-white/80">
               Langganan Karirfy Pro pada aplikasi iOS otomatis berlaku penuh di Web Workstation ini.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowProModal(true)}
-            className="w-fit px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1.5"
+            className="w-fit px-4 py-2 rounded-full bg-white text-[#121212] hover:bg-white/90 text-xs font-bold inline-flex items-center gap-1.5"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Bandingkan Starter vs Pro</span>
@@ -411,7 +413,10 @@ export const SettingsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Profil Belajar Form */}
+      {/* Main Balanced 2-Column Bento */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+        <div className="xl:col-span-7 flex flex-col gap-4">
+          {/* Profil Belajar Form */}
       <form onSubmit={handleSaveProfile} className="apple-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
@@ -508,7 +513,7 @@ export const SettingsView: React.FC = () => {
       </form>
 
       {/* Target Ujian & Rencana Belajar Harian */}
-      <div className="apple-card p-5 space-y-4">
+      <div className="apple-card p-5 space-y-4 flex-1">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
           <Target className="w-4 h-4" />
           <span>Target Ujian &amp; Rencana Belajar Harian</span>
@@ -590,10 +595,12 @@ export const SettingsView: React.FC = () => {
             ))}
           </div>
         </div>
-      </div>
+        </div>
+        </div>
 
-      {/* Target Instansi & Formasi (Peringkat CAT) */}
-      <form onSubmit={handleSaveInstansi} className="apple-card p-5 space-y-4">
+        <div className="xl:col-span-5 flex flex-col gap-4">
+          {/* Target Instansi & Formasi (Peringkat CAT) */}
+          <form onSubmit={handleSaveInstansi} className="apple-card p-5 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
             <Building2 className="w-4 h-4" />
@@ -689,6 +696,72 @@ export const SettingsView: React.FC = () => {
           </button>
         </div>
       </form>
+
+          {/* Preferensi Workstation & Logout */}
+          <div className="apple-card p-5 space-y-3 flex-1 flex flex-col justify-between">
+            <div className="space-y-3">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                Preferensi Workstation
+              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3 apple-sub-box p-3.5">
+                <div className="flex items-center gap-2.5 text-xs">
+                  {theme === "dark" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+                  <span>Tema Tampilan: {theme === "dark" ? "Gelap" : "Terang"}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)]"
+                >
+                  Ubah Tema
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 apple-sub-box p-3.5">
+                <div className="flex items-center gap-2.5 text-xs">
+                  <Eye className="w-4 h-4" />
+                  <span>Mode Privasi Layar ({isPrivacyMode ? "Aktif: skor disamarkan" : "Nonaktif"})</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={togglePrivacyMode}
+                  className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)]"
+                >
+                  {isPrivacyMode ? "Tampilkan Skor" : "Sembunyikan Skor"}
+                </button>
+              </div>
+            </div>
+
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
+              {!isGuest && user ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeleteConfirmText("");
+                    setDeleteError(null);
+                    setShowDeleteModal(true);
+                  }}
+                  className="px-4 py-2 rounded-full border border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-500/10 text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Hapus Akun Permanen</span>
+                </button>
+              ) : (
+                <span />
+              )}
+
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="px-4 py-2 rounded-full border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-bold inline-flex items-center gap-1.5"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Keluar dari Sesi Web</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Kode Promo & Referral (+7 Hari Pro) */}
       <div className="apple-card p-5 space-y-4">
@@ -831,68 +904,6 @@ export const SettingsView: React.FC = () => {
             </div>
           </div>
         )}
-      </div>
-
-      {/* Preferensi Workspace & Logout */}
-      <div className="apple-card p-5 space-y-3">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-          Preferensi Workstation
-        </h2>
-        <div className="flex flex-wrap items-center justify-between gap-3 apple-sub-box p-3.5">
-          <div className="flex items-center gap-2.5 text-xs">
-            {theme === "dark" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-            <span>Tema Tampilan: {theme === "dark" ? "Gelap" : "Terang"}</span>
-          </div>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)]"
-          >
-            Ubah Tema
-          </button>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 apple-sub-box p-3.5">
-          <div className="flex items-center gap-2.5 text-xs">
-            <Eye className="w-4 h-4" />
-            <span>Mode Privasi Layar ({isPrivacyMode ? "Aktif: skor disamarkan" : "Nonaktif"})</span>
-          </div>
-          <button
-            type="button"
-            onClick={togglePrivacyMode}
-            className="inner-pseudo-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-primary)]"
-          >
-            {isPrivacyMode ? "Tampilkan Skor" : "Sembunyikan Skor"}
-          </button>
-        </div>
-
-        <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
-          {!isGuest && user ? (
-            <button
-              type="button"
-              onClick={() => {
-                setDeleteConfirmText("");
-                setDeleteError(null);
-                setShowDeleteModal(true);
-              }}
-              className="px-4 py-2 rounded-full border border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-500/10 text-xs font-semibold inline-flex items-center gap-1.5"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Hapus Akun Permanen</span>
-            </button>
-          ) : (
-            <span />
-          )}
-
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            className="px-4 py-2 rounded-full border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-bold inline-flex items-center gap-1.5"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Keluar dari Sesi Web</span>
-          </button>
-        </div>
       </div>
 
       {/* Delete Account Confirmation Modal (portaled to cover full viewport) */}

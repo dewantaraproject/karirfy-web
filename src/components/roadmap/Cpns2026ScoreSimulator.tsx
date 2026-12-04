@@ -222,8 +222,9 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      <div className="lg:col-span-7 apple-card p-5 space-y-4">
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-7 apple-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2
@@ -455,8 +456,9 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
         )}
       </div>
 
-      <div className="lg:col-span-5 space-y-4">
-        <div className={cn(result.skd.passedPg ? "c-navy" : "c-red", "p-6 space-y-3")}>
+      <div className="lg:col-span-5 flex flex-col">
+        <div className={cn(result.skd.passedPg ? "c-navy" : "c-red", "p-6 space-y-3 flex-1 flex flex-col justify-between")}>
+          <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="text-[11px] font-bold uppercase tracking-wider opacity-85">
               Estimasi Skor Akhir Integrasi CPNS
@@ -509,9 +511,13 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
           {exportError && (
             <p className="text-[11px] text-amber-200 font-medium">{exportError}</p>
           )}
+          </div>
         </div>
+      </div>
+    </div>
 
-        <div className="apple-card p-5 space-y-3">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <div className="lg:col-span-7 apple-card p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)] inline-flex items-center gap-1.5">
               <TrendingUp className="w-3.5 h-3.5 text-[var(--text-primary)]" />
@@ -588,15 +594,20 @@ export const Cpns2026ScoreSimulator: React.FC<Cpns2026ScoreSimulatorProps> = ({
           </div>
         </div>
 
-        <div className="apple-card p-5 space-y-2">
+        <div className="lg:col-span-5 apple-card p-5 space-y-2.5 flex flex-col justify-between">
+          <div className="space-y-2">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
             Urutan Tie-Breaker Seri Nilai
           </h3>
-          <ol className="text-xs text-[var(--text-secondary)] space-y-1 list-decimal pl-4">
+          <ol className="text-xs text-[var(--text-secondary)] space-y-1.5 list-decimal pl-4">
             {CPNS_2026_TIE_BREAKER_ORDER.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ol>
+          </div>
+          <p className="text-[11px] text-[var(--text-tertiary)] pt-2 border-t border-[var(--glass-border)]">
+            Acuan kelulusan mengikuti PermenPANRB 18/2026 bila total nilai akhir identik.
+          </p>
         </div>
       </div>
     </div>

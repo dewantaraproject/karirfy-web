@@ -147,8 +147,8 @@ export const StatisticsWorkstationView: React.FC = () => {
       </div>
 
       {/* Top Charts Bento */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 apple-card p-5 min-w-0">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-7 apple-card p-5 min-w-0 flex flex-col">
           <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3">
             Lintasan Skor Sesi ({trajectory.length} Sesi)
           </h2>
@@ -203,7 +203,7 @@ export const StatisticsWorkstationView: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-5 apple-card p-5 min-w-0">
+        <div className="lg:col-span-5 apple-card p-5 min-w-0 flex flex-col">
           <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3">
             Radar 6 Pilar Kompetensi
           </h2>
@@ -300,8 +300,8 @@ export const StatisticsWorkstationView: React.FC = () => {
       </div>
 
       {/* Pacing Quadrants & Topic Table */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="apple-card p-5 space-y-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+        <div className="apple-card p-5 space-y-3 flex flex-col">
           <h2 className="text-sm font-bold text-[var(--text-primary)]">
             Kuadran Kecepatan &amp; Akurasi
           </h2>
@@ -331,7 +331,7 @@ export const StatisticsWorkstationView: React.FC = () => {
           )}
         </div>
 
-        <div className="apple-card p-5 space-y-3">
+        <div className="apple-card p-5 space-y-3 flex flex-col">
           <h2 className="text-sm font-bold text-[var(--text-primary)]">
             Rekapitulasi Per Topik ({trends.length})
           </h2>
