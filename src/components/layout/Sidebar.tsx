@@ -20,7 +20,6 @@ import {
   Settings,
   ShieldCheck,
   Smartphone,
-  Target,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useAuth } from "../../contexts/AuthContext";
@@ -92,11 +91,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: "Latihan & Ujian",
       items: [
         { id: "exercises", label: `Exercises (${TOTAL_EXERCISE_TOPICS} Topik)`, icon: BookOpen },
-        { id: "assessment", label: "Assessment", icon: Clock },
         {
-          id: "mistakes",
-          label: "Bank Evaluasi SRS",
-          icon: Target,
+          id: "assessment",
+          label: "Assessment",
+          icon: Clock,
           badge: dueMistakeCount > 0 ? String(dueMistakeCount) : undefined,
         },
       ],
@@ -160,7 +158,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="space-y-0.5">
                 {group.items.map((item) => {
                   const Icon = item.icon;
-                  const active = activeTab === item.id;
+                  const active =
+                    activeTab === item.id || (item.id === "assessment" && activeTab === "mistakes");
                   return (
                     <button
                       key={item.id}

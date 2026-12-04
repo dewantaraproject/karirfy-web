@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import {
   EXERCISE_DOMAINS,
+  EXERCISE_DOMAIN_VARIANT,
   getOrderedExerciseDomains,
   getPrimaryDomainKeysForGoal,
 } from "../../data/curriculum";
@@ -21,18 +22,6 @@ import { SavedQuizDraftBanner } from "../quiz/SavedQuizDraftBanner";
 import { parseChallengeParams } from "../../lib/challengeLink";
 import { cn } from "../../lib/utils";
 import type { ExerciseDomainKey, ExerciseTopic, QuizChallengeMeta } from "../../types";
-
-const DOMAIN_VARIANT_MAP: Record<ExerciseDomainKey, string> = {
-  CPNS_TWK: "c-red",
-  CPNS_TIU: "c-navy",
-  CPNS_TKP: "c-pearl",
-  BUMN_AKHLAK: "c-red",
-  LPDP_Scholastic: "c-navy",
-  PCPM_BI: "c-navy",
-  English_Proficiency: "c-milk",
-  Business_Economics: "c-milk",
-  General_Knowledge: "c-pearl",
-};
 
 const VISUAL_TOPIC_TYPES = new Set([
   "Abstract Reasoning",
@@ -455,7 +444,7 @@ export const ExercisesView: React.FC = () => {
           </div>
         )}
         {visibleDomains.map((dom) => {
-          const cardVariant = DOMAIN_VARIANT_MAP[dom.key];
+          const cardVariant = EXERCISE_DOMAIN_VARIANT[dom.key];
           const isMilk = cardVariant === "c-milk";
           return (
             <section key={dom.key} className="space-y-3">

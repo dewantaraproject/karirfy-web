@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Award, Calendar, Clock, Lock, Play, QrCode, Search, Sparkles, X } from "lucide-react";
-import { ASSESSMENT_CATEGORIES } from "../../data/curriculum";
+import { ASSESSMENT_CATEGORIES, ASSESSMENT_CATEGORY_VARIANT } from "../../data/curriculum";
 import { useAuth } from "../../contexts/AuthContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { useModalDialog } from "../../hooks/useModalDialog";
 import { SavedQuizDraftBanner } from "../quiz/SavedQuizDraftBanner";
+import { AssessmentHistoryPanel } from "./AssessmentHistoryPanel";
 import {
   getWeekendReview,
   getWeekendTryout,
@@ -29,24 +30,20 @@ const CPNS_TRACK_OPTIONS: { id: CpnsQuotaTrack; label: string; hint: string }[] 
   { id: "olahragawan", label: "Olahragawan Berprestasi", hint: "Kemenpora · Nilai Terendah Pelamar" },
 ];
 
-const CATEGORY_VARIANT_MAP: Record<AssessmentCategoryKey, string> = {
-  Government_BUMN: "c-red",
-  Bank_Indonesia: "c-navy",
-  LPDP_Scholastic: "c-navy",
-  Cognitive_Screening: "c-navy",
-  Comprehensive_Aptitude: "c-navy",
-  English_Proficiency: "c-milk",
-  Domain_Expertise: "c-milk",
-  Psychometric_Behavioral: "c-pearl",
-  Applied_Reasoning: "c-pearl",
-  Premium_Comprehensive: "c-red",
-};
+export interface AssessmentViewProps {
+  initialTab?: "catalog" | "history";
+  onOpenModule?: (moduleId: string) => void;
+}
 
-export const AssessmentView: React.FC = () => {
+export const AssessmentView: React.FC<AssessmentViewProps> = ({
+  initialTab = "catalog",
+  onOpenModule,
+}) => {
   const navigate = useNavigate();
   const { signOut } = useAuth();
   const {
     attempts,
+    dueMistakeCount,
     quotaStatus,
     cpnsQuotaTrack,
     setCpnsQuotaTrack,
@@ -55,6 +52,7 @@ export const AssessmentView: React.FC = () => {
     startQuizSession,
     openQuizResult,
   } = useKarirfyData();
+  const [activeSection, setActiveSection] = useState<"catalog" | "history">(initialTab);
   const [selectedCat, setSelectedCat] = useState<"ALL" | AssessmentCategoryKey>("ALL");
   const [search, setSearch] = useState("");
   const [weekendTrack, setWeekendTrack] = useState<WeekendTrack>("CPNS");
@@ -67,6 +65,14 @@ export const AssessmentView: React.FC = () => {
     onClose: () => setGuestWeekendPromptOpen(false),
   });
   const weekendWindow = useMemo(() => getWeekendWindow(), []);
+  const assessmentCount = useMemo(
+    () => attempts.filter((a) => a.attempt_type === "assessment").length,
+    [attempts],
+  );
+
+  useEffect(() => {
+    setActiveSection(initialTab);
+  }, [initialTab]);
 
   const handleGoToLogin = async () => {
     setGuestWeekendPromptOpen(false);
@@ -242,18 +248,61 @@ export const AssessmentView: React.FC = () => {
           </p>
         </div>
 
-        <div className="relative">
-          <Search className="w-3.5 h-3.5 text-[var(--text-tertiary)] absolute left-3 top-2.5" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari paket SKD, AKHLAK, TBS..."
-            className="pl-8 pr-3.5 py-2 rounded-full apple-sub-box text-xs text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] w-64 focus:outline-none"
-          />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="apple-segmented-track" role="tablist" aria-label="Bagian Assessment">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSection === "catalog"}
+              onClick={() => setActiveSection("catalog")}
+              className={cn(
+                "apple-segmented-btn text-xs",
+                activeSection === "catalog" && "apple-segmented-btn-active",
+              )}
+            >
+              Simulasi CAT
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSection === "history"}
+              onClick={() => setActiveSection("history")}
+              className={cn(
+                "apple-segmented-btn text-xs inline-flex items-center gap-1.5",
+                activeSection === "history" && "apple-segmented-btn-active",
+              )}
+            >
+              <span>Riwayat &amp; Evaluasi</span>
+              {(dueMistakeCount > 0 || assessmentCount > 0) && (
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--ctrl)] text-[var(--text-primary)] amount">
+                  {dueMistakeCount > 0 ? dueMistakeCount : assessmentCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {activeSection === "catalog" && (
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[var(--text-tertiary)] absolute left-3 top-2.5" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari paket SKD, AKHLAK, TBS..."
+                className="pl-8 pr-3.5 py-2 rounded-full apple-sub-box text-xs text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] w-64 focus:outline-none"
+              />
+            </div>
+          )}
         </div>
       </div>
 
+      {activeSection === "history" ? (
+        <AssessmentHistoryPanel
+          onLaunchBattery={handleLaunchBattery}
+          onOpenModule={onOpenModule}
+        />
+      ) : (
+      <>
       {/* Weekend Tryout Serentak Banner Card (.c-navy highlight content card) */}
       <div className="c-navy p-5 lg:p-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -353,7 +402,7 @@ export const AssessmentView: React.FC = () => {
       {/* Semantic Colored Battery Cards */}
       <div className="space-y-6">
         {visibleCategories.map((cat) => {
-          const cardVariant = CATEGORY_VARIANT_MAP[cat.key];
+          const cardVariant = ASSESSMENT_CATEGORY_VARIANT[cat.key];
           const isMilk = cardVariant === "c-milk";
           return (
             <section key={cat.key} className="space-y-3">
@@ -469,6 +518,8 @@ export const AssessmentView: React.FC = () => {
           );
         })}
       </div>
+      </>
+      )}
 
       {guestWeekendPromptOpen && (
         <div

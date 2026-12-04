@@ -27,6 +27,7 @@ import type { MistakeFailureReason, QuestionItem, SavedQuestionEntry, ThemeMode 
 
 export interface MistakeBankViewProps {
   onOpenModule?: (moduleId: string) => void;
+  embedded?: boolean;
 }
 
 type MistakeFilter = "due" | "all" | "bookmarked";
@@ -471,7 +472,10 @@ const MistakeCard = memo(function MistakeCard({
   );
 });
 
-export const MistakeBankView: React.FC<MistakeBankViewProps> = ({ onOpenModule }) => {
+export const MistakeBankView: React.FC<MistakeBankViewProps> = ({
+  onOpenModule,
+  embedded = false,
+}) => {
   const {
     savedQuestionsMap,
     todayISO,
@@ -691,9 +695,15 @@ export const MistakeBankView: React.FC<MistakeBankViewProps> = ({ onOpenModule }
     <div className="space-y-4 sm:space-y-5 min-w-0">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
         <div className="min-w-0">
-          <h1 className="text-xl font-bold text-[var(--text-primary)]">
-            Bank Evaluasi &amp; Spaced Repetition (SRS)
-          </h1>
+          {embedded ? (
+            <h2 className="text-base font-bold text-[var(--text-primary)]">
+              Bank Evaluasi &amp; Spaced Repetition (SRS)
+            </h2>
+          ) : (
+            <h1 className="text-xl font-bold text-[var(--text-primary)]">
+              Bank Evaluasi &amp; Spaced Repetition (SRS)
+            </h1>
+          )}
           <p className="text-xs text-[var(--text-tertiary)] mt-1">
             {dueEntries.length} soal jatuh tempo · {bookmarkedEntries.length} bookmark &amp; catatan · Jadwal SRS 4 tahap (+1 hr, +3 hr, +7 hr, lalu lulus)
           </p>

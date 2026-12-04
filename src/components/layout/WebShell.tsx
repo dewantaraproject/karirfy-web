@@ -14,7 +14,6 @@ import {
   Mic,
   QrCode,
   Settings,
-  Target,
   X,
 } from "lucide-react";
 import { Sidebar, type NavTabId } from "./Sidebar";
@@ -76,9 +75,6 @@ const StatisticsWorkstationView = lazyWithRetry(() =>
   import("../statistics/StatisticsWorkstationView").then((m) => ({
     default: m.StatisticsWorkstationView,
   })),
-);
-const MistakeBankView = lazyWithRetry(() =>
-  import("../mistakes/MistakeBankView").then((m) => ({ default: m.MistakeBankView })),
 );
 const CvStudioWorkstationView = lazyWithRetry(() =>
   import("../career/CvStudioWorkstationView").then((m) => ({
@@ -345,11 +341,10 @@ export const WebShell: React.FC = () => {
       label: "Latihan & Ujian",
       items: [
         { id: "exercises", label: `Exercises (${TOTAL_EXERCISE_TOPICS} Topik)`, icon: BookOpen },
-        { id: "assessment", label: "Assessment", icon: Clock },
         {
-          id: "mistakes",
-          label: "Bank Evaluasi SRS",
-          icon: Target,
+          id: "assessment",
+          label: "Assessment",
+          icon: Clock,
           badge: dueMistakeCount > 0 ? String(dueMistakeCount) : undefined,
         },
       ],
@@ -440,9 +435,20 @@ export const WebShell: React.FC = () => {
                       />
                     )}
                     {activeTab === "exercises" && <ExercisesView />}
-                    {activeTab === "assessment" && <AssessmentView />}
+                    {activeTab === "assessment" && (
+                      <AssessmentView
+                        initialTab={
+                          new URLSearchParams(location.search).get("tab") === "history"
+                            ? "history"
+                            : "catalog"
+                        }
+                        onOpenModule={openModuleById}
+                      />
+                    )}
                     {activeTab === "statistics" && <StatisticsWorkstationView />}
-                    {activeTab === "mistakes" && <MistakeBankView onOpenModule={openModuleById} />}
+                    {activeTab === "mistakes" && (
+                      <AssessmentView initialTab="history" onOpenModule={openModuleById} />
+                    )}
                     {activeTab === "cv-studio" && <CvStudioWorkstationView />}
                     {activeTab === "star-studio" && <StarStudioView />}
                     {activeTab === "kraepelin" && <KraepelinLabView />}
@@ -539,7 +545,8 @@ export const WebShell: React.FC = () => {
                   <div className="space-y-1">
                     {group.items.map((item) => {
                       const Icon = item.icon;
-                      const active = activeTab === item.id;
+                      const active =
+                        activeTab === item.id || (item.id === "assessment" && activeTab === "mistakes");
                       return (
                         <button
                           key={item.id}
@@ -611,7 +618,8 @@ export const WebShell: React.FC = () => {
             { id: "assessment" as const, label: "Assessment", icon: Clock },
           ].map((item) => {
             const Icon = item.icon;
-            const isActive = activeTab === item.id;
+            const isActive =
+              activeTab === item.id || (item.id === "assessment" && activeTab === "mistakes");
             return (
               <button
                 key={item.id}
@@ -632,7 +640,7 @@ export const WebShell: React.FC = () => {
             aria-label="Semua Modul dan Pengaturan"
             onClick={() => setMobileMenuOpen(true)}
             className={`min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-full flex items-center justify-center gap-1.5 text-[11px] font-semibold transition-all ${
-              !["dashboard", "modules", "exercises", "assessment"].includes(activeTab)
+              !["dashboard", "modules", "exercises", "assessment", "mistakes"].includes(activeTab)
                 ? "dynamic-island-tab-active"
                 : "text-[var(--text-tertiary)]"
             }`}

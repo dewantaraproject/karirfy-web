@@ -9,6 +9,10 @@ import type {
 export const CARD_VARIANTS: PrototypeCardVariant[] = [
   "c-red",
   "c-navy",
+  "c-emerald",
+  "c-amber",
+  "c-plum",
+  "c-wine",
   "c-pearl",
   "c-milk",
   "sf",
@@ -18,29 +22,29 @@ export function getCardVariant(index: number): PrototypeCardVariant {
   return CARD_VARIANTS[index % CARD_VARIANTS.length];
 }
 
-const EXERCISE_DOMAIN_VARIANT: Record<ExerciseDomainKey, PrototypeCardVariant> = {
+export const EXERCISE_DOMAIN_VARIANT: Record<ExerciseDomainKey, PrototypeCardVariant> = {
   CPNS_TWK: "c-red",
   CPNS_TIU: "c-navy",
-  CPNS_TKP: "c-pearl",
-  BUMN_AKHLAK: "c-red",
+  CPNS_TKP: "c-plum",
+  BUMN_AKHLAK: "c-amber",
   LPDP_Scholastic: "c-navy",
-  PCPM_BI: "c-navy",
-  English_Proficiency: "c-milk",
+  PCPM_BI: "c-emerald",
+  English_Proficiency: "c-wine",
   Business_Economics: "c-milk",
   General_Knowledge: "c-pearl",
 };
 
-const ASSESSMENT_CATEGORY_VARIANT: Record<AssessmentCategoryKey, PrototypeCardVariant> = {
+export const ASSESSMENT_CATEGORY_VARIANT: Record<AssessmentCategoryKey, PrototypeCardVariant> = {
   Government_BUMN: "c-red",
-  Premium_Comprehensive: "c-red",
   LPDP_Scholastic: "c-navy",
-  Bank_Indonesia: "c-navy",
+  Bank_Indonesia: "c-emerald",
   Cognitive_Screening: "c-navy",
-  Comprehensive_Aptitude: "c-navy",
-  English_Proficiency: "c-milk",
+  Comprehensive_Aptitude: "c-emerald",
+  English_Proficiency: "c-wine",
   Domain_Expertise: "c-milk",
-  Applied_Reasoning: "c-milk",
-  Psychometric_Behavioral: "c-pearl",
+  Psychometric_Behavioral: "c-plum",
+  Applied_Reasoning: "c-amber",
+  Premium_Comprehensive: "c-pearl",
 };
 
 /**
@@ -522,59 +526,6 @@ export const SKD_CPNS_2026_QUOTAS: Record<string, number> = {
 
 export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
   {
-    key: "LPDP_Scholastic",
-    label: "Tes Bakat Skolastik LPDP",
-    shortLabel: "TBS LPDP",
-    description: "Simulasi TBS Beasiswa LPDP (60 soal · 90 menit · skala 0-300).",
-    batteries: [
-      {
-        type: "Simulasi Penuh TBS LPDP",
-        title: "Simulasi Penuh TBS LPDP",
-        desc: "Simulasi lengkap TBS LPDP mencakup Verbal (23), Kuantitatif (25), dan Pemecahan Masalah (12).",
-        defaultQuestions: 60,
-        defaultMinutes: 90,
-        passingScore: 55,
-        exerciseCategories: [
-          "TBS Penalaran Verbal",
-          "TBS Penalaran Kuantitatif",
-          "TBS Pemecahan Masalah",
-        ],
-        categoryQuotas: {
-          "TBS Penalaran Verbal": 23,
-          "TBS Penalaran Kuantitatif": 25,
-          "TBS Pemecahan Masalah": 12,
-        },
-      },
-      {
-        type: "TBS LPDP - Penalaran Verbal",
-        title: "TBS Penalaran Verbal",
-        desc: "Simulasi khusus subtes Penalaran Verbal LPDP (23 soal · 30 menit).",
-        defaultQuestions: 23,
-        defaultMinutes: 30,
-        passingScore: 60,
-        exerciseCategories: ["TBS Penalaran Verbal"],
-      },
-      {
-        type: "TBS LPDP - Penalaran Kuantitatif",
-        title: "TBS Penalaran Kuantitatif",
-        desc: "Simulasi khusus Data Sufficiency, P vs Q, dan kuantitatif LPDP (25 soal · 40 menit).",
-        defaultQuestions: 25,
-        defaultMinutes: 40,
-        passingScore: 60,
-        exerciseCategories: ["TBS Penalaran Kuantitatif"],
-      },
-      {
-        type: "TBS LPDP - Pemecahan Masalah",
-        title: "TBS Pemecahan Masalah",
-        desc: "Simulasi khusus studi kasus & analisis grafik TBS LPDP (12 soal · 20 menit).",
-        defaultQuestions: 12,
-        defaultMinutes: 20,
-        passingScore: 60,
-        exerciseCategories: ["TBS Pemecahan Masalah"],
-      },
-    ],
-  },
-  {
     key: "Government_BUMN",
     label: "CPNS, BUMN & Kedinasan",
     shortLabel: "CPNS · BUMN · Kedinasan",
@@ -896,6 +847,59 @@ export const ASSESSMENT_CATEGORIES: AssessmentCategory[] = [
           "TKP Anti-Radikalisme": 7,
           "TKP TIK & Layanan Digital": 8,
         },
+      },
+    ],
+  },
+  {
+    key: "LPDP_Scholastic",
+    label: "Tes Bakat Skolastik LPDP",
+    shortLabel: "TBS LPDP",
+    description: "Simulasi TBS Beasiswa LPDP (60 soal · 90 menit · skala 0-300).",
+    batteries: [
+      {
+        type: "Simulasi Penuh TBS LPDP",
+        title: "Simulasi Penuh TBS LPDP",
+        desc: "Simulasi lengkap TBS LPDP mencakup Verbal (23), Kuantitatif (25), dan Pemecahan Masalah (12).",
+        defaultQuestions: 60,
+        defaultMinutes: 90,
+        passingScore: 55,
+        exerciseCategories: [
+          "TBS Penalaran Verbal",
+          "TBS Penalaran Kuantitatif",
+          "TBS Pemecahan Masalah",
+        ],
+        categoryQuotas: {
+          "TBS Penalaran Verbal": 23,
+          "TBS Penalaran Kuantitatif": 25,
+          "TBS Pemecahan Masalah": 12,
+        },
+      },
+      {
+        type: "TBS LPDP - Penalaran Verbal",
+        title: "TBS Penalaran Verbal",
+        desc: "Simulasi khusus subtes Penalaran Verbal LPDP (23 soal · 30 menit).",
+        defaultQuestions: 23,
+        defaultMinutes: 30,
+        passingScore: 60,
+        exerciseCategories: ["TBS Penalaran Verbal"],
+      },
+      {
+        type: "TBS LPDP - Penalaran Kuantitatif",
+        title: "TBS Penalaran Kuantitatif",
+        desc: "Simulasi khusus Data Sufficiency, P vs Q, dan kuantitatif LPDP (25 soal · 40 menit).",
+        defaultQuestions: 25,
+        defaultMinutes: 40,
+        passingScore: 60,
+        exerciseCategories: ["TBS Penalaran Kuantitatif"],
+      },
+      {
+        type: "TBS LPDP - Pemecahan Masalah",
+        title: "TBS Pemecahan Masalah",
+        desc: "Simulasi khusus studi kasus & analisis grafik TBS LPDP (12 soal · 20 menit).",
+        defaultQuestions: 12,
+        defaultMinutes: 20,
+        passingScore: 60,
+        exerciseCategories: ["TBS Pemecahan Masalah"],
       },
     ],
   },

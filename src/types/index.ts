@@ -16,7 +16,16 @@ export type ThemeMode = "light" | "dark";
 
 export type QuizFontSize = "sm" | "md" | "lg";
 
-export type PrototypeCardVariant = "c-red" | "c-navy" | "c-pearl" | "c-milk" | "sf";
+export type PrototypeCardVariant =
+  | "c-red"
+  | "c-navy"
+  | "c-pearl"
+  | "c-milk"
+  | "c-emerald"
+  | "c-amber"
+  | "c-plum"
+  | "c-wine"
+  | "sf";
 
 export type CareerGoal =
   | "CPNS"
