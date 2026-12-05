@@ -20,14 +20,6 @@ import {
 import { ModuleReaderModal } from "./ModuleReaderModal";
 import { cn } from "../../lib/utils";
 
-const PHASE_ACCENT_DOT: Record<string, string> = {
-  "c-rose": "bg-rose-400",
-  "c-dune": "bg-amber-400",
-  "c-mauve": "bg-violet-400",
-  "c-graphite": "bg-sky-400",
-  "c-crimson": "bg-orange-400",
-};
-
 export interface ModulesCatalogViewProps {
   initialModuleId?: string | null;
   onInitialModuleHandled?: () => void;
@@ -197,7 +189,7 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
             <h2 className="text-lg sm:text-2xl font-bold text-white leading-snug">
               {nextRecommendedModule.title}
             </h2>
-            <p className="text-xs sm:text-sm text-white/85 line-clamp-2 max-w-2xl">
+            <p className="text-xs sm:text-sm text-white/85 line-clamp-2 max-w-4xl">
               {nextRecommendedModule.subtitle}
             </p>
           </div>
@@ -364,16 +356,17 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
       ) : (
         <div className="space-y-8">
           {filteredPhases.map(({ phase, totalCount, doneCount, pct, modules }) => {
-            const dotColor = PHASE_ACCENT_DOT[phase.tone] || "bg-emerald-400";
-
             return (
-              <section key={phase.phaseNumber} className="space-y-4">
+              <section key={phase.phaseNumber} className="space-y-4" data-phase-tone={phase.tone}>
                 {/* Phase Header Slab */}
-                <div className="apple-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="apple-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full apple-sub-box text-[10px] font-bold uppercase tracking-wider text-[var(--text-primary)]">
-                        <span className={cn("w-1.5 h-1.5 rounded-full", dotColor)} />
+                        <span
+                          className="w-1.5 h-1.5 rounded-full"
+                          style={{ background: "var(--phase-ink, var(--accent))" }}
+                        />
                         <span>{phase.focusLabel}</span>
                       </span>
                       <span className="text-[11px] font-semibold text-[var(--text-tertiary)]">
@@ -383,7 +376,7 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
                     <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[var(--text-primary)]">
                       {phase.fullName}
                     </h2>
-                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed max-w-3xl">
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed max-w-4xl">
                       {phase.subtitle}
                     </p>
                   </div>
@@ -420,7 +413,7 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
                 </div>
 
                 {/* Phase Modules 3-Column Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-5">
                   {modules.map((mod) => {
                     const isDone = completedSet.has(mod.id);
                     const isBookmarked = bookmarkedSet.has(mod.id);
@@ -435,7 +428,7 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
                         data-phase-tone={phase.tone}
                         onClick={() => setActiveModuleId(mod.id)}
                         className={cn(
-                          "roadmap-module-card p-5 text-left flex flex-col justify-between gap-3.5 hover:-translate-y-0.5 transition-all cursor-pointer group",
+                          "roadmap-module-card p-5 sm:p-6 text-left flex flex-col justify-between gap-3.5 hover:-translate-y-0.5 transition-all cursor-pointer group",
                           isDone && "ring-1 ring-[var(--phase-border)]",
                           isNext && !isDone && "ring-2 ring-[var(--phase-border)]",
                         )}

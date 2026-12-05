@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
@@ -96,13 +98,19 @@ const EXPECTED_MODULE_IDS = [
   "mod-27-skd-twk-konsensus",
   "mod-28-skd-twk-belanegara",
   "mod-29-skd-twk-bahasa",
-  "mod-30-skd-tiu-silogisme-analitis",
-  "mod-31-skd-tiu-logika-deduksi",
-  "mod-32-skd-tiu-aljabar-cerita",
-  "mod-33-skd-tiu-deret-matriks-angka",
-  "mod-34-skd-tiu-jarak-perbandingan",
-  "mod-35-skd-tiu-matriks-spasial",
-  "mod-36-skd-tiu-serial-analogi",
+  "mod-30-skd-tiu-silogisme",
+  "mod-31-skd-tiu-induktif-argumen",
+  "mod-32-skd-tiu-analitis-urutan-jadwal",
+  "mod-33-skd-tiu-analitis-bundar-kategori",
+  "mod-34-skd-tiu-berhitung-setara",
+  "mod-35-skd-tiu-deret-angka",
+  "mod-36-skd-tiu-matriks-tabel-angka",
+  "mod-37-skd-tiu-perbandingan-kuantitatif",
+  "mod-38-skd-tiu-kecukupan-data",
+  "mod-39-skd-tiu-soal-cerita-tabel-optimal",
+  "mod-40-skd-tiu-figural-matriks",
+  "mod-41-skd-tiu-figural-serial",
+  "mod-42-skd-tiu-figural-analogi",
   "mod-37-skd-tkp-pelayanan",
   "mod-38-skd-tkp-jejaring",
   "mod-39-skd-tkp-sosbud",
@@ -145,6 +153,9 @@ const SKD_WALKTHROUGH_DIAGRAM_KINDS: ModuleDiagramKind[] = [
   "inductive-pattern-map",
   "quantitative-3var-scale",
   "tkp-dilemma-matrix",
+  "argument-strength-map",
+  "data-sufficiency-tree",
+  "table-optimization-grid",
 ];
 
 const ALL_DIAGRAM_KINDS: ModuleDiagramKind[] = [
@@ -261,12 +272,15 @@ function collectStrings(value: unknown, bucket: string[] = []): string[] {
   return bucket;
 }
 
-describe("Modul Belajar data integrity across all 42 modules", () => {
-  it("aligns all 9 phases, 42 metadata entries, lazy loaders, 30 diagrams, MCQs, and EXERCISE_DOMAINS with zero em/en dashes", async () => {
-    expect(LEARNING_MODULE_COUNT).toBe(42);
+describe("Modul Belajar data integrity across all 48 modules", () => {
+  it("aligns all 9 phases, 48 metadata entries, lazy loaders, 33 diagrams, MCQs, c-sapphire TIU tone, and EXERCISE_DOMAINS with zero em/en dashes", async () => {
+    expect(LEARNING_MODULE_COUNT).toBe(48);
     expect(LEARNING_MODULE_PHASES).toHaveLength(9);
-    expect(LEARNING_MODULES_META).toHaveLength(42);
+    expect(LEARNING_MODULES_META).toHaveLength(48);
     expect(LEARNING_MODULES_META.map((m) => m.id)).toEqual([...EXPECTED_MODULE_IDS]);
+
+    expect(LEARNING_MODULE_PHASES.find((p) => p.phaseNumber === 4)?.tone).toBe("c-sapphire");
+    expect(LEARNING_MODULE_PHASES.find((p) => p.phaseNumber === 8)?.tone).toBe("c-sapphire");
 
     // Zero forbidden em dashes (U+2014) or en dashes (U+2013) in phase & metadata registry
     for (const str of [
@@ -293,7 +307,7 @@ describe("Modul Belajar data integrity across all 42 modules", () => {
     }
 
     const allModules = await loadAllLearningModules();
-    expect(allModules).toHaveLength(42);
+    expect(allModules).toHaveLength(48);
     expect(allModules.map((m) => m.id)).toEqual([...EXPECTED_MODULE_IDS]);
 
     const seenDiagramKinds = new Set<ModuleDiagramKind>();
@@ -389,7 +403,7 @@ describe("Modul Belajar data integrity across all 42 modules", () => {
       }
     }
 
-    // All 30 interactive diagram kinds (24 foundation + 6 SKD walkthrough) are actively used across 42 modules
+    // All 33 interactive diagram kinds (24 foundation + 9 SKD walkthrough) are actively used across 48 modules
     for (const kind of ALL_DIAGRAM_KINDS) {
       expect(seenDiagramKinds.has(kind), `Unused diagram kind: ${kind}`).toBe(true);
     }
@@ -1162,17 +1176,17 @@ describe("ModuleDiagramFrame rendering & interactive states", () => {
 });
 
 describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () => {
-  it("renders 9 phases and 42 modules, filters by track/search/Fase/status, and opens reader modal", async () => {
+  it("renders 9 phases and 48 modules, filters by track/search/Fase/status, and opens reader modal", async () => {
     localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
     markModuleCompleted("mod-01-operasi-hitung");
 
     const mounted = mountUi(<ModulesCatalogView />, true);
 
     expect(mounted.container.textContent).toContain("Modul Belajar Karirfy");
-    expect(mounted.container.textContent).toContain("Progres Kurikulum: 1/42 Modul (2%)");
-    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(42);
+    expect(mounted.container.textContent).toContain("Progres Kurikulum: 1/48 Modul (2%)");
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(48);
 
-    // Track switcher filter: Kurikulum Fondasi (24) vs Bedah Tryout SKD (18) vs Semua (42)
+    // Track switcher filter: Kurikulum Fondasi (24) vs Bedah Tryout SKD (24) vs Semua (48)
     const fondasiBtn = Array.from(mounted.container.querySelectorAll("button")).find(
       (b) => b.textContent?.trim() === "Kurikulum Fondasi",
     );
@@ -1183,15 +1197,15 @@ describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () =>
       (b) => b.textContent?.trim() === "Bedah Tryout SKD",
     );
     clickElement(bedahBtn);
-    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(18);
-    expect(mounted.container.textContent).toContain("TIU · Penalaran Matriks 3x3 & Spasial");
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(24);
+    expect(mounted.container.textContent).toContain("TIU · Figural Penalaran Matriks 3x3");
     expect(mounted.container.textContent).toContain("TKP · Pelayanan Publik & Solusi Cepat");
 
     const allTrackBtn = Array.from(mounted.container.querySelectorAll("button")).find(
-      (b) => b.textContent?.trim() === "Semua (42)",
+      (b) => b.textContent?.trim() === "Semua (48)",
     );
     clickElement(allTrackBtn);
-    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(42);
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(48);
 
     // Search filtering (Wave 1 + Wave 2 + SKD Walkthrough keywords)
     const searchInput = mounted.container.querySelector<HTMLInputElement>(
@@ -1215,14 +1229,14 @@ describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () =>
     expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(1);
     expect(mounted.container.textContent).toContain("Core Values AKHLAK BUMN & Dilema Korporasi");
 
-    // Non-matching search shows empty state & reset restores all 42
+    // Non-matching search shows empty state & reset restores all 48
     setInputValue(searchInput!, "kata-yang-tidak-ada-xyz");
     expect(mounted.container.textContent).toContain("Tidak ada modul yang cocok");
     const resetBtn = Array.from(mounted.container.querySelectorAll("button")).find((b) =>
       (b.textContent || "").includes("Reset semua filter"),
     );
     clickElement(resetBtn);
-    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(42);
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(48);
 
     // Phase filter: Fase 3 -> 4 modules
     const fase3Btn = Array.from(mounted.container.querySelectorAll("button")).find(
@@ -1545,7 +1559,7 @@ describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () =>
     mounted.unmount();
   });
 
-  it("places Modul Belajar inside Pustaka group in Sidebar and renders Smart Remediation in WebQuizResults", () => {
+  it("places Modul Belajar inside Workstation group right above Rencana & Agenda in Sidebar and renders Smart Remediation in WebQuizResults", () => {
     localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
 
     const sidebarMounted = mountUi(
@@ -1560,17 +1574,23 @@ describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () =>
     );
 
     const navGroups = Array.from(sidebarMounted.container.querySelectorAll("nav > div"));
-    const latihanGroup = navGroups.find((g) => (g.textContent || "").includes("Latihan & Ujian"));
+    const workstationGroup = navGroups.find((g) => (g.textContent || "").includes("Workstation"));
     const pustakaGroup = navGroups.find((g) => (g.textContent || "").includes("Pustaka"));
-    expect(latihanGroup).toBeDefined();
+    expect(workstationGroup).toBeDefined();
     expect(pustakaGroup).toBeDefined();
-    expect(latihanGroup?.textContent).not.toContain("Modul Belajar");
+    expect(pustakaGroup?.textContent).not.toContain("Modul Belajar");
+
+    const workstationButtons = Array.from(workstationGroup?.querySelectorAll("button") ?? []).map(
+      (b) => b.textContent?.trim() || "",
+    );
+    expect(workstationButtons[0]).toBe("Ringkasan");
+    expect(workstationButtons[1]).toBe(`Modul Belajar (${LEARNING_MODULE_COUNT})`);
+    expect(workstationButtons[2]).toBe("Rencana & Agenda");
 
     const pustakaButtons = Array.from(pustakaGroup?.querySelectorAll("button") ?? []).map(
       (b) => b.textContent?.trim() || "",
     );
-    expect(pustakaButtons[0]).toBe(`Modul Belajar (${LEARNING_MODULE_COUNT})`);
-    expect(pustakaButtons[1]).toBe("Pustaka Artifact");
+    expect(pustakaButtons).toEqual(["Pustaka Artifact"]);
     sidebarMounted.unmount();
 
     const onOpenModule = vi.fn();
@@ -1752,7 +1772,7 @@ describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () =>
     mounted.unmount();
   });
 
-  it("renders all 6 new interactive SKD diagram kinds and responds to mode toggles cleanly", () => {
+  it("renders all 9 interactive SKD diagram kinds and responds to mode toggles cleanly", () => {
     const extraKinds: Array<{ kind: ModuleDiagramKind; tabText: string; expectedText: string }> = [
       { kind: "figural-matrix-3x3", tabText: "XOR", expectedText: "XOR" },
       { kind: "figural-serial-analogy", tabText: "Sudut Rotasi", expectedText: "+135" },
@@ -1760,6 +1780,9 @@ describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () =>
       { kind: "inductive-pattern-map", tabText: "Analogi", expectedText: "Kota B" },
       { kind: "quantitative-3var-scale", tabText: "Negatif", expectedText: "2,25" },
       { kind: "tkp-dilemma-matrix", tabText: "Skor 4", expectedText: "Eskalasi Pasif" },
+      { kind: "argument-strength-map", tabText: "Memperlemah", expectedText: "penyebab lain" },
+      { kind: "data-sufficiency-tree", tabText: "Gabung", expectedText: "a = +5" },
+      { kind: "table-optimization-grid", tabText: "Optimal", expectedText: "Paket B" },
     ];
 
     for (const item of extraKinds) {
@@ -1862,8 +1885,8 @@ describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () =>
   });
 });
 
-describe("SKD Walkthrough Paket 1 (18 Modules, 112 Examples, 11 SVGs, 46 TKP Rubrics)", () => {
-  it("verifies all 18 walkthrough modules (mod-25..42), 112 worked examples, 11 Figural SVGs, 46 TKP 5->1 rubrics, zero ASCII arrows, anti-spoiler UI, and mixed-deck drilling", async () => {
+describe("SKD Walkthrough Paket 1 & TIU Fokus (24 Modules, 132 Examples, 12 SVGs, 46 TKP Rubrics)", () => {
+  it("verifies all 24 walkthrough modules (mod-25..48 numbering), 132 worked examples, 12 Figural SVGs, 46 TKP 5->1 rubrics, zero ASCII arrows, anti-spoiler UI, and mixed-deck drilling", async () => {
     const validExerciseTypes = new Set(
       EXERCISE_DOMAINS.flatMap((domain) => domain.topics.map((t) => t.type)),
     );
@@ -1873,9 +1896,9 @@ describe("SKD Walkthrough Paket 1 (18 Modules, 112 Examples, 11 SVGs, 46 TKP Rub
       ...PHASE8_FIGURAL_MODULES,
       ...PHASE9_MODULES,
     ];
-    expect(walkthroughMods).toHaveLength(18);
+    expect(walkthroughMods).toHaveLength(24);
     expect(walkthroughMods.map((m) => m.moduleNumber)).toEqual(
-      Array.from({ length: 18 }, (_, i) => 25 + i),
+      Array.from({ length: 24 }, (_, i) => 25 + i),
     );
 
     const expectedCountsByModule: Record<string, number> = {
@@ -1884,13 +1907,19 @@ describe("SKD Walkthrough Paket 1 (18 Modules, 112 Examples, 11 SVGs, 46 TKP Rub
       "mod-27-skd-twk-konsensus": 6,
       "mod-28-skd-twk-belanegara": 6,
       "mod-29-skd-twk-bahasa": 6,
-      "mod-30-skd-tiu-silogisme-analitis": 7,
-      "mod-31-skd-tiu-logika-deduksi": 6,
-      "mod-32-skd-tiu-aljabar-cerita": 4,
-      "mod-33-skd-tiu-deret-matriks-angka": 4,
-      "mod-34-skd-tiu-jarak-perbandingan": 4,
-      "mod-35-skd-tiu-matriks-spasial": 5,
-      "mod-36-skd-tiu-serial-analogi": 6,
+      "mod-30-skd-tiu-silogisme": 5,
+      "mod-31-skd-tiu-induktif-argumen": 6,
+      "mod-32-skd-tiu-analitis-urutan-jadwal": 4,
+      "mod-33-skd-tiu-analitis-bundar-kategori": 4,
+      "mod-34-skd-tiu-berhitung-setara": 4,
+      "mod-35-skd-tiu-deret-angka": 4,
+      "mod-36-skd-tiu-matriks-tabel-angka": 4,
+      "mod-37-skd-tiu-perbandingan-kuantitatif": 4,
+      "mod-38-skd-tiu-kecukupan-data": 4,
+      "mod-39-skd-tiu-soal-cerita-tabel-optimal": 5,
+      "mod-40-skd-tiu-figural-matriks": 4,
+      "mod-41-skd-tiu-figural-serial": 4,
+      "mod-42-skd-tiu-figural-analogi": 4,
       "mod-37-skd-tkp-pelayanan": 10,
       "mod-38-skd-tkp-jejaring": 6,
       "mod-39-skd-tkp-sosbud": 4,
@@ -1907,6 +1936,9 @@ describe("SKD Walkthrough Paket 1 (18 Modules, 112 Examples, 11 SVGs, 46 TKP Rub
     for (const mod of walkthroughMods) {
       expect(mod.track).toBe("skd_walkthrough");
       expect(validExerciseTypes.has(mod.linkedExerciseType)).toBe(true);
+      if (mod.phaseNumber === 8) {
+        expect(mod.tone).toBe("c-sapphire");
+      }
       expect(mod.sections.map((s) => s.stepNumber)).toEqual(["01", "02", "03", "04"]);
       expect(mod.questions).toHaveLength(5);
       expect(mod.errorSpottingTasks).toHaveLength(2);
@@ -1925,8 +1957,8 @@ describe("SKD Walkthrough Paket 1 (18 Modules, 112 Examples, 11 SVGs, 46 TKP Rub
           expect(distractors.every((d) => Boolean(d.trapReason?.trim()))).toBe(true);
 
           if (mod.phaseNumber === 7) twkExamples += 1;
-          if (mod.phaseNumber === 8 && mod.moduleNumber <= 34) tiuVerbalNumExamples += 1;
-          if (mod.phaseNumber === 8 && mod.moduleNumber >= 35) {
+          if (mod.phaseNumber === 8 && mod.moduleNumber <= 39) tiuVerbalNumExamples += 1;
+          if (mod.phaseNumber === 8 && mod.moduleNumber >= 40) {
             expect(ex.imageUrl?.startsWith("data:image/svg+xml")).toBe(true);
             tiuFiguralSvgExamples += 1;
           }
@@ -1953,18 +1985,18 @@ describe("SKD Walkthrough Paket 1 (18 Modules, 112 Examples, 11 SVGs, 46 TKP Rub
     }
 
     expect(twkExamples).toBe(30);
-    expect(tiuVerbalNumExamples).toBe(25);
-    expect(tiuFiguralSvgExamples).toBe(11);
+    expect(tiuVerbalNumExamples).toBe(44);
+    expect(tiuFiguralSvgExamples).toBe(12);
     expect(tkpRubricExamples).toBe(46);
-    expect(twkExamples + tiuVerbalNumExamples + tiuFiguralSvgExamples + tkpRubricExamples).toBe(112);
+    expect(twkExamples + tiuVerbalNumExamples + tiuFiguralSvgExamples + tkpRubricExamples).toBe(132);
 
-    // ModuleReaderModal renders SVG images and Mode Uji Diri hides spoilers on mod-35
+    // ModuleReaderModal renders SVG images and Mode Uji Diri hides spoilers on mod-40
     const Harness: React.FC = () => {
       const [progress, setProgress] = React.useState(() => loadModuleProgress());
       return (
         <ModuleReaderModal
           open={true}
-          moduleId="mod-35-skd-tiu-matriks-spasial"
+          moduleId="mod-40-skd-tiu-figural-matriks"
           onClose={() => {}}
           onSelectModuleId={() => {}}
           progress={progress}
@@ -1975,13 +2007,13 @@ describe("SKD Walkthrough Paket 1 (18 Modules, 112 Examples, 11 SVGs, 46 TKP Rub
     const readerMounted = mountUi(<Harness />, true);
     await waitForCondition(() => {
       const text = document.body.querySelector('[role="dialog"]')?.textContent ?? "";
-      return text.includes("Prolog Modul") && text.includes("TIU · Penalaran Matriks 3x3 & Spasial");
+      return text.includes("Prolog Modul") && text.includes("TIU · Figural Penalaran Matriks 3x3");
     });
     const dialog = document.body.querySelector('[role="dialog"]')!;
     const svgImgs = Array.from(dialog.querySelectorAll("img")).filter((img) =>
       (img.getAttribute("src") || "").startsWith("data:image/svg+xml"),
     );
-    expect(svgImgs.length).toBeGreaterThanOrEqual(5);
+    expect(svgImgs.length).toBeGreaterThanOrEqual(4);
 
     const selfTestBtn = Array.from(dialog.querySelectorAll("button")).find((b) =>
       (b.textContent || "").includes("Mode Uji Diri"),
@@ -1998,10 +2030,10 @@ describe("SKD Walkthrough Paket 1 (18 Modules, 112 Examples, 11 SVGs, 46 TKP Rub
     expect(dialog.textContent).toContain("Audit opsi:");
     readerMounted.unmount();
 
-    // Verify ModuleDrillArena mixed-deck counts across mod-25 (11), mod-35 (10 + SVG), mod-37 (15)
+    // Verify ModuleDrillArena mixed-deck counts across mod-25 (11), mod-40 (9 + SVG), mod-37 TKP (15)
     for (const [modObj, expectedTotal, heroTone] of [
       [PHASE7_MODULES[0], 11, "c-crimson"],
-      [PHASE8_FIGURAL_MODULES[0], 10, "c-graphite"],
+      [PHASE8_FIGURAL_MODULES[0], 9, "c-sapphire"],
       [PHASE9_MODULES[0], 15, "c-rose"],
     ] as const) {
       const dm = mountUi(
@@ -2023,6 +2055,85 @@ describe("SKD Walkthrough Paket 1 (18 Modules, 112 Examples, 11 SVGs, 46 TKP Rub
       expect(dm.container.textContent).toContain("0/5 Dikuasai");
       expect(dm.container.textContent).toContain("Sisa 5");
       dm.unmount();
+    }
+  });
+
+  it("routes new SKD 2026 TIU topics cleanly via moduleRemediation and enforces Modules color purity & SVG text bounds across all 33 diagrams", () => {
+    expect(
+      findPrimaryModuleForMistake("Verbal Reasoning", "Pernyataan manakah yang paling memperkuat argumen peneliti?")?.id,
+    ).toBe("mod-31-skd-tiu-induktif-argumen");
+    expect(
+      findPrimaryModuleForMistake("TIU Perbandingan Kuantitatif", "Putuskan kecukupan data pernyataan (1) dan (2)")?.id,
+    ).toBe("mod-38-skd-tiu-kecukupan-data");
+    expect(
+      findPrimaryModuleForMistake("Aljabar", "Hitung kombinasi optimal dari tabel pernyataan paket katering")?.id,
+    ).toBe("mod-39-skd-tiu-soal-cerita-tabel-optimal");
+
+    // Guard 1: Zero bright chromatic Tailwind utility classes or neon hex colors inside src/components/modules/*.tsx
+    const modulesDir = path.resolve(process.cwd(), "src/components/modules");
+    const tsxFiles = fs.readdirSync(modulesDir).filter((f) => f.endsWith(".tsx"));
+    expect(tsxFiles.length).toBeGreaterThanOrEqual(5);
+    const forbiddenColorRe =
+      /\b(?:bg|text|border|fill|stroke)-(?:red|rose|emerald|green|amber|yellow|orange|sky|blue|cyan|violet|purple|indigo|pink|teal|lime)-\d+|#(?:fb7185|34d399|38bdf8|a78bfa)\b/i;
+
+    for (const fileName of tsxFiles) {
+      const content = fs.readFileSync(path.join(modulesDir, fileName), "utf8");
+      const match = content.match(forbiddenColorRe);
+      expect(match, `Bright off-theme color "${match?.[0]}" found in ${fileName}`).toBeNull();
+    }
+
+    // Guard 2: Zero gradient CSS tokens inside SVG fill/stroke & zero SVG text horizontal overflows across all 33 diagrams
+    for (const kind of ALL_DIAGRAM_KINDS) {
+      const mounted = mountUi(
+        <ModuleDiagramFrame diagram={{ kind, title: `Audit ${kind}` }} />,
+      );
+
+      const inspectSvg = () => {
+        const svg = mounted.container.querySelector("svg");
+        expect(svg, `Missing <svg> on ${kind}`).not.toBeNull();
+        const vbRaw = svg!.getAttribute("viewBox") || "";
+        const vbParts = vbRaw.split(/\s+/).map(Number);
+        expect(vbParts).toHaveLength(4);
+        const vbW = vbParts[2];
+        expect(vbW).toBeGreaterThan(0);
+
+        for (const shape of Array.from(svg!.querySelectorAll("rect, circle, path, polygon, ellipse"))) {
+          const fillAttr = shape.getAttribute("fill") || "";
+          expect(fillAttr.startsWith("var(--phase-soft"), `Gradient fill in SVG on ${kind}: ${fillAttr}`).toBe(false);
+        }
+
+        for (const textEl of Array.from(svg!.querySelectorAll("text"))) {
+          const txt = (textEl.textContent || "").replace(/\s+/g, " ").trim();
+          if (!txt) continue;
+          const xAttr = textEl.getAttribute("x");
+          if (xAttr === null) continue;
+          const x = Number(xAttr);
+          if (Number.isNaN(x)) continue;
+          expect(x, `Text x < 0 on ${kind}: "${txt}"`).toBeGreaterThanOrEqual(0);
+          expect(x, `Text x > viewBox width on ${kind}: "${txt}"`).toBeLessThanOrEqual(vbW);
+
+          const xform = `${textEl.getAttribute("transform") || ""} ${textEl.parentElement?.getAttribute("transform") || ""}`;
+          if (xform.includes("rotate(")) continue;
+
+          const fsAttr = Number(textEl.getAttribute("font-size") || textEl.style.fontSize || "12") || 12;
+          const ta = textEl.getAttribute("text-anchor") || "start";
+          const estW = txt.length * fsAttr * 0.54;
+          if (ta === "start") {
+            expect(x + estW, `Start text overflow on ${kind} (vb=${vbW}, x=${x}, fs=${fsAttr}): "${txt}"`).toBeLessThanOrEqual(vbW + 12);
+          } else if (ta === "middle") {
+            expect(x - estW / 2, `Middle left overflow on ${kind}: "${txt}"`).toBeGreaterThanOrEqual(-12);
+            expect(x + estW / 2, `Middle right overflow on ${kind}: "${txt}"`).toBeLessThanOrEqual(vbW + 12);
+          }
+        }
+      };
+
+      inspectSvg();
+      const tabs = Array.from(mounted.container.querySelectorAll('[role="tab"]'));
+      for (const tab of tabs) {
+        clickElement(tab);
+        inspectSvg();
+      }
+      mounted.unmount();
     }
   });
 });

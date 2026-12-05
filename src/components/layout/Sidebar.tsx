@@ -78,6 +78,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: "Workstation",
       items: [
         { id: "dashboard", label: "Ringkasan", icon: Home },
+        { id: "modules", label: `Modul Belajar (${LEARNING_MODULE_COUNT})`, icon: GraduationCap },
         { id: "roadmap", label: "Rencana & Agenda", icon: CalendarClock },
         { id: "statistics", label: "Analitik Kesiapan", icon: BarChart3 },
       ],
@@ -105,7 +106,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       label: "Pustaka",
       items: [
-        { id: "modules", label: `Modul Belajar (${LEARNING_MODULE_COUNT})`, icon: GraduationCap },
         { id: "artifacts", label: "Pustaka Artifact", icon: Layers },
       ],
     },

@@ -18,6 +18,9 @@ const C = {
   line: "var(--line)",
   lineStrong: "var(--line-strong)",
   phase: "var(--phase-ink, var(--accent))",
+  phaseTint: "var(--phase-tint, var(--ctrl))",
+  phaseTintStrong: "var(--phase-tint-strong, var(--ctrl))",
+  phaseStroke: "var(--phase-stroke, var(--phase-ink, var(--line-strong)))",
   phaseBorder: "var(--phase-border, var(--line-strong))",
 } as const;
 
@@ -99,12 +102,10 @@ function InsightBox({
   tone?: "phase" | "ok" | "trap";
   children: React.ReactNode;
 }) {
-  const badgeClasses =
-    tone === "ok"
-      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35"
-      : tone === "trap"
-        ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/35"
-        : "border-[var(--phase-border,var(--line-strong))] text-[var(--phase-ink,var(--text-primary))]";
+  const isTrap = tone === "trap";
+  const badgeClasses = isTrap
+    ? "border-dashed border-[var(--line-strong)] bg-[var(--ctrl)] text-[var(--text-secondary)]"
+    : "border-[var(--phase-border,var(--line-strong))] text-[var(--phase-ink,var(--text-primary))]";
 
   return (
     <div
@@ -113,7 +114,7 @@ function InsightBox({
       <div className="flex flex-wrap items-center gap-2">
         <span
           className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10.5px] font-bold tracking-wide uppercase ${badgeClasses}`}
-          style={tone === "phase" ? { background: "var(--phase-soft, var(--ctrl))" } : undefined}
+          style={isTrap ? undefined : { background: "var(--phase-soft, var(--ctrl))" }}
         >
           {badge}
         </span>
@@ -242,7 +243,7 @@ function OrderOfOpsDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 256"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -374,14 +375,14 @@ function OrderOfOpsDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.45}
           strokeWidth={1.2}
-          className="text-emerald-600 dark:text-emerald-400"
+          className="[color:var(--phase-ink,var(--accent))]"
         />
         <text
           x={426}
           y={97}
           fontSize={10}
           fontWeight={800}
-          className="fill-emerald-700 dark:fill-emerald-300"
+          className="[fill:var(--phase-ink,var(--accent))]"
         >
           BENAR (Prioritas {active.rank}: {active.label})
         </text>
@@ -396,7 +397,7 @@ function OrderOfOpsDiagram({ title }: { title: string }) {
           y={149}
           fontSize={9.5}
           fontWeight={700}
-          className="fill-emerald-700 dark:fill-emerald-300"
+          className="[fill:var(--phase-ink,var(--accent))]"
         >
           {active.correctTag}
         </text>
@@ -413,14 +414,14 @@ function OrderOfOpsDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.45}
           strokeWidth={1.2}
-          className="text-rose-600 dark:text-rose-400"
+          className="[color:var(--text-tertiary)]"
         />
         <text
           x={426}
           y={183}
           fontSize={10}
           fontWeight={800}
-          className="fill-rose-700 dark:fill-rose-300"
+          className="[fill:var(--text-secondary)]"
         >
           SALAH (Jebakan Umum)
         </text>
@@ -432,7 +433,7 @@ function OrderOfOpsDiagram({ title }: { title: string }) {
           y={216}
           fontSize={9.5}
           fontWeight={700}
-          className="fill-rose-700 dark:fill-rose-300"
+          className="[fill:var(--text-secondary)]"
         >
           {active.wrongTag}
         </text>
@@ -440,7 +441,7 @@ function OrderOfOpsDiagram({ title }: { title: string }) {
 
       <InsightBox badge={`Prioritas ${active.rank}: ${active.label}`}>
         {active.rule} Contoh: <strong className="text-[var(--text-primary)]">{active.example}</strong>.{" "}
-        <span className="text-rose-700 dark:text-rose-300 font-semibold">{active.trap}</span>
+        <span className="[color:var(--text-secondary)] font-semibold underline decoration-dashed">{active.trap}</span>
       </InsightBox>
     </div>
   );
@@ -564,7 +565,7 @@ function FractionBarDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 288"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -815,17 +816,17 @@ function PercentChainDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 264"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
       >
         <defs>
           <marker id={arrowOkId} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" className="fill-emerald-600 dark:fill-emerald-400" />
+            <path d="M 0 1 L 9 5 L 0 9 z" className="[fill:var(--phase-ink,var(--accent))]" />
           </marker>
           <marker id={arrowTrapId} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" className="fill-rose-600 dark:fill-rose-400" />
+            <path d="M 0 1 L 9 5 L 0 9 z" className="[fill:var(--text-tertiary)]" />
           </marker>
         </defs>
 
@@ -841,7 +842,7 @@ function PercentChainDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.35}
           strokeWidth={1.2}
-          className="text-emerald-600 dark:text-emerald-400"
+          className="[color:var(--phase-ink,var(--accent))]"
         />
         <text
           x={28}
@@ -849,7 +850,7 @@ function PercentChainDiagram({ title }: { title: string }) {
           fontSize={10.5}
           fontWeight={800}
           letterSpacing="0.06em"
-          className="fill-emerald-700 dark:fill-emerald-300"
+          className="[fill:var(--phase-ink,var(--accent))]"
         >
           {isDiscount
             ? "CARA BENAR: HITUNG BERANTAI (BASIS BARU)"
@@ -873,7 +874,7 @@ function PercentChainDiagram({ title }: { title: string }) {
           y2={84}
           strokeWidth={2.4}
           markerEnd={`url(#${arrowOkId})`}
-          className="stroke-emerald-600 dark:stroke-emerald-400"
+          className="[stroke:var(--phase-ink,var(--accent))]"
         />
         <rect x={164} y={54} width={62} height={22} rx={11} fill={C.card} stroke={C.phaseBorder} strokeWidth={1.2} />
         <text x={195} y={69} fill={C.phase} fontSize={11} fontWeight={800} textAnchor="middle" style={TABULAR_STYLE}>
@@ -900,7 +901,7 @@ function PercentChainDiagram({ title }: { title: string }) {
           y2={84}
           strokeWidth={2.4}
           markerEnd={`url(#${arrowOkId})`}
-          className="stroke-emerald-600 dark:stroke-emerald-400"
+          className="[stroke:var(--phase-ink,var(--accent))]"
         />
         <rect x={378} y={54} width={64} height={22} rx={11} fill={C.card} stroke={C.phaseBorder} strokeWidth={1.2} />
         <text x={410} y={69} fill={C.phase} fontSize={11} fontWeight={800} textAnchor="middle" style={TABULAR_STYLE}>
@@ -921,7 +922,7 @@ function PercentChainDiagram({ title }: { title: string }) {
           fillOpacity={0.14}
           stroke="currentColor"
           strokeWidth={1.8}
-          className="text-emerald-600 dark:text-emerald-400"
+          className="[color:var(--phase-ink,var(--accent))]"
         />
         <text
           x={534}
@@ -929,7 +930,7 @@ function PercentChainDiagram({ title }: { title: string }) {
           fontSize={10}
           fontWeight={800}
           textAnchor="middle"
-          className="fill-emerald-700 dark:fill-emerald-300"
+          className="[fill:var(--phase-ink,var(--accent))]"
         >
           {isDiscount ? "HARGA AKHIR BENAR" : "NILAI AKHIR BENAR"}
         </text>
@@ -942,7 +943,7 @@ function PercentChainDiagram({ title }: { title: string }) {
           fontSize={10.5}
           fontWeight={800}
           textAnchor="middle"
-          className="fill-emerald-700 dark:fill-emerald-300"
+          className="[fill:var(--phase-ink,var(--accent))]"
           style={TABULAR_STYLE}
         >
           {isDiscount ? "Total Diskon = 28%" : "Perubahan Bersih = -1%"}
@@ -960,7 +961,7 @@ function PercentChainDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.4}
           strokeWidth={1.2}
-          className="text-rose-600 dark:text-rose-400"
+          className="[color:var(--text-tertiary)]"
         />
         <text
           x={28}
@@ -968,7 +969,7 @@ function PercentChainDiagram({ title }: { title: string }) {
           fontSize={10.5}
           fontWeight={800}
           letterSpacing="0.06em"
-          className="fill-rose-700 dark:fill-rose-300"
+          className="[fill:var(--text-secondary)]"
         >
           JEBAKAN UMUM (SALAH!)
         </text>
@@ -986,16 +987,16 @@ function PercentChainDiagram({ title }: { title: string }) {
           strokeWidth={2}
           strokeDasharray="6 5"
           markerEnd={`url(#${arrowTrapId})`}
-          className="stroke-rose-600 dark:stroke-rose-400"
+          className="[stroke:var(--line-strong)]"
         />
-        <rect x={222} y={196} width={164} height={30} rx={15} fill={C.card} stroke="currentColor" strokeWidth={1.3} className="text-rose-600 dark:text-rose-400" />
+        <rect x={222} y={196} width={164} height={30} rx={15} fill={C.card} stroke="currentColor" strokeWidth={1.3} className="[color:var(--text-tertiary)]" />
         <text
           x={304}
           y={215}
           fontSize={11}
           fontWeight={800}
           textAnchor="middle"
-          className="fill-rose-700 dark:fill-rose-300"
+          className="[fill:var(--text-secondary)]"
           style={TABULAR_STYLE}
         >
           {isDiscount ? "-30% langsung? (SALAH)" : "+10% - 10% = 0%? (SALAH)"}
@@ -1011,7 +1012,7 @@ function PercentChainDiagram({ title }: { title: string }) {
           fillOpacity={0.14}
           stroke="currentColor"
           strokeWidth={1.5}
-          className="text-rose-600 dark:text-rose-400"
+          className="[color:var(--text-tertiary)]"
         />
         <text x={534} y={208} fill={C.ink} fontSize={14} fontWeight={800} textAnchor="middle" style={TABULAR_STYLE}>
           {isDiscount ? "Rp140.000" : "100% (100)"}
@@ -1022,7 +1023,7 @@ function PercentChainDiagram({ title }: { title: string }) {
           fontSize={10}
           fontWeight={800}
           textAnchor="middle"
-          className="fill-rose-700 dark:fill-rose-300"
+          className="[fill:var(--text-secondary)]"
         >
           {isDiscount ? "X Meleset Rp4.000" : "X Mengabaikan basis 110"}
         </text>
@@ -1124,7 +1125,7 @@ function ExponentRulesDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 318"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -1333,7 +1334,7 @@ function RatioScaleDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 278"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -1371,7 +1372,7 @@ function RatioScaleDiagram({ title }: { title: string }) {
             rx={9}
             fill="currentColor"
             fillOpacity={0.13}
-            className="text-emerald-600 dark:text-emerald-400"
+            className="[color:var(--phase-ink,var(--accent))]"
           />
           <text
             x={163}
@@ -1379,7 +1380,7 @@ function RatioScaleDiagram({ title }: { title: string }) {
             fontSize={12}
             fontWeight={800}
             textAnchor="middle"
-            className="fill-emerald-700 dark:fill-emerald-300"
+            className="[fill:var(--phase-ink,var(--accent))]"
           >
             PERBANDINGAN SENILAI (Searah)
           </text>
@@ -1393,10 +1394,10 @@ function RatioScaleDiagram({ title }: { title: string }) {
           </text>
 
           {/* Two UP arrows */}
-          <path d="M 38 158 L 38 96" strokeWidth={2.5} className="stroke-emerald-600 dark:stroke-emerald-400" />
-          <polygon points="38,88 32,99 44,99" className="fill-emerald-600 dark:fill-emerald-400" />
-          <path d="M 288 158 L 288 96" strokeWidth={2.5} className="stroke-emerald-600 dark:stroke-emerald-400" />
-          <polygon points="288,88 282,99 294,99" className="fill-emerald-600 dark:fill-emerald-400" />
+          <path d="M 38 158 L 38 96" strokeWidth={2.5} className="[stroke:var(--phase-ink,var(--accent))]" />
+          <polygon points="38,88 32,99 44,99" className="[fill:var(--phase-ink,var(--accent))]" />
+          <path d="M 288 158 L 288 96" strokeWidth={2.5} className="[stroke:var(--phase-ink,var(--accent))]" />
+          <polygon points="288,88 282,99 294,99" className="[fill:var(--phase-ink,var(--accent))]" />
 
           {/* Value pills */}
           <rect x={54} y={92} width={66} height={30} rx={8} fill={C.ctrl} stroke={C.lineStrong} />
@@ -1463,7 +1464,7 @@ function RatioScaleDiagram({ title }: { title: string }) {
             rx={9}
             fill="currentColor"
             fillOpacity={0.13}
-            className="text-amber-600 dark:text-amber-400"
+            className="[color:var(--text-secondary)]"
           />
           <text
             x={477}
@@ -1471,7 +1472,7 @@ function RatioScaleDiagram({ title }: { title: string }) {
             fontSize={12}
             fontWeight={800}
             textAnchor="middle"
-            className="fill-amber-700 dark:fill-amber-300"
+            className="[fill:var(--text-secondary)]"
           >
             BERBALIK NILAI (Berlawanan)
           </text>
@@ -1484,10 +1485,10 @@ function RatioScaleDiagram({ title }: { title: string }) {
           </text>
 
           {/* Left UP arrow, Right DOWN arrow */}
-          <path d="M 352 158 L 352 96" strokeWidth={2.5} className="stroke-emerald-600 dark:stroke-emerald-400" />
-          <polygon points="352,88 346,99 358,99" className="fill-emerald-600 dark:fill-emerald-400" />
-          <path d="M 602 92 L 602 154" strokeWidth={2.5} className="stroke-amber-600 dark:stroke-amber-400" />
-          <polygon points="602,162 596,151 608,151" className="fill-amber-600 dark:fill-amber-400" />
+          <path d="M 352 158 L 352 96" strokeWidth={2.5} className="[stroke:var(--phase-ink,var(--accent))]" />
+          <polygon points="352,88 346,99 358,99" className="[fill:var(--phase-ink,var(--accent))]" />
+          <path d="M 602 92 L 602 154" strokeWidth={2.5} className="[stroke:var(--text-secondary)]" />
+          <polygon points="602,162 596,151 608,151" className="[fill:var(--text-secondary)]" />
 
           {/* Value pills */}
           <rect x={368} y={92} width={68} height={30} rx={8} fill={C.ctrl} stroke={C.lineStrong} />
@@ -1503,18 +1504,18 @@ function RatioScaleDiagram({ title }: { title: string }) {
           <text x={553} y={161} fill={C.card} fontSize={12} fontWeight={800} textAnchor="middle" style={TABULAR_STYLE}>8 hari</text>
 
           {/* KALI SEJAJAR parallel lines */}
-          <line x1={440} y1={107} x2={514} y2={107} strokeWidth={2.4} className="stroke-amber-600 dark:stroke-amber-400" />
-          <line x1={440} y1={157} x2={514} y2={157} strokeWidth={2.4} className="stroke-amber-600 dark:stroke-amber-400" />
-          <text x={477} y={102} fontSize={10} fontWeight={800} textAnchor="middle" className="fill-amber-700 dark:fill-amber-300" style={TABULAR_STYLE}>
+          <line x1={440} y1={107} x2={514} y2={107} strokeWidth={2.4} className="[stroke:var(--text-secondary)]" />
+          <line x1={440} y1={157} x2={514} y2={157} strokeWidth={2.4} className="[stroke:var(--text-secondary)]" />
+          <text x={477} y={102} fontSize={10} fontWeight={800} textAnchor="middle" className="[fill:var(--text-secondary)]" style={TABULAR_STYLE}>
             x = 72
           </text>
-          <text x={477} y={152} fontSize={10} fontWeight={800} textAnchor="middle" className="fill-amber-700 dark:fill-amber-300" style={TABULAR_STYLE}>
+          <text x={477} y={152} fontSize={10} fontWeight={800} textAnchor="middle" className="[fill:var(--text-secondary)]" style={TABULAR_STYLE}>
             x = 72
           </text>
 
           {/* Formula footer */}
           <rect x={342} y={188} width={270} height={62} rx={10} fill={C.ctrl} stroke={C.line} />
-          <text x={477} y={208} fontSize={11.5} fontWeight={800} textAnchor="middle" className="fill-amber-700 dark:fill-amber-300">
+          <text x={477} y={208} fontSize={11.5} fontWeight={800} textAnchor="middle" className="[fill:var(--text-secondary)]">
             KALI SEJAJAR: a1 x b1 = a2 x b2
           </text>
           <text x={477} y={227} fill={C.ink} fontSize={11.5} fontWeight={700} textAnchor="middle" style={TABULAR_STYLE}>
@@ -1598,17 +1599,17 @@ function JkwTriangleDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 326"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
       >
         <defs>
           <marker id={arrBlue} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" className="fill-sky-600 dark:fill-sky-400" />
+            <path d="M 0 1 L 9 5 L 0 9 z" className="[fill:var(--text-primary)]" />
           </marker>
           <marker id={arrAmber} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" className="fill-amber-600 dark:fill-amber-400" />
+            <path d="M 0 1 L 9 5 L 0 9 z" className="[fill:var(--text-secondary)]" />
           </marker>
         </defs>
 
@@ -1782,20 +1783,20 @@ function JkwTriangleDiagram({ title }: { title: string }) {
         {trackMode === "papasan" ? (
           <>
             {/* Kota A & Kota B nodes */}
-            <circle cx={54} cy={262} r={7} className="fill-sky-600 dark:fill-sky-400" />
+            <circle cx={54} cy={262} r={7} className="[fill:var(--text-primary)]" />
             <text x={54} y={282} fill={C.ink} fontSize={11} fontWeight={800} textAnchor="middle">Kota A</text>
 
-            <circle cx={586} cy={262} r={7} className="fill-amber-600 dark:fill-amber-400" />
+            <circle cx={586} cy={262} r={7} className="[fill:var(--text-secondary)]" />
             <text x={586} y={282} fill={C.ink} fontSize={11} fontWeight={800} textAnchor="middle">Kota B</text>
 
             {/* Velocity vectors toward each other */}
-            <line x1={68} y1={244} x2={212} y2={244} strokeWidth={3} markerEnd={`url(#${arrBlue})`} className="stroke-sky-600 dark:stroke-sky-400" />
-            <text x={140} y={235} fontSize={11} fontWeight={800} textAnchor="middle" className="fill-sky-700 dark:fill-sky-300" style={TABULAR_STYLE}>
+            <line x1={68} y1={244} x2={212} y2={244} strokeWidth={3} markerEnd={`url(#${arrBlue})`} className="[stroke:var(--text-primary)]" />
+            <text x={140} y={235} fontSize={11} fontWeight={800} textAnchor="middle" className="[fill:var(--text-primary)]" style={TABULAR_STYLE}>
               v1 = 50 km/jam
             </text>
 
-            <line x1={572} y1={244} x2={346} y2={244} strokeWidth={3} markerEnd={`url(#${arrAmber})`} className="stroke-amber-600 dark:stroke-amber-400" />
-            <text x={458} y={235} fontSize={11} fontWeight={800} textAnchor="middle" className="fill-amber-700 dark:fill-amber-300" style={TABULAR_STYLE}>
+            <line x1={572} y1={244} x2={346} y2={244} strokeWidth={3} markerEnd={`url(#${arrAmber})`} className="[stroke:var(--text-secondary)]" />
+            <text x={458} y={235} fontSize={11} fontWeight={800} textAnchor="middle" className="[fill:var(--text-secondary)]" style={TABULAR_STYLE}>
               v2 = 70 km/jam
             </text>
 
@@ -1813,10 +1814,10 @@ function JkwTriangleDiagram({ title }: { title: string }) {
         ) : (
           <>
             {/* Start B (x=54), Headstart A (x=214, +40 km), Catchup point (x=534, 120 km) */}
-            <circle cx={54} cy={262} r={7} className="fill-amber-600 dark:fill-amber-400" />
+            <circle cx={54} cy={262} r={7} className="[fill:var(--text-secondary)]" />
             <text x={54} y={282} fill={C.ink} fontSize={10.5} fontWeight={800} textAnchor="middle">Start B (0 km)</text>
 
-            <circle cx={214} cy={262} r={7} className="fill-sky-600 dark:fill-sky-400" />
+            <circle cx={214} cy={262} r={7} className="[fill:var(--text-primary)]" />
             <text x={214} y={282} fill={C.ink} fontSize={10.5} fontWeight={800} textAnchor="middle">Posisi A (+40 km)</text>
 
             {/* Gap bracket 40 km */}
@@ -1826,13 +1827,13 @@ function JkwTriangleDiagram({ title }: { title: string }) {
             </text>
 
             {/* Vectors both going right */}
-            <line x1={68} y1={234} x2={288} y2={234} strokeWidth={3} markerEnd={`url(#${arrAmber})`} className="stroke-amber-600 dark:stroke-amber-400" />
-            <text x={178} y={226} fontSize={10.5} fontWeight={800} textAnchor="middle" className="fill-amber-700 dark:fill-amber-300" style={TABULAR_STYLE}>
+            <line x1={68} y1={234} x2={288} y2={234} strokeWidth={3} markerEnd={`url(#${arrAmber})`} className="[stroke:var(--text-secondary)]" />
+            <text x={178} y={226} fontSize={10.5} fontWeight={800} textAnchor="middle" className="[fill:var(--text-secondary)]" style={TABULAR_STYLE}>
               B menyusul: v2 = 60 km/jam
             </text>
 
-            <line x1={226} y1={246} x2={380} y2={246} strokeWidth={2.6} markerEnd={`url(#${arrBlue})`} className="stroke-sky-600 dark:stroke-sky-400" />
-            <text x={338} y={238} fontSize={10.5} fontWeight={800} textAnchor="middle" className="fill-sky-700 dark:fill-sky-300" style={TABULAR_STYLE}>
+            <line x1={226} y1={246} x2={380} y2={246} strokeWidth={2.6} markerEnd={`url(#${arrBlue})`} className="[stroke:var(--text-primary)]" />
+            <text x={338} y={238} fontSize={10.5} fontWeight={800} textAnchor="middle" className="[fill:var(--text-primary)]" style={TABULAR_STYLE}>
               A di depan: v1 = 40 km/jam
             </text>
 
@@ -1886,7 +1887,7 @@ function WorkRateBarDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 278"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -1923,11 +1924,11 @@ function WorkRateBarDiagram({ title }: { title: string }) {
               fillOpacity={filled ? 0.78 : 0}
               stroke={C.card}
               strokeWidth={1.2}
-              className="text-sky-600 dark:text-sky-400"
+              className="[color:var(--text-primary)]"
             />
           );
         })}
-        <text x={534} y={53} fontSize={12.5} fontWeight={800} className="fill-sky-700 dark:fill-sky-300" style={TABULAR_STYLE}>
+        <text x={534} y={53} fontSize={12.5} fontWeight={800} className="[fill:var(--text-primary)]" style={TABULAR_STYLE}>
           {isCoop ? "+ 1/6" : "+ 3/12"}
         </text>
 
@@ -1953,7 +1954,7 @@ function WorkRateBarDiagram({ title }: { title: string }) {
               fillOpacity={filled ? 0.78 : 0}
               stroke={C.card}
               strokeWidth={1.2}
-              className={isCoop ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}
+              className={isCoop ? "[color:var(--phase-ink,var(--accent))]" : "[color:var(--text-tertiary)]"}
             />
           );
         })}
@@ -1962,7 +1963,7 @@ function WorkRateBarDiagram({ title }: { title: string }) {
           y={105}
           fontSize={12.5}
           fontWeight={800}
-          className={isCoop ? "fill-emerald-700 dark:fill-emerald-300" : "fill-rose-700 dark:fill-rose-300"}
+          className={isCoop ? "[fill:var(--phase-ink,var(--accent))]" : "[fill:var(--text-secondary)]"}
           style={TABULAR_STYLE}
         >
           {isCoop ? "+ 2/6" : "- 2/12"}
@@ -1997,8 +1998,8 @@ function WorkRateBarDiagram({ title }: { title: string }) {
                 strokeWidth={1.2}
                 className={
                   isPartA
-                    ? "text-sky-600 dark:text-sky-400"
-                    : "text-emerald-600 dark:text-emerald-400"
+                    ? "[color:var(--text-primary)]"
+                    : "[color:var(--phase-ink,var(--accent))]"
                 }
               />
               {isCancelled && (
@@ -2008,7 +2009,7 @@ function WorkRateBarDiagram({ title }: { title: string }) {
                   x2={barX + (i + 1) * cellW - 4}
                   y2={178}
                   strokeWidth={2}
-                  className="stroke-rose-600 dark:stroke-rose-400"
+                  className="[stroke:var(--line-strong)]"
                 />
               )}
             </g>
@@ -2030,9 +2031,9 @@ function WorkRateBarDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.45}
           strokeWidth={1.4}
-          className="text-emerald-600 dark:text-emerald-400"
+          className="[color:var(--phase-ink,var(--accent))]"
         />
-        <text x={32} y={222} fontSize={10.5} fontWeight={800} className="fill-emerald-700 dark:fill-emerald-300">
+        <text x={32} y={222} fontSize={10.5} fontWeight={800} className="[fill:var(--phase-ink,var(--accent))]">
           WAKTU SELESAI BENAR (BALIK PECAHAN)
         </text>
         <text x={32} y={244} fill={C.ink} fontSize={15} fontWeight={800} style={TABULAR_STYLE}>
@@ -2053,9 +2054,9 @@ function WorkRateBarDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.45}
           strokeWidth={1.4}
-          className="text-rose-600 dark:text-rose-400"
+          className="[color:var(--text-tertiary)]"
         />
-        <text x={344} y={222} fontSize={10.5} fontWeight={800} className="fill-rose-700 dark:fill-rose-300">
+        <text x={344} y={222} fontSize={10.5} fontWeight={800} className="[fill:var(--text-secondary)]">
           JEBAKAN SALAH (JANGAN DILAKUKAN!)
         </text>
         <text x={344} y={244} fill={C.ink} fontSize={14} fontWeight={800} style={TABULAR_STYLE}>
@@ -2119,15 +2120,15 @@ function WeightedMeanDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 266"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
       >
         {/* Distance brackets above beam */}
-        <line x1={leftX} y1={52} x2={fulcrumX - 4} y2={52} strokeWidth={2} className="stroke-sky-600 dark:stroke-sky-400" />
-        <line x1={leftX} y1={46} x2={leftX} y2={58} strokeWidth={2} className="stroke-sky-600 dark:stroke-sky-400" />
-        <line x1={fulcrumX - 4} y1={46} x2={fulcrumX - 4} y2={58} strokeWidth={2} className="stroke-sky-600 dark:stroke-sky-400" />
+        <line x1={leftX} y1={52} x2={fulcrumX - 4} y2={52} strokeWidth={2} className="[stroke:var(--text-primary)]" />
+        <line x1={leftX} y1={46} x2={leftX} y2={58} strokeWidth={2} className="[stroke:var(--text-primary)]" />
+        <line x1={fulcrumX - 4} y1={46} x2={fulcrumX - 4} y2={58} strokeWidth={2} className="[stroke:var(--text-primary)]" />
         <rect
           x={(leftX + fulcrumX) / 2 - 54}
           y={22}
@@ -2137,7 +2138,7 @@ function WeightedMeanDiagram({ title }: { title: string }) {
           fill={C.card}
           stroke="currentColor"
           strokeWidth={1.3}
-          className="text-sky-600 dark:text-sky-400"
+          className="[color:var(--text-primary)]"
         />
         <text
           x={(leftX + fulcrumX) / 2}
@@ -2145,15 +2146,15 @@ function WeightedMeanDiagram({ title }: { title: string }) {
           fontSize={10.5}
           fontWeight={800}
           textAnchor="middle"
-          className="fill-sky-700 dark:fill-sky-300"
+          className="[fill:var(--text-primary)]"
           style={TABULAR_STYLE}
         >
           Lengan A = {p.dA}
         </text>
 
-        <line x1={fulcrumX + 4} y1={52} x2={rightX} y2={52} strokeWidth={2} className="stroke-amber-600 dark:stroke-amber-400" />
-        <line x1={fulcrumX + 4} y1={46} x2={fulcrumX + 4} y2={58} strokeWidth={2} className="stroke-amber-600 dark:stroke-amber-400" />
-        <line x1={rightX} y1={46} x2={rightX} y2={58} strokeWidth={2} className="stroke-amber-600 dark:stroke-amber-400" />
+        <line x1={fulcrumX + 4} y1={52} x2={rightX} y2={52} strokeWidth={2} className="[stroke:var(--text-secondary)]" />
+        <line x1={fulcrumX + 4} y1={46} x2={fulcrumX + 4} y2={58} strokeWidth={2} className="[stroke:var(--text-secondary)]" />
+        <line x1={rightX} y1={46} x2={rightX} y2={58} strokeWidth={2} className="[stroke:var(--text-secondary)]" />
         <rect
           x={(fulcrumX + rightX) / 2 - 54}
           y={22}
@@ -2163,7 +2164,7 @@ function WeightedMeanDiagram({ title }: { title: string }) {
           fill={C.card}
           stroke="currentColor"
           strokeWidth={1.3}
-          className="text-amber-600 dark:text-amber-400"
+          className="[color:var(--text-secondary)]"
         />
         <text
           x={(fulcrumX + rightX) / 2}
@@ -2171,7 +2172,7 @@ function WeightedMeanDiagram({ title }: { title: string }) {
           fontSize={10.5}
           fontWeight={800}
           textAnchor="middle"
-          className="fill-amber-700 dark:fill-amber-300"
+          className="[fill:var(--text-secondary)]"
           style={TABULAR_STYLE}
         >
           Lengan B = {p.dB}
@@ -2190,7 +2191,7 @@ function WeightedMeanDiagram({ title }: { title: string }) {
               fillOpacity={0.2}
               stroke="currentColor"
               strokeWidth={1.6}
-              className="text-sky-600 dark:text-sky-400"
+              className="[color:var(--text-primary)]"
             />
             <text
               x={leftX}
@@ -2218,7 +2219,7 @@ function WeightedMeanDiagram({ title }: { title: string }) {
               fillOpacity={0.2}
               stroke="currentColor"
               strokeWidth={1.6}
-              className="text-amber-600 dark:text-amber-400"
+              className="[color:var(--text-secondary)]"
             />
             <text
               x={rightX}
@@ -2337,7 +2338,7 @@ function BalanceScaleDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 272"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -2408,11 +2409,11 @@ function BalanceScaleDiagram({ title }: { title: string }) {
                       fill={C.card}
                       stroke={removed ? "currentColor" : C.lineStrong}
                       strokeWidth={1.3}
-                      className={removed ? "text-rose-600 dark:text-rose-400" : ""}
+                      className={removed ? "[color:var(--text-tertiary)]" : ""}
                     />
                     <text x={ux + 11} y={uy + 14} fill={C.ink} fontSize={11} fontWeight={800} textAnchor="middle">1</text>
                     {removed && (
-                      <line x1={ux + 2} y1={uy + 2} x2={ux + 20} y2={uy + 18} strokeWidth={2} className="stroke-rose-600 dark:stroke-rose-400" />
+                      <line x1={ux + 2} y1={uy + 2} x2={ux + 20} y2={uy + 18} strokeWidth={2} className="[stroke:var(--line-strong)]" />
                     )}
                   </g>
                 );
@@ -2427,7 +2428,7 @@ function BalanceScaleDiagram({ title }: { title: string }) {
               const ux = rightPanCx - 44 + i * 32;
               return (
                 <g key={i}>
-                  <rect x={ux} y={panY - 30} width={26} height={26} rx={6} fill="currentColor" fillOpacity={0.18} stroke="currentColor" strokeWidth={1.5} className="text-emerald-600 dark:text-emerald-400" />
+                  <rect x={ux} y={panY - 30} width={26} height={26} rx={6} fill="currentColor" fillOpacity={0.18} stroke="currentColor" strokeWidth={1.5} className="[color:var(--phase-ink,var(--accent))]" />
                   <text x={ux + 13} y={panY - 12} fill={C.ink} fontSize={12.5} fontWeight={800} textAnchor="middle">1</text>
                 </g>
               );
@@ -2476,11 +2477,11 @@ function BalanceScaleDiagram({ title }: { title: string }) {
                     fill={C.card}
                     stroke={removed ? "currentColor" : C.lineStrong}
                     strokeWidth={1.3}
-                    className={removed ? "text-rose-600 dark:text-rose-400" : ""}
+                    className={removed ? "[color:var(--text-tertiary)]" : ""}
                   />
                   <text x={ux + 11.5} y={uy + 14} fill={C.ink} fontSize={11} fontWeight={800} textAnchor="middle">1</text>
                   {removed && (
-                    <line x1={ux + 2} y1={uy + 2} x2={ux + 21} y2={uy + 18} strokeWidth={2} className="stroke-rose-600 dark:stroke-rose-400" />
+                    <line x1={ux + 2} y1={uy + 2} x2={ux + 21} y2={uy + 18} strokeWidth={2} className="[stroke:var(--line-strong)]" />
                   )}
                 </g>
               );
@@ -2535,7 +2536,7 @@ function NumberSeriesDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 250"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -2545,7 +2546,7 @@ function NumberSeriesDiagram({ title }: { title: string }) {
             <path d="M 0 1 L 9 5 L 0 9 z" fill={C.phase} />
           </marker>
           <marker id={arrSky} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={5.5} markerHeight={5.5} orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" className="fill-sky-600 dark:fill-sky-400" />
+            <path d="M 0 1 L 9 5 L 0 9 z" className="[fill:var(--text-primary)]" />
           </marker>
         </defs>
 
@@ -2568,10 +2569,10 @@ function NumberSeriesDiagram({ title }: { title: string }) {
                     strokeWidth={1.8}
                     strokeDasharray={i === 3 ? "4 3" : undefined}
                     markerEnd={`url(#${arrSky})`}
-                    className="stroke-sky-600 dark:stroke-sky-400"
+                    className="[stroke:var(--text-primary)]"
                   />
-                  <rect x={mx - 18} y={41} width={36} height={20} rx={10} fill={C.card} stroke="currentColor" strokeWidth={1.2} className="text-sky-600 dark:text-sky-400" />
-                  <text x={mx} y={55} fontSize={10.5} fontWeight={800} textAnchor="middle" className="fill-sky-700 dark:fill-sky-300" style={TABULAR_STYLE}>
+                  <rect x={mx - 18} y={41} width={36} height={20} rx={10} fill={C.card} stroke="currentColor" strokeWidth={1.2} className="[color:var(--text-primary)]" />
+                  <text x={mx} y={55} fontSize={10.5} fontWeight={800} textAnchor="middle" className="[fill:var(--text-primary)]" style={TABULAR_STYLE}>
                     +2
                   </text>
                 </g>
@@ -2680,10 +2681,10 @@ function NumberSeriesDiagram({ title }: { title: string }) {
                     fill="none"
                     strokeWidth={2.2}
                     markerEnd={`url(#${arrSky})`}
-                    className="stroke-sky-600 dark:stroke-sky-400"
+                    className="[stroke:var(--text-primary)]"
                   />
-                  <rect x={mx - 20} y={175} width={40} height={22} rx={11} fill={C.card} stroke="currentColor" strokeWidth={1.3} className="text-sky-600 dark:text-sky-400" />
-                  <text x={mx} y={190} fontSize={11.5} fontWeight={800} textAnchor="middle" className="fill-sky-700 dark:fill-sky-300" style={TABULAR_STYLE}>
+                  <rect x={mx - 20} y={175} width={40} height={22} rx={11} fill={C.card} stroke="currentColor" strokeWidth={1.3} className="[color:var(--text-primary)]" />
+                  <text x={mx} y={190} fontSize={11.5} fontWeight={800} textAnchor="middle" className="[fill:var(--text-primary)]" style={TABULAR_STYLE}>
                     -2
                   </text>
                 </g>
@@ -2704,7 +2705,7 @@ function NumberSeriesDiagram({ title }: { title: string }) {
                     fill={isTarget ? C.phase : C.card}
                     stroke={isTarget ? C.phase : isOdd ? C.phaseBorder : "currentColor"}
                     strokeWidth={isTarget ? 2.4 : 1.7}
-                    className={!isOdd && !isTarget ? "text-sky-600 dark:text-sky-400" : ""}
+                    className={!isOdd && !isTarget ? "[color:var(--text-primary)]" : ""}
                   />
                   <text
                     x={cx}
@@ -2841,7 +2842,7 @@ function XyCompareDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 262"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -2859,7 +2860,7 @@ function XyCompareDiagram({ title }: { title: string }) {
           fillOpacity={0.14}
           stroke="currentColor"
           strokeWidth={1.3}
-          className={active.isTrap ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}
+          className={active.isTrap ? "[color:var(--text-tertiary)]" : "[color:var(--phase-ink,var(--accent))]"}
         />
         <text
           x={535}
@@ -2867,7 +2868,7 @@ function XyCompareDiagram({ title }: { title: string }) {
           fontSize={11.5}
           fontWeight={800}
           textAnchor="middle"
-          className={active.isTrap ? "fill-rose-700 dark:fill-rose-300" : "fill-emerald-700 dark:fill-emerald-300"}
+          className={active.isTrap ? "[fill:var(--text-secondary)]" : "[fill:var(--phase-ink,var(--accent))]"}
           style={TABULAR_STYLE}
         >
           {active.isTrap ? "BERBALIK! X < Y" : "NORMAL: X > Y"}
@@ -2901,7 +2902,7 @@ function XyCompareDiagram({ title }: { title: string }) {
                 fillOpacity={isSelected ? 0.18 : 0.05}
                 stroke={isSelected ? (z.isTrap ? "currentColor" : C.phase) : C.line}
                 strokeWidth={isSelected ? 2 : 1}
-                className={z.isTrap ? "text-rose-600 dark:text-rose-400" : ""}
+                className={z.isTrap ? "[color:var(--text-tertiary)]" : ""}
               />
               <text
                 x={(z.startX + z.endX) / 2}
@@ -2910,7 +2911,7 @@ function XyCompareDiagram({ title }: { title: string }) {
                 fontSize={11}
                 fontWeight={800}
                 textAnchor="middle"
-                className={z.isTrap && isSelected ? "fill-rose-700 dark:fill-rose-300" : ""}
+                className={z.isTrap && isSelected ? "[fill:var(--text-secondary)]" : ""}
                 style={TABULAR_STYLE}
               >
                 {z.label}
@@ -2921,7 +2922,7 @@ function XyCompareDiagram({ title }: { title: string }) {
                 fontSize={11}
                 fontWeight={800}
                 textAnchor="middle"
-                className={z.isTrap ? "fill-rose-700 dark:fill-rose-300" : "fill-emerald-700 dark:fill-emerald-300"}
+                className={z.isTrap ? "[fill:var(--text-secondary)]" : "[fill:var(--phase-ink,var(--accent))]"}
                 style={TABULAR_STYLE}
               >
                 {z.verdict}
@@ -2957,16 +2958,16 @@ function XyCompareDiagram({ title }: { title: string }) {
           stroke={active.isTrap ? "currentColor" : C.phase}
           strokeWidth={2}
           strokeDasharray="4 3"
-          className={active.isTrap ? "text-rose-600 dark:text-rose-400" : ""}
+          className={active.isTrap ? "[color:var(--text-tertiary)]" : ""}
         />
-        <circle cx={active.dotX} cy={116} r={6.5} className="fill-sky-600 dark:fill-sky-400" stroke={C.card} strokeWidth={2} />
+        <circle cx={active.dotX} cy={116} r={6.5} className="[fill:var(--text-primary)]" stroke={C.card} strokeWidth={2} />
         <text
           x={active.isTrap ? active.dotX + 8 : active.dotX}
           y={102}
           fontSize={10.5}
           fontWeight={800}
           textAnchor="middle"
-          className="fill-sky-700 dark:fill-sky-300"
+          className="[fill:var(--text-primary)]"
         >
           x
         </text>
@@ -2974,7 +2975,7 @@ function XyCompareDiagram({ title }: { title: string }) {
           cx={active.dotX2}
           cy={116}
           r={6.5}
-          className={active.isTrap ? "fill-rose-600 dark:fill-rose-400" : "fill-emerald-600 dark:fill-emerald-400"}
+          className={active.isTrap ? "[fill:var(--text-tertiary)]" : "[fill:var(--phase-ink,var(--accent))]"}
           stroke={C.card}
           strokeWidth={2}
         />
@@ -2984,7 +2985,7 @@ function XyCompareDiagram({ title }: { title: string }) {
           fontSize={10.5}
           fontWeight={800}
           textAnchor="middle"
-          className={active.isTrap ? "fill-rose-700 dark:fill-rose-300" : "fill-emerald-700 dark:fill-emerald-300"}
+          className={active.isTrap ? "[fill:var(--text-secondary)]" : "[fill:var(--phase-ink,var(--accent))]"}
         >
           x^2
         </text>
@@ -2994,7 +2995,7 @@ function XyCompareDiagram({ title }: { title: string }) {
         <text x={44} y={204} fill={C.mut} fontSize={10.5} fontWeight={800}>
           TITIK UJI AKTIF ({active.sampleLabel})
         </text>
-        <text x={44} y={230} fontSize={14.5} fontWeight={800} className="fill-sky-700 dark:fill-sky-300" style={TABULAR_STYLE}>
+        <text x={44} y={230} fontSize={14.5} fontWeight={800} className="[fill:var(--text-primary)]" style={TABULAR_STYLE}>
           Y = x = {active.xStr}
         </text>
         <text x={244} y={230} fill={C.mut} fontSize={13} fontWeight={800}>
@@ -3005,7 +3006,7 @@ function XyCompareDiagram({ title }: { title: string }) {
           y={230}
           fontSize={14.5}
           fontWeight={800}
-          className={active.isTrap ? "fill-rose-700 dark:fill-rose-300" : "fill-emerald-700 dark:fill-emerald-300"}
+          className={active.isTrap ? "[fill:var(--text-secondary)]" : "[fill:var(--phase-ink,var(--accent))]"}
           style={TABULAR_STYLE}
         >
           X = x^2 = {active.x2Str}
@@ -3075,7 +3076,7 @@ function ProbTreeDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 274"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -3144,7 +3145,7 @@ function ProbTreeDiagram({ title }: { title: string }) {
                 y={pair.y + 4}
                 fontSize={10}
                 fontWeight={700}
-                className={dimmed ? "fill-rose-700 dark:fill-rose-300" : "fill-emerald-700 dark:fill-emerald-300"}
+                className={dimmed ? "[fill:var(--text-secondary)]" : "[fill:var(--phase-ink,var(--accent))]"}
               >
                 {isPerm
                   ? pair.dup
@@ -3190,7 +3191,7 @@ function ProbTreeDiagram({ title }: { title: string }) {
                 fillOpacity={hit ? 0.18 : 1}
                 stroke={hit ? "currentColor" : C.line}
                 strokeWidth={hit ? 1.8 : 1.1}
-                className={hit ? "text-emerald-600 dark:text-emerald-400" : ""}
+                className={hit ? "[color:var(--phase-ink,var(--accent))]" : ""}
               />
               <text x={x + 33} y={y + 26} fill={C.ink} fontSize={14} fontWeight={800} textAnchor="middle">
                 {cell.code}
@@ -3201,7 +3202,7 @@ function ProbTreeDiagram({ title }: { title: string }) {
                 fontSize={9.5}
                 fontWeight={800}
                 textAnchor="middle"
-                className={hit ? "fill-emerald-700 dark:fill-emerald-300" : ""}
+                className={hit ? "[fill:var(--phase-ink,var(--accent))]" : ""}
                 fill={hit ? undefined : C.mut}
               >
                 {hit ? "Memenuhi" : "Bukan"}
@@ -3300,7 +3301,7 @@ function VennSyllogismDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 258"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -3311,8 +3312,8 @@ function VennSyllogismDiagram({ title }: { title: string }) {
 
         {tab === "all" && (
           <g>
-            <circle cx={176} cy={134} r={86} fill="currentColor" fillOpacity={0.11} stroke="currentColor" strokeWidth={2} className="text-sky-600 dark:text-sky-400" />
-            <text x={232} y={76} fontSize={14} fontWeight={800} className="fill-sky-700 dark:fill-sky-300">B</text>
+            <circle cx={176} cy={134} r={86} fill="currentColor" fillOpacity={0.11} stroke="currentColor" strokeWidth={2} className="[color:var(--text-primary)]" />
+            <text x={232} y={76} fontSize={14} fontWeight={800} className="[fill:var(--text-primary)]">B</text>
             <text x={176} y={204} fill={C.mut} fontSize={9.5} fontWeight={700} textAnchor="middle">
               Area B di luar A (boleh ada)
             </text>
@@ -3324,13 +3325,13 @@ function VennSyllogismDiagram({ title }: { title: string }) {
         {tab === "some" && (
           <g>
             <circle cx={136} cy={132} r={66} fill={C.phase} fillOpacity={0.15} stroke={C.phase} strokeWidth={2.2} />
-            <circle cx={212} cy={132} r={66} fill="currentColor" fillOpacity={0.14} stroke="currentColor" strokeWidth={2} className="text-sky-600 dark:text-sky-400" />
+            <circle cx={212} cy={132} r={66} fill="currentColor" fillOpacity={0.14} stroke="currentColor" strokeWidth={2} className="[color:var(--text-primary)]" />
             {/* Shaded lens intersection approximation via clip or dot highlight */}
-            <ellipse cx={174} cy={132} rx={24} ry={50} fill="currentColor" fillOpacity={0.22} className="text-emerald-600 dark:text-emerald-400" />
-            <circle cx={174} cy={132} r={6} className="fill-emerald-600 dark:fill-emerald-400" stroke={C.card} strokeWidth={2} />
+            <ellipse cx={174} cy={132} rx={24} ry={50} fill="currentColor" fillOpacity={0.22} className="[color:var(--phase-ink,var(--accent))]" />
+            <circle cx={174} cy={132} r={6} className="[fill:var(--phase-ink,var(--accent))]" stroke={C.card} strokeWidth={2} />
             <text x={106} y={137} fill={C.ink} fontSize={16} fontWeight={800} textAnchor="middle">A</text>
             <text x={242} y={137} fill={C.ink} fontSize={16} fontWeight={800} textAnchor="middle">B</text>
-            <text x={174} y={224} fontSize={10.5} fontWeight={800} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300">
+            <text x={174} y={224} fontSize={10.5} fontWeight={800} textAnchor="middle" className="[fill:var(--phase-ink,var(--accent))]">
               Titik irisan pasti ada (minimal 1)
             </text>
           </g>
@@ -3341,24 +3342,24 @@ function VennSyllogismDiagram({ title }: { title: string }) {
             <circle cx={100} cy={134} r={54} fill={C.phase} fillOpacity={0.18} stroke={C.phase} strokeWidth={2.2} />
             <text x={100} y={139} fill={C.ink} fontSize={16} fontWeight={800} textAnchor="middle">A</text>
 
-            <line x1={172} y1={58} x2={172} y2={210} strokeWidth={2} strokeDasharray="5 4" className="stroke-rose-600 dark:stroke-rose-400" />
-            <rect x={144} y={121} width={56} height={24} rx={12} fill={C.card} stroke="currentColor" strokeWidth={1.3} className="text-rose-600 dark:text-rose-400" />
-            <text x={172} y={137} fontSize={10.5} fontWeight={800} textAnchor="middle" className="fill-rose-700 dark:fill-rose-300">
+            <line x1={172} y1={58} x2={172} y2={210} strokeWidth={2} strokeDasharray="5 4" className="[stroke:var(--line-strong)]" />
+            <rect x={144} y={121} width={56} height={24} rx={12} fill={C.card} stroke="currentColor" strokeWidth={1.3} className="[color:var(--text-tertiary)]" />
+            <text x={172} y={137} fontSize={10.5} fontWeight={800} textAnchor="middle" className="[fill:var(--text-secondary)]">
               Kosong
             </text>
 
-            <circle cx={244} cy={134} r={54} fill="currentColor" fillOpacity={0.14} stroke="currentColor" strokeWidth={2} className="text-sky-600 dark:text-sky-400" />
+            <circle cx={244} cy={134} r={54} fill="currentColor" fillOpacity={0.14} stroke="currentColor" strokeWidth={2} className="[color:var(--text-primary)]" />
             <text x={244} y={139} fill={C.ink} fontSize={16} fontWeight={800} textAnchor="middle">B</text>
           </g>
         )}
 
         {tab === "transitive" && (
           <g>
-            <circle cx={176} cy={134} r={92} fill="currentColor" fillOpacity={0.09} stroke="currentColor" strokeWidth={2} className="text-emerald-600 dark:text-emerald-400" />
-            <text x={246} y={76} fontSize={14} fontWeight={800} className="fill-emerald-700 dark:fill-emerald-300">C</text>
+            <circle cx={176} cy={134} r={92} fill="currentColor" fillOpacity={0.09} stroke="currentColor" strokeWidth={2} className="[color:var(--phase-ink,var(--accent))]" />
+            <text x={246} y={76} fontSize={14} fontWeight={800} className="[fill:var(--phase-ink,var(--accent))]">C</text>
 
-            <circle cx={166} cy={138} r={62} fill="currentColor" fillOpacity={0.13} stroke="currentColor" strokeWidth={2} className="text-sky-600 dark:text-sky-400" />
-            <text x={208} y={102} fontSize={13.5} fontWeight={800} className="fill-sky-700 dark:fill-sky-300">B</text>
+            <circle cx={166} cy={138} r={62} fill="currentColor" fillOpacity={0.13} stroke="currentColor" strokeWidth={2} className="[color:var(--text-primary)]" />
+            <text x={208} y={102} fontSize={13.5} fontWeight={800} className="[fill:var(--text-primary)]">B</text>
 
             <circle cx={154} cy={142} r={32} fill={C.phase} fillOpacity={0.26} stroke={C.phase} strokeWidth={2.2} />
             <text x={154} y={147} fill={C.ink} fontSize={15} fontWeight={800} textAnchor="middle">A</text>
@@ -3377,9 +3378,9 @@ function VennSyllogismDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.45}
           strokeWidth={1.4}
-          className="text-emerald-600 dark:text-emerald-400"
+          className="[color:var(--phase-ink,var(--accent))]"
         />
-        <text x={364} y={38} fontSize={10.5} fontWeight={800} letterSpacing="0.06em" className="fill-emerald-700 dark:fill-emerald-300">
+        <text x={364} y={38} fontSize={10.5} fontWeight={800} letterSpacing="0.06em" className="[fill:var(--phase-ink,var(--accent))]">
           SIMPULAN VALID (PASTI BENAR)
         </text>
         <text x={364} y={66} fill={C.ink} fontSize={16} fontWeight={800}>
@@ -3409,9 +3410,9 @@ function VennSyllogismDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.45}
           strokeWidth={1.4}
-          className="text-rose-600 dark:text-rose-400"
+          className="[color:var(--text-tertiary)]"
         />
-        <text x={364} y={160} fontSize={10.5} fontWeight={800} letterSpacing="0.06em" className="fill-rose-700 dark:fill-rose-300">
+        <text x={364} y={160} fontSize={10.5} fontWeight={800} letterSpacing="0.06em" className="[fill:var(--text-secondary)]">
           JEBAKAN TERLARANG (JANGAN DIPILIH!)
         </text>
         <text x={364} y={188} fill={C.ink} fontSize={16} fontWeight={800}>
@@ -3426,14 +3427,14 @@ function VennSyllogismDiagram({ title }: { title: string }) {
                 ? "Semesta di luar A tidak otomatis masuk B."
                 : "Arah inklusi tidak boleh dibalik keluar-dalam."}
         </text>
-        <text x={364} y={228} fontSize={10} fontWeight={700} className="fill-rose-700 dark:fill-rose-300">
+        <text x={364} y={228} fontSize={10} fontWeight={700} className="[fill:var(--text-secondary)]">
           Sering dipakai sebagai pengecoh opsi CPNS/BUMN
         </text>
       </svg>
 
       <InsightBox badge={info.tabLabel}>
         {info.premise} Simpulan sah: <strong className="text-[var(--text-primary)]">{info.valid}</strong>. Hindari jebakan:{" "}
-        <span className="text-rose-700 dark:text-rose-300 font-semibold">{info.trap}</span> ({info.trapDetail})
+        <span className="[color:var(--text-secondary)] font-semibold underline decoration-dashed">{info.trap}</span> ({info.trapDetail})
       </InsightBox>
     </div>
   );
@@ -3490,9 +3491,9 @@ function LogicImplicationDiagram({ title }: { title: string }) {
 
   const cards: Array<{ key: LogicRuleKey; x: number; y: number; sub1: string; sub2: string }> = [
     { key: "ponens", x: 18, y: 84, sub1: "Premis 2: p benar", sub2: "Simpulan: q benar" },
-    { key: "tollens", x: 330, y: 84, sub1: "Premis 2: ~q benar", sub2: "Simpulan: ~p benar" },
-    { key: "kontra", x: 18, y: 184, sub1: "Balik + Negasikan keduanya", sub2: "p → q  ≡  ~q → ~p" },
-    { key: "trap", x: 330, y: 184, sub1: "Konvers: q !=> p (SALAH)", sub2: "Invers: ~p !=> ~q (SALAH)" },
+    { key: "tollens", x: 348, y: 84, sub1: "Premis 2: ~q benar", sub2: "Simpulan: ~p benar" },
+    { key: "kontra", x: 18, y: 192, sub1: "Balik + Negasikan keduanya", sub2: "p ⇒ q  ≡  ~q ⇒ ~p" },
+    { key: "trap", x: 348, y: 192, sub1: "Konvers: q !=> p (SALAH)", sub2: "Invers: ~p !=> ~q (SALAH)" },
   ];
 
   return (
@@ -3512,36 +3513,30 @@ function LogicImplicationDiagram({ title }: { title: string }) {
       </div>
 
       <svg
-        viewBox="0 0 640 278"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        viewBox="0 0 680 302"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
       >
         {/* Master Premise Node */}
-        <rect x={136} y={10} width={368} height={46} rx={14} fill={C.phase} />
-        <text x={320} y={30} fill={C.card} fontSize={13.5} fontWeight={800} textAnchor="middle">
-          Premis Utama:  p  →  q  (Jika p, maka q)
+        <rect x={156} y={10} width={368} height={48} rx={14} fill={C.ctrl} stroke={C.phaseStroke} strokeWidth={1.6} />
+        <text x={340} y={30} fill={C.phase} fontSize={13.5} fontWeight={800} textAnchor="middle">
+          Premis Utama:  p  ⇒  q  (Jika p, maka q)
         </text>
-        <text x={320} y={46} fill={C.card} fillOpacity={0.85} fontSize={10} fontWeight={700} textAnchor="middle">
+        <text x={340} y={48} fill={C.sec} fontSize={10.5} fontWeight={700} textAnchor="middle">
           Contoh: Jika hujan (p), maka jalan basah (q)
         </text>
 
         {/* Connector lines */}
-        <path d="M 320 56 L 320 70 L 164 70 L 164 84" fill="none" stroke={C.lineStrong} strokeWidth={1.5} />
-        <path d="M 320 56 L 320 70 L 476 70 L 476 84" fill="none" stroke={C.lineStrong} strokeWidth={1.5} />
+        <path d="M 340 58 L 340 70 L 175 70 L 175 84" fill="none" stroke={C.lineStrong} strokeWidth={1.5} />
+        <path d="M 340 58 L 340 70 L 505 70 L 505 84" fill="none" stroke={C.lineStrong} strokeWidth={1.5} />
 
         {/* 2x2 Logic Board */}
         {cards.map((card) => {
           const r = LOGIC_RULES[card.key];
           const isSelected = selected === card.key;
           const isTrap = card.key === "trap";
-          const isOk = card.key === "ponens" || card.key === "tollens";
-          const colorClass = isTrap
-            ? "text-rose-600 dark:text-rose-400"
-            : isOk
-              ? "text-emerald-600 dark:text-emerald-400"
-              : "";
 
           return (
             <g
@@ -3561,57 +3556,48 @@ function LogicImplicationDiagram({ title }: { title: string }) {
               <rect
                 x={card.x}
                 y={card.y}
-                width={292}
-                height={84}
+                width={314}
+                height={92}
                 rx={13}
-                fill={colorClass ? "currentColor" : C.phase}
-                fillOpacity={isSelected ? 0.16 : 0.06}
-                stroke={colorClass ? "currentColor" : C.phase}
-                strokeOpacity={isSelected ? 0.9 : 0.4}
+                fill={isTrap ? C.ctrl : isSelected ? C.phaseTintStrong : C.phaseTint}
+                stroke={isTrap ? C.lineStrong : C.phase}
+                strokeOpacity={isSelected ? 0.95 : 0.45}
+                strokeDasharray={isTrap ? "5 4" : undefined}
                 strokeWidth={isSelected ? 2 : 1.2}
-                className={colorClass}
               />
 
-              {/* Red Cross overlay badge on Trap card */}
+              {/* Monochrome Dashed-Ring Cross badge on Trap card */}
               {isTrap && (
-                <g className="stroke-rose-600 dark:stroke-rose-400" strokeWidth={2.6} strokeLinecap="round">
-                  <circle cx={card.x + 266} cy={card.y + 24} r={12} fill="none" strokeOpacity={0.7} strokeWidth={1.6} />
-                  <line x1={card.x + 261} y1={card.y + 19} x2={card.x + 271} y2={card.y + 29} />
-                  <line x1={card.x + 271} y1={card.y + 19} x2={card.x + 261} y2={card.y + 29} />
+                <g stroke={C.sec} strokeWidth={2.2} strokeLinecap="round">
+                  <circle cx={card.x + 290} cy={card.y + 24} r={10} fill="none" strokeOpacity={0.7} strokeWidth={1.5} />
+                  <line x1={card.x + 286} y1={card.y + 20} x2={card.x + 294} y2={card.y + 28} />
+                  <line x1={card.x + 294} y1={card.y + 20} x2={card.x + 286} y2={card.y + 28} />
                 </g>
               )}
 
-              <text x={card.x + 16} y={card.y + 24} fill={C.ink} fontSize={13} fontWeight={800}>
+              <text x={card.x + 16} y={card.y + 26} fill={C.ink} fontSize={12.5} fontWeight={800}>
                 {r.title}
               </text>
               <text
-                x={isTrap ? card.x + 246 : card.x + 276}
-                y={card.y + 24}
+                x={isTrap ? card.x + 272 : card.x + 298}
+                y={card.y + 26}
                 fontSize={9.5}
                 fontWeight={800}
                 textAnchor="end"
-                fill={colorClass ? undefined : C.phase}
-                className={
-                  isTrap
-                    ? "fill-rose-700 dark:fill-rose-300"
-                    : isOk
-                      ? "fill-emerald-700 dark:fill-emerald-300"
-                      : ""
-                }
+                fill={isTrap ? C.mut : C.phase}
               >
                 {r.badge}
               </text>
 
-              <text x={card.x + 16} y={card.y + 49} fill={C.sec} fontSize={11.5} fontWeight={700} style={TABULAR_STYLE}>
+              <text x={card.x + 16} y={card.y + 52} fill={C.sec} fontSize={11.5} fontWeight={700} style={TABULAR_STYLE}>
                 {card.sub1}
               </text>
               <text
                 x={card.x + 16}
-                y={card.y + 69}
-                fill={isTrap ? undefined : C.ink}
+                y={card.y + 73}
+                fill={isTrap ? C.mut : C.ink}
                 fontSize={12}
                 fontWeight={800}
-                className={isTrap ? "fill-rose-700 dark:fill-rose-300" : ""}
                 style={TABULAR_STYLE}
               >
                 {card.sub2}
@@ -3695,7 +3681,7 @@ function CircularSeatingDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 272"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -3802,11 +3788,11 @@ function CircularSeatingDiagram({ title }: { title: string }) {
                     strokeWidth={isSelf ? 2.4 : 1.7}
                     className={
                       isOpp
-                        ? "text-rose-600 dark:text-rose-400"
+                        ? "[color:var(--text-tertiary)]"
                         : isRight
-                          ? "text-emerald-600 dark:text-emerald-400"
+                          ? "[color:var(--phase-ink,var(--accent))]"
                           : isLeft
-                            ? "text-sky-600 dark:text-sky-400"
+                            ? "[color:var(--text-primary)]"
                             : ""
                     }
                   />
@@ -3831,24 +3817,24 @@ function CircularSeatingDiagram({ title }: { title: string }) {
               ORIENTASI DARI KURSI {seat}
             </text>
 
-            <rect x={366} y={56} width={242} height={44} rx={10} fill="currentColor" fillOpacity={0.11} stroke="currentColor" strokeOpacity={0.4} className="text-rose-600 dark:text-rose-400" />
-            <text x={378} y={74} fontSize={10} fontWeight={800} className="fill-rose-700 dark:fill-rose-300">
+            <rect x={366} y={56} width={242} height={44} rx={10} fill="currentColor" fillOpacity={0.11} stroke="currentColor" strokeOpacity={0.4} className="[color:var(--text-tertiary)]" />
+            <text x={378} y={74} fontSize={10} fontWeight={800} className="[fill:var(--text-secondary)]">
               BERHADAPAN (+3 LANGKAH)
             </text>
             <text x={378} y={91} fill={C.ink} fontSize={12.5} fontWeight={800} style={TABULAR_STYLE}>
               Kursi {seat} ↔ Kursi {oppositeSeat}
             </text>
 
-            <rect x={366} y={110} width={242} height={44} rx={10} fill="currentColor" fillOpacity={0.11} stroke="currentColor" strokeOpacity={0.4} className="text-emerald-600 dark:text-emerald-400" />
-            <text x={378} y={128} fontSize={9.5} fontWeight={800} className="fill-emerald-700 dark:fill-emerald-300">
+            <rect x={366} y={110} width={242} height={44} rx={10} fill="currentColor" fillOpacity={0.11} stroke="currentColor" strokeOpacity={0.4} className="[color:var(--phase-ink,var(--accent))]" />
+            <text x={378} y={128} fontSize={9.5} fontWeight={800} className="[fill:var(--phase-ink,var(--accent))]">
               SEBELAH KANAN (BERLAWANAN JARUM JAM)
             </text>
             <text x={378} y={145} fill={C.ink} fontSize={12} fontWeight={800} style={TABULAR_STYLE}>
               Kursi {rightSeat} (tangan kanan hadap pusat)
             </text>
 
-            <rect x={366} y={164} width={242} height={44} rx={10} fill="currentColor" fillOpacity={0.11} stroke="currentColor" strokeOpacity={0.4} className="text-sky-600 dark:text-sky-400" />
-            <text x={378} y={182} fontSize={9.5} fontWeight={800} className="fill-sky-700 dark:fill-sky-300">
+            <rect x={366} y={164} width={242} height={44} rx={10} fill="currentColor" fillOpacity={0.11} stroke="currentColor" strokeOpacity={0.4} className="[color:var(--text-primary)]" />
+            <text x={378} y={182} fontSize={9.5} fontWeight={800} className="[fill:var(--text-primary)]">
               SEBELAH KIRI (SEARAH JARUM JAM)
             </text>
             <text x={378} y={199} fill={C.ink} fontSize={12} fontWeight={800} style={TABULAR_STYLE}>
@@ -3861,24 +3847,27 @@ function CircularSeatingDiagram({ title }: { title: string }) {
           </>
         ) : (
           <>
-            <text x={24} y={26} fill={C.phase} fontSize={10.5} fontWeight={800} letterSpacing="0.06em">
+            <text x={24} y={24} fill={C.phase} fontSize={10.5} fontWeight={800} letterSpacing="0.06em">
               STRATEGI PETA SLOT LINEAR (KIRI KE KANAN: KURSI 1 HINGGA 5)
             </text>
-            <text x={24} y={44} fill={C.sec} fontSize={11} fontWeight={600}>
-              Syarat: (1) B di kursi 3  |  (2) A tepat di kiri B  |  (3) D di antara B &amp; C  |  (4) E di kursi tersisa
+            <text x={24} y={40} fill={C.sec} fontSize={10.5} fontWeight={600}>
+              Syarat: (1) B di kursi 3  |  (2) A tepat di kiri B
+            </text>
+            <text x={24} y={54} fill={C.sec} fontSize={10.5} fontWeight={600}>
+              (3) D di antara B &amp; C  |  (4) E di kursi tersisa
             </text>
 
             {/* Constraint arrows above slots */}
             {linearStep >= 1 && (
               <g>
                 {/* A <- B */}
-                <path d="M 320 96 Q 262 66 208 96" fill="none" strokeWidth={2} className="stroke-sky-600 dark:stroke-sky-400" />
-                <text x={262} y={76} fontSize={10} fontWeight={800} textAnchor="middle" className="fill-sky-700 dark:fill-sky-300">
+                <path d="M 320 96 Q 262 66 208 96" fill="none" strokeWidth={2} className="[stroke:var(--text-primary)]" />
+                <text x={262} y={76} fontSize={10} fontWeight={800} textAnchor="middle" className="[fill:var(--text-primary)]">
                   A tepat kiri B
                 </text>
                 {/* B -> D -> C */}
-                <path d="M 320 96 Q 434 58 548 96" fill="none" strokeWidth={2} className="stroke-emerald-600 dark:stroke-emerald-400" />
-                <text x={434} y={72} fontSize={10} fontWeight={800} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300">
+                <path d="M 320 96 Q 434 58 548 96" fill="none" strokeWidth={2} className="[stroke:var(--phase-ink,var(--accent))]" />
+                <text x={434} y={72} fontSize={10} fontWeight={800} textAnchor="middle" className="[fill:var(--phase-ink,var(--accent))]">
                   D di antara B dan C
                 </text>
               </g>
@@ -4005,7 +3994,8 @@ function FlagMotif({
       {/* Middle shorter bar (points right) */}
       <line x1={-8} y1={6} x2={12} y2={6} stroke={C.ink} strokeWidth={5} strokeLinecap="round" />
       {/* Bottom reference dot on LEFT side of stem to show chirality clearly */}
-      <circle cx={-22} cy={18} r={5.5} className="fill-amber-600 dark:fill-amber-400" />
+      <circle cx={-22} cy={18} r={5.5} fill={C.card} stroke={C.ink} strokeWidth={2.5} />
+      <circle cx={-22} cy={18} r={2} fill={C.ink} />
     </g>
   );
 }
@@ -4058,7 +4048,7 @@ function SpatialCubeRotDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 264"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -4077,9 +4067,9 @@ function SpatialCubeRotDiagram({ title }: { title: string }) {
               stroke="currentColor"
               strokeOpacity={0.4}
               strokeWidth={1.3}
-              className="text-emerald-600 dark:text-emerald-400"
+              className="[color:var(--phase-ink,var(--accent))]"
             />
-            <text x={30} y={36} fontSize={10.5} fontWeight={800} letterSpacing="0.05em" className="fill-emerald-700 dark:fill-emerald-300">
+            <text x={30} y={36} fontSize={10.5} fontWeight={800} letterSpacing="0.05em" className="[fill:var(--phase-ink,var(--accent))]">
               ROTASI MURNI (ORIENTASI KIRI-KANAN TETAP!)
             </text>
 
@@ -4101,9 +4091,9 @@ function SpatialCubeRotDiagram({ title }: { title: string }) {
             <polygon points="228,126 218,120 218,132" fill={C.phase} />
 
             {/* Rotated box */}
-            <rect x={232} y={54} width={132} height={132} rx={14} fill={C.card} stroke="currentColor" strokeWidth={1.8} className="text-emerald-600 dark:text-emerald-400" />
+            <rect x={232} y={54} width={132} height={132} rx={14} fill={C.card} stroke="currentColor" strokeWidth={1.8} className="[color:var(--phase-ink,var(--accent))]" />
             <FlagMotif cx={298} cy={120} rotation={angle} />
-            <text x={298} y={206} fontSize={12} fontWeight={800} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300" style={TABULAR_STYLE}>
+            <text x={298} y={206} fontSize={12} fontWeight={800} textAnchor="middle" className="[fill:var(--phase-ink,var(--accent))]" style={TABULAR_STYLE}>
               Hasil Rotasi {angle} deg
             </text>
             <text x={298} y={224} fill={C.sec} fontSize={10} fontWeight={700} textAnchor="middle">
@@ -4122,22 +4112,22 @@ function SpatialCubeRotDiagram({ title }: { title: string }) {
               stroke="currentColor"
               strokeOpacity={0.45}
               strokeWidth={1.3}
-              className="text-rose-600 dark:text-rose-400"
+              className="[color:var(--text-tertiary)]"
             />
-            <text x={511} y={36} fontSize={10.5} fontWeight={800} textAnchor="middle" letterSpacing="0.05em" className="fill-rose-700 dark:fill-rose-300">
+            <text x={511} y={36} fontSize={10.5} fontWeight={800} textAnchor="middle" letterSpacing="0.05em" className="[fill:var(--text-secondary)]">
               CERMIN / REFLEKSI (X BUKAN ROTASI)
             </text>
 
             {/* Mirror axis indicator */}
-            <line x1={430} y1={56} x2={430} y2={184} strokeWidth={2} strokeDasharray="4 4" className="stroke-rose-600 dark:stroke-rose-400" />
-            <text x={422} y={120} fontSize={9.5} fontWeight={800} textAnchor="middle" transform="rotate(-90 422 120)" className="fill-rose-700 dark:fill-rose-300">
+            <line x1={430} y1={56} x2={430} y2={184} strokeWidth={2} strokeDasharray="4 4" className="[stroke:var(--line-strong)]" />
+            <text x={422} y={120} fontSize={9.5} fontWeight={800} textAnchor="middle" transform="rotate(-90 422 120)" className="[fill:var(--text-secondary)]">
               SUMBU CERMIN
             </text>
 
-            <rect x={446} y={54} width={154} height={132} rx={14} fill={C.card} stroke="currentColor" strokeWidth={1.8} className="text-rose-600 dark:text-rose-400" />
+            <rect x={446} y={54} width={154} height={132} rx={14} fill={C.card} stroke="currentColor" strokeWidth={1.8} className="[color:var(--text-tertiary)]" />
             <FlagMotif cx={523} cy={120} rotation={0} mirrored />
 
-            <text x={523} y={206} fontSize={12} fontWeight={800} textAnchor="middle" className="fill-rose-700 dark:fill-rose-300">
+            <text x={523} y={206} fontSize={12} fontWeight={800} textAnchor="middle" className="[fill:var(--text-secondary)]">
               Terbalik (Mirror)
             </text>
             <text x={523} y={224} fill={C.sec} fontSize={10} fontWeight={700} textAnchor="middle">
@@ -4183,7 +4173,7 @@ function SpatialCubeRotDiagram({ title }: { title: string }) {
                     fillOpacity={isSelf ? 1 : isOpp ? 0.22 : 1}
                     stroke={isSelf ? C.phase : isOpp ? "currentColor" : C.lineStrong}
                     strokeWidth={isSelf || isOpp ? 2.2 : 1.3}
-                    className={isOpp ? "text-rose-600 dark:text-rose-400" : ""}
+                    className={isOpp ? "[color:var(--text-tertiary)]" : ""}
                   />
                   <text
                     x={fx + cellSize / 2}
@@ -4204,7 +4194,7 @@ function SpatialCubeRotDiagram({ title }: { title: string }) {
                     fontSize={9.5}
                     fontWeight={700}
                     textAnchor="middle"
-                    className={isOpp ? "fill-rose-700 dark:fill-rose-300" : ""}
+                    className={isOpp ? "[fill:var(--text-secondary)]" : ""}
                   >
                     {isOpp ? "Lawan!" : f.name}
                   </text>
@@ -4223,7 +4213,7 @@ function SpatialCubeRotDiagram({ title }: { title: string }) {
                   fill="none"
                   strokeWidth={2.5}
                   strokeDasharray="5 4"
-                  className="stroke-rose-600 dark:stroke-rose-400"
+                  className="[stroke:var(--line-strong)]"
                   pointerEvents="none"
                 />
               );
@@ -4235,11 +4225,11 @@ function SpatialCubeRotDiagram({ title }: { title: string }) {
               ATURAN 1-LOMPATAN KUBUS
             </text>
 
-            <rect x={394} y={52} width={216} height={58} rx={11} fill="currentColor" fillOpacity={0.11} stroke="currentColor" strokeOpacity={0.45} className="text-rose-600 dark:text-rose-400" />
+            <rect x={394} y={52} width={216} height={58} rx={11} fill="currentColor" fillOpacity={0.11} stroke="currentColor" strokeOpacity={0.45} className="[color:var(--text-tertiary)]" />
             <text x={502} y={74} fill={C.ink} fontSize={16} fontWeight={800} textAnchor="middle" style={TABULAR_STYLE}>
               Sisi {faceObj.id} ↔ Sisi {oppObj.id}
             </text>
-            <text x={502} y={96} fontSize={10} fontWeight={800} textAnchor="middle" className="fill-rose-700 dark:fill-rose-300">
+            <text x={502} y={96} fontSize={10} fontWeight={800} textAnchor="middle" className="[fill:var(--text-secondary)]">
               BERHADAPAN (TIDAK BISA BERSEBELAHAN)
             </text>
 
@@ -4269,7 +4259,7 @@ function SpatialCubeRotDiagram({ title }: { title: string }) {
         tone={mode === "rot2d" ? "ok" : "trap"}
       >
         {mode === "rot2d"
-          ? "Cek arah sisi bendera terhadap tiang searah jarum jam! Pada rotasi 2D murni (90/180/270 deg), bendera dan titik kuning tidak pernah bertukar sisi. Jika bertukar, itu cermin (bukan rotasi)."
+          ? "Cek arah sisi bendera terhadap tiang searah jarum jam! Pada rotasi 2D murni (90/180/270 deg), bendera dan titik penanda tidak pernah bertukar sisi. Jika bertukar, itu cermin (bukan rotasi)."
           : `Dalam kubus 3D utuh, Sisi ${faceObj.id} (${faceObj.name}) dan Sisi ${oppObj.id} (${oppObj.name}) saling membelakangi. Opsi gambar kubus 3D yang menampilkan keduanya tampak bersamaan PASTI SALAH!`}
       </InsightBox>
     </div>
@@ -4380,7 +4370,7 @@ function PancasilaPillarsDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 278"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -4506,14 +4496,14 @@ function PancasilaPillarsDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.4}
           strokeWidth={1.2}
-          className="text-emerald-600 dark:text-emerald-400"
+          className="[color:var(--phase-ink,var(--accent))]"
         />
         <text
           x={41}
           y={221}
           fontSize={9.5}
           fontWeight={800}
-          className="fill-emerald-700 dark:fill-emerald-300"
+          className="[fill:var(--phase-ink,var(--accent))]"
         >
           CONTOH PENGAMALAN SOAL TWK
         </text>
@@ -4538,7 +4528,7 @@ function PancasilaPillarsDiagram({ title }: { title: string }) {
           fontSize={9.8}
           fontWeight={800}
           letterSpacing="0.04em"
-          className="fill-rose-700 dark:fill-rose-300"
+          className="[fill:var(--text-secondary)]"
         >
           JEBAKAN HOTS: SILA 2 VS SILA 5
         </text>
@@ -4555,14 +4545,14 @@ function PancasilaPillarsDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={selectedSila === 2 ? 0.75 : 0.35}
           strokeWidth={selectedSila === 2 ? 1.8 : 1.1}
-          className="text-sky-600 dark:text-sky-400"
+          className="[color:var(--text-primary)]"
         />
         <text
           x={387}
           y={164}
           fontSize={9.5}
           fontWeight={800}
-          className="fill-sky-700 dark:fill-sky-300"
+          className="[fill:var(--text-primary)]"
         >
           SILA 2 (KEMANUSIAAN)
         </text>
@@ -4585,14 +4575,14 @@ function PancasilaPillarsDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={selectedSila === 5 ? 0.75 : 0.35}
           strokeWidth={selectedSila === 5 ? 1.8 : 1.1}
-          className="text-amber-600 dark:text-amber-400"
+          className="[color:var(--text-secondary)]"
         />
         <text
           x={387}
           y={220}
           fontSize={9.5}
           fontWeight={800}
-          className="fill-amber-700 dark:fill-amber-300"
+          className="[fill:var(--text-secondary)]"
         >
           SILA 5 (KEADILAN SOSIAL)
         </text>
@@ -4719,7 +4709,7 @@ function UudHierarchyDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 286"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -4729,7 +4719,7 @@ function UudHierarchyDiagram({ title }: { title: string }) {
             <path d="M 0 1 L 9 5 L 0 9 z" fill={C.phase} />
           </marker>
           <marker id={arrEmerald} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" className="fill-emerald-600 dark:fill-emerald-400" />
+            <path d="M 0 1 L 9 5 L 0 9 z" className="[fill:var(--phase-ink,var(--accent))]" />
           </marker>
         </defs>
 
@@ -4842,14 +4832,14 @@ function UudHierarchyDiagram({ title }: { title: string }) {
               stroke="currentColor"
               strokeOpacity={0.42}
               strokeWidth={1.2}
-              className="text-emerald-600 dark:text-emerald-400"
+              className="[color:var(--phase-ink,var(--accent))]"
             />
             <text
               x={420}
               y={177}
               fontSize={9.2}
               fontWeight={800}
-              className="fill-emerald-700 dark:fill-emerald-300"
+              className="[fill:var(--phase-ink,var(--accent))]"
             >
               ASAS HUKUM UTAMA
             </text>
@@ -4929,7 +4919,7 @@ function UudHierarchyDiagram({ title }: { title: string }) {
               stroke="currentColor"
               strokeOpacity={0.45}
               strokeWidth={1.5}
-              className="text-emerald-600 dark:text-emerald-400"
+              className="[color:var(--phase-ink,var(--accent))]"
             />
             <text
               x={476}
@@ -4937,7 +4927,7 @@ function UudHierarchyDiagram({ title }: { title: string }) {
               fontSize={11.5}
               fontWeight={800}
               textAnchor="middle"
-              className="fill-emerald-700 dark:fill-emerald-300"
+              className="[fill:var(--phase-ink,var(--accent))]"
             >
               MAHKAMAH AGUNG (MA)
             </text>
@@ -4956,7 +4946,7 @@ function UudHierarchyDiagram({ title }: { title: string }) {
               stroke="currentColor"
               strokeOpacity={0.5}
               strokeWidth={1.3}
-              className="text-emerald-600 dark:text-emerald-400"
+              className="[color:var(--phase-ink,var(--accent))]"
             />
             <text x={476} y={90} fill={C.ink} fontSize={11} fontWeight={800} textAnchor="middle">
               PP, Perpres, Perda (Di Bawah UU)
@@ -4970,7 +4960,7 @@ function UudHierarchyDiagram({ title }: { title: string }) {
               y2={136}
               strokeWidth={2.2}
               markerEnd={`url(#${arrEmerald})`}
-              className="stroke-emerald-600 dark:stroke-emerald-400"
+              className="[stroke:var(--phase-ink,var(--accent))]"
             />
             <rect
               x={424}
@@ -4982,7 +4972,7 @@ function UudHierarchyDiagram({ title }: { title: string }) {
               stroke="currentColor"
               strokeOpacity={0.5}
               strokeWidth={1.1}
-              className="text-emerald-600 dark:text-emerald-400"
+              className="[color:var(--phase-ink,var(--accent))]"
             />
             <text
               x={476}
@@ -4990,7 +4980,7 @@ function UudHierarchyDiagram({ title }: { title: string }) {
               fontSize={9.5}
               fontWeight={800}
               textAnchor="middle"
-              className="fill-emerald-700 dark:fill-emerald-300"
+              className="[fill:var(--phase-ink,var(--accent))]"
             >
               diuji terhadap
             </text>
@@ -5006,7 +4996,7 @@ function UudHierarchyDiagram({ title }: { title: string }) {
               fillOpacity={0.18}
               stroke="currentColor"
               strokeWidth={1.8}
-              className="text-emerald-600 dark:text-emerald-400"
+              className="[color:var(--phase-ink,var(--accent))]"
             />
             <text x={476} y={165} fill={C.ink} fontSize={12} fontWeight={800} textAnchor="middle">
               Undang-Undang (Batu Uji)
@@ -5020,7 +5010,7 @@ function UudHierarchyDiagram({ title }: { title: string }) {
               fontSize={10}
               fontWeight={800}
               textAnchor="middle"
-              className="fill-emerald-700 dark:fill-emerald-300"
+              className="[fill:var(--phase-ink,var(--accent))]"
             >
               Fokus: Kasasi &amp; Uji Peraturan Bawah
             </text>
@@ -5146,9 +5136,9 @@ function IntegrityDecisionDiagram({ title }: { title: string }) {
   const arrTrap = `int-tr-${uid}`;
 
   const cols: Array<{ group: "INTI" | "SIKAP" | "ETOS"; title: string; x: number; toneClass: string }> = [
-    { group: "INTI", title: "NILAI INTI (3)", x: 16, toneClass: "text-emerald-600 dark:text-emerald-400" },
-    { group: "SIKAP", title: "NILAI SIKAP (3)", x: 223, toneClass: "text-sky-600 dark:text-sky-400" },
-    { group: "ETOS", title: "ETOS KERJA (3)", x: 430, toneClass: "text-amber-600 dark:text-amber-400" },
+    { group: "INTI", title: "NILAI INTI (3)", x: 16, toneClass: "[color:var(--phase-ink,var(--accent))]" },
+    { group: "SIKAP", title: "NILAI SIKAP (3)", x: 223, toneClass: "[color:var(--text-primary)]" },
+    { group: "ETOS", title: "ETOS KERJA (3)", x: 430, toneClass: "[color:var(--text-secondary)]" },
   ];
 
   return (
@@ -5167,7 +5157,7 @@ function IntegrityDecisionDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 278"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -5177,10 +5167,10 @@ function IntegrityDecisionDiagram({ title }: { title: string }) {
             <path d="M 0 1 L 9 5 L 0 9 z" fill={C.phase} />
           </marker>
           <marker id={arrOk} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" className="fill-emerald-600 dark:fill-emerald-400" />
+            <path d="M 0 1 L 9 5 L 0 9 z" className="[fill:var(--phase-ink,var(--accent))]" />
           </marker>
           <marker id={arrTrap} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" className="fill-rose-600 dark:fill-rose-400" />
+            <path d="M 0 1 L 9 5 L 0 9 z" className="[fill:var(--text-tertiary)]" />
           </marker>
         </defs>
 
@@ -5228,7 +5218,7 @@ function IntegrityDecisionDiagram({ title }: { title: string }) {
               fill="none"
               strokeWidth={selectedBranch === "lapor" ? 2.6 : 1.8}
               markerEnd={`url(#${arrOk})`}
-              className="stroke-emerald-600 dark:stroke-emerald-400"
+              className="[stroke:var(--phase-ink,var(--accent))]"
             />
             <rect
               x={319}
@@ -5239,7 +5229,7 @@ function IntegrityDecisionDiagram({ title }: { title: string }) {
               fill={C.card}
               stroke="currentColor"
               strokeWidth={1.2}
-              className="text-emerald-600 dark:text-emerald-400"
+              className="[color:var(--phase-ink,var(--accent))]"
             />
             <text
               x={337}
@@ -5247,7 +5237,7 @@ function IntegrityDecisionDiagram({ title }: { title: string }) {
               fontSize={9.5}
               fontWeight={800}
               textAnchor="middle"
-              className="fill-emerald-700 dark:fill-emerald-300"
+              className="[fill:var(--phase-ink,var(--accent))]"
             >
               YA
             </text>
@@ -5258,7 +5248,7 @@ function IntegrityDecisionDiagram({ title }: { title: string }) {
               fill="none"
               strokeWidth={selectedBranch === "diam" ? 2.6 : 1.8}
               markerEnd={`url(#${arrTrap})`}
-              className="stroke-rose-600 dark:stroke-rose-400"
+              className="[stroke:var(--line-strong)]"
             />
             <rect
               x={312}
@@ -5269,7 +5259,7 @@ function IntegrityDecisionDiagram({ title }: { title: string }) {
               fill={C.card}
               stroke="currentColor"
               strokeWidth={1.2}
-              className="text-rose-600 dark:text-rose-400"
+              className="[color:var(--text-tertiary)]"
             />
             <text
               x={337}
@@ -5277,7 +5267,7 @@ function IntegrityDecisionDiagram({ title }: { title: string }) {
               fontSize={9}
               fontWeight={800}
               textAnchor="middle"
-              className="fill-rose-700 dark:fill-rose-300"
+              className="[fill:var(--text-secondary)]"
             >
               TIDAK
             </text>
@@ -5307,14 +5297,14 @@ function IntegrityDecisionDiagram({ title }: { title: string }) {
                 stroke="currentColor"
                 strokeOpacity={selectedBranch === "lapor" ? 0.8 : 0.4}
                 strokeWidth={selectedBranch === "lapor" ? 2.2 : 1.2}
-                className="text-emerald-600 dark:text-emerald-400"
+                className="[color:var(--phase-ink,var(--accent))]"
               />
               <text
                 x={398}
                 y={36}
                 fontSize={9.5}
                 fontWeight={800}
-                className="fill-emerald-700 dark:fill-emerald-300"
+                className="[fill:var(--phase-ink,var(--accent))]"
               >
                 AMAN: BEBAS PIDANA (PASAL 12C)
               </text>
@@ -5357,14 +5347,14 @@ function IntegrityDecisionDiagram({ title }: { title: string }) {
                 stroke="currentColor"
                 strokeOpacity={selectedBranch === "diam" ? 0.8 : 0.4}
                 strokeWidth={selectedBranch === "diam" ? 2.2 : 1.2}
-                className="text-rose-600 dark:text-rose-400"
+                className="[color:var(--text-tertiary)]"
               />
               <text
                 x={398}
                 y={156}
                 fontSize={9.5}
                 fontWeight={800}
-                className="fill-rose-700 dark:fill-rose-300"
+                className="[fill:var(--text-secondary)]"
               >
                 BAHAYA: DIANGGAP SUAP!
               </text>
@@ -5379,7 +5369,7 @@ function IntegrityDecisionDiagram({ title }: { title: string }) {
                 y={208}
                 fontSize={9.5}
                 fontWeight={700}
-                className="fill-rose-700 dark:fill-rose-300"
+                className="[fill:var(--text-secondary)]"
               >
                 terbalik ada pada penerima!
               </text>
@@ -5603,7 +5593,7 @@ function EydSentenceXrayDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 274"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -5622,7 +5612,7 @@ function EydSentenceXrayDiagram({ title }: { title: string }) {
               stroke="currentColor"
               strokeOpacity={0.42}
               strokeWidth={1.3}
-              className="text-rose-600 dark:text-rose-400"
+              className="[color:var(--text-tertiary)]"
             />
             <text
               x={30}
@@ -5630,7 +5620,7 @@ function EydSentenceXrayDiagram({ title }: { title: string }) {
               fontSize={10}
               fontWeight={800}
               letterSpacing="0.05em"
-              className="fill-rose-700 dark:fill-rose-300"
+              className="[fill:var(--text-secondary)]"
             >
               KALIMAT TIDAK EFEKTIF (X SALAH STRUKTUR &amp; BOROS KATA)
             </text>
@@ -5646,16 +5636,16 @@ function EydSentenceXrayDiagram({ title }: { title: string }) {
               fillOpacity={0.18}
               stroke="currentColor"
               strokeWidth={1.6}
-              className="text-rose-600 dark:text-rose-400"
+              className="[color:var(--text-tertiary)]"
             />
             <text x={66} y={67} fill={C.ink} fontSize={13} fontWeight={800} textAnchor="middle">
               Bagi
             </text>
-            <line x1={36} y1={83} x2={96} y2={83} strokeWidth={2.5} className="stroke-rose-600 dark:stroke-rose-400" />
-            <text x={66} y={98} fontSize={9.5} fontWeight={800} textAnchor="middle" className="fill-rose-700 dark:fill-rose-300">
+            <line x1={36} y1={83} x2={96} y2={83} strokeWidth={2.5} className="[stroke:var(--line-strong)]" />
+            <text x={66} y={98} fontSize={9.5} fontWeight={800} textAnchor="middle" className="[fill:var(--text-secondary)]">
               Preposisi!
             </text>
-            <text x={66} y={112} fontSize={9.2} fontWeight={700} textAnchor="middle" className="fill-rose-700 dark:fill-rose-300">
+            <text x={66} y={112} fontSize={9.2} fontWeight={700} textAnchor="middle" className="[fill:var(--text-secondary)]">
               Subjek hilang
             </text>
 
@@ -5670,16 +5660,16 @@ function EydSentenceXrayDiagram({ title }: { title: string }) {
               fillOpacity={0.18}
               stroke="currentColor"
               strokeWidth={1.6}
-              className="text-rose-600 dark:text-rose-400"
+              className="[color:var(--text-tertiary)]"
             />
             <text x={148} y={67} fill={C.ink} fontSize={13} fontWeight={800} textAnchor="middle">
               para
             </text>
-            <line x1={118} y1={83} x2={178} y2={83} strokeWidth={2.5} className="stroke-rose-600 dark:stroke-rose-400" />
-            <text x={148} y={98} fontSize={9.5} fontWeight={800} textAnchor="middle" className="fill-rose-700 dark:fill-rose-300">
+            <line x1={118} y1={83} x2={178} y2={83} strokeWidth={2.5} className="[stroke:var(--line-strong)]" />
+            <text x={148} y={98} fontSize={9.5} fontWeight={800} textAnchor="middle" className="[fill:var(--text-secondary)]">
               Boros kata
             </text>
-            <text x={148} y={112} fontSize={9.2} fontWeight={700} textAnchor="middle" className="fill-rose-700 dark:fill-rose-300">
+            <text x={148} y={112} fontSize={9.2} fontWeight={700} textAnchor="middle" className="[fill:var(--text-secondary)]">
               Pleonasme
             </text>
 
@@ -5725,7 +5715,7 @@ function EydSentenceXrayDiagram({ title }: { title: string }) {
               stroke="currentColor"
               strokeOpacity={0.42}
               strokeWidth={1.3}
-              className="text-emerald-600 dark:text-emerald-400"
+              className="[color:var(--phase-ink,var(--accent))]"
             />
             <text
               x={30}
@@ -5733,7 +5723,7 @@ function EydSentenceXrayDiagram({ title }: { title: string }) {
               fontSize={10}
               fontWeight={800}
               letterSpacing="0.05em"
-              className="fill-emerald-700 dark:fill-emerald-300"
+              className="[fill:var(--phase-ink,var(--accent))]"
             >
               KALIMAT EFEKTIF (BENAR: STRUKTUR S-P-K JELAS &amp; HEMAT)
             </text>
@@ -5748,9 +5738,9 @@ function EydSentenceXrayDiagram({ title }: { title: string }) {
               fill={C.card}
               stroke="currentColor"
               strokeWidth={1.6}
-              className="text-emerald-600 dark:text-emerald-400"
+              className="[color:var(--phase-ink,var(--accent))]"
             />
-            <text x={129} y={211} fontSize={9.5} fontWeight={800} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300">
+            <text x={129} y={211} fontSize={9.5} fontWeight={800} textAnchor="middle" className="[fill:var(--phase-ink,var(--accent))]">
               S (SUBJEK)
             </text>
             <text x={129} y={234} fill={C.ink} fontSize={13.5} fontWeight={800} textAnchor="middle">
@@ -5767,9 +5757,9 @@ function EydSentenceXrayDiagram({ title }: { title: string }) {
               fill={C.card}
               stroke="currentColor"
               strokeWidth={1.6}
-              className="text-sky-600 dark:text-sky-400"
+              className="[color:var(--text-primary)]"
             />
-            <text x={326} y={211} fontSize={9.5} fontWeight={800} textAnchor="middle" className="fill-sky-700 dark:fill-sky-300">
+            <text x={326} y={211} fontSize={9.5} fontWeight={800} textAnchor="middle" className="[fill:var(--text-primary)]">
               P (PREDIKAT)
             </text>
             <text x={326} y={234} fill={C.ink} fontSize={13.5} fontWeight={800} textAnchor="middle">
@@ -5786,9 +5776,9 @@ function EydSentenceXrayDiagram({ title }: { title: string }) {
               fill={C.card}
               stroke="currentColor"
               strokeWidth={1.6}
-              className="text-amber-600 dark:text-amber-400"
+              className="[color:var(--text-secondary)]"
             />
-            <text x={517} y={211} fontSize={9.5} fontWeight={800} textAnchor="middle" className="fill-amber-700 dark:fill-amber-300">
+            <text x={517} y={211} fontSize={9.5} fontWeight={800} textAnchor="middle" className="[fill:var(--text-secondary)]">
               K (KETERANGAN)
             </text>
             <text x={517} y={234} fill={C.ink} fontSize={13.5} fontWeight={800} textAnchor="middle">
@@ -5934,8 +5924,8 @@ const TKP_RUNGS: TkpRungItem[] = [
     insight:
       "Opsi Skor 1 selalu berciri apatis, egois, menyalahgunakan wewenang, atau memutus layanan tanpa solusi.",
     height: 68,
-    toneClass: "text-rose-600 dark:text-rose-400",
-    fillClass: "fill-rose-700 dark:fill-rose-300",
+    toneClass: "[color:var(--text-tertiary)]",
+    fillClass: "[fill:var(--text-secondary)]",
   },
   {
     score: 2,
@@ -5951,8 +5941,8 @@ const TKP_RUNGS: TkpRungItem[] = [
     insight:
       "Opsi Skor 2 tampak seperti merespons, tetapi bernada defensif, menyalahkan pemohon, atau melempar tugas begitu saja.",
     height: 102,
-    toneClass: "text-orange-600 dark:text-orange-400",
-    fillClass: "fill-orange-700 dark:fill-orange-300",
+    toneClass: "[color:var(--text-secondary)]",
+    fillClass: "[fill:var(--text-secondary)]",
   },
   {
     score: 3,
@@ -5968,8 +5958,8 @@ const TKP_RUNGS: TkpRungItem[] = [
     insight:
       "Opsi Skor 3 sering mengecoh karena terdengar 'patuh aturan', namun tidak menawarkan solusi tambahan maupun perbaikan layanan.",
     height: 136,
-    toneClass: "text-amber-600 dark:text-amber-400",
-    fillClass: "fill-amber-700 dark:fill-amber-300",
+    toneClass: "[color:var(--text-secondary)]",
+    fillClass: "[fill:var(--text-secondary)]",
   },
   {
     score: 4,
@@ -5985,8 +5975,8 @@ const TKP_RUNGS: TkpRungItem[] = [
     insight:
       "Pembeda Skor 4 vs Skor 5: Skor 4 hanya menyelesaikan masalah secara reaktif dan sendirian tanpa koordinasi sistem/tim.",
     height: 170,
-    toneClass: "text-sky-600 dark:text-sky-400",
-    fillClass: "fill-sky-700 dark:fill-sky-300",
+    toneClass: "[color:var(--text-primary)]",
+    fillClass: "[fill:var(--text-primary)]",
   },
   {
     score: 5,
@@ -6002,8 +5992,8 @@ const TKP_RUNGS: TkpRungItem[] = [
     insight:
       "Rumus Skor 5 TKP: Pilih opsi yang PROAKTIF + SOLUTIF + PATUH ETIKA/SOP + berorientasi dampak luas (layanan publik & kolaborasi tim).",
     height: 204,
-    toneClass: "text-emerald-600 dark:text-emerald-400",
-    fillClass: "fill-emerald-700 dark:fill-emerald-300",
+    toneClass: "[color:var(--phase-ink,var(--accent))]",
+    fillClass: "[fill:var(--phase-ink,var(--accent))]",
   },
 ];
 
@@ -6028,7 +6018,7 @@ function TkpScoreLadderDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 278"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -6044,7 +6034,7 @@ function TkpScoreLadderDiagram({ title }: { title: string }) {
           fontSize={9.2}
           fontWeight={800}
           textAnchor="middle"
-          className="fill-emerald-700 dark:fill-emerald-300"
+          className="[fill:var(--phase-ink,var(--accent))]"
         >
           TARGET 5
         </text>
@@ -6359,7 +6349,7 @@ function TkpDigitalShieldDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 264"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -6495,14 +6485,14 @@ function TkpDigitalShieldDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.42}
           strokeWidth={1.2}
-          className="text-emerald-600 dark:text-emerald-400"
+          className="[color:var(--phase-ink,var(--accent))]"
         />
         <text
           x={30}
           y={195}
           fontSize={9.5}
           fontWeight={800}
-          className="fill-emerald-700 dark:fill-emerald-300"
+          className="[fill:var(--phase-ink,var(--accent))]"
         >
           TINDAKAN SKOR 5 (LANGKAH {activeStep.num})
         </text>
@@ -6525,14 +6515,14 @@ function TkpDigitalShieldDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.42}
           strokeWidth={1.2}
-          className="text-rose-600 dark:text-rose-400"
+          className="[color:var(--text-tertiary)]"
         />
         <text
           x={370}
           y={195}
           fontSize={9.5}
           fontWeight={800}
-          className="fill-rose-700 dark:fill-rose-300"
+          className="[fill:var(--text-secondary)]"
         >
           HINDARI (JEBAKAN SKOR 1-2)
         </text>
@@ -6722,7 +6712,7 @@ function AkhlakHexDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 278"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -6829,14 +6819,14 @@ function AkhlakHexDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.42}
           strokeWidth={1.2}
-          className="text-emerald-600 dark:text-emerald-400"
+          className="[color:var(--phase-ink,var(--accent))]"
         />
         <text
           x={390}
           y={105}
           fontSize={9}
           fontWeight={800}
-          className="fill-emerald-700 dark:fill-emerald-300"
+          className="[fill:var(--phase-ink,var(--accent))]"
         >
           PANDUAN PERILAKU (SOAL RBB)
         </text>
@@ -6862,14 +6852,14 @@ function AkhlakHexDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.42}
           strokeWidth={1.2}
-          className="text-rose-600 dark:text-rose-400"
+          className="[color:var(--text-tertiary)]"
         />
         <text
           x={390}
           y={199}
           fontSize={9}
           fontWeight={800}
-          className="fill-rose-700 dark:fill-rose-300"
+          className="[fill:var(--text-secondary)]"
         >
           JANGAN TERTUKAR: {active.contrastPair}
         </text>
@@ -6998,7 +6988,7 @@ function CatPacingTimelineDiagram({ title }: { title: string }) {
 
       <svg
         viewBox="0 0 640 278"
-        className="w-full h-auto max-w-[680px] mx-auto block select-none"
+        className="w-full h-auto max-w-[920px] mx-auto block select-none"
         role="img"
         aria-label={title}
         style={{ fontFamily: SVG_FONT }}
@@ -7155,14 +7145,14 @@ function CatPacingTimelineDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.45}
           strokeWidth={1.3}
-          className="text-rose-600 dark:text-rose-400"
+          className="[color:var(--text-tertiary)]"
         />
         <text
           x={380}
           y={139}
           fontSize={9.8}
           fontWeight={800}
-          className="fill-rose-700 dark:fill-rose-300"
+          className="[fill:var(--text-secondary)]"
         >
           ATURAN KERAS 45 DETIK (SKIP!)
         </text>
@@ -7185,7 +7175,7 @@ function CatPacingTimelineDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.5}
           strokeWidth={1}
-          className="text-emerald-600 dark:text-emerald-400"
+          className="[color:var(--phase-ink,var(--accent))]"
         />
         <text
           x={463}
@@ -7193,7 +7183,7 @@ function CatPacingTimelineDiagram({ title }: { title: string }) {
           fontSize={8.8}
           fontWeight={800}
           textAnchor="middle"
-          className="fill-emerald-700 dark:fill-emerald-300"
+          className="[fill:var(--phase-ink,var(--accent))]"
           style={TABULAR_STYLE}
         >
           0-45 dtk: Selesaikan
@@ -7209,7 +7199,7 @@ function CatPacingTimelineDiagram({ title }: { title: string }) {
           stroke="currentColor"
           strokeOpacity={0.6}
           strokeWidth={1}
-          className="text-rose-600 dark:text-rose-400"
+          className="[color:var(--text-tertiary)]"
         />
         <text
           x={580}
@@ -7217,7 +7207,7 @@ function CatPacingTimelineDiagram({ title }: { title: string }) {
           fontSize={8.8}
           fontWeight={800}
           textAnchor="middle"
-          className="fill-rose-700 dark:fill-rose-300"
+          className="[fill:var(--text-secondary)]"
         >
           SKIP!
         </text>
@@ -7230,7 +7220,7 @@ function CatPacingTimelineDiagram({ title }: { title: string }) {
           y={236}
           fontSize={9.4}
           fontWeight={800}
-          className="fill-rose-700 dark:fill-rose-300"
+          className="[fill:var(--text-secondary)]"
         >
           terkuat + klik Ragu-Ragu + LANJUT!
         </text>

@@ -71,6 +71,21 @@
   --card-sub-bg: rgba(0, 0, 0, 0.28);
 }
 
+.c-sapphire {
+  background:
+    radial-gradient(circle at 86% 12%, rgba(96, 165, 250, 0.34), transparent 55%),
+    linear-gradient(158deg, #214470 0%, #13294b 46%, #091322 100%);
+  border: 1px solid rgba(147, 197, 253, 0.24);
+  border-radius: 22px;
+  box-shadow: inset 0 1.5px 0 rgba(191, 219, 254, 0.24);
+  color: #ffffff;
+  --card-ink: #ffffff;
+  --card-muted: rgba(255, 255, 255, 0.84);
+  --card-pill-bg: rgba(255, 255, 255, 0.12);
+  --card-pill-border: rgba(191, 219, 254, 0.24);
+  --card-sub-bg: rgba(0, 0, 0, 0.28);
+}
+
 /* Light Theme Jewel Glass Surfaces */
 .light .c-dune,
 :root[data-theme="light"] .c-dune {
@@ -154,6 +169,27 @@
   --card-pill-bg: rgba(29, 14, 41, 0.09);
   --card-pill-border: rgba(29, 14, 41, 0.18);
   --card-sub-bg: rgba(255, 255, 255, 0.66);
+}
+
+.light .c-sapphire,
+:root[data-theme="light"] .c-sapphire {
+  background: linear-gradient(
+    168deg,
+    rgba(224, 240, 255, 0.94) 0%,
+    rgba(192, 220, 252, 0.88) 52%,
+    rgba(162, 198, 244, 0.92) 100%
+  );
+  border: 1px solid rgba(29, 78, 137, 0.22);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.88),
+    0 10px 24px -8px rgba(19, 41, 75, 0.16);
+  color: #0d1f3a;
+  --card-ink: #0d1f3a;
+  --card-muted: rgba(13, 31, 58, 0.8);
+  --card-pill-bg: rgba(13, 31, 58, 0.09);
+  --card-pill-border: rgba(13, 31, 58, 0.18);
+  --card-sub-bg: rgba(255, 255, 255, 0.68);
 }
 
 /* Reading Typography Scale Helpers */
@@ -356,6 +392,9 @@
 [data-phase-tone="c-rose"] {
   --phase-grad: linear-gradient(155deg, #6b2446 0%, #45162d 58%, #240c18 100%);
   --phase-soft: linear-gradient(155deg, rgba(107, 36, 70, 0.32) 0%, rgba(36, 12, 24, 0.2) 100%);
+  --phase-tint: rgba(255, 168, 214, 0.14);
+  --phase-tint-strong: rgba(255, 168, 214, 0.24);
+  --phase-stroke: rgba(255, 214, 234, 0.56);
   --phase-border: rgba(255, 214, 234, 0.24);
   --phase-ink: #ffd6ea;
   --phase-pill: #ffd6ea;
@@ -366,6 +405,9 @@
 .light [data-phase-tone="c-rose"],
 :root[data-theme="light"] [data-phase-tone="c-rose"] {
   --phase-soft: linear-gradient(155deg, rgba(107, 36, 70, 0.11) 0%, rgba(69, 22, 45, 0.04) 100%);
+  --phase-tint: rgba(107, 36, 70, 0.1);
+  --phase-tint-strong: rgba(107, 36, 70, 0.18);
+  --phase-stroke: rgba(107, 36, 70, 0.45);
   --phase-border: rgba(107, 36, 70, 0.24);
   --phase-ink: #6b2446;
 }
@@ -373,6 +415,9 @@
 [data-phase-tone="c-dune"] {
   --phase-grad: linear-gradient(155deg, #3f4a24 0%, #283017 58%, #161b0d 100%);
   --phase-soft: linear-gradient(155deg, rgba(63, 74, 36, 0.36) 0%, rgba(22, 27, 13, 0.24) 100%);
+  --phase-tint: rgba(247, 255, 184, 0.13);
+  --phase-tint-strong: rgba(247, 255, 184, 0.22);
+  --phase-stroke: rgba(247, 255, 184, 0.52);
   --phase-border: rgba(247, 255, 184, 0.24);
   --phase-ink: #f7ffb8;
   --phase-pill: #f7ffb8;
@@ -381,6 +426,9 @@
 .light [data-phase-tone="c-dune"],
 :root[data-theme="light"] [data-phase-tone="c-dune"] {
   --phase-soft: linear-gradient(155deg, rgba(63, 74, 36, 0.12) 0%, rgba(40, 48, 23, 0.04) 100%);
+  --phase-tint: rgba(63, 74, 36, 0.1);
+  --phase-tint-strong: rgba(63, 74, 36, 0.18);
+  --phase-stroke: rgba(56, 67, 30, 0.45);
   --phase-border: rgba(63, 74, 36, 0.26);
   --phase-ink: #38431e;
 }
@@ -388,6 +436,9 @@
 [data-phase-tone="c-mauve"] {
   --phase-grad: linear-gradient(155deg, #4f2d6e 0%, #331c49 58%, #1c1029 100%);
   --phase-soft: linear-gradient(155deg, rgba(79, 45, 110, 0.36) 0%, rgba(28, 16, 41, 0.24) 100%);
+  --phase-tint: rgba(238, 214, 251, 0.14);
+  --phase-tint-strong: rgba(238, 214, 251, 0.24);
+  --phase-stroke: rgba(238, 214, 251, 0.54);
   --phase-border: rgba(238, 214, 251, 0.24);
   --phase-ink: #eed6fb;
   --phase-pill: #eed6fb;
@@ -396,6 +447,9 @@
 .light [data-phase-tone="c-mauve"],
 :root[data-theme="light"] [data-phase-tone="c-mauve"] {
   --phase-soft: linear-gradient(155deg, rgba(79, 45, 110, 0.12) 0%, rgba(51, 28, 73, 0.04) 100%);
+  --phase-tint: rgba(79, 45, 110, 0.1);
+  --phase-tint-strong: rgba(79, 45, 110, 0.18);
+  --phase-stroke: rgba(79, 45, 110, 0.45);
   --phase-border: rgba(79, 45, 110, 0.26);
   --phase-ink: #4f2d6e;
 }
@@ -403,6 +457,9 @@
 [data-phase-tone="c-graphite"] {
   --phase-grad: linear-gradient(155deg, #333640 0%, #22242c 58%, #15171c 100%);
   --phase-soft: linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --phase-tint: rgba(228, 228, 231, 0.12);
+  --phase-tint-strong: rgba(228, 228, 231, 0.2);
+  --phase-stroke: rgba(228, 228, 231, 0.48);
   --phase-border: rgba(255, 255, 255, 0.16);
   --phase-ink: #e4e4e7;
   --phase-pill: #e4e4e7;
@@ -411,6 +468,9 @@
 .light [data-phase-tone="c-graphite"],
 :root[data-theme="light"] [data-phase-tone="c-graphite"] {
   --phase-soft: linear-gradient(155deg, rgba(51, 54, 64, 0.1) 0%, rgba(34, 36, 44, 0.03) 100%);
+  --phase-tint: rgba(39, 41, 50, 0.09);
+  --phase-tint-strong: rgba(39, 41, 50, 0.16);
+  --phase-stroke: rgba(39, 41, 50, 0.42);
   --phase-border: rgba(51, 54, 64, 0.22);
   --phase-ink: #272932;
 }
@@ -418,6 +478,9 @@
 [data-phase-tone="c-crimson"] {
   --phase-grad: linear-gradient(155deg, #8b1a1a 0%, #5c1012 58%, #2b090b 100%);
   --phase-soft: linear-gradient(155deg, rgba(139, 26, 26, 0.34) 0%, rgba(43, 9, 11, 0.22) 100%);
+  --phase-tint: rgba(255, 195, 195, 0.14);
+  --phase-tint-strong: rgba(255, 195, 195, 0.24);
+  --phase-stroke: rgba(255, 217, 217, 0.56);
   --phase-border: rgba(255, 217, 217, 0.24);
   --phase-ink: #ffd9d9;
   --phase-pill: #ffd9d9;
@@ -426,8 +489,32 @@
 .light [data-phase-tone="c-crimson"],
 :root[data-theme="light"] [data-phase-tone="c-crimson"] {
   --phase-soft: linear-gradient(155deg, rgba(139, 26, 26, 0.11) 0%, rgba(92, 16, 18, 0.04) 100%);
+  --phase-tint: rgba(127, 23, 23, 0.1);
+  --phase-tint-strong: rgba(127, 23, 23, 0.18);
+  --phase-stroke: rgba(127, 23, 23, 0.45);
   --phase-border: rgba(139, 26, 26, 0.25);
   --phase-ink: #7f1717;
+}
+
+[data-phase-tone="c-sapphire"] {
+  --phase-grad: linear-gradient(155deg, #1e4273 0%, #132b4f 58%, #0b182c 100%);
+  --phase-soft: linear-gradient(155deg, rgba(30, 66, 115, 0.42) 0%, rgba(11, 24, 44, 0.26) 100%);
+  --phase-tint: rgba(191, 219, 254, 0.15);
+  --phase-tint-strong: rgba(191, 219, 254, 0.26);
+  --phase-stroke: rgba(219, 234, 254, 0.58);
+  --phase-border: rgba(191, 219, 254, 0.26);
+  --phase-ink: #dbeafe;
+  --phase-pill: #dbeafe;
+}
+
+.light [data-phase-tone="c-sapphire"],
+:root[data-theme="light"] [data-phase-tone="c-sapphire"] {
+  --phase-soft: linear-gradient(155deg, rgba(29, 78, 137, 0.12) 0%, rgba(19, 41, 75, 0.04) 100%);
+  --phase-tint: rgba(22, 58, 107, 0.1);
+  --phase-tint-strong: rgba(22, 58, 107, 0.18);
+  --phase-stroke: rgba(22, 58, 107, 0.45);
+  --phase-border: rgba(29, 78, 137, 0.26);
+  --phase-ink: #163a6b;
 }
 
 /* Roadmap Module Cards: Frosted Liquid Glass with Phase Accent Tint */
@@ -509,6 +596,16 @@
     rgba(255, 226, 222, 0.8) 0%,
     rgba(255, 244, 242, 0.88) 55%,
     rgba(248, 210, 204, 0.7) 100%
+  );
+}
+
+.light .roadmap-module-card[data-phase-tone="c-sapphire"],
+:root[data-theme="light"] .roadmap-module-card[data-phase-tone="c-sapphire"] {
+  background: linear-gradient(
+    158deg,
+    rgba(220, 237, 255, 0.84) 0%,
+    rgba(242, 248, 255, 0.9) 55%,
+    rgba(196, 222, 252, 0.72) 100%
   );
 }
 
@@ -597,6 +694,13 @@
   background: var(--phase-soft);
   border-color: var(--phase-border) !important;
   color: var(--text-primary);
+}
+
+.gm-option-wrong {
+  background: var(--ctrl);
+  border-color: var(--line-strong) !important;
+  border-style: dashed !important;
+  color: var(--text-tertiary);
 }
 
 .md-formula-single--accent {
@@ -887,10 +991,12 @@
 .light .c-dune .module-hero-cta,
 .light .c-mauve .module-hero-cta,
 .light .c-graphite .module-hero-cta,
+.light .c-sapphire .module-hero-cta,
 :root[data-theme="light"] .c-rose .module-hero-cta,
 :root[data-theme="light"] .c-dune .module-hero-cta,
 :root[data-theme="light"] .c-mauve .module-hero-cta,
-:root[data-theme="light"] .c-graphite .module-hero-cta {
+:root[data-theme="light"] .c-graphite .module-hero-cta,
+:root[data-theme="light"] .c-sapphire .module-hero-cta {
   background: #14111a;
   color: #ffffff;
 }

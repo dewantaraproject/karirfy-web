@@ -330,57 +330,98 @@ const MODULE_KEYWORD_CUES: Record<string, CompiledCue[]> = {
     { term: "nama jenis", weight: 8 },
     { term: "eyd", weight: 2 },
   ]),
-  "mod-30-skd-tiu-silogisme-analitis": compileCues([
-    { term: "penalaran induktif", weight: 9 },
-    { term: "hanya jika", weight: 8 },
+  "mod-30-skd-tiu-silogisme": compileCues([
+    { term: "hanya jika", weight: 9 },
     { term: "de morgan", weight: 9 },
-    { term: "puskesmas kepulauan", weight: 9 },
-    { term: "dermaga", weight: 7, exactWord: true },
-    { term: "meja bundar", weight: 2 },
-  ]),
-  "mod-31-skd-tiu-logika-deduksi": compileCues([
-    { term: "tugas belajar", weight: 8 },
     { term: "raperda", weight: 9 },
+    { term: "tugas belajar", weight: 8 },
+    { term: "3 premis", weight: 8 },
+    { term: "silogisme", weight: 4 },
+  ]),
+  "mod-31-skd-tiu-induktif-argumen": compileCues([
+    { term: "memperkuat argumen", weight: 10 },
+    { term: "memperlemah argumen", weight: 10 },
+    { term: "penalaran induktif", weight: 9 },
+    { term: "puskesmas kepulauan", weight: 9 },
+    { term: "banjir bandang", weight: 8 },
     { term: "fifo", weight: 8, exactWord: true },
     { term: "lifo", weight: 8, exactWord: true },
-    { term: "banjir bandang", weight: 8 },
-    { term: "jadwal kereta", weight: 8 },
+    { term: "induktif", weight: 4 },
   ]),
-  "mod-32-skd-tiu-aljabar-cerita": compileCues([
-    { term: "tarif progresif", weight: 9, numericOnly: true },
-    { term: "diskon bertingkat", weight: 9, numericOnly: true },
-    { term: "kanstin", weight: 9 },
-    { term: "selisih kuadrat", weight: 8, numericOnly: true },
-    { term: "ongkir", weight: 7, numericOnly: true },
-    { term: "aljabar", weight: 2, numericOnly: true },
+  "mod-32-skd-tiu-analitis-urutan-jadwal": compileCues([
+    { term: "dermaga", weight: 9, exactWord: true },
+    { term: "jadwal kereta", weight: 9 },
+    { term: "rute", weight: 7, exactWord: true },
+    { term: "peringkat", weight: 7 },
+    { term: "urutan", weight: 4 },
+    { term: "jadwal", weight: 4 },
   ]),
-  "mod-33-skd-tiu-deret-matriks-angka": compileCues([
-    { term: "matriks angka 3x3", weight: 9, numericOnly: true },
+  "mod-33-skd-tiu-analitis-bundar-kategori": compileCues([
+    { term: "meja bundar", weight: 9 },
+    { term: "distribusi kategori", weight: 9 },
+    { term: "dokter spesialis", weight: 8 },
+    { term: "delegasi", weight: 7 },
+    { term: "kategori", weight: 3 },
+  ]),
+  "mod-34-skd-tiu-berhitung-setara": compileCues([
+    { term: "perkalian setara", weight: 10, numericOnly: true },
+    { term: "pembagian setara", weight: 10, numericOnly: true },
+    { term: "selisih kuadrat", weight: 9, numericOnly: true },
+    { term: "operasi setara", weight: 9, numericOnly: true },
+    { term: "berhitung", weight: 3, numericOnly: true },
+  ]),
+  "mod-35-skd-tiu-deret-angka": compileCues([
     { term: "deret 3 larik", weight: 9, numericOnly: true },
     { term: "deret pecahan", weight: 9, numericOnly: true },
-    { term: "pola kolom", weight: 8, numericOnly: true },
-    { term: "matriks", weight: 2, numericOnly: true },
+    { term: "fibonacci", weight: 8, numericOnly: true },
+    { term: "deret angka", weight: 4, numericOnly: true },
   ]),
-  "mod-34-skd-tiu-jarak-perbandingan": compileCues([
+  "mod-36-skd-tiu-matriks-tabel-angka": compileCues([
+    { term: "matriks angka 3x3", weight: 9, numericOnly: true },
+    { term: "pola bilangan tabel", weight: 10, numericOnly: true },
+    { term: "matriks deret", weight: 9, numericOnly: true },
+    { term: "pola kolom", weight: 8, numericOnly: true },
+  ]),
+  "mod-37-skd-tiu-perbandingan-kuantitatif": compileCues([
     { term: "3 variabel", weight: 9, numericOnly: true },
     { term: "tiga variabel", weight: 9, numericOnly: true },
     { term: "akar sejenis", weight: 8, numericOnly: true },
     { term: "parameter bebas", weight: 8, numericOnly: true },
-    { term: "kecukupan data", weight: 2, numericOnly: true },
+    { term: "x vs y", weight: 5, numericOnly: true },
   ]),
-  "mod-35-skd-tiu-matriks-spasial": compileCues([
+  "mod-38-skd-tiu-kecukupan-data": compileCues([
+    { term: "kecukupan data", weight: 10, numericOnly: true },
+    { term: "data sufficiency", weight: 9, numericOnly: true },
+    { term: "pernyataan (1) dan (2)", weight: 9, numericOnly: true },
+    { term: "pernyataan (1) saja", weight: 9, numericOnly: true },
+  ]),
+  "mod-39-skd-tiu-soal-cerita-tabel-optimal": compileCues([
+    { term: "tabel pernyataan", weight: 10, numericOnly: true },
+    { term: "kombinasi optimal", weight: 10, numericOnly: true },
+    { term: "tarif progresif", weight: 9, numericOnly: true },
+    { term: "kanstin", weight: 9 },
+    { term: "ongkir", weight: 8, numericOnly: true },
+    { term: "aljabar", weight: 2, numericOnly: true },
+  ]),
+  "mod-40-skd-tiu-figural-matriks": compileCues([
     { term: "latin square", weight: 9 },
     { term: "penalaran matriks 3x3", weight: 9 },
-    { term: "2-larik", weight: 8 },
-    { term: "lintasan", weight: 8 },
-    { term: "figural spasial", weight: 3 },
-  ]),
-  "mod-36-skd-tiu-serial-analogi": compileCues([
     { term: "operasi xor", weight: 9 },
     { term: "xor", weight: 8, exactWord: true },
+    { term: "figural matriks", weight: 8 },
+  ]),
+  "mod-41-skd-tiu-figural-serial": compileCues([
     { term: "8-sektor", weight: 9 },
+    { term: "2-larik", weight: 9 },
+    { term: "lintasan", weight: 8 },
+    { term: "figural serial", weight: 9 },
+    { term: "figural spasial", weight: 3 },
+  ]),
+  "mod-42-skd-tiu-figural-analogi": compileCues([
+    { term: "figural analogi", weight: 9 },
     { term: "kuadran", weight: 8 },
     { term: "duplikasi elemen", weight: 8 },
+    { term: "inversi warna", weight: 8 },
   ]),
   "mod-37-skd-tkp-pelayanan": compileCues([
     { term: "tkp 2026 - pelayanan publik", weight: 9 },
@@ -550,7 +591,7 @@ function isNumericTopic(cleanTopic: string): boolean {
     cleanTopic.includes("kombinatorika") ||
     cleanTopic.includes("deret") ||
     cleanTopic.includes("matriks") ||
-    /\bmod-0[1-9]\b|\bmod-1[0-2]\b|\bmod-3[2-4]\b/.test(cleanTopic)
+    /\bmod-0[1-9]\b|\bmod-1[0-2]\b|\bmod-3[4-9]\b/.test(cleanTopic)
   );
 }
 

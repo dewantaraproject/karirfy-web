@@ -3,7 +3,8 @@ export type ModulePhaseTone =
   | "c-dune"
   | "c-mauve"
   | "c-graphite"
-  | "c-crimson";
+  | "c-crimson"
+  | "c-sapphire";
 
 export type ModuleDiagramKind =
   | "order-of-ops"
@@ -35,7 +36,10 @@ export type ModuleDiagramKind =
   | "numeric-matrix-3x3"
   | "inductive-pattern-map"
   | "quantitative-3var-scale"
-  | "tkp-dilemma-matrix";
+  | "tkp-dilemma-matrix"
+  | "argument-strength-map"
+  | "data-sufficiency-tree"
+  | "table-optimization-grid";
 
 export type ModuleTrack = "foundation" | "skd_walkthrough";
 

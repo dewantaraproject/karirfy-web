@@ -11,7 +11,7 @@ const RAD = PHASE9_TKP_CASES["mod-42-skd-tkp-antiradikalisme"];
 export const PHASE9_MODULES: LearningModule[] = [
   {
     id: "mod-37-skd-tkp-pelayanan",
-    moduleNumber: 37,
+    moduleNumber: 43,
     phaseNumber: 9,
     phaseName: "Fase 9: Bedah Tryout SKD TKP 6 Aspek (Paket 1 · 45 Soal)",
     track: "skd_walkthrough",
@@ -290,7 +290,7 @@ export const PHASE9_MODULES: LearningModule[] = [
   },
   {
     id: "mod-38-skd-tkp-jejaring",
-    moduleNumber: 38,
+    moduleNumber: 44,
     phaseNumber: 9,
     phaseName: "Fase 9: Bedah Tryout SKD TKP 6 Aspek (Paket 1 · 45 Soal)",
     track: "skd_walkthrough",
@@ -569,7 +569,7 @@ export const PHASE9_MODULES: LearningModule[] = [
   },
   {
     id: "mod-39-skd-tkp-sosbud",
-    moduleNumber: 39,
+    moduleNumber: 45,
     phaseNumber: 9,
     phaseName: "Fase 9: Bedah Tryout SKD TKP 6 Aspek (Paket 1 · 45 Soal)",
     track: "skd_walkthrough",
@@ -893,7 +893,7 @@ export const PHASE9_MODULES: LearningModule[] = [
   },
   {
     id: "mod-40-skd-tkp-profesionalisme",
-    moduleNumber: 40,
+    moduleNumber: 46,
     phaseNumber: 9,
     phaseName: "Fase 9: Bedah Tryout SKD TKP 6 Aspek (Paket 1 · 45 Soal)",
     track: "skd_walkthrough",
@@ -1172,7 +1172,7 @@ export const PHASE9_MODULES: LearningModule[] = [
   },
   {
     id: "mod-41-skd-tkp-tik",
-    moduleNumber: 41,
+    moduleNumber: 47,
     phaseNumber: 9,
     phaseName: "Fase 9: Bedah Tryout SKD TKP 6 Aspek (Paket 1 · 45 Soal)",
     track: "skd_walkthrough",
@@ -1453,7 +1453,7 @@ export const PHASE9_MODULES: LearningModule[] = [
   },
   {
     id: "mod-42-skd-tkp-antiradikalisme",
-    moduleNumber: 42,
+    moduleNumber: 48,
     phaseNumber: 9,
     phaseName: "Fase 9: Bedah Tryout SKD TKP 6 Aspek (Paket 1 · 45 Soal)",
     track: "skd_walkthrough",

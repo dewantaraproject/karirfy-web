@@ -607,7 +607,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
       aria-label="Katalog Modul Belajar Karirfy"
     >
       <div
-        className="spatial-popup-outer relative w-full max-w-[960px] max-h-[86dvh] rounded-[26px] p-3 sm:p-4 flex flex-col gap-2.5 overflow-hidden"
+        className="spatial-popup-outer relative w-full max-w-[1200px] max-h-[86dvh] rounded-[26px] p-3 sm:p-4 flex flex-col gap-2.5 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="shrink-0 px-2 flex items-center justify-between gap-3">
@@ -683,7 +683,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                   <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-tertiary)] block">
                     {phase.fullName}
                   </span>
-                  <div className="border-t border-[var(--line)] grid grid-cols-1 md:grid-cols-2 gap-x-6">
+                  <div className="border-t border-[var(--line)] grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6">
                     {modules.map((m) => {
                       const isSelected = m.id === currentMeta.id;
                       const isDone = progress.completedModuleIds.includes(m.id);
@@ -726,7 +726,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
       ariaLabel={`Pembaca Modul: ${currentMeta.title}`}
       header={headerBar}
       onBackdropClick={onClose}
-      outerClassName="max-w-[1260px]"
+      outerClassName="max-w-[1620px]"
       overlayChildren={selectorOverlay}
     >
       {/* Responsive Sub-Header Bar on <xl Screens */}
@@ -753,11 +753,11 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
       <div
         ref={scrollContainerRef}
         onScroll={handleReaderScroll}
-        className="flex-1 min-h-0 slab-scroll px-4 sm:px-8 lg:px-10 py-5 sm:py-7"
+        className="flex-1 min-h-0 slab-scroll px-5 sm:px-8 lg:px-12 py-6 sm:py-8"
       >
         <div
           className={cn(
-            "space-y-5 max-w-5xl mx-auto module-reader-root",
+            "space-y-6 max-w-[1440px] mx-auto module-reader-root",
             `reading-scale-${progress.readerFontSize}`,
           )}
           data-phase-tone={heroTone}
@@ -882,7 +882,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
               <h1 className="text-2xl sm:text-3xl font-bold leading-tight">
                 {loadedModule?.title || currentMeta.title}
               </h1>
-              <p className="mt-2 text-xs sm:text-sm opacity-90 leading-relaxed max-w-3xl">
+              <p className="mt-2 text-xs sm:text-sm opacity-90 leading-relaxed max-w-none">
                 {loadedModule?.subtitle || currentMeta.subtitle}
               </p>
             </div>
@@ -951,7 +951,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                   {loadedModule.sections.map((sec, sIdx) => (
                     <section
                       key={sIdx}
-                      className="p-5 sm:p-6 rounded-[26px] apple-card gm-glass-card space-y-4"
+                      className="p-5 sm:p-7 rounded-[26px] apple-card gm-glass-card space-y-5"
                     >
                       <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--line)]">
                         <span className="gm-step-pill shrink-0">{sec.stepNumber}</span>
@@ -1066,7 +1066,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                   </div>
 
                                   {ex.imageUrl && (
-                                    <div className="p-3 rounded-2xl bg-[#f8fafc] border border-[var(--line)] max-w-2xl">
+                                    <div className="p-3 rounded-2xl bg-[#f8fafc] border border-[var(--line)] max-w-3xl">
                                       <img
                                         src={themeQuestionSvg(ex.imageUrl, theme)}
                                         alt={`Visual ${ex.sourceBadge || `Contoh ${exIdx + 1}`}`}
@@ -1194,14 +1194,14 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                             label: loadedModule.strategyLadder.standardLabel || "Cara Standar",
                             badge: "Sistematis",
                             text: loadedModule.strategyLadder.standard,
-                            cardClass: "c-graphite hero-chip-scope",
-                            isJewel: true,
+                            cardClass: "apple-card",
+                            isJewel: false,
                           },
                           {
                             label: loadedModule.strategyLadder.shortcutLabel || "Trik 30 Detik",
                             badge: "Cepat CAT",
                             text: loadedModule.strategyLadder.shortcut,
-                            cardClass: "c-mauve hero-chip-scope",
+                            cardClass: `${heroTone} hero-chip-scope`,
                             isJewel: true,
                           },
                         ].map((rung) => (
@@ -1438,10 +1438,10 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                 if (isAnswered) {
                                   if (isOptionCorrect) {
                                     buttonStyle = "gm-option-correct font-bold";
-                                  } else if (isOptionSelected) {
-                                    buttonStyle =
-                                      "apple-sub-box border-[var(--line-strong)] text-[var(--text-tertiary)] line-through";
-                                  } else {
+                                    } else if (isOptionSelected) {
+                                      buttonStyle =
+                                        "gm-option-wrong opacity-80 line-through";
+                                    } else {
                                     buttonStyle = "apple-sub-box opacity-45";
                                   }
                                 } else if (isOptionSelected) {

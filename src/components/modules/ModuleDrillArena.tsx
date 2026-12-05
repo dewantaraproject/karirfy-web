@@ -313,7 +313,7 @@ export const ModuleDrillArena: React.FC<ModuleDrillArenaProps> = ({
             {currentCard.difficulty} · {renderInlineMarkdown(currentCard.ruleReference)}
           </span>
           {attemptedIds[currentCard.id] && !masteredIds.includes(currentCard.id) && (
-            <span className="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-600 dark:text-amber-300 text-[10.5px] font-bold">
+            <span className="px-2.5 py-1 rounded-full apple-sub-box border border-[var(--line-strong)] text-[var(--text-secondary)] text-[10.5px] font-bold">
               Putaran Ulang Penguatan
             </span>
           )}
@@ -337,7 +337,7 @@ export const ModuleDrillArena: React.FC<ModuleDrillArenaProps> = ({
             let cls = "apple-sub-box text-[var(--text-primary)] hover:opacity-90";
             if (checked) {
               if (isCorr) cls = "gm-option-correct font-bold";
-              else if (isSel) cls = "apple-sub-box border-rose-500/45 text-rose-600 dark:text-rose-300 line-through";
+              else if (isSel) cls = "gm-option-wrong opacity-80 line-through";
               else cls = "apple-sub-box opacity-45";
             }
             return (
@@ -361,7 +361,7 @@ export const ModuleDrillArena: React.FC<ModuleDrillArenaProps> = ({
         {checked && (
           <div className="gm-glass-ribbon space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className={cn("text-xs font-bold", isCorrectNow ? "text-emerald-600 dark:text-emerald-300" : "text-amber-600 dark:text-amber-300")}>
+              <span className={cn("text-xs font-bold", isCorrectNow ? "gm-accent-text" : "text-[var(--text-secondary)]")}>
                 {isCorrectNow
                   ? "Tepat! Kartu ini ditandai dikuasai."
                   : "Belum tepat. Kartu dimasukkan ke antrean akhir & Bank SRS."}

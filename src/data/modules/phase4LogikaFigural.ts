@@ -6,7 +6,7 @@ export const PHASE4_MODULES: LearningModule[] = [
     moduleNumber: 13,
     phaseNumber: 4,
     phaseName: "Fase 4: Silogisme, Analitis & Figural",
-    tone: "c-graphite",
+    tone: "c-sapphire",
     title: "Silogisme Kategorik, Kuantor & Diagram Venn",
     subtitle:
       "Menguasai makna formal kuantor Semua/Sebagian/Tidak Ada, 4 hukum kesimpulan sah, aturan coret term tengah, dan anti-jebakan konversi ilegal.",
@@ -330,7 +330,7 @@ export const PHASE4_MODULES: LearningModule[] = [
     moduleNumber: 14,
     phaseNumber: 4,
     phaseName: "Fase 4: Silogisme, Analitis & Figural",
-    tone: "c-graphite",
+    tone: "c-sapphire",
     title: "Implikasi, Ekuivalensi, Modus Ponens & Tollens",
     subtitle:
       "Menguasai hukum ketat 'Jika p maka q', Modus Ponens-Tollens, ekuivalensi kontraposisi & disjungsi, Hukum De Morgan, serta anti-sesat pikir.",
@@ -362,7 +362,7 @@ export const PHASE4_MODULES: LearningModule[] = [
           kind: "logic-implication",
           title: "Papan Alur Inferensi Implikasi, Kontraposisi & Jebakan Konvers",
           caption:
-            "Amati perbedaan jalur panah sah (Modus Ponens, Modus Tollens, Kontraposisi) melawan jalur merah terlarang (Konvers dan Invers).",
+            "Amati perbedaan jalur panah sah (Modus Ponens, Modus Tollens, Kontraposisi) melawan jalur putus-putus terlarang (Konvers dan Invers).",
         },
         formula:
           "Modus Ponens: `p ⇒ q` dan `p` sah menyimpulkan `q` | Modus Tollens: `p ⇒ q` dan `~q` sah menyimpulkan `~p` | Silogisme Hipotetis: `p ⇒ q` dan `q ⇒ r` sah menyimpulkan `p ⇒ r` | Nilai Salah Implikasi: Hanya salah jika `p` benar dan `q` salah",
@@ -656,7 +656,7 @@ export const PHASE4_MODULES: LearningModule[] = [
     moduleNumber: 15,
     phaseNumber: 4,
     phaseName: "Fase 4: Silogisme, Analitis & Figural",
-    tone: "c-graphite",
+    tone: "c-sapphire",
     title: "Penalaran Analitis: Urutan, Jadwal & Meja Bundar",
     subtitle:
       "Menguasai teknik 3-langkah analitis, pemetaan urutan peringkat & jadwal bebas bentrok, orientasi meja bundar, dan eliminasi opsi cepat.",
@@ -938,7 +938,7 @@ export const PHASE4_MODULES: LearningModule[] = [
     moduleNumber: 16,
     phaseNumber: 4,
     phaseName: "Fase 4: Silogisme, Analitis & Figural",
-    tone: "c-graphite",
+    tone: "c-sapphire",
     title: "Figural: Rotasi 2D, Cermin, Matriks 3x3 & Jaring Kubus",
     subtitle:
       "Membedakan rotasi murni vs refleksi cermin, audit serial 4 atribut, strategi matriks 3x3 (Latin & XOR), dan aturan 1-lompatan jaring kubus 3D.",
