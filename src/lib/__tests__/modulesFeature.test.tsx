@@ -54,8 +54,13 @@ import {
   renderInlineMarkdown,
 } from "../../components/modules/ModuleRichMarkdown";
 import { ModuleDiagramFrame } from "../../components/modules/ModuleDiagramFrame";
+import { ModuleDrillArena } from "../../components/modules/ModuleDrillArena";
 import { ModulesCatalogView } from "../../components/modules/ModulesCatalogView";
 import { ModuleReaderModal } from "../../components/modules/ModuleReaderModal";
+import { PHASE7_MODULES } from "../../data/modules/phase7SkdTwk";
+import { PHASE8_FIGURAL_MODULES } from "../../data/modules/phase8SkdTiuFigural";
+import { PHASE8_VERBAL_NUM_MODULES } from "../../data/modules/phase8SkdTiuVerbalNum";
+import { PHASE9_MODULES } from "../../data/modules/phase9SkdTkp";
 import { Sidebar } from "../../components/layout/Sidebar";
 import { WebQuizResults } from "../../components/quiz/WebQuizResults";
 import type { ModuleDiagramKind } from "../../types/modules";
@@ -86,9 +91,27 @@ const EXPECTED_MODULE_IDS = [
   "mod-22-tkp-tik-antiradikalisme",
   "mod-23-bumn-akhlak",
   "mod-24-strategi-cat-pacing",
+  "mod-25-skd-twk-nasionalisme",
+  "mod-26-skd-twk-integritas",
+  "mod-27-skd-twk-konsensus",
+  "mod-28-skd-twk-belanegara",
+  "mod-29-skd-twk-bahasa",
+  "mod-30-skd-tiu-silogisme-analitis",
+  "mod-31-skd-tiu-logika-deduksi",
+  "mod-32-skd-tiu-aljabar-cerita",
+  "mod-33-skd-tiu-deret-matriks-angka",
+  "mod-34-skd-tiu-jarak-perbandingan",
+  "mod-35-skd-tiu-matriks-spasial",
+  "mod-36-skd-tiu-serial-analogi",
+  "mod-37-skd-tkp-pelayanan",
+  "mod-38-skd-tkp-jejaring",
+  "mod-39-skd-tkp-sosbud",
+  "mod-40-skd-tkp-profesionalisme",
+  "mod-41-skd-tkp-tik",
+  "mod-42-skd-tkp-antiradikalisme",
 ] as const;
 
-const ALL_DIAGRAM_KINDS: ModuleDiagramKind[] = [
+const FOUNDATION_DIAGRAM_KINDS: ModuleDiagramKind[] = [
   "order-of-ops",
   "fraction-bar",
   "percent-chain",
@@ -113,6 +136,20 @@ const ALL_DIAGRAM_KINDS: ModuleDiagramKind[] = [
   "tkp-digital-shield",
   "akhlak-hex",
   "cat-pacing-timeline",
+];
+
+const SKD_WALKTHROUGH_DIAGRAM_KINDS: ModuleDiagramKind[] = [
+  "figural-matrix-3x3",
+  "figural-serial-analogy",
+  "numeric-matrix-3x3",
+  "inductive-pattern-map",
+  "quantitative-3var-scale",
+  "tkp-dilemma-matrix",
+];
+
+const ALL_DIAGRAM_KINDS: ModuleDiagramKind[] = [
+  ...FOUNDATION_DIAGRAM_KINDS,
+  ...SKD_WALKTHROUGH_DIAGRAM_KINDS,
 ];
 
 beforeAll(() => {
@@ -224,11 +261,11 @@ function collectStrings(value: unknown, bucket: string[] = []): string[] {
   return bucket;
 }
 
-describe("Modul Belajar data integrity across all 24 modules", () => {
-  it("aligns all 6 phases, 24 metadata entries, lazy loaders, diagrams, MCQs, and EXERCISE_DOMAINS with zero em/en dashes", async () => {
-    expect(LEARNING_MODULE_COUNT).toBe(24);
-    expect(LEARNING_MODULE_PHASES).toHaveLength(6);
-    expect(LEARNING_MODULES_META).toHaveLength(24);
+describe("Modul Belajar data integrity across all 42 modules", () => {
+  it("aligns all 9 phases, 42 metadata entries, lazy loaders, 30 diagrams, MCQs, and EXERCISE_DOMAINS with zero em/en dashes", async () => {
+    expect(LEARNING_MODULE_COUNT).toBe(42);
+    expect(LEARNING_MODULE_PHASES).toHaveLength(9);
+    expect(LEARNING_MODULES_META).toHaveLength(42);
     expect(LEARNING_MODULES_META.map((m) => m.id)).toEqual([...EXPECTED_MODULE_IDS]);
 
     // Zero forbidden em dashes (U+2014) or en dashes (U+2013) in phase & metadata registry
@@ -247,12 +284,16 @@ describe("Modul Belajar data integrity across all 24 modules", () => {
     const phaseModuleIds = LEARNING_MODULE_PHASES.flatMap((p) => p.moduleIds);
     expect(phaseModuleIds).toEqual([...EXPECTED_MODULE_IDS]);
     for (const phase of LEARNING_MODULE_PHASES) {
-      expect(phase.moduleIds).toHaveLength(4);
+      if (phase.phaseNumber <= 6) {
+        expect(phase.moduleIds).toHaveLength(4);
+      } else {
+        expect(phase.moduleIds.length).toBeGreaterThanOrEqual(5);
+      }
       expect(validExerciseTypes.has(phase.linkedExerciseType)).toBe(true);
     }
 
     const allModules = await loadAllLearningModules();
-    expect(allModules).toHaveLength(24);
+    expect(allModules).toHaveLength(42);
     expect(allModules.map((m) => m.id)).toEqual([...EXPECTED_MODULE_IDS]);
 
     const seenDiagramKinds = new Set<ModuleDiagramKind>();
@@ -348,7 +389,7 @@ describe("Modul Belajar data integrity across all 24 modules", () => {
       }
     }
 
-    // All 24 interactive diagram kinds are used across the 24 modules
+    // All 30 interactive diagram kinds (24 foundation + 6 SKD walkthrough) are actively used across 42 modules
     for (const kind of ALL_DIAGRAM_KINDS) {
       expect(seenDiagramKinds.has(kind), `Unused diagram kind: ${kind}`).toBe(true);
     }
@@ -1121,23 +1162,44 @@ describe("ModuleDiagramFrame rendering & interactive states", () => {
 });
 
 describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () => {
-  it("renders 6 phases and 24 modules, filters by search/Fase 3/5/6/status, and opens reader modal", async () => {
+  it("renders 9 phases and 42 modules, filters by track/search/Fase/status, and opens reader modal", async () => {
     localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
     markModuleCompleted("mod-01-operasi-hitung");
 
     const mounted = mountUi(<ModulesCatalogView />, true);
 
     expect(mounted.container.textContent).toContain("Modul Belajar Karirfy");
-    expect(mounted.container.textContent).toContain("Progres Kurikulum: 1/24 Modul (4%)");
+    expect(mounted.container.textContent).toContain("Progres Kurikulum: 1/42 Modul (2%)");
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(42);
+
+    // Track switcher filter: Kurikulum Fondasi (24) vs Bedah Tryout SKD (18) vs Semua (42)
+    const fondasiBtn = Array.from(mounted.container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Kurikulum Fondasi",
+    );
+    clickElement(fondasiBtn);
     expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(24);
 
-    // Search filtering (Wave 1 + Wave 2 keywords)
+    const bedahBtn = Array.from(mounted.container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Bedah Tryout SKD",
+    );
+    clickElement(bedahBtn);
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(18);
+    expect(mounted.container.textContent).toContain("TIU · Penalaran Matriks 3x3 & Spasial");
+    expect(mounted.container.textContent).toContain("TKP · Pelayanan Publik & Solusi Cepat");
+
+    const allTrackBtn = Array.from(mounted.container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Semua (42)",
+    );
+    clickElement(allTrackBtn);
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(42);
+
+    // Search filtering (Wave 1 + Wave 2 + SKD Walkthrough keywords)
     const searchInput = mounted.container.querySelector<HTMLInputElement>(
       'input[aria-label="Cari modul belajar"]',
     );
     expect(searchInput).not.toBeNull();
     setInputValue(searchInput!, "silogisme");
-    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(4);
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card").length).toBeGreaterThanOrEqual(4);
     expect(mounted.container.textContent).toContain("Silogisme Kategorik");
 
     setInputValue(searchInput!, "kategorik");
@@ -1145,21 +1207,22 @@ describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () =>
     expect(mounted.container.textContent).toContain("Silogisme Kategorik");
 
     setInputValue(searchInput!, "pancasila");
-    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(1);
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card").length).toBeGreaterThanOrEqual(2);
     expect(mounted.container.textContent).toContain("Pengamalan Pancasila, Nasionalisme & Bela Negara");
+    expect(mounted.container.textContent).toContain("TWK · Nasionalisme & Pengamalan Pancasila");
 
     setInputValue(searchInput!, "korporasi");
     expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(1);
     expect(mounted.container.textContent).toContain("Core Values AKHLAK BUMN & Dilema Korporasi");
 
-    // Non-matching search shows empty state & reset restores all 24
+    // Non-matching search shows empty state & reset restores all 42
     setInputValue(searchInput!, "kata-yang-tidak-ada-xyz");
     expect(mounted.container.textContent).toContain("Tidak ada modul yang cocok");
     const resetBtn = Array.from(mounted.container.querySelectorAll("button")).find((b) =>
       (b.textContent || "").includes("Reset semua filter"),
     );
     clickElement(resetBtn);
-    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(24);
+    expect(mounted.container.querySelectorAll("button.roadmap-module-card")).toHaveLength(42);
 
     // Phase filter: Fase 3 -> 4 modules
     const fase3Btn = Array.from(mounted.container.querySelectorAll("button")).find(
@@ -1247,7 +1310,7 @@ describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () =>
     const p5Dialog = document.body.querySelector('[role="dialog"]')!;
     expect(p5Dialog.textContent).toContain("Pengamalan Pancasila, Nasionalisme & Bela Negara");
     expect(p5Dialog.querySelector('[data-diagram-kind="pancasila-pillars"]')).not.toBeNull();
-    expect(p5Dialog.querySelector('button[aria-label="Pilih Modul Belajar (24 Modul)"]')).not.toBeNull();
+    expect(p5Dialog.querySelector(`button[aria-label="Pilih Modul Belajar (${LEARNING_MODULE_COUNT} Modul)"]`)).not.toBeNull();
     mountedP5.unmount();
 
     // Open Phase 6 module (mod-23-bumn-akhlak)
@@ -1409,7 +1472,7 @@ describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () =>
     expect(loadModuleProgress().readerFontSize).toBe("lg");
 
     // Open nested Module Selector -> Escape closes selector first, then second Escape closes reader
-    const selectorTrigger = dialog.querySelector('button[aria-label="Pilih Modul Belajar (24 Modul)"]');
+    const selectorTrigger = dialog.querySelector(`button[aria-label="Pilih Modul Belajar (${LEARNING_MODULE_COUNT} Modul)"]`);
     clickElement(selectorTrigger);
     expect(
       document.body.querySelector('[role="dialog"][aria-label="Katalog Modul Belajar Karirfy"]'),
@@ -1640,7 +1703,7 @@ describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () =>
     });
     expect(progressFill?.style.width).toBe("75%");
 
-    const selectorTrigger = dialog.querySelector('button[aria-label="Pilih Modul Belajar (24 Modul)"]');
+    const selectorTrigger = dialog.querySelector(`button[aria-label="Pilih Modul Belajar (${LEARNING_MODULE_COUNT} Modul)"]`);
     clickElement(selectorTrigger);
 
     const getSelector = () =>
@@ -1682,10 +1745,284 @@ describe("ModulesCatalogView & ModuleReaderModal end-to-end interactions", () =>
     expect(progressFill?.style.width).toBe("0%");
 
     // Reopening selector shows cleared search query
-    clickElement(dialog.querySelector('button[aria-label="Pilih Modul Belajar (24 Modul)"]'));
+    clickElement(dialog.querySelector(`button[aria-label="Pilih Modul Belajar (${LEARNING_MODULE_COUNT} Modul)"]`));
     const reopenedInput = getSelector().querySelector<HTMLInputElement>('input[role="searchbox"]');
     expect(reopenedInput?.value).toBe("");
 
     mounted.unmount();
+  });
+
+  it("renders all 6 new interactive SKD diagram kinds and responds to mode toggles cleanly", () => {
+    const extraKinds: Array<{ kind: ModuleDiagramKind; tabText: string; expectedText: string }> = [
+      { kind: "figural-matrix-3x3", tabText: "XOR", expectedText: "XOR" },
+      { kind: "figural-serial-analogy", tabText: "Sudut Rotasi", expectedText: "+135" },
+      { kind: "numeric-matrix-3x3", tabText: "Digit Satuan", expectedText: "34" },
+      { kind: "inductive-pattern-map", tabText: "Analogi", expectedText: "Kota B" },
+      { kind: "quantitative-3var-scale", tabText: "Negatif", expectedText: "2,25" },
+      { kind: "tkp-dilemma-matrix", tabText: "Skor 4", expectedText: "Eskalasi Pasif" },
+    ];
+
+    for (const item of extraKinds) {
+      const m = mountUi(
+        <ModuleDiagramFrame diagram={{ kind: item.kind, title: `Diagram ${item.kind}` }} />,
+      );
+      expect(m.container.querySelector("svg")?.getAttribute("viewBox")).toBeTruthy();
+      const tab = Array.from(m.container.querySelectorAll('[role="tab"]')).find((el) =>
+        (el.textContent || "").includes(item.tabText),
+      );
+      expect(tab).toBeDefined();
+      clickElement(tab);
+      expect(m.container.textContent).toContain(item.expectedText);
+      m.unmount();
+    }
+  });
+
+  it("supports Rapid Drilling Mode with wrong-card retry queue until 100% mastered and completion persistence", async () => {
+    localStorage.setItem(KIPRAH_STORAGE_KEYS.guestMode, "true");
+    const mod01 = await loadLearningModuleById("mod-01-operasi-hitung");
+    expect(mod01).not.toBeNull();
+    const totalCards = mod01!.questions.length;
+
+    const Harness: React.FC = () => {
+      const [progress, setProgress] = React.useState(() => loadModuleProgress());
+      return (
+        <ModuleReaderModal
+          open={true}
+          moduleId="mod-01-operasi-hitung"
+          onClose={() => {}}
+          onSelectModuleId={() => {}}
+          progress={progress}
+          onProgressChange={setProgress}
+        />
+      );
+    };
+
+    const mounted = mountUi(<Harness />, true);
+    await waitForCondition(() =>
+      Boolean(document.body.querySelector('[role="dialog"]')?.textContent?.includes("Prolog Modul")),
+    );
+
+    const dialog = document.body.querySelector('[role="dialog"]')!;
+    const tab3 = Array.from(dialog.querySelectorAll('[role="tab"]')).find((b) =>
+      (b.textContent || "").includes("Pembahasan"),
+    );
+    clickElement(tab3);
+
+    const drillBtn = Array.from(dialog.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Mode Drilling Cepat"),
+    );
+    expect(drillBtn).toBeDefined();
+    clickElement(drillBtn);
+    expect(dialog.textContent).toContain("Rapid Drilling Active Recall");
+
+    const stripMd = (s: string) => s.replace(/[`*_]/g, "").trim();
+
+    // Answer card 1 wrongly once to test retry re-queue
+    const q1 = mod01!.questions[0];
+    const wrongOpt = q1.options.find((o) => o !== q1.correctAnswer)!;
+    const wrongBtn = Array.from(dialog.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes(stripMd(wrongOpt)),
+    );
+    expect(wrongBtn).toBeDefined();
+    clickElement(wrongBtn);
+    expect(dialog.textContent).toContain("antrean akhir");
+
+    const nextAfterWrong = Array.from(dialog.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Kartu Berikutnya"),
+    );
+    clickElement(nextAfterWrong);
+
+    // Master remaining queue (initial remaining + 1 requeued card = totalCards)
+    for (let step = 0; step < totalCards + 2; step += 1) {
+      if (dialog.textContent?.includes("Drilling Selesai")) break;
+      const matchedQ = mod01!.questions.find(
+        (cand) =>
+          dialog.textContent?.includes(stripMd(cand.question).slice(0, 24)) &&
+          dialog.textContent?.includes(stripMd(cand.correctAnswer)),
+      );
+      expect(matchedQ).toBeDefined();
+      const corrBtn = Array.from(dialog.querySelectorAll("button")).find((b) =>
+        (b.textContent || "").includes(stripMd(matchedQ!.correctAnswer)),
+      );
+      expect(corrBtn).toBeDefined();
+      clickElement(corrBtn);
+      const advBtn = Array.from(dialog.querySelectorAll("button")).find(
+        (b) =>
+          (b.textContent || "").includes("Kartu Berikutnya") ||
+          (b.textContent || "").includes("Lihat Hasil Drilling"),
+      );
+      clickElement(advBtn);
+    }
+
+    expect(dialog.textContent).toContain("Drilling Selesai");
+    expect(dialog.textContent).toContain(`${totalCards}/${totalCards} Mastered`);
+    expect(loadModuleProgress().completedModuleIds).toContain("mod-01-operasi-hitung");
+
+    mounted.unmount();
+  });
+});
+
+describe("SKD Walkthrough Paket 1 (18 Modules, 112 Examples, 11 SVGs, 46 TKP Rubrics)", () => {
+  it("verifies all 18 walkthrough modules (mod-25..42), 112 worked examples, 11 Figural SVGs, 46 TKP 5->1 rubrics, zero ASCII arrows, anti-spoiler UI, and mixed-deck drilling", async () => {
+    const validExerciseTypes = new Set(
+      EXERCISE_DOMAINS.flatMap((domain) => domain.topics.map((t) => t.type)),
+    );
+    const walkthroughMods = [
+      ...PHASE7_MODULES,
+      ...PHASE8_VERBAL_NUM_MODULES,
+      ...PHASE8_FIGURAL_MODULES,
+      ...PHASE9_MODULES,
+    ];
+    expect(walkthroughMods).toHaveLength(18);
+    expect(walkthroughMods.map((m) => m.moduleNumber)).toEqual(
+      Array.from({ length: 18 }, (_, i) => 25 + i),
+    );
+
+    const expectedCountsByModule: Record<string, number> = {
+      "mod-25-skd-twk-nasionalisme": 6,
+      "mod-26-skd-twk-integritas": 6,
+      "mod-27-skd-twk-konsensus": 6,
+      "mod-28-skd-twk-belanegara": 6,
+      "mod-29-skd-twk-bahasa": 6,
+      "mod-30-skd-tiu-silogisme-analitis": 7,
+      "mod-31-skd-tiu-logika-deduksi": 6,
+      "mod-32-skd-tiu-aljabar-cerita": 4,
+      "mod-33-skd-tiu-deret-matriks-angka": 4,
+      "mod-34-skd-tiu-jarak-perbandingan": 4,
+      "mod-35-skd-tiu-matriks-spasial": 5,
+      "mod-36-skd-tiu-serial-analogi": 6,
+      "mod-37-skd-tkp-pelayanan": 10,
+      "mod-38-skd-tkp-jejaring": 6,
+      "mod-39-skd-tkp-sosbud": 4,
+      "mod-40-skd-tkp-profesionalisme": 11,
+      "mod-41-skd-tkp-tik": 8,
+      "mod-42-skd-tkp-antiradikalisme": 7,
+    };
+
+    let twkExamples = 0;
+    let tiuVerbalNumExamples = 0;
+    let tiuFiguralSvgExamples = 0;
+    let tkpRubricExamples = 0;
+
+    for (const mod of walkthroughMods) {
+      expect(mod.track).toBe("skd_walkthrough");
+      expect(validExerciseTypes.has(mod.linkedExerciseType)).toBe(true);
+      expect(mod.sections.map((s) => s.stepNumber)).toEqual(["01", "02", "03", "04"]);
+      expect(mod.questions).toHaveLength(5);
+      expect(mod.errorSpottingTasks).toHaveLength(2);
+
+      let modExamples = 0;
+      for (const sec of mod.sections) {
+        expect(sec.formula?.includes("|")).toBe(true);
+        for (const ex of sec.examples ?? []) {
+          modExamples += 1;
+          expect(ex.sourceBadge).toBeTruthy();
+          expect(ex.timeTargetSec).toBeGreaterThan(0);
+          expect(ex.options).toHaveLength(5);
+          const correctOpts = (ex.options ?? []).filter((o) => o.isCorrect);
+          expect(correctOpts).toHaveLength(1);
+          const distractors = (ex.options ?? []).filter((o) => !o.isCorrect);
+          expect(distractors.every((d) => Boolean(d.trapReason?.trim()))).toBe(true);
+
+          if (mod.phaseNumber === 7) twkExamples += 1;
+          if (mod.phaseNumber === 8 && mod.moduleNumber <= 34) tiuVerbalNumExamples += 1;
+          if (mod.phaseNumber === 8 && mod.moduleNumber >= 35) {
+            expect(ex.imageUrl?.startsWith("data:image/svg+xml")).toBe(true);
+            tiuFiguralSvgExamples += 1;
+          }
+          if (mod.phaseNumber === 9) {
+            const scores = (ex.options ?? []).map((o) => o.score ?? 0).sort((a, b) => a - b);
+            expect(scores).toEqual([1, 2, 3, 4, 5]);
+            tkpRubricExamples += 1;
+          }
+        }
+      }
+      expect(modExamples).toBe(expectedCountsByModule[mod.id]);
+
+      for (const q of mod.questions) {
+        expect(q.options).toHaveLength(4);
+        expect(new Set(q.options).size).toBe(4);
+        expect(q.options.includes(q.correctAnswer)).toBe(true);
+      }
+
+      for (const str of collectStrings(mod)) {
+        expect(str.includes("\u2014")).toBe(false);
+        expect(str.includes("\u2013")).toBe(false);
+        expect(str.includes(" -> ")).toBe(false);
+      }
+    }
+
+    expect(twkExamples).toBe(30);
+    expect(tiuVerbalNumExamples).toBe(25);
+    expect(tiuFiguralSvgExamples).toBe(11);
+    expect(tkpRubricExamples).toBe(46);
+    expect(twkExamples + tiuVerbalNumExamples + tiuFiguralSvgExamples + tkpRubricExamples).toBe(112);
+
+    // ModuleReaderModal renders SVG images and Mode Uji Diri hides spoilers on mod-35
+    const Harness: React.FC = () => {
+      const [progress, setProgress] = React.useState(() => loadModuleProgress());
+      return (
+        <ModuleReaderModal
+          open={true}
+          moduleId="mod-35-skd-tiu-matriks-spasial"
+          onClose={() => {}}
+          onSelectModuleId={() => {}}
+          progress={progress}
+          onProgressChange={setProgress}
+        />
+      );
+    };
+    const readerMounted = mountUi(<Harness />, true);
+    await waitForCondition(() => {
+      const text = document.body.querySelector('[role="dialog"]')?.textContent ?? "";
+      return text.includes("Prolog Modul") && text.includes("TIU · Penalaran Matriks 3x3 & Spasial");
+    });
+    const dialog = document.body.querySelector('[role="dialog"]')!;
+    const svgImgs = Array.from(dialog.querySelectorAll("img")).filter((img) =>
+      (img.getAttribute("src") || "").startsWith("data:image/svg+xml"),
+    );
+    expect(svgImgs.length).toBeGreaterThanOrEqual(5);
+
+    const selfTestBtn = Array.from(dialog.querySelectorAll("button")).find((b) =>
+      (b.textContent || "").includes("Mode Uji Diri"),
+    );
+    expect(selfTestBtn).toBeDefined();
+    clickElement(selfTestBtn);
+    expect(dialog.textContent).toContain("Lihat Pembahasan");
+    expect(dialog.textContent).not.toContain("Audit opsi:");
+    const revealBtns = Array.from(dialog.querySelectorAll("button")).filter(
+      (b) => b.textContent?.trim() === "Lihat Pembahasan",
+    );
+    expect(revealBtns.length).toBeGreaterThan(0);
+    clickElement(revealBtns[0]);
+    expect(dialog.textContent).toContain("Audit opsi:");
+    readerMounted.unmount();
+
+    // Verify ModuleDrillArena mixed-deck counts across mod-25 (11), mod-35 (10 + SVG), mod-37 (15)
+    for (const [modObj, expectedTotal, heroTone] of [
+      [PHASE7_MODULES[0], 11, "c-crimson"],
+      [PHASE8_FIGURAL_MODULES[0], 10, "c-graphite"],
+      [PHASE9_MODULES[0], 15, "c-rose"],
+    ] as const) {
+      const dm = mountUi(
+        <ModuleDrillArena
+          module={modObj}
+          heroTone={heroTone}
+          theme="dark"
+          onRecordMistake={() => {}}
+          onCompleteMastery={() => {}}
+          onExitDrill={() => {}}
+        />,
+      );
+      expect(dm.container.textContent).toContain(`0/${expectedTotal} Dikuasai`);
+      expect(dm.container.textContent).toContain(`Sisa ${expectedTotal}`);
+      const mixBtn = Array.from(dm.container.querySelectorAll("button")).find((b) =>
+        (b.textContent || "").includes("Deck: Kuis + Soal Bedah"),
+      );
+      clickElement(mixBtn);
+      expect(dm.container.textContent).toContain("0/5 Dikuasai");
+      expect(dm.container.textContent).toContain("Sisa 5");
+      dm.unmount();
+    }
   });
 });

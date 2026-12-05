@@ -286,6 +286,144 @@ const MODULE_KEYWORD_CUES: Record<string, CompiledCue[]> = {
     { term: "skd", weight: 3, exactWord: true },
     { term: "waktu", weight: 2, exactWord: true },
   ]),
+  "mod-25-skd-twk-nasionalisme": compileCues([
+    { term: "bedah paket 1", weight: 8 },
+    { term: "piagam jakarta", weight: 9 },
+    { term: "wawasan nusantara", weight: 8 },
+    { term: "fungsi sosial hak milik", weight: 9 },
+    { term: "rekonsiliasi pasca", weight: 9 },
+    { term: "nasionalisme inklusif", weight: 8 },
+    { term: "pancasila", weight: 2 },
+  ]),
+  "mod-26-skd-twk-integritas": compileCues([
+    { term: "whistleblowing", weight: 9 },
+    { term: "wbs", weight: 8, exactWord: true },
+    { term: "pasal 12b", weight: 8 },
+    { term: "pasal 9", weight: 8 },
+    { term: "kesederhanaan", weight: 8 },
+    { term: "sppd", weight: 8, exactWord: true },
+    { term: "gratifikasi", weight: 2 },
+  ]),
+  "mod-27-skd-twk-konsensus": compileCues([
+    { term: "bank sentral", weight: 9 },
+    { term: "regulatory impact", weight: 9 },
+    { term: "pemakzulan", weight: 9 },
+    { term: "perjanjian internasional", weight: 9 },
+    { term: "bikameral lunak", weight: 9 },
+    { term: "dpd", weight: 7, exactWord: true },
+    { term: "interoperabilitas", weight: 8 },
+  ]),
+  "mod-28-skd-twk-belanegara": compileCues([
+    { term: "kedaulatan rupiah", weight: 9 },
+    { term: "dekrit", weight: 8, exactWord: true },
+    { term: "konstituante", weight: 9 },
+    { term: "hamengkubuwono", weight: 9 },
+    { term: "ketahanan sosial budaya", weight: 8 },
+    { term: "bela negara", weight: 2 },
+  ]),
+  "mod-29-skd-twk-bahasa": compileCues([
+    { term: "kalimat sumbang", weight: 9 },
+    { term: "kepaduan", weight: 8 },
+    { term: "anaforis", weight: 9 },
+    { term: "keparalelan", weight: 9 },
+    { term: "kesejajaran", weight: 8 },
+    { term: "nama jenis", weight: 8 },
+    { term: "eyd", weight: 2 },
+  ]),
+  "mod-30-skd-tiu-silogisme-analitis": compileCues([
+    { term: "penalaran induktif", weight: 9 },
+    { term: "hanya jika", weight: 8 },
+    { term: "de morgan", weight: 9 },
+    { term: "puskesmas kepulauan", weight: 9 },
+    { term: "dermaga", weight: 7, exactWord: true },
+    { term: "meja bundar", weight: 2 },
+  ]),
+  "mod-31-skd-tiu-logika-deduksi": compileCues([
+    { term: "tugas belajar", weight: 8 },
+    { term: "raperda", weight: 9 },
+    { term: "fifo", weight: 8, exactWord: true },
+    { term: "lifo", weight: 8, exactWord: true },
+    { term: "banjir bandang", weight: 8 },
+    { term: "jadwal kereta", weight: 8 },
+  ]),
+  "mod-32-skd-tiu-aljabar-cerita": compileCues([
+    { term: "tarif progresif", weight: 9, numericOnly: true },
+    { term: "diskon bertingkat", weight: 9, numericOnly: true },
+    { term: "kanstin", weight: 9 },
+    { term: "selisih kuadrat", weight: 8, numericOnly: true },
+    { term: "ongkir", weight: 7, numericOnly: true },
+    { term: "aljabar", weight: 2, numericOnly: true },
+  ]),
+  "mod-33-skd-tiu-deret-matriks-angka": compileCues([
+    { term: "matriks angka 3x3", weight: 9, numericOnly: true },
+    { term: "deret 3 larik", weight: 9, numericOnly: true },
+    { term: "deret pecahan", weight: 9, numericOnly: true },
+    { term: "pola kolom", weight: 8, numericOnly: true },
+    { term: "matriks", weight: 2, numericOnly: true },
+  ]),
+  "mod-34-skd-tiu-jarak-perbandingan": compileCues([
+    { term: "3 variabel", weight: 9, numericOnly: true },
+    { term: "tiga variabel", weight: 9, numericOnly: true },
+    { term: "akar sejenis", weight: 8, numericOnly: true },
+    { term: "parameter bebas", weight: 8, numericOnly: true },
+    { term: "kecukupan data", weight: 2, numericOnly: true },
+  ]),
+  "mod-35-skd-tiu-matriks-spasial": compileCues([
+    { term: "latin square", weight: 9 },
+    { term: "penalaran matriks 3x3", weight: 9 },
+    { term: "2-larik", weight: 8 },
+    { term: "lintasan", weight: 8 },
+    { term: "figural spasial", weight: 3 },
+  ]),
+  "mod-36-skd-tiu-serial-analogi": compileCues([
+    { term: "operasi xor", weight: 9 },
+    { term: "xor", weight: 8, exactWord: true },
+    { term: "8-sektor", weight: 9 },
+    { term: "kuadran", weight: 8 },
+    { term: "duplikasi elemen", weight: 8 },
+  ]),
+  "mod-37-skd-tkp-pelayanan": compileCues([
+    { term: "tkp 2026 - pelayanan publik", weight: 9 },
+    { term: "sidik jari lansia", weight: 9 },
+    { term: "pekerja shift", weight: 8 },
+    { term: "nomor terlewat", weight: 8 },
+    { term: "pelayanan publik", weight: 2 },
+  ]),
+  "mod-38-skd-tkp-jejaring": compileCues([
+    { term: "tkp 2026 - jejaring kerja", weight: 9 },
+    { term: "jejaring kerja", weight: 8 },
+    { term: "kalibrasi standar", weight: 8 },
+    { term: "lintas dinas", weight: 8 },
+    { term: "jejaring", weight: 2 },
+  ]),
+  "mod-39-skd-tkp-sosbud": compileCues([
+    { term: "tkp 2026 - sosial budaya", weight: 9 },
+    { term: "lahan adat", weight: 9 },
+    { term: "zona sakral", weight: 9 },
+    { term: "tetua adat", weight: 8 },
+    { term: "sosial budaya", weight: 2 },
+  ]),
+  "mod-40-skd-tkp-profesionalisme": compileCues([
+    { term: "tkp 2026 - profesionalisme", weight: 9 },
+    { term: "intervensi senior", weight: 9 },
+    { term: "sisa dana dinas", weight: 9 },
+    { term: "perkiraan harga", weight: 8 },
+    { term: "profesionalisme", weight: 2 },
+  ]),
+  "mod-41-skd-tkp-tik": compileCues([
+    { term: "tkp 2026 - adaptasi tik", weight: 9 },
+    { term: "jejak audit", weight: 9 },
+    { term: "ai generatif", weight: 9 },
+    { term: "csirt", weight: 8, exactWord: true },
+    { term: "uu pdp", weight: 2 },
+  ]),
+  "mod-42-skd-tkp-antiradikalisme": compileCues([
+    { term: "tkp 2026 - anti-radikalisme", weight: 9 },
+    { term: "moderasi ruang digital", weight: 9 },
+    { term: "pembinaan berjenjang", weight: 9 },
+    { term: "tabayyun", weight: 8 },
+    { term: "radikalisme", weight: 2 },
+  ]),
 };
 
 interface TopicAliasRule {
@@ -412,7 +550,7 @@ function isNumericTopic(cleanTopic: string): boolean {
     cleanTopic.includes("kombinatorika") ||
     cleanTopic.includes("deret") ||
     cleanTopic.includes("matriks") ||
-    /\bmod-0[1-9]\b|\bmod-1[0-2]\b/.test(cleanTopic)
+    /\bmod-0[1-9]\b|\bmod-1[0-2]\b|\bmod-3[2-4]\b/.test(cleanTopic)
   );
 }
 

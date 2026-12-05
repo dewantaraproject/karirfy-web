@@ -898,3 +898,66 @@
 .module-hero-cta:hover {
   opacity: 0.9;
 }
+
+/* Liquid Glass Inner Cards & SKD Walkthrough Containers */
+.gm-glass-card {
+  position: relative;
+  background:
+    radial-gradient(circle at 96% 4%, var(--phase-soft, rgba(255, 255, 255, 0.08)), transparent 46%),
+    var(--card-gradient-subtle, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--phase-border, rgba(255, 255, 255, 0.14));
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 10px 26px -14px rgba(0, 0, 0, 0.45);
+}
+
+.light .gm-glass-card,
+:root[data-theme="light"] .gm-glass-card {
+  background:
+    radial-gradient(circle at 96% 4%, var(--phase-soft, rgba(99, 102, 241, 0.12)), transparent 48%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.9) 0%, rgba(246, 248, 253, 0.78) 100%);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 26px -12px rgba(25, 30, 48, 0.08);
+}
+
+.gm-glass-example {
+  position: relative;
+  padding: 16px 18px 16px 22px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid var(--phase-border, rgba(255, 255, 255, 0.12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.gm-glass-example::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 16px;
+  bottom: 16px;
+  width: 3px;
+  border-radius: 99px;
+  background: var(--phase-grad);
+}
+
+.light .gm-glass-example,
+:root[data-theme="light"] .gm-glass-example {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(247, 249, 255, 0.72) 100%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 8px 18px -10px rgba(15, 23, 42, 0.06);
+}
+
+.gm-glass-ribbon {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--phase-soft, var(--ctrl));
+  border: 1px solid var(--phase-border, var(--line-strong));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}

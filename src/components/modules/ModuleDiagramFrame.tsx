@@ -1,5 +1,10 @@
 import React, { useId, useState } from "react";
 import type { ModuleDiagramKind, ModuleDiagramSpec } from "../../types/modules";
+import {
+  isSkdExtraDiagramKind,
+  SKD_EXTRA_DIAGRAM_HINTS,
+  SkdExtraDiagramCanvas,
+} from "./SkdDiagramExtras";
 
 const SVG_FONT = '"Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif';
 const TABULAR_STYLE: React.CSSProperties = { fontVariantNumeric: "tabular-nums" };
@@ -41,6 +46,7 @@ const HINT_BY_KIND: Record<ModuleDiagramKind, string> = {
   "tkp-digital-shield": "Pilih protokol digital & SARA",
   "akhlak-hex": "Klik 6 pilar AKHLAK BUMN",
   "cat-pacing-timeline": "Klik blok subtes 100 menit",
+  ...SKD_EXTRA_DIAGRAM_HINTS,
 };
 
 interface ToggleOption<T extends string> {
@@ -7247,6 +7253,9 @@ function CatPacingTimelineDiagram({ title }: { title: string }) {
    DISPATCHER & EXPORTED FRAME COMPONENT
    ============================================================================ */
 function DiagramCanvas({ diagram }: { diagram: ModuleDiagramSpec }) {
+  if (isSkdExtraDiagramKind(diagram.kind)) {
+    return <SkdExtraDiagramCanvas kind={diagram.kind} title={diagram.title} />;
+  }
   switch (diagram.kind) {
     case "order-of-ops":
       return <OrderOfOpsDiagram title={diagram.title} />;

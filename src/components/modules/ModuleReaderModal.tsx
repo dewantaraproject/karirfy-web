@@ -55,6 +55,8 @@ import {
   renderInlineMarkdown,
 } from "./ModuleRichMarkdown";
 import { ModuleDiagramFrame } from "./ModuleDiagramFrame";
+import { ModuleDrillArena } from "./ModuleDrillArena";
+import { themeQuestionSvg } from "../../lib/questionSvg";
 import { cn } from "../../lib/utils";
 import type { QuestionItem } from "../../types";
 import type { LearningModule, ModulePracticeQuestion } from "../../types/modules";
@@ -177,6 +179,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
   const [submittedQuiz, setSubmittedQuiz] = useState<Record<string, boolean>>({});
   const [revealedFixes, setRevealedFixes] = useState<Record<string, boolean>>({});
   const [quizFinished, setQuizFinished] = useState(false);
+  const [practiceMode, setPracticeMode] = useState<"list" | "drill">("list");
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const onProgressChangeRef = useRef(onProgressChange);
@@ -230,6 +233,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
     setSubmittedQuiz({});
     setRevealedFixes({});
     setQuizFinished(false);
+    setPracticeMode("list");
 
     const updated = setModuleLastViewed(currentMeta.id);
     onProgressChangeRef.current(updated);
@@ -323,6 +327,31 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
     onLaunchExercise(currentMeta.linkedExerciseType);
   };
 
+  const logPracticeMistake = useCallback(
+    (q: ModulePracticeQuestion, choice: string) => {
+      if (!loadedModule) return;
+      const payload = [buildKarirfyQuestionFromPractice(loadedModule, q, choice)];
+      if (onRecordMistakes) {
+        onRecordMistakes(payload);
+      } else if (dataContext?.recordModuleQuizMistakes) {
+        dataContext.recordModuleQuizMistakes(payload);
+      } else {
+        fallbackPersistModuleMistakes(payload);
+      }
+    },
+    [loadedModule, onRecordMistakes, dataContext],
+  );
+
+  const handleDrillMasteryComplete = useCallback(
+    (firstPassPct: number) => {
+      if (!loadedModule) return;
+      let updated = recordModuleQuizScore(loadedModule.id, firstPassPct);
+      updated = markModuleCompleted(loadedModule.id);
+      onProgressChangeRef.current(updated);
+    },
+    [loadedModule],
+  );
+
   const handleAnswerSelect = (q: ModulePracticeQuestion, choice: string) => {
     if (!loadedModule || submittedQuiz[q.id]) return;
 
@@ -333,14 +362,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
 
     // Log wrong answer immediately into Karirfy Bank Evaluasi SRS
     if (choice !== q.correctAnswer) {
-      const payload = [buildKarirfyQuestionFromPractice(loadedModule, q, choice)];
-      if (onRecordMistakes) {
-        onRecordMistakes(payload);
-      } else if (dataContext?.recordModuleQuizMistakes) {
-        dataContext.recordModuleQuizMistakes(payload);
-      } else {
-        fallbackPersistModuleMistakes(payload);
-      }
+      logPracticeMistake(q, choice);
     }
 
     const allQuestions = loadedModule.questions ?? [];
@@ -365,6 +387,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
     setUserAnswers({});
     setSubmittedQuiz({});
     setQuizFinished(false);
+    setPracticeMode("list");
   };
 
   const quizScore = useMemo(() => {
@@ -907,9 +930,16 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                   {/* Prolog Modul */}
                   {loadedModule.mentalModelIntro && (
                     <section className="gm-prolog" aria-label="Prolog Modul">
-                      <span className="text-[11px] font-bold uppercase tracking-wider gm-accent-text">
-                        Prolog Modul
-                      </span>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider gm-accent-text">
+                          Prolog Modul
+                        </span>
+                        {currentMeta.sourceTryoutLabel && (
+                          <span className="px-2.5 py-0.5 rounded-full apple-sub-box border border-[var(--phase-border)] text-[10.5px] font-bold text-[var(--text-primary)]">
+                            Bedah: {currentMeta.sourceTryoutLabel}
+                          </span>
+                        )}
+                      </div>
                       <ModuleRichMarkdown
                         text={loadedModule.mentalModelIntro}
                         className="text-[var(--text-secondary)]"
@@ -921,7 +951,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                   {loadedModule.sections.map((sec, sIdx) => (
                     <section
                       key={sIdx}
-                      className="p-5 sm:p-6 rounded-[26px] apple-card space-y-4"
+                      className="p-5 sm:p-6 rounded-[26px] apple-card gm-glass-card space-y-4"
                     >
                       <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--line)]">
                         <span className="gm-step-pill shrink-0">{sec.stepNumber}</span>
@@ -996,14 +1026,26 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                               return (
                                 <div
                                   key={exIdx}
-                                  className="p-4 rounded-2xl apple-sub-box space-y-2.5"
+                                  className="gm-glass-example space-y-3"
                                 >
                                   <div className="flex items-start justify-between gap-3">
-                                    <div className="space-y-1 min-w-0">
-                                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                                        Contoh {exIdx + 1}
-                                      </span>
-                                      <p className="font-semibold text-xs sm:text-sm text-[var(--text-primary)] leading-snug">
+                                    <div className="space-y-1.5 min-w-0">
+                                      <div className="flex flex-wrap items-center gap-1.5">
+                                        <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                                          Contoh {exIdx + 1}
+                                        </span>
+                                        {ex.sourceBadge && (
+                                          <span className="px-2 py-0.5 rounded-full apple-card border border-[var(--phase-border)] text-[10px] font-bold gm-accent-text">
+                                            {ex.sourceBadge}
+                                          </span>
+                                        )}
+                                        {ex.timeTargetSec && (
+                                          <span className="px-2 py-0.5 rounded-full apple-sub-box text-[10px] font-semibold text-[var(--text-secondary)] amount">
+                                            Target {ex.timeTargetSec} dtk
+                                          </span>
+                                        )}
+                                      </div>
+                                      <p className="font-semibold text-xs sm:text-sm text-[var(--text-primary)] leading-snug whitespace-pre-line">
                                         {renderInlineMarkdown(ex.problem)}
                                       </p>
                                     </div>
@@ -1023,6 +1065,53 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                     )}
                                   </div>
 
+                                  {ex.imageUrl && (
+                                    <div className="p-3 rounded-2xl bg-[#f8fafc] border border-[var(--line)] max-w-2xl">
+                                      <img
+                                        src={themeQuestionSvg(ex.imageUrl, theme)}
+                                        alt={`Visual ${ex.sourceBadge || `Contoh ${exIdx + 1}`}`}
+                                        className="w-full h-auto block rounded-lg"
+                                      />
+                                    </div>
+                                  )}
+
+                                  {ex.options && ex.options.length > 0 && (
+                                    <div className="grid grid-cols-1 gap-1.5">
+                                      {ex.options.map((opt) => {
+                                        const isWinner = isRevealed && (opt.isCorrect || opt.score === 5);
+                                        const hasScore = isRevealed && typeof opt.score === "number";
+                                        return (
+                                          <div
+                                            key={opt.id}
+                                            className={cn(
+                                              "px-3 py-2 rounded-xl border text-xs flex flex-col gap-1 transition-colors",
+                                              isWinner
+                                                ? "gm-option-correct font-semibold"
+                                                : "apple-sub-box border-[var(--line)] text-[var(--text-secondary)]",
+                                            )}
+                                          >
+                                            <div className="flex items-start justify-between gap-2">
+                                              <span>
+                                                <strong className="uppercase mr-1.5">{opt.id}.</strong>
+                                                {renderInlineMarkdown(opt.text)}
+                                              </span>
+                                              {isRevealed && (opt.isCorrect || hasScore) && (
+                                                <span className="shrink-0 px-2 py-0.5 rounded-full apple-card text-[10px] font-bold amount">
+                                                  {hasScore ? `Skor ${opt.score}` : "Kunci"}
+                                                </span>
+                                              )}
+                                            </div>
+                                            {isRevealed && opt.trapReason && !isWinner && (
+                                              <span className="text-[11px] text-[var(--text-tertiary)] pl-4">
+                                                Audit opsi: {renderInlineMarkdown(opt.trapReason)}
+                                              </span>
+                                            )}
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
+
                                   {isRevealed ? (
                                     <div className="pt-2 border-t border-[var(--line)] space-y-2">
                                       <ol className="space-y-1.5 text-xs text-[var(--text-secondary)]">
@@ -1038,7 +1127,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                           </li>
                                         ))}
                                       </ol>
-                                      <div className="px-3 py-2 rounded-xl apple-card text-xs flex flex-wrap items-center justify-between gap-2">
+                                      <div className="gm-glass-ribbon text-xs flex flex-wrap items-center justify-between gap-2">
                                         <span className="font-bold text-[var(--text-primary)]">
                                           Jawaban: {renderInlineMarkdown(ex.answer)}
                                         </span>
@@ -1051,7 +1140,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                     </div>
                                   ) : (
                                     <p className="text-[11.5px] text-[var(--text-tertiary)] italic pt-1 border-t border-[var(--line)]">
-                                      Kerjakan terlebih dahulu di kertas coretan, lalu klik Lihat Pembahasan untuk memeriksa langkah dan jawaban akhir.
+                                      Kerjakan terlebih dahulu di kertas coretan, lalu klik Lihat Pembahasan untuk memeriksa langkah, audit opsi, dan jawaban akhir.
                                     </p>
                                   )}
                                 </div>
@@ -1162,7 +1251,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
 
                   {/* Pohon Keputusan Cepat */}
                   {loadedModule.decisionTree && loadedModule.decisionTree.length > 0 && (
-                    <div className="p-5 sm:p-6 rounded-[26px] apple-card space-y-4">
+                    <div className="p-5 sm:p-6 rounded-[26px] apple-card gm-glass-card space-y-4">
                       <h2 className="text-lg font-bold text-[var(--text-primary)]">
                         Pohon Keputusan Cepat
                       </h2>
@@ -1206,7 +1295,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
 
                   {/* Penerapan di Ujian Karirfy */}
                   {loadedModule.examBridge && (
-                    <div className="p-5 sm:p-6 rounded-[26px] apple-card space-y-3">
+                    <div className="p-5 sm:p-6 rounded-[26px] apple-card gm-glass-card space-y-3">
                       <div className="flex items-center gap-2">
                         <Award className="w-4 h-4 text-[var(--text-primary)]" />
                         <h2 className="text-lg font-bold text-[var(--text-primary)]">
@@ -1248,38 +1337,95 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
               {activeTab === "practice" && (
                 <div className="space-y-5">
                   {loadedModule.questions && loadedModule.questions.length > 0 && (
-                    <div className="space-y-4">
-                      {loadedModule.questions.map((q, qIdx) => {
-                        const selected = userAnswers[q.id];
-                        const isAnswered = Boolean(submittedQuiz[q.id]);
-                        const isCorrect = selected === q.correctAnswer;
+                    <div className="p-4 sm:p-5 rounded-[24px] apple-card gm-glass-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="space-y-0.5">
+                        <p className="text-xs font-bold text-[var(--text-primary)]">
+                          Mode Latihan &amp; Retensi Cepat
+                        </p>
+                        <p className="text-[11px] text-[var(--text-secondary)]">
+                          Pilih Daftar Kuis untuk membaca per nomor atau Mode Drilling Cepat (kartu salah otomatis diulang sampai dikuasai).
+                        </p>
+                      </div>
+                      <div className="apple-segmented-track shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setPracticeMode("list")}
+                          className={cn(
+                            "apple-segmented-btn whitespace-nowrap",
+                            practiceMode === "list" && "apple-segmented-btn-active",
+                          )}
+                        >
+                          Daftar Kuis
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPracticeMode("drill")}
+                          className={cn(
+                            "apple-segmented-btn whitespace-nowrap inline-flex items-center gap-1.5",
+                            practiceMode === "drill" && "apple-segmented-btn-active",
+                          )}
+                        >
+                          <Zap className="w-3 h-3" />
+                          <span>Mode Drilling Cepat</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
-                        return (
-                          <div
-                            key={q.id}
-                            className="p-5 sm:p-6 rounded-[26px] apple-card space-y-4"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="px-3 py-1 rounded-full apple-sub-box text-[11px] font-bold text-[var(--text-primary)]">
-                                Soal {qIdx + 1} · {q.difficulty}
-                              </span>
-                              {isAnswered && (
-                                <span
-                                  className={cn(
-                                    "text-xs font-bold px-3 py-1 rounded-full",
-                                    isCorrect
-                                      ? "gm-pill-active"
-                                      : "apple-sub-box text-[var(--text-secondary)] border border-[var(--line)]",
+                  {practiceMode === "drill" ? (
+                    <ModuleDrillArena
+                      module={loadedModule}
+                      heroTone={heroTone}
+                      theme={theme}
+                      onRecordMistake={logPracticeMistake}
+                      onCompleteMastery={handleDrillMasteryComplete}
+                      onExitDrill={() => setPracticeMode("list")}
+                    />
+                  ) : (
+                    <>
+                      {loadedModule.questions && loadedModule.questions.length > 0 && (
+                        <div className="space-y-4">
+                          {loadedModule.questions.map((q, qIdx) => {
+                            const selected = userAnswers[q.id];
+                            const isAnswered = Boolean(submittedQuiz[q.id]);
+                            const isCorrect = selected === q.correctAnswer;
+
+                            return (
+                              <div
+                                key={q.id}
+                                className="p-5 sm:p-6 rounded-[26px] apple-card gm-glass-card space-y-4"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="px-3 py-1 rounded-full apple-sub-box text-[11px] font-bold text-[var(--text-primary)]">
+                                    Soal {qIdx + 1} · {q.difficulty}
+                                  </span>
+                                  {isAnswered && (
+                                    <span
+                                      className={cn(
+                                        "text-xs font-bold px-3 py-1 rounded-full",
+                                        isCorrect
+                                          ? "gm-pill-active"
+                                          : "apple-sub-box text-[var(--text-secondary)] border border-[var(--line)]",
+                                      )}
+                                    >
+                                      {isCorrect ? "✓ Tepat" : "Masuk Bank Evaluasi SRS"}
+                                    </span>
                                   )}
-                                >
-                                  {isCorrect ? "✓ Tepat" : "Masuk Bank Evaluasi SRS"}
-                                </span>
-                              )}
-                            </div>
+                                </div>
 
-                            <p className="text-sm sm:text-base font-semibold text-[var(--text-primary)] leading-snug">
-                              {renderInlineMarkdown(q.question)}
-                            </p>
+                                <p className="text-sm sm:text-base font-semibold text-[var(--text-primary)] leading-snug">
+                                  {renderInlineMarkdown(q.question)}
+                                </p>
+
+                                {q.imageUrl && (
+                                  <div className="p-3 rounded-2xl bg-[#f8fafc] border border-[var(--line)] max-w-md">
+                                    <img
+                                      src={themeQuestionSvg(q.imageUrl, theme)}
+                                      alt={`Visual Soal ${qIdx + 1}`}
+                                      className="w-full h-auto block rounded-lg"
+                                    />
+                                  </div>
+                                )}
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                               {q.options.map((opt, optIdx) => {
@@ -1399,7 +1545,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                   {/* Bedah Kesalahan Umum */}
                   {loadedModule.errorSpottingTasks &&
                     loadedModule.errorSpottingTasks.length > 0 && (
-                      <div className="p-5 sm:p-6 rounded-[26px] apple-card space-y-4">
+                      <div className="p-5 sm:p-6 rounded-[26px] apple-card gm-glass-card space-y-4">
                         <div>
                           <span className="px-3 py-1 rounded-full apple-sub-box text-[11px] font-bold text-[var(--text-primary)]">
                             Bedah Kesalahan Umum (Temukan &amp; Perbaiki)
@@ -1454,6 +1600,8 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                         </div>
                       </div>
                     )}
+                    </>
+                  )}
                 </div>
               )}
 
@@ -1504,7 +1652,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                   const answeredQuizCount = (loadedModule.questions ?? []).filter(
                     (q) => submittedQuiz[q.id],
                   ).length;
-                  const canAdvance = totalQuizCount === 0 || quizFinished;
+                  const canAdvance = totalQuizCount === 0 || quizFinished || isCompleted;
 
                   if (!nextMeta) return null;
                   if (!canAdvance) {

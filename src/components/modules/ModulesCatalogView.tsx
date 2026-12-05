@@ -46,6 +46,7 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
   );
   const [query, setQuery] = useState("");
   const [phaseFilter, setPhaseFilter] = useState<string>("all");
+  const [trackFilter, setTrackFilter] = useState<"all" | "foundation" | "skd_walkthrough">("all");
   const [statusFilter, setStatusFilter] = useState<
     "all" | "todo" | "done" | "bookmarked"
   >("all");
@@ -102,10 +103,24 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
     return firstUncompleted ?? LEARNING_MODULES_META[0];
   }, [progress.lastViewedModuleId, completedSet, moduleById]);
 
+  const hasSkdWalkthrough = useMemo(
+    () => LEARNING_MODULE_PHASES.some((p) => p.track === "skd_walkthrough"),
+    [],
+  );
+
+  const trackPhases = useMemo(
+    () =>
+      LEARNING_MODULE_PHASES.filter((phase) => {
+        if (trackFilter === "all") return true;
+        return (phase.track ?? "foundation") === trackFilter;
+      }),
+    [trackFilter],
+  );
+
   const filteredPhases = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    return LEARNING_MODULE_PHASES.filter(
+    return trackPhases.filter(
       (phase) =>
         phaseFilter === "all" || String(phase.phaseNumber) === phaseFilter,
     )
@@ -148,7 +163,7 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
         };
       })
       .filter((entry) => entry.modules.length > 0);
-  }, [query, phaseFilter, statusFilter, completedSet, bookmarkedSet, moduleById]);
+  }, [query, phaseFilter, trackPhases, statusFilter, completedSet, bookmarkedSet, moduleById]);
 
   return (
     <div className="space-y-5">
@@ -236,6 +251,32 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+          {hasSkdWalkthrough && (
+            <div className="apple-segmented-track shrink-0">
+              {(
+                [
+                  { id: "all", label: `Semua (${LEARNING_MODULE_COUNT})` },
+                  { id: "foundation", label: "Kurikulum Fondasi" },
+                  { id: "skd_walkthrough", label: "Bedah Tryout SKD" },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => {
+                    setTrackFilter(t.id);
+                    setPhaseFilter("all");
+                  }}
+                  className={cn(
+                    "apple-segmented-btn whitespace-nowrap shrink-0",
+                    trackFilter === t.id && "apple-segmented-btn-active",
+                  )}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="apple-segmented-track max-w-full overflow-x-auto no-scrollbar">
             <button
               type="button"
@@ -247,7 +288,7 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
             >
               Semua Fase
             </button>
-            {LEARNING_MODULE_PHASES.map((phase) => (
+            {trackPhases.map((phase) => (
               <button
                 key={phase.phaseNumber}
                 type="button"
@@ -311,6 +352,7 @@ export const ModulesCatalogView: React.FC<ModulesCatalogViewProps> = ({
             type="button"
             onClick={() => {
               setQuery("");
+              setTrackFilter("all");
               setPhaseFilter("all");
               setStatusFilter("all");
             }}

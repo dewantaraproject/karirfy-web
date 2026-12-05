@@ -29,7 +29,17 @@ export type ModuleDiagramKind =
   | "tkp-score-ladder"
   | "tkp-digital-shield"
   | "akhlak-hex"
-  | "cat-pacing-timeline";
+  | "cat-pacing-timeline"
+  | "figural-matrix-3x3"
+  | "figural-serial-analogy"
+  | "numeric-matrix-3x3"
+  | "inductive-pattern-map"
+  | "quantitative-3var-scale"
+  | "tkp-dilemma-matrix";
+
+export type ModuleTrack = "foundation" | "skd_walkthrough";
+
+export type ModulePhaseNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 export interface ModuleDiagramSpec {
   kind: ModuleDiagramKind;
@@ -37,11 +47,23 @@ export interface ModuleDiagramSpec {
   caption?: string;
 }
 
+export interface ModuleExampleOption {
+  id: string;
+  text: string;
+  score?: number;
+  isCorrect?: boolean;
+  trapReason?: string;
+}
+
 export interface ModuleExample {
   problem: string;
   steps: string[];
   answer: string;
   shortcutNote?: string;
+  sourceBadge?: string;
+  timeTargetSec?: number;
+  imageUrl?: string;
+  options?: ModuleExampleOption[];
 }
 
 export interface ModuleContrastive {
@@ -93,6 +115,7 @@ export interface ModulePracticeQuestion {
   id: string;
   difficulty: "Dasar" | "Menengah" | "Lanjutan";
   question: string;
+  imageUrl?: string;
   options: string[];
   correctAnswer: string;
   ruleReference: string;
@@ -110,8 +133,10 @@ export interface ModuleErrorSpottingTask {
 export interface LearningModuleMeta {
   id: string;
   moduleNumber: number;
-  phaseNumber: 1 | 2 | 3 | 4 | 5 | 6;
+  phaseNumber: ModulePhaseNumber;
   phaseName: string;
+  track?: ModuleTrack;
+  sourceTryoutLabel?: string;
   tone: ModulePhaseTone;
   title: string;
   subtitle: string;
@@ -133,12 +158,14 @@ export interface LearningModule extends LearningModuleMeta {
 }
 
 export interface LearningModulePhase {
-  phaseNumber: 1 | 2 | 3 | 4 | 5 | 6;
+  phaseNumber: ModulePhaseNumber;
   code: string;
   title: string;
   fullName: string;
   subtitle: string;
   focusLabel: string;
+  track?: ModuleTrack;
+  sourceTryoutLabel?: string;
   tone: ModulePhaseTone;
   moduleIds: string[];
   linkedExerciseType: string;

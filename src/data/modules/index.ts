@@ -107,6 +107,69 @@ export const LEARNING_MODULE_PHASES: LearningModulePhase[] = [
     ],
     linkedExerciseType: "Core Values AKHLAK",
   },
+  {
+    phaseNumber: 7,
+    code: "Fase 7",
+    title: "Bedah Tryout SKD TWK (Paket 1 · 30 Soal)",
+    fullName: "Fase 7: Bedah Tryout SKD TWK (Paket 1 · 30 Soal)",
+    subtitle:
+      "Kupas tuntas 30 soal TWK Tryout SKD Paket 1: Nasionalisme, Integritas & Gratifikasi, Pilar Negara UUD 1945, Bela Negara, dan Bahasa Indonesia EYD V.",
+    focusLabel: "Bedah TWK Paket 1",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 30 Soal TWK",
+    tone: "c-crimson",
+    moduleIds: [
+      "mod-25-skd-twk-nasionalisme",
+      "mod-26-skd-twk-integritas",
+      "mod-27-skd-twk-konsensus",
+      "mod-28-skd-twk-belanegara",
+      "mod-29-skd-twk-bahasa",
+    ],
+    linkedExerciseType: "National Foundation",
+  },
+  {
+    phaseNumber: 8,
+    code: "Fase 8",
+    title: "Bedah Tryout SKD TIU Visual & Logika (Paket 1 · 35 Soal)",
+    fullName: "Fase 8: Bedah Tryout SKD TIU Visual & Logika (Paket 1 · 35 Soal)",
+    subtitle:
+      "Kupas 35 soal TIU Paket 1 berbasis diagram visual interaktif: Silogisme & Induktif, Logika & Jadwal, Aljabar, Deret & Matriks 3x3, Perbandingan 3 Variabel, serta 11 Figural SVG asli.",
+    focusLabel: "Bedah TIU Paket 1",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 35 Soal TIU",
+    tone: "c-graphite",
+    moduleIds: [
+      "mod-30-skd-tiu-silogisme-analitis",
+      "mod-31-skd-tiu-logika-deduksi",
+      "mod-32-skd-tiu-aljabar-cerita",
+      "mod-33-skd-tiu-deret-matriks-angka",
+      "mod-34-skd-tiu-jarak-perbandingan",
+      "mod-35-skd-tiu-matriks-spasial",
+      "mod-36-skd-tiu-serial-analogi",
+    ],
+    linkedExerciseType: "TIU Figural Spasial",
+  },
+  {
+    phaseNumber: 9,
+    code: "Fase 9",
+    title: "Bedah Tryout SKD TKP 6 Aspek (Paket 1 · 45 Soal)",
+    fullName: "Fase 9: Bedah Tryout SKD TKP 6 Aspek (Paket 1 · 45 Soal)",
+    subtitle:
+      "Bedah tuntas seluruh 45 soal TKP Paket 1 skala 5 ke 1 pada 6 aspek resmi KepmenPANRB: Pelayanan Publik, Jejaring Kerja, Sosial Budaya, Profesionalisme, TIK, dan Anti-Radikalisme.",
+    focusLabel: "Bedah TKP Paket 1",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 45 Soal TKP",
+    tone: "c-rose",
+    moduleIds: [
+      "mod-37-skd-tkp-pelayanan",
+      "mod-38-skd-tkp-jejaring",
+      "mod-39-skd-tkp-sosbud",
+      "mod-40-skd-tkp-profesionalisme",
+      "mod-41-skd-tkp-tik",
+      "mod-42-skd-tkp-antiradikalisme",
+    ],
+    linkedExerciseType: "Work Personality",
+  },
 ];
 
 export const LEARNING_MODULES_META: LearningModuleMeta[] = [
@@ -457,6 +520,300 @@ export const LEARNING_MODULES_META: LearningModuleMeta[] = [
     linkedExerciseType: "Situational Judgement",
     tags: ["cat", "manajemen waktu", "pacing", "passing grade", "skd", "strategi ujian"],
   },
+
+  // Fase 7: Bedah Tryout SKD TWK (c-crimson)
+  {
+    id: "mod-25-skd-twk-nasionalisme",
+    moduleNumber: 25,
+    phaseNumber: 7,
+    phaseName: "Fase 7: Bedah Tryout SKD TWK (Paket 1 · 30 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 6 Soal TWK",
+    tone: "c-crimson",
+    title: "TWK · Nasionalisme & Pengamalan Pancasila",
+    subtitle:
+      "Bedah 6 soal Paket 1: Kompromi Piagam Jakarta, kedaulatan pulau terluar, batas pembubaran ormas, kemanusiaan lintas batas, fungsi sosial hak milik, dan rekonsiliasi pasca-pilkada.",
+    levelBadge: "Fase 7 · Bedah TWK #1-6",
+    estimatedMinutes: 20,
+    linkedExerciseType: "National Foundation",
+    tags: ["skd", "bedah paket 1", "twk", "nasionalisme", "pancasila", "sila 1-5", "piagam jakarta"],
+  },
+  {
+    id: "mod-26-skd-twk-integritas",
+    moduleNumber: 26,
+    phaseNumber: 7,
+    phaseName: "Fase 7: Bedah Tryout SKD TWK (Paket 1 · 30 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 6 Soal TWK",
+    tone: "c-crimson",
+    title: "TWK · Integritas ASN, Gratifikasi & Antikorupsi",
+    subtitle:
+      "Bedah 6 soal Paket 1: Voucer wisata mitra kerja, netralitas camat di pilkada, antrean izin & pungli, SPPD ganda, perlindungan pelapor (WBS), dan gaya hidup mewah pejabat pajak.",
+    levelBadge: "Fase 7 · Bedah TWK #7-12",
+    estimatedMinutes: 20,
+    linkedExerciseType: "TWK Integritas",
+    tags: ["skd", "bedah paket 1", "twk", "integritas", "gratifikasi", "netralitas asn", "wbs", "antikorupsi"],
+  },
+  {
+    id: "mod-27-skd-twk-konsensus",
+    moduleNumber: 27,
+    phaseNumber: 7,
+    phaseName: "Fase 7: Bedah Tryout SKD TWK (Paket 1 · 30 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 6 Soal TWK",
+    tone: "c-crimson",
+    title: "TWK · Pilar Negara, UUD 1945 & Tata Kelola",
+    subtitle:
+      "Bedah 6 soal Paket 1: Independensi Bank Sentral, uji publik regulasi, mekanisme pemakzulan Presiden, ratifikasi perjanjian internasional, kewenangan DPD, dan interoperabilitas SPBE.",
+    levelBadge: "Fase 7 · Bedah TWK #13-18",
+    estimatedMinutes: 22,
+    linkedExerciseType: "Government & Public Administration",
+    tags: ["skd", "bedah paket 1", "twk", "uud 1945", "pilar negara", "dpd", "pemakzulan", "tata kelola"],
+  },
+  {
+    id: "mod-28-skd-twk-belanegara",
+    moduleNumber: 28,
+    phaseNumber: 7,
+    phaseName: "Fase 7: Bedah Tryout SKD TWK (Paket 1 · 30 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 6 Soal TWK",
+    tone: "c-crimson",
+    title: "TWK · Bela Negara, Sejarah & Ketahanan Bangsa",
+    subtitle:
+      "Bedah 6 soal Paket 1: Dekrit Presiden 1959, kedaulatan Rupiah di perbatasan, algoritma polarisasi digital, keteladanan HB IX, partisipasi warga perbatasan, dan pengabdian dokter pulau terluar.",
+    levelBadge: "Fase 7 · Bedah TWK #19-24",
+    estimatedMinutes: 20,
+    linkedExerciseType: "Indonesian History",
+    tags: ["skd", "bedah paket 1", "twk", "bela negara", "sejarah", "ketahanan bangsa", "pengabdian profesi"],
+  },
+  {
+    id: "mod-29-skd-twk-bahasa",
+    moduleNumber: 29,
+    phaseNumber: 7,
+    phaseName: "Fase 7: Bedah Tryout SKD TWK (Paket 1 · 30 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 6 Soal TWK",
+    tone: "c-crimson",
+    title: "TWK · Bahasa Indonesia, EYD V & Wacana",
+    subtitle:
+      "Bedah 6 soal Paket 1: Gagasan utama paragraf, kesejajaran kalimat efektif, gabungan kata & imbuhan EYD V, huruf kapital geografi vs jenis, simpulan tersirat, dan koherensi kalimat sumbang.",
+    levelBadge: "Fase 7 · Bedah TWK #25-30",
+    estimatedMinutes: 20,
+    linkedExerciseType: "Bahasa Indonesia",
+    tags: ["skd", "bedah paket 1", "twk", "bahasa indonesia", "eyd v", "kalimat efektif", "gagasan utama"],
+  },
+
+  // Fase 8: Bedah Tryout SKD TIU Visual & Logika (c-graphite)
+  {
+    id: "mod-30-skd-tiu-silogisme-analitis",
+    moduleNumber: 30,
+    phaseNumber: 8,
+    phaseName: "Fase 8: Bedah Tryout SKD TIU Visual & Logika (Paket 1 · 35 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 7 Soal TIU",
+    tone: "c-graphite",
+    title: "TIU · Silogisme, Induktif & Analitis",
+    subtitle:
+      "Bedah 7 soal Paket 1: Generalisasi obat puskesmas & waktu bongkar muat, syarat mutlak kenaikan pangkat, arsip digital, cadangan air, dermaga 6 kapal, dan meja bundar 6 dokter.",
+    levelBadge: "Fase 8 · Bedah TIU #31-37",
+    estimatedMinutes: 24,
+    linkedExerciseType: "Verbal Reasoning",
+    tags: ["skd", "bedah paket 1", "tiu", "silogisme", "induktif", "analitis", "meja bundar"],
+  },
+  {
+    id: "mod-31-skd-tiu-logika-deduksi",
+    moduleNumber: 31,
+    phaseNumber: 8,
+    phaseName: "Fase 8: Bedah Tryout SKD TIU Visual & Logika (Paket 1 · 35 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 6 Soal TIU",
+    tone: "c-graphite",
+    title: "TIU · Logika Deduksi, Induktif & Jadwal",
+    subtitle:
+      "Bedah 6 soal Paket 1: Kontraposisi tugas belajar ASN & raperda, uji klaim induktif banjir bandang & gudang beras, meja bundar 6 delegasi, dan antrean jadwal 6 kereta.",
+    levelBadge: "Fase 8 · Bedah TIU #49-54",
+    estimatedMinutes: 22,
+    linkedExerciseType: "Logical Reasoning",
+    tags: ["skd", "bedah paket 1", "tiu", "logika", "kontraposisi", "induktif", "jadwal"],
+  },
+  {
+    id: "mod-32-skd-tiu-aljabar-cerita",
+    moduleNumber: 32,
+    phaseNumber: 8,
+    phaseName: "Fase 8: Bedah Tryout SKD TIU Visual & Logika (Paket 1 · 35 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 4 Soal TIU",
+    tone: "c-graphite",
+    title: "TIU · Hitung Cepat, Aljabar & Soal Cerita",
+    subtitle:
+      "Bedah 4 soal Paket 1: Identitas selisih kuadrat & pangkat pecahan, ekspansi luas parkir persen, tarif cetak progresif bertingkat, dan margin laba + ongkir distributor.",
+    levelBadge: "Fase 8 · Bedah TIU Aljabar",
+    estimatedMinutes: 20,
+    linkedExerciseType: "Aljabar",
+    tags: ["skd", "bedah paket 1", "tiu", "aljabar", "hitung cepat", "tarif progresif", "aritmatika sosial"],
+  },
+  {
+    id: "mod-33-skd-tiu-deret-matriks-angka",
+    moduleNumber: 33,
+    phaseNumber: 8,
+    phaseName: "Fase 8: Bedah Tryout SKD TIU Visual & Logika (Paket 1 · 35 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 3 Soal TIU + 1 Bonus",
+    tone: "c-graphite",
+    title: "TIU · Deret Angka, Pecahan & Matriks 3x3",
+    subtitle:
+      "Bedah 3 soal Paket 1 + 1 latihan pola kolom: Barisan 3 larik loncat, matriks angka 3x3 pola baris (2c1 + c2/2), deret pecahan kuadrat bertingkat, dan matriks pola kolom.",
+    levelBadge: "Fase 8 · Bedah Deret & Matriks",
+    estimatedMinutes: 20,
+    linkedExerciseType: "Numerical Matrix",
+    tags: ["skd", "bedah paket 1", "tiu", "deret angka", "deret pecahan", "matriks angka 3x3"],
+  },
+  {
+    id: "mod-34-skd-tiu-jarak-perbandingan",
+    moduleNumber: 34,
+    phaseNumber: 8,
+    phaseName: "Fase 8: Bedah Tryout SKD TIU Visual & Logika (Paket 1 · 35 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 4 Soal TIU",
+    tone: "c-graphite",
+    title: "TIU · Perbandingan X-Y, 3 Variabel & Kecukupan Data",
+    subtitle:
+      "Bedah 4 soal Paket 1: Pecahan istimewa X vs Y, rata-rata aljabar berparameter n, urutan tiga bentuk akar (P, Q, R), dan uji kecukupan pernyataan (1) & (2).",
+    levelBadge: "Fase 8 · Bedah Kuantitatif",
+    estimatedMinutes: 20,
+    linkedExerciseType: "TIU Perbandingan Kuantitatif",
+    tags: ["skd", "bedah paket 1", "tiu", "perbandingan kuantitatif", "3 variabel", "kecukupan data"],
+  },
+  {
+    id: "mod-35-skd-tiu-matriks-spasial",
+    moduleNumber: 35,
+    phaseNumber: 8,
+    phaseName: "Fase 8: Bedah Tryout SKD TIU Visual & Logika (Paket 1 · 35 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 5 Soal TIU Figural",
+    tone: "c-graphite",
+    title: "TIU · Penalaran Matriks 3x3 & Spasial",
+    subtitle:
+      "Bedah 5 soal Figural Spasial Paket 1 (#61-#65): Matriks 3x3 Latin Square 3 atribut, deret 2-larik selang-seling, analogi rotasi-inversi, matriks hitung titik hitam/putih, dan lintasan 3 objek kisi 3x3.",
+    levelBadge: "Fase 8 · Bedah Figural #61-65",
+    estimatedMinutes: 22,
+    linkedExerciseType: "TIU Figural Spasial",
+    tags: ["skd", "bedah paket 1", "tiu", "figural", "matriks 3x3", "spasial", "latin square", "rotasi"],
+  },
+  {
+    id: "mod-36-skd-tiu-serial-analogi",
+    moduleNumber: 36,
+    phaseNumber: 8,
+    phaseName: "Fase 8: Bedah Tryout SKD TIU Visual & Logika (Paket 1 · 35 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 6 Soal TIU Figural",
+    tone: "c-graphite",
+    title: "TIU · Figural Serial, Analogi & Operasi XOR",
+    subtitle:
+      "Bedah 6 soal Figural Abstrak Paket 1 (#55-#60): Matriks tumpang-tindih XOR, deret 8-sektor bertingkat (+1,+2,+3,+4), analogi +2 kuadran & tukar warna, matriks penjumlahan lingkaran, rotasi -90 derajat, dan duplikasi elemen.",
+    levelBadge: "Fase 8 · Bedah Figural #55-60",
+    estimatedMinutes: 22,
+    linkedExerciseType: "Abstract Reasoning",
+    tags: ["skd", "bedah paket 1", "tiu", "figural", "serial", "analogi", "xor", "abstract reasoning"],
+  },
+
+  // Fase 9: Bedah Tryout SKD TKP 6 Aspek (c-rose)
+  {
+    id: "mod-37-skd-tkp-pelayanan",
+    moduleNumber: 37,
+    phaseNumber: 9,
+    phaseName: "Fase 9: Bedah Tryout SKD TKP 6 Aspek (Paket 1 · 45 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 10 Soal TKP",
+    tone: "c-rose",
+    title: "TKP · Pelayanan Publik & Solusi Cepat",
+    subtitle:
+      "Bedah 10 soal Pelayanan Publik Paket 1: Pembeda Skor 5 vs Skor 4 pada antrean warga, keluhan publik, layanan inklusif difabel/lansia, dan perbaikan prosedur loket.",
+    levelBadge: "Fase 9 · Bedah TKP Pelayanan",
+    estimatedMinutes: 25,
+    linkedExerciseType: "Work Personality",
+    tags: ["skd", "bedah paket 1", "tkp", "pelayanan publik", "skor 5", "layanan inklusif"],
+  },
+  {
+    id: "mod-38-skd-tkp-jejaring",
+    moduleNumber: 38,
+    phaseNumber: 9,
+    phaseName: "Fase 9: Bedah Tryout SKD TKP 6 Aspek (Paket 1 · 45 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 6 Soal TKP",
+    tone: "c-rose",
+    title: "TKP · Jejaring Kerja & Kolaborasi Lintas Unit",
+    subtitle:
+      "Bedah 6 soal Jejaring Kerja Paket 1: Mediasi tanpa menyalahkan, kalibrasi standar lintas dinas, sinkronisasi agenda bersama, dan merawat kepercayaan mitra kerja.",
+    levelBadge: "Fase 9 · Bedah TKP Jejaring",
+    estimatedMinutes: 20,
+    linkedExerciseType: "Behavioral Competencies",
+    tags: ["skd", "bedah paket 1", "tkp", "jejaring kerja", "kolaborasi", "mediasi"],
+  },
+  {
+    id: "mod-39-skd-tkp-sosbud",
+    moduleNumber: 39,
+    phaseNumber: 9,
+    phaseName: "Fase 9: Bedah Tryout SKD TKP 6 Aspek (Paket 1 · 45 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 3 Soal TKP + 1 Bonus",
+    tone: "c-rose",
+    title: "TKP · Sosial Budaya, Adat & Keberagaman",
+    subtitle:
+      "Bedah 3 soal Sosial Budaya Paket 1 + 1 studi kasus tambahan: Mediasi lahan adat, empati lintas budaya di daerah penempatan, bahasa lokal, dan kohesi warga.",
+    levelBadge: "Fase 9 · Bedah TKP Sosbud",
+    estimatedMinutes: 18,
+    linkedExerciseType: "Behavioral Competencies",
+    tags: ["skd", "bedah paket 1", "tkp", "sosial budaya", "keberagaman", "adat"],
+  },
+  {
+    id: "mod-40-skd-tkp-profesionalisme",
+    moduleNumber: 40,
+    phaseNumber: 9,
+    phaseName: "Fase 9: Bedah Tryout SKD TKP 6 Aspek (Paket 1 · 45 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 11 Soal TKP",
+    tone: "c-rose",
+    title: "TKP · Profesionalisme, Integritas Kerja & Fokus Target",
+    subtitle:
+      "Bedah 11 soal Profesionalisme Paket 1: Menolak intervensi senior secara objektif, manajemen tenggat krisis, dokumentasi resmi, dan tanggung jawab mutu kerja ASN.",
+    levelBadge: "Fase 9 · Bedah TKP Profesionalisme",
+    estimatedMinutes: 25,
+    linkedExerciseType: "Work Personality",
+    tags: ["skd", "bedah paket 1", "tkp", "profesionalisme", "objektivitas", "target kerja"],
+  },
+  {
+    id: "mod-41-skd-tkp-tik",
+    moduleNumber: 41,
+    phaseNumber: 9,
+    phaseName: "Fase 9: Bedah Tryout SKD TKP 6 Aspek (Paket 1 · 45 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 8 Soal TKP",
+    tone: "c-rose",
+    title: "TKP · Teknologi Informasi, SPBE & Keamanan Data",
+    subtitle:
+      "Bedah 8 soal TIK Paket 1: Jejak audit akun loket, keamanan data pribadi UU PDP, literasi aplikasi baru tim lintas generasi, verifikasi TTE, dan mitigasi gangguan sistem.",
+    levelBadge: "Fase 9 · Bedah TKP TIK",
+    estimatedMinutes: 22,
+    linkedExerciseType: "TKP TIK & Layanan Digital",
+    tags: ["skd", "bedah paket 1", "tkp", "tik", "spbe", "uu pdp", "keamanan siber", "jejak audit"],
+  },
+  {
+    id: "mod-42-skd-tkp-antiradikalisme",
+    moduleNumber: 42,
+    phaseNumber: 9,
+    phaseName: "Fase 9: Bedah Tryout SKD TKP 6 Aspek (Paket 1 · 45 Soal)",
+    track: "skd_walkthrough",
+    sourceTryoutLabel: "Tryout SKD Paket 1 · 7 Soal TKP",
+    tone: "c-rose",
+    title: "TKP · Anti-Radikalisme & Moderasi Ruang Kerja",
+    subtitle:
+      "Bedah 7 soal Anti-Radikalisme Paket 1: Moderasi konten intoleran portal instansi, tabayyun & pelaporan berjenjang, membentengi tim dari eksklusivisme, dan edukasi kebangsaan.",
+    levelBadge: "Fase 9 · Bedah TKP Anti-Radikalisme",
+    estimatedMinutes: 22,
+    linkedExerciseType: "TKP Anti-Radikalisme",
+    tags: ["skd", "bedah paket 1", "tkp", "anti-radikalisme", "moderasi", "intoleransi", "hoaks sara"],
+  },
 ];
 
 export const LEARNING_MODULE_COUNT = LEARNING_MODULES_META.length;
@@ -489,6 +846,24 @@ function loadPhaseModules(phaseNumber: PhaseNumber): Promise<LearningModule[]> {
     case 6:
       loader = import("./phase6TkpAkhlak").then((m) => m.PHASE6_MODULES);
       break;
+    case 7:
+      loader = import("./phase7SkdTwk").then((m) => m.PHASE7_MODULES);
+      break;
+    case 8:
+      loader = Promise.all([
+        import("./phase8SkdTiuVerbalNum"),
+        import("./phase8SkdTiuFigural"),
+      ]).then(([verbalNum, figural]) => [
+        ...verbalNum.PHASE8_VERBAL_NUM_MODULES,
+        ...figural.PHASE8_FIGURAL_MODULES,
+      ]);
+      break;
+    case 9:
+      loader = import("./phase9SkdTkp").then((m) => m.PHASE9_MODULES);
+      break;
+    default:
+      loader = Promise.resolve([]);
+      break;
   }
 
   phaseCache.set(phaseNumber, loader);
@@ -512,15 +887,8 @@ export async function loadLearningModuleById(
 }
 
 export async function loadAllLearningModules(): Promise<LearningModule[]> {
-  const [p1, p2, p3, p4, p5, p6] = await Promise.all([
-    loadPhaseModules(1),
-    loadPhaseModules(2),
-    loadPhaseModules(3),
-    loadPhaseModules(4),
-    loadPhaseModules(5),
-    loadPhaseModules(6),
-  ]);
-  return [...p1, ...p2, ...p3, ...p4, ...p5, ...p6].sort(
-    (a, b) => a.moduleNumber - b.moduleNumber,
+  const phases = await Promise.all(
+    ([1, 2, 3, 4, 5, 6, 7, 8, 9] as PhaseNumber[]).map((n) => loadPhaseModules(n)),
   );
+  return phases.flat().sort((a, b) => a.moduleNumber - b.moduleNumber);
 }
