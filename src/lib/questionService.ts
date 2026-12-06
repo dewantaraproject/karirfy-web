@@ -360,7 +360,7 @@ export function classifyNumericSubtype(q: QuestionItem): NumericSubtype2026 {
   const isVisual = Boolean(q.imageUrl || q.visual);
 
   if (
-    /matriks\s*angka|matriks\s*numerik|pola\s+matriks|tabel\s*angka/i.test(cat) ||
+    /matriks\s*(?:angka|numerik|deret)|pola\s+(?:matriks|bilangan\s+tabel)|tabel\s*angka/i.test(cat) ||
     visualKind === "matrix" ||
     visualKind === "number-matrix" ||
     (Array.isArray(q.matrixData) && q.matrixData.length > 0) ||
@@ -398,7 +398,7 @@ export function classifyNumericSubtype(q: QuestionItem): NumericSubtype2026 {
   }
 
   if (
-    /berhitung|identitas\s+kuadrat|operasi\s+hitung/i.test(cat) &&
+    /berhitung|identitas\s+kuadrat|operasi\s+hitung|perkalian\s+setara|pembagian\s+setara|operasi\s+setara/i.test(cat) &&
     !/larutan|pedagang|toko|pekerja|kendaraan|mesin|tabungan|proyek|jarak/i.test(stem)
   ) {
     return "berhitung";
@@ -433,7 +433,7 @@ export function classifyVerbalLogicSubtype(q: QuestionItem): VerbalLogicSubtype2
   }
 
   const isBknAnalitisOrSilogisme =
-    /\b(?:silogisme|penalaran\s+analitis)\b/i.test(cat) ||
+    /\b(?:silogisme|penalaran\s+analitis|penalaran\s+induktif|memperkuat|memperlemah|evaluasi\s+argumen)\b/i.test(cat) ||
     typeLower === "penalaran analitis & data";
   if (
     !isBknAnalitisOrSilogisme &&
@@ -443,7 +443,7 @@ export function classifyVerbalLogicSubtype(q: QuestionItem): VerbalLogicSubtype2
   }
 
   if (
-    /gerbang\s+(?:syarat|negasi|logika)|kisi\s+koordinat|arah\s+mata\s+angin|pohon\s+keluarga|struktur\s+organisasi|rentang\s+kendali|jaringan\s+rute/i.test(
+    /gerbang\s+(?:syarat|negasi|logika)|kisi\s+koordinat|arah\s+mata\s+angin|pohon\s+keluarga|struktur\s+organisasi|rentang\s+kendali/i.test(
       cat,
     )
   ) {
@@ -452,7 +452,7 @@ export function classifyVerbalLogicSubtype(q: QuestionItem): VerbalLogicSubtype2
 
   if (
     typeLower === "penalaran analitis & data" ||
-    /penalaran\s+analitis|\banalitis\b|\bpuzzle\b|graf\s+peringkat|jalur\s+syarat|pohon\s+keputusan/i.test(
+    /penalaran\s+analitis|\banalitis\b|\bpuzzle\b|graf\s+peringkat|jalur\s+syarat|pohon\s+keputusan|jaringan\s+rute|\brute\b|memperkuat|memperlemah|evaluasi\s+argumen/i.test(
       cat,
     )
   ) {
@@ -640,8 +640,8 @@ function stratifyTier(items: QuestionItem[]): QuestionItem[] {
 function isCalibrated2026TiuCategory(q: QuestionItem): boolean {
   const cat = (q.category ?? "").trim();
   return (
-    /^tiu\s+verbal\s*-\s*(?:penalaran\s+induktif|silogisme|penalaran\s+analitis)\b/i.test(cat) ||
-    /^tiu\s+numerik\s*-\s*(?:perbandingan\s+kuantitatif|kecukupan\s+data|matriks\s+angka|deret\s+angka|berhitung|soal\s+cerita)\b/i.test(
+    /^tiu\s+verbal\s*-\s*(?:penalaran\s+induktif|silogisme|penalaran\s+analitis|memperkuat|memperlemah|evaluasi\s+argumen|analitis\s+rute|jaringan\s+rute|rute)\b/i.test(cat) ||
+    /^tiu\s+numerik\s*-\s*(?:perbandingan\s+kuantitatif|kecukupan\s+data|matriks\s+(?:angka|deret)|pola\s+bilangan\s+tabel|deret\s+angka|berhitung|perkalian\s+setara|pembagian\s+setara|operasi\s+setara|soal\s+cerita|tabel\s+pernyataan|kombinasi\s+optimal)\b/i.test(
       cat,
     )
   );
@@ -1098,7 +1098,7 @@ export function filterSkdCategoryPool(
   if (catLower === "logical reasoning") {
     const nonGmat = candidates.filter((q) => {
       const cat = q.category ?? "";
-      const isBknTagged = /\b(?:silogisme|penalaran\s+analitis|penalaran\s+induktif)\b/i.test(cat);
+      const isBknTagged = /\b(?:silogisme|penalaran\s+analitis|penalaran\s+induktif|memperkuat|memperlemah|evaluasi\s+argumen)\b/i.test(cat);
       const isGmat =
         /^arch_criticalreasoning_/i.test(q.id) || /\bcritical\s+reasoning\b/i.test(cat);
       return !isGmat || isBknTagged;

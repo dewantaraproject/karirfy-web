@@ -1,3 +1,5 @@
+import { CPNS_2026_TIU_EXPANSION_QUESTIONS } from "./cpns2026TiuExpansion";
+
 export interface Cpns2026RawQuestion {
   id: string;
   type: string;
@@ -504,4 +506,5 @@ export const CPNS_2026_QUESTIONS: Cpns2026RawQuestion[] = [
     correct: "c",
     discussion: "1. Bangun luar tetap pada setiap baris: baris 1 persegi, baris 2 lingkaran, dan baris 3 segitiga.\n2. Jumlah titik di dalam bangun selalu bertambah +1 tiap bergeser satu kolom ke kanan: baris 1 (1, 2, 3), baris 2 (2, 3, 4), dan baris 3 (3, 4, 5).\n3. Sel baris 3 kolom 3 harus berupa segitiga dengan 5 titik di dalamnya, yaitu Gambar C.",
   },
+  ...CPNS_2026_TIU_EXPANSION_QUESTIONS,
 ];

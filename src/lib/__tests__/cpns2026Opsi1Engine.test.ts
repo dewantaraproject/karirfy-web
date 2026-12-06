@@ -6,6 +6,7 @@ import {
   SKD_CPNS_2026_QUOTAS,
 } from "../../data/curriculum";
 import { CPNS_TWK_INTEGRITAS_QUESTIONS } from "../../data/questionBank/cpnsTwkIntegritas";
+import { CPNS_2026_TIU_EXPANSION_QUESTIONS } from "../../data/questionBank/cpns2026TiuExpansion";
 import { TIU_QUANTITATIVE_COMPARE_QUESTIONS } from "../../data/questionBank/tiuQuantitativeCompare";
 import {
   CPNS_2026_PASSING_GRADE_TRACKS,
@@ -722,5 +723,73 @@ describe("Tahap 1: KepmenPANRB 674/2026 Opsi 1 Engine, Bugs A/B/C, Theme Dedup &
       }
     }
     expect(seen.size).toBe(56);
+  });
+
+  it("admits TIU 2026 Strengthen/Weaken, Rute/Jalur, Operasi Setara & Pola Tabel while keeping legacy GMAT excluded, and verifies all 36 expansion items", () => {
+    expect(
+      classifyVerbalLogicSubtype(makeQ("t1", "Logical Reasoning", "TIU Verbal - Memperkuat Argumen")),
+    ).toBe("analitis");
+    expect(
+      classifyVerbalLogicSubtype(makeQ("t2", "Verbal Reasoning", "TIU Verbal - Memperlemah Argumen")),
+    ).toBe("analitis");
+    expect(
+      classifyVerbalLogicSubtype(
+        makeQ("t3", "Logical Reasoning", "TIU Verbal - Penalaran Analitis Rute & Jalur"),
+      ),
+    ).toBe("analitis");
+    expect(
+      classifyVerbalLogicSubtype(makeQ("t4", "Logical Reasoning", "Penalaran Analitis - Jaringan Rute")),
+    ).toBe("analitis");
+    expect(
+      classifyVerbalLogicSubtype(
+        makeQ("arch_criticalreasoning_001", "Logical Reasoning", "Critical Reasoning - Strengthen"),
+      ),
+    ).toBe("excluded_legacy");
+    expect(
+      classifyNumericSubtype(makeQ("n1", "Quantitative Reasoning", "TIU Numerik - Perkalian Setara")),
+    ).toBe("berhitung");
+    expect(
+      classifyNumericSubtype(makeQ("n2", "Quantitative Reasoning", "TIU Numerik - Pembagian Setara")),
+    ).toBe("berhitung");
+    expect(
+      classifyNumericSubtype(makeQ("n3", "Quantitative Reasoning", "TIU Numerik - Pola Bilangan Tabel")),
+    ).toBe("matriks_angka");
+    expect(
+      classifyNumericSubtype(makeQ("n4", "Quantitative Reasoning", "TIU Numerik - Matriks Deret")),
+    ).toBe("matriks_angka");
+
+    expect(CPNS_2026_TIU_EXPANSION_QUESTIONS).toHaveLength(36);
+    const seenIds = new Set<string>();
+    let strictLongest = 0;
+    let ratioSum = 0;
+    for (const q of CPNS_2026_TIU_EXPANSION_QUESTIONS) {
+      expect(seenIds.has(q.id)).toBe(false);
+      seenIds.add(q.id);
+      expect(q.options).toHaveLength(5);
+      expect(q.options.map((o) => o.id)).toEqual(["a", "b", "c", "d", "e"]);
+      expect(new Set(q.options.map((o) => o.text.trim())).size).toBe(5);
+      const full = `${q.question} ${q.options.map((o) => o.text).join(" ")} ${q.discussion}`;
+      expect(full).not.toMatch(/[\u2013\u2014]/);
+      expect(full.includes(" -> ")).toBe(false);
+
+      const corrLen = q.options.find((o) => o.id === q.correct)!.text.length;
+      const distLens = q.options.filter((o) => o.id !== q.correct).map((o) => o.text.length);
+      const avgDist = distLens.reduce((a, b) => a + b, 0) / distLens.length;
+      const maxDist = Math.max(...distLens);
+      if (corrLen > maxDist) strictLongest += 1;
+      ratioSum += corrLen / avgDist;
+      expect(corrLen / avgDist, `Length ratio outlier on ${q.id}`).toBeLessThanOrEqual(1.45);
+      expect(corrLen / maxDist, `Max length ratio outlier on ${q.id}`).toBeLessThanOrEqual(1.25);
+
+      if (q.type === "Logical Reasoning" || q.type === "Verbal Reasoning") {
+        expect(isPure2026VerbalSubtype(classifyVerbalLogicSubtype(q))).toBe(true);
+      } else {
+        expect(classifyNumericSubtype(q)).not.toBe("visual_noncore");
+      }
+    }
+    expect((strictLongest / CPNS_2026_TIU_EXPANSION_QUESTIONS.length) * 100).toBeLessThanOrEqual(30);
+    const avgLenRatio = ratioSum / CPNS_2026_TIU_EXPANSION_QUESTIONS.length;
+    expect(avgLenRatio).toBeGreaterThanOrEqual(0.92);
+    expect(avgLenRatio).toBeLessThanOrEqual(1.08);
   });
 });
