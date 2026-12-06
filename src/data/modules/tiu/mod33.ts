@@ -766,7 +766,7 @@ export const MOD_33: LearningModule = {
       difficulty: "Dasar",
       question:
         "Pada meja bundar 6 kursi bernomor 1 sampai 6 searah jarum jam dan semua orang menghadap pusat meja, kursi tepat di sebelah kanan orang yang duduk di kursi 1 adalah ...",
-      options: ["kursi 6", "kursi 2", "kursi 4", "kursi 3"],
+      options: ["kursi 4", "kursi 3", "kursi 6", "kursi 2"],
       correctAnswer: "kursi 6",
       ruleReference: "Kanan dan kiri menghadap pusat",
       explanation: md(
@@ -784,7 +784,7 @@ export const MOD_33: LearningModule = {
       difficulty: "Dasar",
       question:
         "Delapan orang duduk melingkar pada kursi 1 sampai 8 searah jarum jam. Orang di kursi 6 berhadapan langsung dengan orang di kursi ...",
-      options: ["kursi 2", "kursi 1", "kursi 3", "kursi 4"],
+      options: ["kursi 1", "kursi 3", "kursi 4", "kursi 2"],
       correctAnswer: "kursi 2",
       ruleReference: "Berhadapan = selisih N/2",
       explanation: md(
@@ -802,10 +802,10 @@ export const MOD_33: LearningModule = {
       question:
         "Enam orang (U, V, W, X, Y, Z) duduk di meja bundar 6 kursi. (1) U berhadapan dengan V. (2) W bersebelahan dengan U. (3) X berhadapan dengan W. Pernyataan yang MUSTAHIL benar adalah ...",
       options: [
+        "X bersebelahan dengan V",
         "Z berhadapan dengan V",
         "Y berhadapan dengan Z",
         "Y bersebelahan dengan W",
-        "X bersebelahan dengan V",
       ],
       correctAnswer: "Z berhadapan dengan V",
       ruleReference: "Diameter dan status pasti, mungkin, mustahil",
@@ -849,10 +849,10 @@ export const MOD_33: LearningModule = {
       question:
         "Dari 5 calon (A, B, C, D, E) dipilih tepat 3 orang menjadi panitia. (1) Jika A dipilih maka B dipilih. (2) C dan D tidak dipilih bersamaan. (3) E dipilih hanya jika D dipilih. Pernyataan yang pasti benar adalah ...",
       options: [
-        "B terpilih",
         "D terpilih",
         "A terpilih",
         "E tidak terpilih",
+        "B terpilih",
       ],
       correctAnswer: "B terpilih",
       ruleReference: "Semua panel sah dan status pasti",

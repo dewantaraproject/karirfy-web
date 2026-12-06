@@ -773,7 +773,7 @@ export const MOD_40: LearningModule = {
       difficulty: "Dasar",
       question:
         "Matriks 3x3 memakai kelengkapan Latin Square pada dua atribut: bentuk (lingkaran, persegi, segitiga) dan isi (putih, arsir, hitam). Baris 1: lingkaran putih, persegi arsir, segitiga hitam. Baris 2: persegi hitam, segitiga putih, lingkaran arsir. Baris 3: segitiga arsir, lingkaran hitam, ?. Isi sel kosong adalah ...",
-      options: ["persegi putih", "persegi arsir", "segitiga putih", "lingkaran putih"],
+      options: ["lingkaran putih", "persegi putih", "persegi arsir", "segitiga putih"],
       correctAnswer: "persegi putih",
       ruleReference: "Keluarga C: kelengkapan",
       explanation: [
@@ -796,7 +796,7 @@ export const MOD_40: LearningModule = {
       difficulty: "Menengah",
       question:
         "Tiap sel ditulis sebagai (hitam, putih). Baris 1: (2, 5), (1, 3), (3, 2). Baris 2: (3, 6), (2, 1), (5, 5). Baris 3: (4, 7), (3, 2), ?. Isi sel kosong adalah ...",
-      options: ["(7, 5)", "(1, 5)", "(7, 9)", "(1, 9)"],
+      options: ["(1, 5)", "(7, 9)", "(1, 9)", "(7, 5)"],
       correctAnswer: "(7, 5)",
       ruleReference: "Keluarga B: hitung per warna",
       explanation: [
@@ -816,7 +816,7 @@ export const MOD_40: LearningModule = {
       difficulty: "Menengah",
       question:
         "Pada baris 1 sebuah matriks garis, sel 1 = {T, L}, sel 2 = {L, B}, dan sel 3 = {T, B}. Dengan aturan yang sama, baris 2 dengan sel 1 = {R, V, H} dan sel 2 = {V, D1} menghasilkan sel 3 = ...",
-      options: ["{R, H, D1}", "{R, V, H, D1}", "{V}", "{R, H}"],
+      options: ["{V}", "{R, H}", "{R, H, D1}", "{R, V, H, D1}"],
       correctAnswer: "{R, H, D1}",
       ruleReference: "Mengenali XOR, OR, dan AND dari baris 1",
       explanation: [
@@ -836,10 +836,10 @@ export const MOD_40: LearningModule = {
       question:
         "Sebuah matriks memakai dua aturan pada dua atribut berbeda: bentuk dan jumlah titik. Baris 1: lingkaran 1 titik, persegi 2 titik, segitiga 3 titik. Baris 2: persegi 2 titik, segitiga 1 titik, lingkaran 3 titik. Baris 3: segitiga 2 titik, lingkaran 2 titik, ?. Isi sel kosong adalah ...",
       options: [
+        "lingkaran dengan 4 titik",
         "persegi dengan 4 titik",
         "persegi dengan 3 titik",
         "segitiga dengan 4 titik",
-        "lingkaran dengan 4 titik",
       ],
       correctAnswer: "persegi dengan 4 titik",
       ruleReference: "Dua keluarga aturan sekaligus: kelengkapan dan hitung",

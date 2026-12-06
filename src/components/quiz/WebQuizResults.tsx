@@ -30,7 +30,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { gradeQuestionAnswer, isWeightedQuestion } from "../../lib/examTaxonomy";
-import { formatInlineMathNotation } from "../../lib/formatMathText";
+import { parseQuestionStem } from "../../lib/questionVisualParser";
 import { trackFunnelEvent } from "../../lib/funnelAnalytics";
 import {
   deriveTryoutRankingTarget,
@@ -67,7 +67,9 @@ import {
 import { SpatialPopupSheet } from "../layout/SpatialPopupSheet";
 import { QuestionDiscussion } from "./QuestionDiscussion";
 import { QuestionReportModal } from "./QuestionReportModal";
+import { QuestionStructuredStem } from "./QuestionStructuredStem";
 import { QuestionVisual } from "./QuestionVisual";
+import { RichMathText } from "./RichMathText";
 import { cn, formatDurationSeconds } from "../../lib/utils";
 import type { QuestionItem, WeekendPercentile } from "../../types";
 
@@ -1924,6 +1926,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                   }) => {
                     const open = expandedIdx === idx;
                     const panelId = `quiz-review-panel-${idx}`;
+                    const hasRichStem = parseQuestionStem(q.question).hasRichVisual;
                     const savedEntry = savedQuestionsMap[q.id];
                     const isBookmarked = Boolean(savedEntry?.isBookmarked);
                     const existingNote = savedEntry?.userNote || "";
@@ -2009,10 +2012,10 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                             <div
                               className={cn(
                                 "text-xs font-medium text-[var(--text-primary)] mt-1",
-                                open ? "whitespace-pre-line leading-relaxed" : "truncate",
+                                open && !hasRichStem ? "whitespace-pre-line leading-relaxed" : "truncate",
                               )}
                             >
-                              {formatInlineMathNotation(q.question)}
+                              <RichMathText text={q.question} />
                             </div>
                           </button>
 
@@ -2057,6 +2060,7 @@ export const WebQuizResults: React.FC<WebQuizResultsProps> = ({
                             id={panelId}
                             className="px-4 pb-4 pt-3 border-t border-[var(--glass-border)] text-xs text-[var(--text-secondary)] space-y-3"
                           >
+                            {hasRichStem && <QuestionStructuredStem question={q} />}
                             {(q.imageUrl || q.matrixData || q.visual || q.digitSymbolData) && (
                               <QuestionVisual question={q} theme={theme} selected={userAns} />
                             )}

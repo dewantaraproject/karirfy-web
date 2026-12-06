@@ -270,10 +270,10 @@ export const PHASE6_MODULES: LearningModule[] = [
         question:
           "Dalam SKD CPNS formasi umum dengan `45 soal` TKP dan `PG TKP 166`, manakah pernyataan paling tepat terkait strategi pengumpulan skor?",
         options: [
-          "Memilih opsi `Skor 3` secara konsisten di seluruh soal sudah cukup aman melampaui `PG TKP 166`.",
-          "Rata-rata skor minimal per soal adalah `3,69`, sehingga peserta wajib mendominasi opsi `Skor 4` dan `Skor 5` tanpa mengosongkan soal.",
           "Mengosongkan 5 soal yang sulit lebih aman daripada memilih jawaban cepat karena tidak mengurangi nilai.",
           "Opsi yang paling cepat memuaskan warga selalu mendapat `Skor 5` meskipun harus sedikit melewati `SOP`.",
+          "Memilih opsi `Skor 3` secara konsisten di seluruh soal sudah cukup aman melampaui `PG TKP 166`.",
+          "Rata-rata skor minimal per soal adalah `3,69`, sehingga peserta wajib mendominasi opsi `Skor 4` dan `Skor 5` tanpa mengosongkan soal.",
         ],
         correctAnswer:
           "Rata-rata skor minimal per soal adalah `3,69`, sehingga peserta wajib mendominasi opsi `Skor 4` dan `Skor 5` tanpa mengosongkan soal.",
@@ -287,10 +287,10 @@ export const PHASE6_MODULES: LearningModule[] = [
         question:
           "Seorang pemohon layanan publik marah di depan loket karena pengajuan izinnya tertunda akibat dokumen lampiran belum memenuhi syarat. Respons yang mencerminkan `Skor 5` Pelayanan Publik adalah...",
         options: [
-          "Langsung menyetujui permohonannya sementara agar antrean di belakangnya tidak ikut resah.",
-          "Menjelaskan dengan nada tinggi bahwa kesalahan ada pada pemohon sendiri karena tidak membaca pengumuman.",
           "Mendengarkan keluhan dengan tenang, menjelaskan bagian dokumen yang kurang secara jelas, serta memandu langkah pemenuhan syarat sesuai `SOP` agar segera diproses.",
           "Meminta maaf dengan ramah lalu menyuruhnya menghubungi bagian informasi di lantai dasar tanpa menjelaskan kekurangannya.",
+          "Langsung menyetujui permohonannya sementara agar antrean di belakangnya tidak ikut resah.",
+          "Menjelaskan dengan nada tinggi bahwa kesalahan ada pada pemohon sendiri karena tidak membaca pengumuman.",
         ],
         correctAnswer:
           "Mendengarkan keluhan dengan tenang, menjelaskan bagian dokumen yang kurang secara jelas, serta memandu langkah pemenuhan syarat sesuai `SOP` agar segera diproses.",
@@ -338,10 +338,10 @@ export const PHASE6_MODULES: LearningModule[] = [
         question:
           "Saat kamu sedang menangani penyusunan dokumen penting yang jatuh tempo pukul 16.00, pihak rumah sakit mengabarkan bahwa orang tuamu mendadak masuk IGD dan membutuhkan pendampingan keluarga segera. Manakah langkah yang mencerminkan `Skor 5` Profesionalisme?",
         options: [
-          "Langsung meninggalkan kantor tanpa memberi tahu siapa pun karena keselamatan keluarga adalah prioritas mutlak.",
-          "Tetap bekerja hingga pukul 16.00 dan tidak mengangkat telepon rumah sakit demi menunjukkan loyalitas penuh pada kantor.",
           "Segera melapor dan meminta izin resmi kepada atasan, menyerahkan berkas progres beserta catatan detail kepada rekan yang ditunjuk agar tenggat tetap aman, lalu segera menuju rumah sakit.",
           "Membawa pulang dokumen rahasia kantor ke rumah sakit untuk dikerjakan sambil menunggu di ruang IGD tanpa izin atasan.",
+          "Langsung meninggalkan kantor tanpa memberi tahu siapa pun karena keselamatan keluarga adalah prioritas mutlak.",
+          "Tetap bekerja hingga pukul 16.00 dan tidak mengangkat telepon rumah sakit demi menunjukkan loyalitas penuh pada kantor.",
         ],
         correctAnswer:
           "Segera melapor dan meminta izin resmi kepada atasan, menyerahkan berkas progres beserta catatan detail kepada rekan yang ditunjuk agar tenggat tetap aman, lalu segera menuju rumah sakit.",
@@ -665,10 +665,10 @@ export const PHASE6_MODULES: LearningModule[] = [
         question:
           "Rekan seniormu kesulitan mengoperasikan aplikasi persuratan `SPBE` yang baru diterapkan sehingga pekerjaannya tertunda. Respons `Skor 5` pada aspek TIK adalah...",
         options: [
-          "Mengambil alih seluruh pekerjaan input surat milik rekan tersebut setiap hari agar target unit tidak terhambat.",
           "Meminta rekan senior belajar sendiri dari buku panduan tebal karena setiap pegawai wajib mandiri.",
           "Meluangkan waktu mendampingi rekan senior mempraktikkan langkah utama aplikasi serta membuatkan catatan ringkas agar ia segera bisa bekerja mandiri.",
           "Melaporkan kepada atasan bahwa rekan senior menghambat transformasi digital dan perlu dimutasi.",
+          "Mengambil alih seluruh pekerjaan input surat milik rekan tersebut setiap hari agar target unit tidak terhambat.",
         ],
         correctAnswer:
           "Meluangkan waktu mendampingi rekan senior mempraktikkan langkah utama aplikasi serta membuatkan catatan ringkas agar ia segera bisa bekerja mandiri.",
@@ -682,10 +682,10 @@ export const PHASE6_MODULES: LearningModule[] = [
         question:
           "Berdasarkan `UU PDP` (`UU No. 27 Tahun 2022`), apabila terjadi kegagalan pelindungan data pribadi (kebocoran data), batas waktu maksimal bagi pengendali data pribadi untuk menyampaikan pemberitahuan tertulis adalah...",
         options: [
-          "Paling lambat `1 x 24 jam` sejak insiden terjadi.",
           "Paling lambat `3 x 24 jam` sejak diketahui terjadinya kegagalan pelindungan data.",
           "Paling lambat `7 hari kerja` setelah audit internal selesai dilakukan.",
           "Paling lambat `14 hari kalender` kepada subjek data saja tanpa perlu melapor ke lembaga terkait.",
+          "Paling lambat `1 x 24 jam` sejak insiden terjadi.",
         ],
         correctAnswer:
           "Paling lambat `3 x 24 jam` sejak diketahui terjadinya kegagalan pelindungan data.",
@@ -699,10 +699,10 @@ export const PHASE6_MODULES: LearningModule[] = [
         question:
           "Kamu sedang menghadiri rapat koordinasi di luar kota ketika stafmu menghubungi dan meminta `passphrase` `TTE` milikmu agar ia bisa segera membubuhkan tanda tangan elektronik pada surat tugas yang mendesak. Sikap `Skor 5` adalah...",
         options: [
-          "Memberikan `passphrase` lewat pesan yang langsung dihapus setelah dipakai demi kelancaran layanan.",
-          "Menolak memberikan `passphrase` secara tegas, lalu memeriksa isi surat dan menandatanganinya sendiri melalui perangkat terotorisasi atau memproses delegasi resmi (Plh).",
           "Meminta staf menempelkan gambar tanda tangan basah hasil pindaian sebagai pengganti `TTE` sementara.",
           "Mematikan ponsel hingga rapat selesai agar tidak terganggu urusan administrasi kantor.",
+          "Memberikan `passphrase` lewat pesan yang langsung dihapus setelah dipakai demi kelancaran layanan.",
+          "Menolak memberikan `passphrase` secara tegas, lalu memeriksa isi surat dan menandatanganinya sendiri melalui perangkat terotorisasi atau memproses delegasi resmi (Plh).",
         ],
         correctAnswer:
           "Menolak memberikan `passphrase` secara tegas, lalu memeriksa isi surat dan menandatanganinya sendiri melalui perangkat terotorisasi atau memproses delegasi resmi (Plh).",
@@ -716,10 +716,10 @@ export const PHASE6_MODULES: LearningModule[] = [
         question:
           "Kamu mengetahui secara tidak sengaja bahwa seorang rekan di instansimu aktif menyebarkan materi yang mengajak menolak Pancasila dan mulai merekrut pegawai baru melalui pertemuan tertutup. Langkah paling tepat dan proporsional (`Skor 5`) adalah...",
         options: [
-          "Menyebarkan identitas dan tangkapan layar percakapannya di media sosial agar masyarakat ikut mengawasi.",
           "Diam saja selama pekerjaan hariannya di kantor masih selesai tepat waktu.",
           "Mengumpulkan bukti objektif yang kamu ketahui, menjaga kerahasiaan pelaporan, lalu segera melaporkannya melalui jalur resmi kepada atasan langsung atau unit pengawas internal/aparat berwenang.",
           "Mengikuti pertemuan tertutup tersebut sendirian tanpa sepengetahuan atasan untuk melakukan investigasi pribadi.",
+          "Menyebarkan identitas dan tangkapan layar percakapannya di media sosial agar masyarakat ikut mengawasi.",
         ],
         correctAnswer:
           "Mengumpulkan bukti objektif yang kamu ketahui, menjaga kerahasiaan pelaporan, lalu segera melaporkannya melalui jalur resmi kepada atasan langsung atau unit pengawas internal/aparat berwenang.",
@@ -1002,7 +1002,7 @@ export const PHASE6_MODULES: LearningModule[] = [
         difficulty: "Dasar",
         question:
           "Menurut `SE-7/MBU/07/2020` Kementerian BUMN, perilaku 'membantu orang lain belajar' termasuk panduan perilaku resmi dari nilai inti...",
-        options: ["Harmonis", "Kolaboratif", "Kompeten", "Adaptif"],
+        options: ["Kolaboratif", "Kompeten", "Adaptif", "Harmonis"],
         correctAnswer: "Kompeten",
         ruleReference: "18 Panduan Perilaku Resmi AKHLAK BUMN (Kompeten Poin 2)",
         explanation:
@@ -1014,10 +1014,10 @@ export const PHASE6_MODULES: LearningModule[] = [
         question:
           "Manakah pernyataan yang paling akurat membedakan nilai `Harmonis` dan `Kolaboratif` dalam kerangka `AKHLAK` BUMN?",
         options: [
+          "Keduanya bermakna sama persis sehingga selalu bisa dipertukarkan pada seluruh skenario RBB.",
           "`Harmonis` berlaku hanya untuk hubungan dengan atasan, sedangkan `Kolaboratif` khusus untuk mitra eksternal.",
           "`Harmonis` berfokus pada saling peduli, menghargai perbedaan, dan suasana kerja kondusif; `Kolaboratif` berfokus pada sinergi kontribusi serta sumber daya untuk nilai tambah bersama.",
           "`Harmonis` mengutamakan kecepatan teknologi, sedangkan `Kolaboratif` mengutamakan kepatuhan pada pimpinan.",
-          "Keduanya bermakna sama persis sehingga selalu bisa dipertukarkan pada seluruh skenario RBB.",
         ],
         correctAnswer:
           "`Harmonis` berfokus pada saling peduli, menghargai perbedaan, dan suasana kerja kondusif; `Kolaboratif` berfokus pada sinergi kontribusi serta sumber daya untuk nilai tambah bersama.",
@@ -1031,10 +1031,10 @@ export const PHASE6_MODULES: LearningModule[] = [
         question:
           "Seorang pegawai BUMN menolak keras menandatangani laporan realisasi anggaran yang telah digelembungkan atas perintah manajernya, lalu menyampaikan analisis risiko hukum secara santun dan menawarkan opsi pelaporan sesuai fakta. Tindakan tersebut paling tepat mencerminkan...",
         options: [
-          "Sikap tidak `Loyal` karena berani membantah perintah langsung pimpinan.",
           "Penerapan nilai `Amanah` sekaligus `Loyal` sejati karena kepatuhan kepada pimpinan dibatasi sepanjang tidak bertentangan dengan hukum dan etika.",
           "Hanya nilai `Adaptif` karena berani membuat cara pelaporan berbeda.",
           "Pelanggaran nilai `Harmonis` karena menimbulkan perbedaan pendapat dengan atasan.",
+          "Sikap tidak `Loyal` karena berani membantah perintah langsung pimpinan.",
         ],
         correctAnswer:
           "Penerapan nilai `Amanah` sekaligus `Loyal` sejati karena kepatuhan kepada pimpinan dibatasi sepanjang tidak bertentangan dengan hukum dan etika.",
@@ -1047,7 +1047,7 @@ export const PHASE6_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Ketika sistem layanan cabang mulai tertinggal dari kebutuhan pelanggan digital, Dita tanpa menunggu perintah langsung merancang purwarupa alur pemrosesan otomatis dan mengajukannya untuk uji coba terbatas. Nilai inti `AKHLAK` yang paling menonjol adalah...",
-        options: ["Adaptif", "Loyal", "Harmonis", "Amanah"],
+        options: ["Loyal", "Harmonis", "Amanah", "Adaptif"],
         correctAnswer: "Adaptif",
         ruleReference: "Panduan Perilaku Adaptif (Proaktif & Perbaikan Teknologi)",
         explanation:
@@ -1059,10 +1059,10 @@ export const PHASE6_MODULES: LearningModule[] = [
         question:
           "Dalam asesmen `AKHLAK` dan `Learning Agility` RBB BUMN, mengapa peserta disarankan waspada terhadap item cermin (*reverse-scored items*) saat mengisi skala persetujuan?",
         options: [
+          "Karena item cermin selalu berisi jebakan matematika yang harus dihitung dengan rumus.",
           "Karena item cermin memiliki bobot poin sepuluh kali lipat dibanding soal skenario.",
           "Karena memilih jawaban yang saling bertentangan antara pernyataan positif dan pernyataan terbaliknya menurunkan skor konsistensi dan validitas profil kandidat.",
           "Karena semua pernyataan dalam tes psikometrik wajib dijawab 'Sangat Setuju' agar terlihat percaya diri.",
-          "Karena item cermin selalu berisi jebakan matematika yang harus dihitung dengan rumus.",
         ],
         correctAnswer:
           "Karena memilih jawaban yang saling bertentangan antara pernyataan positif dan pernyataan terbaliknya menurunkan skor konsistensi dan validitas profil kandidat.",
@@ -1365,10 +1365,10 @@ export const PHASE6_MODULES: LearningModule[] = [
         question:
           "Jika pada detik ke-45 kamu masih buntu menemukan pola sebuah soal deret TIU, tindakan manakah yang paling sesuai dengan protokol manajemen waktu CAT?",
         options: [
+          "Langsung menekan tombol selesai ujian agar sisa waktu tidak terbuang.",
           "Terus memikirkan soal tersebut hingga 3 menit karena merasa sebentar lagi ketemu.",
           "Melewati soal dalam keadaan kosong agar cepat dan berharap sempat kembali di menit terakhir.",
           "Melakukan eliminasi singkat, mengklik satu opsi sebagai jawaban pengaman (*placeholder*), mencatat nomornya di kertas buram, lalu segera berpindah ke soal berikutnya.",
-          "Langsung menekan tombol selesai ujian agar sisa waktu tidak terbuang.",
         ],
         correctAnswer:
           "Melakukan eliminasi singkat, mengklik satu opsi sebagai jawaban pengaman (*placeholder*), mencatat nomornya di kertas buram, lalu segera berpindah ke soal berikutnya.",
@@ -1381,7 +1381,7 @@ export const PHASE6_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Peserta A meraih skor SKD `440` dan Peserta B meraih `385` (skor maksimal SKD `550`). Dengan bobot integrasi nilai akhir CPNS `40% SKD + 60% SKB`, berapa selisih keunggulan modal nilai akhir Peserta A atas Peserta B sebelum SKB?",
-        options: ["`2,0` poin", "`4,0` poin", "`5,5` poin", "`8,0` poin"],
+        options: ["`8,0` poin", "`2,0` poin", "`4,0` poin", "`5,5` poin"],
         correctAnswer: "`4,0` poin",
         ruleReference: "Matematika Bobot Integrasi SKD 40% & SKB 60%",
         explanation:
@@ -1392,7 +1392,7 @@ export const PHASE6_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Kamu menerapkan urutan `TKP -> TWK -> TIU` dengan alokasi `33 menit TKP`, `24 menit TWK`, `35 menit TIU`, dan `8 menit Buffer Review`. Saat menyelesaikan seluruh soal `TWK`, angka hitung mundur (*countdown timer*) layar CAT seharusnya menunjukkan sekitar...",
-        options: ["`67:00`", "`57:00`", "`43:00`", "`35:00`"],
+        options: ["`57:00`", "`43:00`", "`35:00`", "`67:00`"],
         correctAnswer: "`43:00`",
         ruleReference: "Checkpoint Timer Mundur 100 Menit CAT",
         explanation:
@@ -1404,10 +1404,10 @@ export const PHASE6_MODULES: LearningModule[] = [
         question:
           "Pada 12 soal pilihan ganda 5 opsi (benar `+5`, salah `0`) yang harus ditebak karena waktu tipis, kamu berhasil mengeliminasi 3 opsi mustahil di setiap soal sehingga tinggal 2 opsi tersisa. Berapakah kenaikan nilai harapan (*expected score*) dibanding menebak acak dari 5 opsi?",
         options: [
-          "Naik `+12` poin (dari `12` menjadi `24` poin).",
-          "Naik `+18` poin (dari `12` menjadi `30` poin).",
           "Naik `+24` poin (dari `12` menjadi `36` poin).",
           "Tidak ada kenaikan karena peluang menebak tetap sama.",
+          "Naik `+12` poin (dari `12` menjadi `24` poin).",
+          "Naik `+18` poin (dari `12` menjadi `30` poin).",
         ],
         correctAnswer: "Naik `+18` poin (dari `12` menjadi `30` poin).",
         ruleReference: "Nilai Harapan (Expected Value) Eliminasi Opsi",

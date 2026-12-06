@@ -705,7 +705,7 @@ export const MOD_34: LearningModule = {
       id: "m34-q1",
       difficulty: "Dasar",
       question: "Operasi yang nilainya SAMA PERSIS dengan `72 : 0,125` adalah ...",
-      options: ["72 x 8", "72 : 8", "72 x 0,8", "72 : 4"],
+      options: ["72 : 8", "72 x 0,8", "72 : 4", "72 x 8"],
       correctAnswer: "72 x 8",
       ruleReference: "Kamus bentuk soal: bagi pecahan = kali kebalikan",
       explanation: [
@@ -735,7 +735,7 @@ export const MOD_34: LearningModule = {
       id: "m34-q3",
       difficulty: "Menengah",
       question: "Nilai dari `(56^2 - 44^2) / 24` adalah ...",
-      options: ["50", "48", "60", "100"],
+      options: ["60", "100", "50", "48"],
       correctAnswer: "50",
       ruleReference: "Identitas selisih kuadrat",
       explanation: [
@@ -749,7 +749,7 @@ export const MOD_34: LearningModule = {
       id: "m34-q4",
       difficulty: "Menengah",
       question: "Hasil dari `0,625 x 40 + 87,5% x 16` adalah ...",
-      options: ["39", "37", "41", "35"],
+      options: ["35", "39", "37", "41"],
       correctAnswer: "39",
       ruleReference: "Perkalian setara: pecahan seperdelapan",
       explanation: [

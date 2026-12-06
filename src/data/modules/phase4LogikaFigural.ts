@@ -222,10 +222,10 @@ export const PHASE4_MODULES: LearningModule[] = [
         question:
           "Premis 1: Semua anggota tim riset wajib mengikuti pelatihan etika.\nPremis 2: Sebagian mahasiswa pascasarjana adalah anggota tim riset.\nKesimpulan yang sah adalah...",
         options: [
-          "Semua mahasiswa pascasarjana wajib mengikuti pelatihan etika.",
-          "Sebagian mahasiswa pascasarjana wajib mengikuti pelatihan etika.",
           "Semua yang mengikuti pelatihan etika adalah mahasiswa pascasarjana.",
           "Sebagian anggota tim riset bukan mahasiswa pascasarjana.",
+          "Semua mahasiswa pascasarjana wajib mengikuti pelatihan etika.",
+          "Sebagian mahasiswa pascasarjana wajib mengikuti pelatihan etika.",
         ],
         correctAnswer:
           "Sebagian mahasiswa pascasarjana wajib mengikuti pelatihan etika.",
@@ -239,10 +239,10 @@ export const PHASE4_MODULES: LearningModule[] = [
         question:
           "Premis 1: Semua kendaraan dinas berwarna hitam.\nPremis 2: Tidak ada kendaraan berwarna hitam yang boleh diparkir di halaman depan.\nKesimpulan yang sah adalah...",
         options: [
-          "Sebagian kendaraan dinas boleh diparkir di halaman depan.",
           "Tidak ada kendaraan dinas yang boleh diparkir di halaman depan.",
           "Semua kendaraan yang diparkir di halaman depan bukan milik kantor.",
           "Semua kendaraan berwarna hitam adalah kendaraan dinas.",
+          "Sebagian kendaraan dinas boleh diparkir di halaman depan.",
         ],
         correctAnswer:
           "Tidak ada kendaraan dinas yang boleh diparkir di halaman depan.",
@@ -256,10 +256,10 @@ export const PHASE4_MODULES: LearningModule[] = [
         question:
           "Premis 1: Sebagian pelamar beasiswa fasih berbahasa Jepang.\nPremis 2: Sebagian orang yang fasih berbahasa Jepang pernah tinggal di Tokyo.\nKesimpulan yang PASTI benar adalah...",
         options: [
-          "Sebagian pelamar beasiswa pernah tinggal di Tokyo.",
           "Semua pelamar beasiswa pernah tinggal di Tokyo.",
           "Tidak ada pelamar beasiswa yang pernah tinggal di Tokyo.",
           "Tidak dapat ditarik kesimpulan yang pasti mengenai pelamar beasiswa dan Tokyo.",
+          "Sebagian pelamar beasiswa pernah tinggal di Tokyo.",
         ],
         correctAnswer:
           "Tidak dapat ditarik kesimpulan yang pasti mengenai pelamar beasiswa dan Tokyo.",
@@ -273,10 +273,10 @@ export const PHASE4_MODULES: LearningModule[] = [
         question:
           "Premis 1: Semua pengembang perangkat lunak bekerja dengan komputer.\nPremis 2: Semua desainer grafis bekerja dengan komputer.\nKesimpulan yang sah dari kedua premis tersebut adalah...",
         options: [
-          "Sebagian pengembang perangkat lunak adalah desainer grafis.",
-          "Semua pengembang perangkat lunak adalah desainer grafis.",
           "Tidak ada pengembang perangkat lunak yang merupakan desainer grafis.",
           "Tidak dapat disimpulkan hubungan antara pengembang perangkat lunak dan desainer grafis.",
+          "Sebagian pengembang perangkat lunak adalah desainer grafis.",
+          "Semua pengembang perangkat lunak adalah desainer grafis.",
         ],
         correctAnswer:
           "Tidak dapat disimpulkan hubungan antara pengembang perangkat lunak dan desainer grafis.",
@@ -290,16 +290,16 @@ export const PHASE4_MODULES: LearningModule[] = [
         question:
           "Premis 1: Semua peserta yang lulus tahap wawancara memiliki portofolio lengkap.\nPremis 2: Sebagian pelamar posisi analis tidak memiliki portofolio lengkap.\nKesimpulan yang sah adalah...",
         options: [
-          "Semua pelamar posisi analis tidak lulus tahap wawancara.",
-          "Sebagian pelamar posisi analis lulus tahap wawancara.",
           "Sebagian pelamar posisi analis tidak lulus tahap wawancara.",
           "Tidak ada peserta yang lulus tahap wawancara berasal dari pelamar posisi analis.",
+          "Semua pelamar posisi analis tidak lulus tahap wawancara.",
+          "Sebagian pelamar posisi analis lulus tahap wawancara.",
         ],
         correctAnswer:
           "Sebagian pelamar posisi analis tidak lulus tahap wawancara.",
         ruleReference: "Kontraposisi Universal + Premis Partikular Negatif",
         explanation:
-          "Ubah Premis 1 ke kontraposisinya: `Semua yang tidak memiliki portofolio lengkap pasti tidak lulus tahap wawancara`. Gabungkan dengan Premis 2 (`Sebagian pelamar posisi analis tidak memiliki portofolio lengkap`): maka sebagian pelamar analis tersebut pasti tidak lulus tahap wawancara. (Perhatikan: opsi B salah karena 'sebagian tidak punya' tidak menjamin ada sebagian lain yang punya atau lulus).",
+          "Ubah Premis 1 ke kontraposisinya: `Semua yang tidak memiliki portofolio lengkap pasti tidak lulus tahap wawancara`. Gabungkan dengan Premis 2 (`Sebagian pelamar posisi analis tidak memiliki portofolio lengkap`): maka sebagian pelamar analis tersebut pasti tidak lulus tahap wawancara. (Perhatikan: pilihan yang menyatakan sebagian pelamar lulus wawancara keliru karena 'sebagian tidak punya' tidak menjamin ada sebagian lain yang punya atau lulus).",
       },
     ],
     errorSpottingTasks: [
@@ -559,7 +559,7 @@ export const PHASE4_MODULES: LearningModule[] = [
           "Jika berkas pelamar tidak diproses, maka dokumen tidak diverifikasi lengkap.",
         ruleReference: "Ekuivalensi Kontraposisi: p → q ≡ ~q → ~p",
         explanation:
-          "Misalkan `p` = dokumen diverifikasi lengkap dan `q` = berkas pelamar diproses. Pernyataan yang ekuivalen dengan `p → q` adalah kontraposisinya `~q → ~p`, yaitu 'Jika berkas pelamar tidak diproses, maka dokumen tidak diverifikasi lengkap'. Opsi A adalah konvers dan opsi B adalah invers (keduanya tidak ekuivalen).",
+          "Misalkan `p` = dokumen diverifikasi lengkap dan `q` = berkas pelamar diproses. Pernyataan yang ekuivalen dengan `p → q` adalah kontraposisinya `~q → ~p`, yaitu 'Jika berkas pelamar tidak diproses, maka dokumen tidak diverifikasi lengkap'. Bentuk 'jika berkas diproses maka diverifikasi' adalah konvers dan 'jika tidak diverifikasi maka tidak diproses' adalah invers (keduanya tidak ekuivalen).",
       },
       {
         id: "m14-q2",
@@ -583,10 +583,10 @@ export const PHASE4_MODULES: LearningModule[] = [
         question:
           "Ingkaran (negasi) yang tepat dari pernyataan 'Jika proyek selesai tepat waktu, maka seluruh tim menerima bonus' adalah...",
         options: [
-          "Jika proyek tidak selesai tepat waktu, maka seluruh tim tidak menerima bonus.",
-          "Proyek selesai tepat waktu dan seluruh tim tidak menerima bonus.",
           "Proyek selesai tepat waktu dan ada anggota tim yang tidak menerima bonus.",
           "Proyek tidak selesai tepat waktu atau seluruh tim menerima bonus.",
+          "Jika proyek tidak selesai tepat waktu, maka seluruh tim tidak menerima bonus.",
+          "Proyek selesai tepat waktu dan seluruh tim tidak menerima bonus.",
         ],
         correctAnswer:
           "Proyek selesai tepat waktu dan ada anggota tim yang tidak menerima bonus.",
@@ -600,10 +600,10 @@ export const PHASE4_MODULES: LearningModule[] = [
         question:
           "Premis 1: Jika peserta lolos seleksi administrasi, maka ia berhak mengikuti tes CAT.\nPremis 2: Jika peserta berhak mengikuti tes CAT, maka ia memperoleh kartu ujian resmi.\nPremis 3: Arman tidak memperoleh kartu ujian resmi.\nKesimpulan yang sah adalah...",
         options: [
-          "Arman lolos seleksi administrasi tetapi belum mencetak kartu.",
-          "Arman tidak lolos seleksi administrasi.",
           "Arman berhak mengikuti tes CAT tanpa kartu ujian.",
           "Sebagian peserta yang lolos administrasi tidak mendapat kartu ujian.",
+          "Arman lolos seleksi administrasi tetapi belum mencetak kartu.",
+          "Arman tidak lolos seleksi administrasi.",
         ],
         correctAnswer: "Arman tidak lolos seleksi administrasi.",
         ruleReference: "Kombinasi Silogisme Hipotetis & Modus Tollens",
@@ -616,10 +616,10 @@ export const PHASE4_MODULES: LearningModule[] = [
         question:
           "Premis 1: Jika kereta komuter mengalami gangguan sinyal, maka jadwal keberangkatan tertunda.\nPremis 2: Hari ini jadwal keberangkatan tertunda.\nKesimpulan yang PASTI sah berdasarkan kedua premis di atas adalah...",
         options: [
-          "Kereta komuter pasti mengalami gangguan sinyal.",
-          "Kereta komuter tidak mengalami gangguan sinyal.",
           "Kereta komuter kemungkinan besar tidak berangkat hari ini.",
           "Tidak dapat dipastikan apakah kereta komuter mengalami gangguan sinyal.",
+          "Kereta komuter pasti mengalami gangguan sinyal.",
+          "Kereta komuter tidak mengalami gangguan sinyal.",
         ],
         correctAnswer:
           "Tidak dapat dipastikan apakah kereta komuter mengalami gangguan sinyal.",
@@ -854,7 +854,7 @@ export const PHASE4_MODULES: LearningModule[] = [
         difficulty: "Dasar",
         question:
           "Lima kandidat (`F, G, H, I, J`) diwawancarai bergiliran dari urutan ke-1 hingga ke-5:\n- `H` diwawancarai pada urutan ke-3.\n- `F` diwawancarai lebih awal daripada `G`, tetapi lebih akhir daripada `J`.\n- `I` bukan urutan terakhir dan diwawancarai setelah `H`.\nSiapakah yang diwawancarai pada urutan ke-1?",
-        options: ["F", "G", "I", "J"],
+        options: ["I", "J", "F", "G"],
         correctAnswer: "J",
         ruleReference: "Teknik 3-Langkah: Kunci Jangkar Absolut Lalu Rangkai Rantai",
         explanation:
@@ -865,7 +865,7 @@ export const PHASE4_MODULES: LearningModule[] = [
         difficulty: "Dasar",
         question:
           "Empat rapat divisi (`Keuangan, SDM, IT, Pemasaran`) dijadwalkan Senin sampai Kamis (satu rapat per hari):\n- Rapat `IT` tidak boleh hari Senin atau Selasa.\n- Rapat `Keuangan` tepat sehari sebelum rapat `SDM`.\nJika rapat `Pemasaran` dijadwalkan pada hari Senin, maka rapat `IT` PASTI dijadwalkan pada hari...",
-        options: ["Senin", "Selasa", "Rabu", "Kamis"],
+        options: ["Selasa", "Rabu", "Kamis", "Senin"],
         correctAnswer: "Kamis",
         ruleReference: "Penempatan Blok Bersebelahan & Larangan Slot pada Jadwal",
         explanation:
@@ -876,7 +876,7 @@ export const PHASE4_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Enam peserta (`P, Q, R, S, T, U`) duduk mengelilingi meja bundar dengan `6` kursi berjarak sama menghadap ke pusat meja:\n- `P` duduk berhadapan langsung dengan `S`.\n- `Q` duduk tepat di sebelah kiri `P`.\n- `R` duduk tepat di antara `P` dan `T`.\n- `U` duduk berhadapan langsung dengan `R`.\nSiapakah yang duduk tepat di sebelah kanan `S`?",
-        options: ["Q", "R", "T", "U"],
+        options: ["U", "Q", "R", "T"],
         correctAnswer: "U",
         ruleReference: "Meja Bundar 6 Kursi: Orientasi Menghadap Tengah & Simetri Berhadapan",
         explanation:
@@ -903,7 +903,7 @@ export const PHASE4_MODULES: LearningModule[] = [
         difficulty: "Lanjutan",
         question:
           "Enam gedung (`K, L, M, N, O, P`) berdiri berderet dari kiri (posisi `1`) ke kanan (posisi `6`):\n- `M` berada di posisi ke-4.\n- `K` berada tepat di sebelah kiri `L`.\n- Terdapat tepat dua gedung di antara `K` dan `M`.\n- `O` berada di salah satu ujung deretan (posisi `1` atau `6`).\n- `N` berada di sebelah kiri `M`.\nGedung yang berada di posisi ke-5 adalah...",
-        options: ["L", "N", "O", "P"],
+        options: ["N", "O", "P", "L"],
         correctAnswer: "P",
         ruleReference: "Penguncian Jarak Slot & Eliminasi Posisi Ujung",
         explanation:
@@ -1159,7 +1159,7 @@ export const PHASE4_MODULES: LearningModule[] = [
         difficulty: "Dasar",
         question:
           "Sebuah anak panah mula-mula menunjuk tepat ke arah Utara (`0°`). Anak panah tersebut diputar `90°` searah jarum jam (`CW`), kemudian diputar `180°`, lalu diputar `45°` berlawanan arah jarum jam (`CCW`). Ke arah mana anak panah menunjuk sekarang?",
-        options: ["Tenggara", "Barat Daya", "Barat Laut", "Timur Laut"],
+        options: ["Barat Daya", "Barat Laut", "Timur Laut", "Tenggara"],
         correctAnswer: "Barat Daya",
         ruleReference: "Penjumlahan Sudut Rotasi Bersih (+CW dan -CCW)",
         explanation:
@@ -1187,10 +1187,10 @@ export const PHASE4_MODULES: LearningModule[] = [
         question:
           "Sebuah huruf `L` bersiku terletak pada bidang datar dengan batang menunjuk ke Utara dan kaki menunjuk ke Timur dari sudut sikunya (sudut dari batang ke kaki adalah `90°` searah jarum jam). Manakah posisi berikut yang BUKAN hasil rotasi murni 2D (melainkan hasil pencerminan)?",
         options: [
-          "Batang menunjuk ke Timur, kaki menunjuk ke Selatan",
           "Batang menunjuk ke Selatan, kaki menunjuk ke Barat",
           "Batang menunjuk ke Barat, kaki menunjuk ke Utara",
           "Batang menunjuk ke Selatan, kaki menunjuk ke Timur",
+          "Batang menunjuk ke Timur, kaki menunjuk ke Selatan",
         ],
         correctAnswer: "Batang menunjuk ke Selatan, kaki menunjuk ke Timur",
         ruleReference: "Uji Kiralitas Rotasi Murni (CW Tetap) vs Pencerminan (CW -> CCW)",
@@ -1219,10 +1219,10 @@ export const PHASE4_MODULES: LearningModule[] = [
         question:
           "Perhatikan pola 4 atribut pada serial berikut:\n- Kotak 1: Segitiga (`3` sisi), hitam, `2` titik, panah ke Utara (`0°`).\n- Kotak 2: Persegi (`4` sisi), putih, `4` titik, panah ke Timur (`90°`).\n- Kotak 3: Segilima (`5` sisi), hitam, `6` titik, panah ke Selatan (`180°`).\n- Kotak 4: Segienam (`6` sisi), putih, `8` titik, panah ke Barat (`270°`).\nJika pola berlanjut konsisten hingga Kotak 6, deskripsi yang tepat untuk Kotak 6 adalah...",
         options: [
-          "Segitujuh hitam, 10 titik, panah ke Utara",
-          "Segidelapan putih, 12 titik, panah ke Timur",
           "Segidelapan hitam, 12 titik, panah ke Timur",
           "Segidelapan putih, 12 titik, panah ke Selatan",
+          "Segitujuh hitam, 10 titik, panah ke Utara",
+          "Segidelapan putih, 12 titik, panah ke Timur",
         ],
         correctAnswer: "Segidelapan putih, 12 titik, panah ke Timur",
         ruleReference: "Audit 4 Atribut Independen pada Serial Figural",

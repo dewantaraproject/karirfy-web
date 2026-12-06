@@ -988,10 +988,10 @@ export const MOD_31: LearningModule = {
       question:
         "Rata-rata nilai tes empat kelas: Kelas 1 tanpa modul dan tanpa tutor 55, Kelas 2 memakai modul saja 62, Kelas 3 memakai tutor saja 70, Kelas 4 memakai modul dan tutor 77. Simpulan induktif yang paling tepat adalah ...",
       options: [
+        "Nilai kelas tanpa modul dan tanpa tutor akan turun pada semester depan",
         "Tutor cenderung memberi kenaikan nilai lebih besar daripada modul",
         "Modul cenderung memberi kenaikan nilai lebih besar daripada tutor",
         "Kombinasi modul dan tutor pasti membuat setiap siswa mencapai nilai 77",
-        "Nilai kelas tanpa modul dan tanpa tutor akan turun pada semester depan",
       ],
       correctAnswer: "Tutor cenderung memberi kenaikan nilai lebih besar daripada modul",
       ruleReference: "Pasangan satu faktor dan selisih berarah",
@@ -1012,10 +1012,10 @@ export const MOD_31: LearningModule = {
       question:
         "Puskesmas Mawar menambah 2 loket farmasi sehingga rata-rata waktu tunggu obat turun dari 35 menit menjadi 18 menit. Petugas menyimpulkan bahwa penambahan loket adalah penyebab utama penurunan itu. Fakta yang PALING MEMPERKUAT simpulan tersebut adalah ...",
       options: [
-        "Puskesmas Melati dengan jumlah pasien yang sama dan tidak menambah loket tetap memiliki waktu tunggu sekitar 35 menit",
         "Gedung Puskesmas Mawar baru dicat ulang agar pasien merasa lebih nyaman",
         "Sebagian besar pasien Puskesmas Mawar datang antara pukul 08.00 dan 10.00",
         "Pada periode yang sama, Puskesmas Mawar mengganti sistem antrean menjadi nomor digital",
+        "Puskesmas Melati dengan jumlah pasien yang sama dan tidak menambah loket tetap memiliki waktu tunggu sekitar 35 menit",
       ],
       correctAnswer:
         "Puskesmas Melati dengan jumlah pasien yang sama dan tidak menambah loket tetap memiliki waktu tunggu sekitar 35 menit",
@@ -1037,10 +1037,10 @@ export const MOD_31: LearningModule = {
       question:
         "Kota K menaikkan tarif parkir pusat kota sebesar 50 persen, lalu kunjungan ke mal pusat kota turun 20 persen pada bulan berikutnya. Pemerintah menyimpulkan bahwa kenaikan tarif parkir menyebabkan penurunan kunjungan. Fakta yang PALING MEMPERLEMAH simpulan tersebut adalah ...",
       options: [
-        "Pada bulan yang sama, jalan utama menuju pusat kota ditutup karena perbaikan sehingga banyak warga menghindari area itu",
-        "Sebagian pengunjung mal datang menggunakan transportasi daring",
         "Tarif parkir di Kota L lebih murah daripada di Kota K",
         "Sebagian besar pengunjung menilai harga makanan di mal tergolong wajar",
+        "Pada bulan yang sama, jalan utama menuju pusat kota ditutup karena perbaikan sehingga banyak warga menghindari area itu",
+        "Sebagian pengunjung mal datang menggunakan transportasi daring",
       ],
       correctAnswer:
         "Pada bulan yang sama, jalan utama menuju pusat kota ditutup karena perbaikan sehingga banyak warga menghindari area itu",
@@ -1062,10 +1062,10 @@ export const MOD_31: LearningModule = {
       question:
         "Studi pada 40 SMA menemukan bahwa sekolah yang memiliki kantin sehat rata-rata punya nilai ujian lebih tinggi. Peneliti menyimpulkan bahwa kantin sehat meningkatkan nilai ujian siswa. Pernyataan yang PALING MEMPERLEMAH simpulan itu adalah ...",
       options: [
+        "Kantin sehat di 40 sekolah itu pernah mendapat penghargaan dinas kesehatan",
         "Sekolah yang nilainya sudah tinggi lebih mudah mendapat dana komite sehingga sanggup membangun kantin sehat",
         "Harga makanan di kantin sehat sedikit lebih mahal daripada kantin biasa",
         "Sebagian siswa membawa bekal dari rumah",
-        "Kantin sehat di 40 sekolah itu pernah mendapat penghargaan dinas kesehatan",
       ],
       correctAnswer:
         "Sekolah yang nilainya sudah tinggi lebih mudah mendapat dana komite sehingga sanggup membangun kantin sehat",

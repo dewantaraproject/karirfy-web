@@ -255,10 +255,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Ketika terjadi gempa besar di negara sahabat, relawan kesehatan dari Indonesia segera diberangkatkan untuk memberikan pertolongan medis kepada seluruh korban tanpa membedakan kewarganegaraan maupun latar belakang keyakinan. Tindakan ini terutama merupakan implementasi ...",
         options: [
-          "Sila 1 karena menunjukkan kepedulian berdasarkan ajaran agama",
           "Sila 2 karena menjunjung martabat kemanusiaan dan solidaritas lintas bangsa",
           "Sila 3 karena mengharumkan nama Indonesia di tingkat internasional",
           "Sila 5 karena memeratakan distribusi layanan kesehatan di luar negeri",
+          "Sila 1 karena menunjukkan kepedulian berdasarkan ajaran agama",
         ],
         correctAnswer:
           "Sila 2 karena menjunjung martabat kemanusiaan dan solidaritas lintas bangsa",
@@ -305,10 +305,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Seorang dokter ASN bersedia ditugaskan selama tiga tahun di puskesmas pulau terluar dengan akses transportasi terbatas. Untuk menunjang tugasnya, ia aktif mengikuti pelatihan kegawatdaruratan obstetri dan menjaga kebugaran fisiknya. Pasangan nilai dasar Bela Negara yang paling akurat menggambarkan kedua dimensi tersebut secara berurutan adalah ...",
         options: [
-          "Cinta tanah air dan Setia pada Pancasila",
-          "Sadar berbangsa dan Cinta tanah air",
           "Rela berkorban untuk bangsa dan negara serta Kemampuan awal Bela Negara",
           "Setia pada Pancasila serta Sadar berbangsa dan bernegara",
+          "Cinta tanah air dan Setia pada Pancasila",
+          "Sadar berbangsa dan Cinta tanah air",
         ],
         correctAnswer:
           "Rela berkorban untuk bangsa dan negara serta Kemampuan awal Bela Negara",
@@ -573,10 +573,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Menurut `Pasal 7 ayat (1) UU No. 12 Tahun 2011` tentang Pembentukan Peraturan Perundang-undangan, urutan hierarki yang tepat di bawah Ketetapan MPR (`Tap MPR`) dan di atas Peraturan Presiden (`Perpres`) secara berurutan adalah ...",
         options: [
+          "Peraturan Pemerintah (PP), lalu Peraturan Menteri",
           "Peraturan Pemerintah (PP), lalu Undang-Undang/Perppu",
           "Undang-Undang/Perppu, lalu Peraturan Pemerintah (PP)",
           "Undang-Undang, lalu Perppu, lalu Peraturan Menteri",
-          "Peraturan Pemerintah (PP), lalu Peraturan Menteri",
         ],
         correctAnswer: "Undang-Undang/Perppu, lalu Peraturan Pemerintah (PP)",
         ruleReference: "Hierarki Peraturan Perundang-undangan (Pasal 7 UU 12/2011)",
@@ -605,10 +605,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Pemerintah menerbitkan `UU No. 20 Tahun 2023` tentang Aparatur Sipil Negara yang secara resmi menggantikan ketentuan `UU No. 5 Tahun 2014` tentang ASN pada materi pengaturan kepegawaian yang sama. Asas hukum yang menjelaskan berlakunya undang-undang terbaru tersebut adalah ...",
         options: [
-          "Lex superior derogat legi inferiori",
-          "Lex specialis derogat legi generali",
           "Lex posterior derogat legi priori",
           "Presumption of innocence",
+          "Lex superior derogat legi inferiori",
+          "Lex specialis derogat legi generali",
         ],
         correctAnswer: "Lex posterior derogat legi priori",
         ruleReference: "3 Asas Penyelesaian Konflik Norma Hukum",
@@ -621,10 +621,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Manakah pernyataan berikut yang **paling akurat** mengenai kewenangan lembaga negara pasca-amandemen UUD NRI 1945?",
         options: [
+          "Komisi Yudisial berwenang mengusulkan pengangkatan hakim agung dan hakim konstitusi",
           "MPR berkedudukan sebagai lembaga tertinggi negara yang membawahi Presiden dan DPR",
           "DPD ikut membahas sekaligus mengetok pengesahan akhir RUU otonomi daerah menjadi UU",
           "Presiden memberikan amnesti dan abolisi dengan memperhatikan pertimbangan DPR",
-          "Komisi Yudisial berwenang mengusulkan pengangkatan hakim agung dan hakim konstitusi",
         ],
         correctAnswer:
           "Presiden memberikan amnesti dan abolisi dengan memperhatikan pertimbangan DPR",
@@ -638,10 +638,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Apabila DPR berpendapat bahwa Presiden telah melakukan pelanggaran hukum berupa penyuapan atau tindak pidana berat lainnya, alur konstitusional yang benar menurut `Pasal 7A`, `Pasal 7B`, dan `Pasal 24C ayat (2) UUD NRI 1945` adalah ...",
         options: [
-          "DPR langsung menggelar sidang pemakzulan bersama DPD untuk memberhentikan Presiden",
           "DPR mengajukan pendapatnya ke Mahkamah Agung untuk diputus kasasi, lalu dilaporkan ke MPR",
           "DPR mengajukan pendapatnya ke Mahkamah Konstitusi yang wajib memeriksa dan memutus secara hukum, lalu jika terbukti, MPR menggelar sidang untuk memutuskan pemberhentian",
           "MPR langsung mencabut mandat Presiden berdasarkan hasil hak angket DPR tanpa proses peradilan",
+          "DPR langsung menggelar sidang pemakzulan bersama DPD untuk memberhentikan Presiden",
         ],
         correctAnswer:
           "DPR mengajukan pendapatnya ke Mahkamah Konstitusi yang wajib memeriksa dan memutus secara hukum, lalu jika terbukti, MPR menggelar sidang untuk memutuskan pemberhentian",
@@ -900,10 +900,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Menurut `Pasal 12C UU Tipikor`, ancaman pidana gratifikasi yang dianggap suap pada `Pasal 12B` tidak berlaku apabila pegawai negeri atau penyelenggara negara melaporkan penerimaan gratifikasi tersebut kepada KPK paling lambat ...",
         options: [
-          "7 hari kalender sejak tanggal gratifikasi diterima",
-          "14 hari kerja sejak tanggal gratifikasi diterima",
           "30 hari kalender sejak tanggal gratifikasi diterima",
           "30 hari kerja sejak tanggal gratifikasi diterima",
+          "7 hari kalender sejak tanggal gratifikasi diterima",
+          "14 hari kerja sejak tanggal gratifikasi diterima",
         ],
         correctAnswer: "30 hari kerja sejak tanggal gratifikasi diterima",
         ruleReference: "Batas Pelaporan Gratifikasi (Pasal 12C ayat (2) UU Tipikor)",
@@ -933,10 +933,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Seorang oknum petugas loket perizinan sengaja menahan berkas permohonan warga yang sebenarnya sudah lengkap, lalu mensyaratkan 'biaya percepatan' sebesar Rp500.000 agar surat izin mau diterbitkan. Perbuatan oknum tersebut paling tepat dikualifikasikan sebagai ...",
         options: [
-          "Gratifikasi yang wajib dilaporkan dalam 30 hari kerja",
           "Pemerasan dalam jabatan karena ada paksaan dan penyalahgunaan wewenang",
           "Benturan kepentingan administratif tanpa unsur pidana",
           "Pelanggaran etika kesederhanaan semata",
+          "Gratifikasi yang wajib dilaporkan dalam 30 hari kerja",
         ],
         correctAnswer:
           "Pemerasan dalam jabatan karena ada paksaan dan penyalahgunaan wewenang",
@@ -950,10 +950,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Arif ditunjuk menjadi anggota tim evaluasi tender pengadaan alat kesehatan. Saat membuka dokumen penawaran, ia mendapati salah satu perusahaan peserta dimiliki oleh iparnya. Tindakan paling berintegritas yang wajib dilakukan Arif adalah ...",
         options: [
+          "Meminta iparnya menarik diri secara diam-diam tanpa memberi tahu atasan maupun panitia lain",
           "Tetap mengikuti evaluasi sambil memberi nilai rendah pada perusahaan iparnya agar terlihat netral",
           "Tetap berada di tim evaluasi karena merasa mampu menilai semua dokumen secara objektif",
           "Membuat deklarasi benturan kepentingan tertulis kepada atasan dan mengundurkan diri dari tim evaluasi tender tersebut",
-          "Meminta iparnya menarik diri secara diam-diam tanpa memberi tahu atasan maupun panitia lain",
         ],
         correctAnswer:
           "Membuat deklarasi benturan kepentingan tertulis kepada atasan dan mengundurkan diri dari tim evaluasi tender tersebut",
@@ -967,10 +967,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Manakah tindakan ASN pada masa kampanye pemilu berikut yang **masih diperbolehkan** menurut prinsip Netralitas ASN (`UU No. 20 Tahun 2023` dan `PP No. 94 Tahun 2021`)?",
         options: [
+          "Berfoto bersama pasangan calon sambil mengacungkan simbol jari nomor urut di luar jam dinas",
           "Menekan tombol like pada unggahan visi-misi pasangan calon dari akun media sosial pribadi di akhir pekan",
           "Hadir secara pasif tanpa atribut partai pada acara debat terbuka untuk mengetahui visi-misi calon, lalu menggunakan hak pilih secara rahasia di TPS",
           "Membagikan poster dukungan calon kepala daerah di grup WhatsApp alumni sekolah asal tidak membawa nama instansi",
-          "Berfoto bersama pasangan calon sambil mengacungkan simbol jari nomor urut di luar jam dinas",
         ],
         correctAnswer:
           "Hadir secara pasif tanpa atribut partai pada acara debat terbuka untuk mengetahui visi-misi calon, lalu menggunakan hak pilih secara rahasia di TPS",
@@ -1231,10 +1231,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Manakah kalimat berikut yang seluruh ejaan dan kata bakunya **tepat** sesuai `EYD Edisi V` dan KBBI?",
         options: [
-          "Aktifitas verifikasi berkas pasca seleksi dilakukan di ruang pelayanan.",
           "Aktivitas verifikasi berkas pascaseleksi dilakukan di ruang pelayanan.",
           "Aktivitas verifikasi berkas pasca-seleksi dilakukan diruang pelayanan.",
           "Aktifitas verifikasi berkas pascaseleksi dilakukan di ruang pelayanan.",
+          "Aktifitas verifikasi berkas pasca seleksi dilakukan di ruang pelayanan.",
         ],
         correctAnswer:
           "Aktivitas verifikasi berkas pascaseleksi dilakukan di ruang pelayanan.",
@@ -1248,10 +1248,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Manakah penulisan huruf kapital dan tanda koma yang **paling tepat** menurut `EYD Edisi V`?",
         options: [
-          "Oleh karena itu peserta harus datang tepat waktu, karena ujian dimulai pukul 08.00.",
-          "Oleh karena itu, peserta harus datang tepat waktu karena ujian dimulai pukul 08.00.",
           "Oleh karena itu, peserta harus datang tepat waktu, karena ujian dimulai pukul 08.00.",
           "Oleh karena itu peserta harus datang tepat waktu karena ujian dimulai pukul 08.00.",
+          "Oleh karena itu peserta harus datang tepat waktu, karena ujian dimulai pukul 08.00.",
+          "Oleh karena itu, peserta harus datang tepat waktu karena ujian dimulai pukul 08.00.",
         ],
         correctAnswer:
           "Oleh karena itu, peserta harus datang tepat waktu karena ujian dimulai pukul 08.00.",
@@ -1265,10 +1265,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Perhatikan kalimat tidak efektif berikut: *'Bagi para calon peserta seleksi yang belum melengkapi dokumen diwajibkan untuk segera mengunggah berkasnya.'* Perbaikan kalimat yang paling efektif adalah ...",
         options: [
+          "Calon peserta seleksi yang belum melengkapi dokumen diwajibkan agar supaya segera mengunggah berkasnya.",
           "Bagi calon peserta seleksi yang belum melengkapi dokumen diwajibkan segera mengunggah berkasnya.",
           "Calon peserta seleksi yang belum melengkapi dokumen wajib segera mengunggah berkasnya.",
           "Untuk para calon peserta seleksi yang belum melengkapi dokumen wajib segera mengunggah berkasnya.",
-          "Calon peserta seleksi yang belum melengkapi dokumen diwajibkan agar supaya segera mengunggah berkasnya.",
         ],
         correctAnswer:
           "Calon peserta seleksi yang belum melengkapi dokumen wajib segera mengunggah berkasnya.",
@@ -1282,10 +1282,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Manakah kalimat berikut yang memenuhi syarat **kesejajaran bentuk (paralelisme)** dan **kepaduan makna** sekaligus?",
         options: [
-          "Program reformasi birokrasi membahas tentang penyederhanaan prosedur, memodernisasi layanan, dan pengawasan anggaran.",
           "Program reformasi birokrasi membahas penyederhanaan prosedur, memodernisasi layanan, dan pengawasan anggaran.",
           "Program reformasi birokrasi membahas penyederhanaan prosedur, pemodernisasian layanan, dan pengawasan anggaran.",
           "Dalam program reformasi birokrasi membahas penyederhanaan prosedur, pemodernisasian layanan, dan pengawasan anggaran.",
+          "Program reformasi birokrasi membahas tentang penyederhanaan prosedur, memodernisasi layanan, dan pengawasan anggaran.",
         ],
         correctAnswer:
           "Program reformasi birokrasi membahas penyederhanaan prosedur, pemodernisasian layanan, dan pengawasan anggaran.",
@@ -1299,10 +1299,10 @@ export const PHASE5_MODULES: LearningModule[] = [
         question:
           "Bacalah paragraf singkat berikut: *'Pemanfaatan panel surya di sekolah wilayah kepulauan mampu menekan biaya listrik bulanan hingga 40 persen sekaligus mengurangi gangguan belajar akibat pemadaman bergilir. Selain itu, siswa dapat mengamati langsung prinsip energi terbarukan di lingkungan sekolahnya. Dengan demikian, pemasangan energi surya di sekolah terpencil tidak hanya efisien secara anggaran, tetapi juga memperkuat mutu pembelajaran.'* Pernyataan manakah yang paling tepat sebagai gagasan utama paragraf tersebut?",
         options: [
+          "Siswa di wilayah kepulauan lebih cepat memahami fisika dibandingkan siswa di perkotaan",
           "Semua sekolah di Indonesia wajib mengganti sumber listriknya menjadi panel surya dalam waktu dekat",
           "Biaya listrik bulanan sekolah wilayah kepulauan turun sebesar 40 persen setelah memasang panel surya",
           "Pemasangan panel surya di sekolah terpencil memberikan efisiensi anggaran sekaligus memperkuat mutu pembelajaran",
-          "Siswa di wilayah kepulauan lebih cepat memahami fisika dibandingkan siswa di perkotaan",
         ],
         correctAnswer:
           "Pemasangan panel surya di sekolah terpencil memberikan efisiensi anggaran sekaligus memperkuat mutu pembelajaran",

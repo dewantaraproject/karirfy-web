@@ -22,7 +22,9 @@ import { studyTopicName } from "../../lib/studyPreparation";
 import { cn } from "../../lib/utils";
 import { QuestionDiscussion } from "../quiz/QuestionDiscussion";
 import { QuestionReportModal } from "../quiz/QuestionReportModal";
+import { QuestionStructuredStem } from "../quiz/QuestionStructuredStem";
 import { QuestionVisual } from "../quiz/QuestionVisual";
+import { RichMathText } from "../quiz/RichMathText";
 import type { MistakeFailureReason, QuestionItem, SavedQuestionEntry, ThemeMode } from "../../types";
 
 export interface MistakeBankViewProps {
@@ -247,14 +249,16 @@ const MistakeCard = memo(function MistakeCard({
           )}
         </div>
 
-        <p
-          className={cn(
-            "text-sm font-semibold text-[var(--text-primary)] mt-2.5 leading-relaxed break-words",
-            expanded ? "whitespace-pre-line" : "line-clamp-3",
-          )}
-        >
-          {entry.question.question}
-        </p>
+        {expanded ? (
+          <QuestionStructuredStem
+            question={entry.question}
+            className="text-sm font-medium text-[var(--text-primary)] mt-2.5 leading-relaxed"
+          />
+        ) : (
+          <div className="text-sm font-semibold text-[var(--text-primary)] mt-2.5 leading-relaxed break-words line-clamp-3">
+            <RichMathText text={entry.question.question} />
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-2 mt-3">
           <button

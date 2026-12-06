@@ -675,7 +675,7 @@ export const MOD_35: LearningModule = {
       id: "m35-q2",
       difficulty: "Dasar",
       question: "Angka berikutnya dari deret `3, 4, 7, 11, 18, 29, ...` adalah ...",
-      options: ["47", "40", "58", "43"],
+      options: ["43", "47", "40", "58"],
       correctAnswer: "47",
       ruleReference: "Alat uji jumlah dua suku: Fibonacci",
       explanation: [
@@ -690,7 +690,7 @@ export const MOD_35: LearningModule = {
       id: "m35-q3",
       difficulty: "Menengah",
       question: "Dua suku berikutnya dari deret `4, 90, 9, 80, 19, 70, 39, 60, ..., ...` adalah ...",
-      options: ["79 dan 50", "78 dan 50", "79 dan 40", "50 dan 79"],
+      options: ["78 dan 50", "79 dan 40", "50 dan 79", "79 dan 50"],
       correctAnswer: "79 dan 50",
       ruleReference: "Pisah larik: 2 larik dengan pola campuran",
       explanation: [
@@ -706,7 +706,7 @@ export const MOD_35: LearningModule = {
       id: "m35-q4",
       difficulty: "Menengah",
       question: "Suku berikutnya dari deret pecahan `1/2, 3/4, 5/8, 7/16, ...` adalah ...",
-      options: ["9/32", "9/24", "11/32", "9/20"],
+      options: ["11/32", "9/20", "9/32", "9/24"],
       correctAnswer: "9/32",
       ruleReference: "Pembilang dan penyebut terpisah",
       explanation: [
@@ -723,7 +723,7 @@ export const MOD_35: LearningModule = {
       id: "m35-q5",
       difficulty: "Lanjutan",
       question: "Lengkapilah barisan 3 larik berikut: `10, 4, 100, 13, 8, 90, 16, 16, 80, ..., ..., ...`",
-      options: ["19, 32, 70", "19, 24, 70", "18, 32, 70", "19, 32, 60"],
+      options: ["19, 32, 60", "19, 32, 70", "19, 24, 70", "18, 32, 70"],
       correctAnswer: "19, 32, 70",
       ruleReference: "Pisah larik: 3 larik",
       explanation: [

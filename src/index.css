@@ -16,7 +16,29 @@
 /* ============================================================
    DARK THEME (Default) - Accrual Monochrome Liquid Glass
    ============================================================ */
-:root,
+:root {
+  --text-scale: 1;
+  --reader-scale: 1;
+}
+
+html[data-text-scale="sm"] {
+  font-size: 93.75%;
+  --text-scale: 0.9375;
+  --reader-scale: 0.92;
+}
+
+html[data-text-scale="md"] {
+  font-size: 100%;
+  --text-scale: 1;
+  --reader-scale: 1;
+}
+
+html[data-text-scale="lg"] {
+  font-size: 112.5%;
+  --text-scale: 1.125;
+  --reader-scale: 1.22;
+}
+
 :root[data-theme="dark"],
 .dark {
   color-scheme: dark;
@@ -270,10 +292,10 @@ body,
 
   .light .glass-surface,
   .light .glass-card,
-  .light .glass:not(.c-red):not(.c-navy):not(.c-pearl):not(.c-milk):not(.c-emerald):not(.c-amber):not(.c-plum):not(.c-wine),
+  .light .glass:not(.c-red):not(.c-navy):not(.c-pearl):not(.c-milk):not(.c-emerald):not(.c-amber):not(.c-plum):not(.c-wine):not(.matrix-grid),
   :root[data-theme="light"] .glass-surface,
   :root[data-theme="light"] .glass-card,
-  :root[data-theme="light"] .glass:not(.c-red):not(.c-navy):not(.c-pearl):not(.c-milk):not(.c-emerald):not(.c-amber):not(.c-plum):not(.c-wine) {
+  :root[data-theme="light"] .glass:not(.c-red):not(.c-navy):not(.c-pearl):not(.c-milk):not(.c-emerald):not(.c-amber):not(.c-plum):not(.c-wine):not(.matrix-grid) {
     background: linear-gradient(180deg, #ffffff 0%, #fafafc 100%) !important;
     border: 1px solid rgba(15, 23, 42, 0.065) !important;
     border-radius: 24px !important;
@@ -932,14 +954,34 @@ body,
 /* ============================================================
    QUIZ MATRIX, VISUAL & DISCUSSION TYPOGRAPHY
    ============================================================ */
-.matrix-grid {
+.qv-matrix-wrap {
+  display: flex;
+  justify-content: center;
   width: 100%;
+}
+
+.matrix-grid {
+  width: auto;
   max-width: 440px;
-  margin: 12px 0;
+  margin: 14px auto;
   border-collapse: separate;
-  border-spacing: 6px;
-  padding: 10px;
-  border-radius: 18px;
+  border-spacing: 8px;
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--phase-tint, var(--glass-fill));
+  border: 1px solid var(--phase-border, var(--glass-border));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 28px -14px rgba(0, 0, 0, 0.45);
+}
+
+.light .matrix-grid,
+:root[data-theme="light"] .matrix-grid {
+  background: var(--phase-tint, linear-gradient(180deg, #ffffff 0%, #fafafc 100%));
+  border: 1px solid var(--phase-border, rgba(15, 23, 42, 0.08));
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 10px 24px -8px rgba(19, 41, 75, 0.12);
 }
 
 .matrix-cell {
@@ -953,10 +995,29 @@ body,
   color: var(--text-primary);
 }
 
+.matrix-grid .matrix-cell {
+  min-width: 56px;
+  height: 52px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--phase-soft, var(--ctrl));
+  border: 1px solid var(--phase-border, var(--glass-border));
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
 .matrix-cell.qmark {
   background: var(--accent);
   color: var(--accent-ink);
   border-color: transparent;
+}
+
+.matrix-grid .matrix-cell.qmark {
+  background: var(--phase-grad, var(--accent));
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.45);
 }
 
 .quiz-status-dot {
@@ -989,14 +1050,14 @@ body,
 }
 
 .question-discussion-heading h3 {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   font-weight: 700;
   color: var(--text-primary);
   margin: 0;
 }
 
 .question-discussion-heading span {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 700;
   padding: 3px 10px;
   border-radius: 9999px;
@@ -1006,7 +1067,7 @@ body,
 }
 
 .question-discussion p {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   line-height: 1.7;
   color: var(--text-secondary);
   margin: 0;
@@ -1014,7 +1075,7 @@ body,
 }
 
 .question-discussion p.mut {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   color: var(--text-tertiary);
 }
 
@@ -1024,7 +1085,7 @@ body,
   list-style: decimal;
   display: grid;
   gap: 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   line-height: 1.65;
   color: var(--text-secondary);
 }

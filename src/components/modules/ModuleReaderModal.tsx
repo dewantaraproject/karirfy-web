@@ -151,7 +151,8 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
   onProgressChange,
   onRecordMistakes,
 }) => {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, textScale, setTextScale, hasProvider } = useTheme();
+  const effectiveFontSize = hasProvider ? textScale : progress.readerFontSize;
 
   let authContext: ReturnType<typeof useAuth> | null = null;
   try {
@@ -316,8 +317,11 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
   };
 
   const handleCycleFontSize = () => {
-    const idx = FONT_CYCLE.indexOf(progress.readerFontSize);
+    const idx = FONT_CYCLE.indexOf(effectiveFontSize);
     const nextSize = FONT_CYCLE[(idx + 1) % FONT_CYCLE.length];
+    if (hasProvider) {
+      setTextScale(nextSize);
+    }
     const updated = setModuleReaderFontSize(nextSize);
     onProgressChange(updated);
   };
@@ -555,13 +559,13 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
         <button
           type="button"
           onClick={handleCycleFontSize}
-          aria-label={`Ubah ukuran teks bacaan (saat ini ${FONT_LABELS[progress.readerFontSize]})`}
-          title={`Ukuran Teks: ${FONT_LABELS[progress.readerFontSize]} (klik untuk ubah)`}
+          aria-label={`Ubah ukuran teks bacaan (saat ini ${FONT_LABELS[effectiveFontSize]})`}
+          title={`Ukuran Teks: ${FONT_LABELS[effectiveFontSize]} (klik untuk ubah)`}
           className="spatial-popup-btn h-8 px-2.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
         >
           <span>Aa</span>
           <span className="hidden sm:inline text-[9.5px] opacity-75 uppercase">
-            {progress.readerFontSize}
+            {effectiveFontSize}
           </span>
         </button>
 
@@ -761,7 +765,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
         <div
           className={cn(
             "space-y-6 max-w-[1440px] mx-auto module-reader-root",
-            `reading-scale-${progress.readerFontSize}`,
+            `reading-scale-${effectiveFontSize}`,
           )}
           data-phase-tone={heroTone}
         >
@@ -882,10 +886,10 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
               <p className="text-[11px] font-bold uppercase tracking-wider opacity-80 mb-1">
                 {currentMeta.phaseName}
               </p>
-              <h1 className="text-2xl sm:text-3xl font-bold leading-tight">
+              <h1 className="mr-hero-title font-bold">
                 {loadedModule?.title || currentMeta.title}
               </h1>
-              <p className="mt-2 text-xs sm:text-sm opacity-90 leading-relaxed max-w-none">
+              <p className="mt-2 mr-lead opacity-90 max-w-none">
                 {loadedModule?.subtitle || currentMeta.subtitle}
               </p>
             </div>
@@ -904,7 +908,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                   {loadedModule.goldenRules.slice(0, 4).map((rule, rIdx) => (
                     <div
                       key={rIdx}
-                      className="px-3.5 py-2.5 rounded-2xl border text-xs leading-relaxed"
+                      className="px-3.5 py-2.5 rounded-2xl border mr-body"
                       style={{
                         background: "var(--card-sub-bg)",
                         borderColor: "var(--card-pill-border)",
@@ -958,7 +962,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                     >
                       <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--line)]">
                         <span className="gm-step-pill shrink-0">{sec.stepNumber}</span>
-                        <h2 className="text-base sm:text-lg font-bold text-[var(--text-primary)] leading-snug">
+                        <h2 className="mr-heading font-bold text-[var(--text-primary)]">
                           {renderInlineMarkdown(sec.title || `Langkah ${sec.stepNumber}`)}
                         </h2>
                       </div>
@@ -988,7 +992,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                         <div className="gm-contrast">
                           <div className="gm-contrast__muted">
                             <span className="gm-contrast__tag">Hindari</span>
-                            <p className="text-xs sm:text-sm font-semibold text-[var(--text-tertiary)] line-through">
+                            <p className="mr-body font-semibold text-[var(--text-tertiary)] line-through">
                               {renderInlineMarkdown(sec.contrastive.incorrectApproach)}
                             </p>
                           </div>
@@ -997,10 +1001,10 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                             <span className="gm-contrast__tag gm-accent-text">
                               Langkah Tepat
                             </span>
-                            <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+                            <p className="mr-body font-bold text-[var(--text-primary)]">
                               {renderInlineMarkdown(sec.contrastive.correctApproach)}
                             </p>
-                            <p className="text-[11.5px] text-[var(--text-secondary)] leading-relaxed pt-1">
+                            <p className="mr-sub text-[var(--text-secondary)] pt-1">
                               {renderInlineMarkdown(sec.contrastive.reason)}
                             </p>
                           </div>
@@ -1048,7 +1052,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                           </span>
                                         )}
                                       </div>
-                                      <p className="font-semibold text-xs sm:text-sm text-[var(--text-primary)] leading-snug whitespace-pre-line">
+                                      <p className="font-semibold mr-lead text-[var(--text-primary)] whitespace-pre-line">
                                         {renderInlineMarkdown(ex.problem)}
                                       </p>
                                     </div>
@@ -1087,7 +1091,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                           <div
                                             key={opt.id}
                                             className={cn(
-                                              "px-3 py-2 rounded-xl border text-xs flex flex-col gap-1 transition-colors",
+                                              "px-3 py-2 rounded-xl border mr-body flex flex-col gap-1 transition-colors",
                                               isWinner
                                                 ? "gm-option-correct font-semibold"
                                                 : "apple-sub-box border-[var(--line)] text-[var(--text-secondary)]",
@@ -1105,7 +1109,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                               )}
                                             </div>
                                             {isRevealed && !recapLayout && opt.trapReason && !isWinner && (
-                                              <span className="text-[11px] text-[var(--text-tertiary)] pl-4">
+                                              <span className="mr-meta text-[var(--text-tertiary)] pl-4">
                                                 Audit opsi: {renderInlineMarkdown(opt.trapReason)}
                                               </span>
                                             )}
@@ -1117,7 +1121,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
 
                                   {isRevealed ? (
                                     <div className="pt-2 border-t border-[var(--line)] space-y-2">
-                                      <ol className="space-y-1.5 text-xs text-[var(--text-secondary)]">
+                                      <ol className="space-y-1.5 mr-body text-[var(--text-secondary)]">
                                         {ex.steps.map((step, stIdx) => (
                                           <li
                                             key={stIdx}
@@ -1145,7 +1149,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                             <div
                                               key={opt.id}
                                               className={cn(
-                                                "px-3 py-2 rounded-xl border text-xs flex flex-col gap-1",
+                                                "px-3 py-2 rounded-xl border mr-body flex flex-col gap-1",
                                                 opt.isCorrect
                                                   ? "gm-option-correct font-semibold"
                                                   : "apple-sub-box border-[var(--line)] text-[var(--text-secondary)]",
@@ -1163,7 +1167,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                                 )}
                                               </div>
                                               {opt.trapReason && !opt.isCorrect && (
-                                                <span className="text-[11px] text-[var(--text-tertiary)] pl-4">
+                                                <span className="mr-meta text-[var(--text-tertiary)] pl-4">
                                                   Audit opsi: {renderInlineMarkdown(opt.trapReason)}
                                                 </span>
                                               )}
@@ -1171,19 +1175,19 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                           ))}
                                         </div>
                                       )}
-                                      <div className="gm-glass-ribbon text-xs flex flex-wrap items-center justify-between gap-2">
+                                      <div className="gm-glass-ribbon mr-body flex flex-wrap items-center justify-between gap-2">
                                         <span className="font-bold text-[var(--text-primary)]">
                                           Jawaban: {renderInlineMarkdown(ex.answer)}
                                         </span>
                                         {ex.shortcutNote && (
-                                          <span className="text-[11px] gm-accent-text font-semibold">
+                                          <span className="mr-sub gm-accent-text font-semibold">
                                             Trik Cepat: {renderInlineMarkdown(ex.shortcutNote)}
                                           </span>
                                         )}
                                       </div>
                                     </div>
                                   ) : (
-                                    <p className="text-[11.5px] text-[var(--text-tertiary)] italic pt-1 border-t border-[var(--line)]">
+                                    <p className="mr-sub text-[var(--text-tertiary)] italic pt-1 border-t border-[var(--line)]">
                                       Kerjakan terlebih dahulu di kertas coretan, lalu klik Lihat Pembahasan untuk memeriksa langkah, audit opsi, dan jawaban akhir.
                                     </p>
                                   )}
@@ -1227,7 +1231,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                       )}
 
                       {sec.commonPitfall && (
-                        <div className="gm-callout flex items-start gap-2.5 text-xs text-[var(--text-primary)]">
+                        <div className="gm-callout flex items-start gap-2.5 mr-body text-[var(--text-primary)]">
                           <AlertTriangle className="w-4 h-4 gm-accent-text shrink-0 mt-0.5" />
                           <div className="leading-relaxed">
                             <strong className="gm-accent-text">Jebakan Umum Ujian:</strong>{" "}
@@ -1246,7 +1250,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                       <section className="p-5 sm:p-7 rounded-[26px] apple-card gm-glass-card space-y-3">
                         <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--line)]">
                           <Sparkles className="w-4 h-4 gm-accent-text" />
-                          <h2 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">
+                          <h2 className="mr-heading font-bold text-[var(--text-primary)]">
                             Rangkuman &amp; Kaidah Utama
                           </h2>
                         </div>
@@ -1254,7 +1258,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                           {loadedModule.goldenRules.map((rule, rIdx) => (
                             <li
                               key={rIdx}
-                              className="gm-callout text-xs leading-relaxed text-[var(--text-primary)] flex gap-2"
+                              className="gm-callout mr-body text-[var(--text-primary)] flex gap-2"
                             >
                               <span className="font-bold gm-accent-text amount">{rIdx + 1}.</span>
                               <span>{renderInlineMarkdown(rule)}</span>
@@ -1276,7 +1280,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                         <span className="px-3 py-1 rounded-full apple-sub-box text-[11px] font-bold text-[var(--text-primary)]">
                           Tangga Strategi Penyelesaian
                         </span>
-                        <p className="text-xs text-[var(--text-secondary)] mt-2">
+                        <p className="mr-sub text-[var(--text-secondary)] mt-2">
                           Bandingkan pendekatan dari konsep dasar, metode sistematis, hingga trik 30 detik yang efisien pada ujian CAT.
                         </p>
                       </div>
@@ -1332,7 +1336,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                   {rung.badge}
                                 </span>
                               </div>
-                              <p className="text-xs sm:text-sm font-semibold leading-relaxed">
+                              <p className="mr-body font-semibold">
                                 {renderInlineMarkdown(rung.text)}
                               </p>
                             </div>
@@ -1340,7 +1344,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                         ))}
                       </div>
 
-                      <div className="p-4 rounded-2xl apple-sub-box text-xs text-[var(--text-secondary)] leading-relaxed">
+                      <div className="p-4 rounded-2xl apple-sub-box mr-body text-[var(--text-secondary)]">
                         <strong className="text-[var(--text-primary)]">
                           Analisis Efisiensi Waktu:
                         </strong>{" "}
@@ -1352,7 +1356,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                   {/* Pohon Keputusan Cepat */}
                   {loadedModule.decisionTree && loadedModule.decisionTree.length > 0 && (
                     <div className="p-5 sm:p-6 rounded-[26px] apple-card gm-glass-card space-y-4">
-                      <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                      <h2 className="mr-heading font-bold text-[var(--text-primary)]">
                         Pohon Keputusan Cepat
                       </h2>
                       <div className="space-y-4">
@@ -1365,7 +1369,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                               <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                                 {node.step}
                               </span>
-                              <p className="text-sm font-bold text-[var(--text-primary)] mt-0.5">
+                              <p className="mr-lead font-bold text-[var(--text-primary)] mt-0.5">
                                 {renderInlineMarkdown(node.question)}
                               </p>
                             </div>
@@ -1375,13 +1379,13 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                   key={bIdx}
                                   className="p-3.5 rounded-2xl apple-card space-y-1"
                                 >
-                                  <div className="text-[11px] font-bold text-[var(--text-tertiary)]">
+                                  <div className="mr-meta font-bold text-[var(--text-tertiary)]">
                                     JIKA: {renderInlineMarkdown(br.condition)}
                                   </div>
-                                  <div className="text-xs font-bold text-[var(--text-primary)]">
+                                  <div className="mr-body font-bold text-[var(--text-primary)]">
                                     → {renderInlineMarkdown(br.outcome)}
                                   </div>
-                                  <div className="text-[11.5px] text-[var(--text-secondary)]">
+                                  <div className="mr-sub text-[var(--text-secondary)]">
                                     {renderInlineMarkdown(br.rule)}
                                   </div>
                                 </div>
@@ -1398,11 +1402,11 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                     <div className="p-5 sm:p-6 rounded-[26px] apple-card gm-glass-card space-y-3">
                       <div className="flex items-center gap-2">
                         <Award className="w-4 h-4 text-[var(--text-primary)]" />
-                        <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                        <h2 className="mr-heading font-bold text-[var(--text-primary)]">
                           Penerapan di Ujian Karirfy
                         </h2>
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs leading-relaxed">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mr-body">
                         <div className="p-4 rounded-2xl apple-sub-box space-y-1.5">
                           <strong className="text-[var(--text-primary)] block">
                             CPNS SKD (TWK, TIU &amp; TKP)
@@ -1513,7 +1517,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                   )}
                                 </div>
 
-                                <p className="text-sm sm:text-base font-semibold text-[var(--text-primary)] leading-snug whitespace-pre-line">
+                                <p className="mr-lead font-semibold text-[var(--text-primary)] whitespace-pre-line">
                                   {renderInlineMarkdown(q.question)}
                                 </p>
 
@@ -1555,7 +1559,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                     onClick={() => handleAnswerSelect(q, opt)}
                                     disabled={isAnswered}
                                     className={cn(
-                                      "px-4 py-3 rounded-2xl border text-left text-xs sm:text-sm transition-all cursor-pointer disabled:cursor-default flex items-baseline gap-2",
+                                      "px-4 py-3 rounded-2xl border text-left mr-body transition-all cursor-pointer disabled:cursor-default flex items-baseline gap-2",
                                       buttonStyle,
                                     )}
                                   >
@@ -1569,13 +1573,13 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                             </div>
 
                             {isAnswered && (
-                              <div className="p-4 rounded-2xl apple-sub-box space-y-1 text-xs">
+                              <div className="p-4 rounded-2xl apple-sub-box space-y-1 mr-body">
                                 <span className="font-bold text-[var(--text-primary)] block">
                                   Pembahasan ({renderInlineMarkdown(q.ruleReference)}):
                                 </span>
                                 <ModuleRichMarkdown
                                   text={q.explanation}
-                                  className="text-[var(--text-secondary)] text-xs"
+                                  className="text-[var(--text-secondary)]"
                                 />
                               </div>
                             )}
@@ -1665,7 +1669,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                     <span className="text-[11px] font-bold text-[var(--text-tertiary)]">
                                       Kasus #{idx + 1} · Fokus: {renderInlineMarkdown(task.flawLocation)}
                                     </span>
-                                    <p className="text-sm font-semibold text-[var(--text-secondary)] line-through mt-1 leading-relaxed">
+                                    <p className="mr-lead font-semibold text-[var(--text-secondary)] line-through mt-1">
                                       {renderInlineMarkdown(task.flawedWork)}
                                     </p>
                                   </div>
@@ -1684,13 +1688,13 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                 </div>
 
                                 {revealed && (
-                                  <div className="p-3.5 rounded-2xl apple-card space-y-1.5 text-xs">
+                                  <div className="p-3.5 rounded-2xl apple-card space-y-1.5 mr-body">
                                     <strong className="gm-accent-text block leading-relaxed">
                                       ✓ {renderInlineMarkdown(task.correctedWork)}
                                     </strong>
                                     <ModuleRichMarkdown
                                       text={task.reason}
-                                      className="text-[var(--text-secondary)] text-xs"
+                                      className="text-[var(--text-secondary)]"
                                     />
                                   </div>
                                 )}

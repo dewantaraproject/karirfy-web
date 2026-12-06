@@ -89,6 +89,7 @@ export const ModuleDrillArena: React.FC<ModuleDrillArenaProps> = ({
   const [selectedOpt, setSelectedOpt] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
   const [cardSeconds, setCardSeconds] = useState(0);
+  const [cardViews, setCardViews] = useState<Record<string, number>>({});
   const [completionReported, setCompletionReported] = useState(false);
 
   const resetDrill = (nextDeck: ModulePracticeQuestion[]) => {
@@ -101,6 +102,7 @@ export const ModuleDrillArena: React.FC<ModuleDrillArenaProps> = ({
     setSelectedOpt(null);
     setChecked(false);
     setCardSeconds(0);
+    setCardViews({});
     setCompletionReported(false);
   };
 
@@ -161,6 +163,12 @@ export const ModuleDrillArena: React.FC<ModuleDrillArenaProps> = ({
   const handleAdvance = () => {
     if (!currentCard || !checked) return;
     const isCorrect = selectedOpt === currentCard.correctAnswer;
+    if (!isCorrect) {
+      setCardViews((prev) => ({
+        ...prev,
+        [currentCard.id]: (prev[currentCard.id] ?? 0) + 1,
+      }));
+    }
     const rest = queue.slice(1);
     const nextQueue = isCorrect ? rest : [...rest, currentCard];
     setQueue(nextQueue);
@@ -168,6 +176,20 @@ export const ModuleDrillArena: React.FC<ModuleDrillArenaProps> = ({
     setChecked(false);
     setCardSeconds(0);
   };
+
+  const displayedOptions = useMemo(() => {
+    if (!currentCard) return [];
+    const opts = currentCard.options;
+    const views = cardViews[currentCard.id] ?? 0;
+    if (views <= 0 || opts.length < 2) return opts;
+    let hash = 0;
+    for (let i = 0; i < currentCard.id.length; i += 1) {
+      hash = (hash * 31 + currentCard.id.charCodeAt(i)) >>> 0;
+    }
+    const rawShift = (views + (hash % (opts.length - 1))) % opts.length;
+    const shift = rawShift === 0 ? 1 : rawShift;
+    return opts.map((_, i) => opts[(i + shift) % opts.length]);
+  }, [currentCard, cardViews]);
 
   if (totalDeck === 0) {
     return (
@@ -319,7 +341,7 @@ export const ModuleDrillArena: React.FC<ModuleDrillArenaProps> = ({
           )}
         </div>
 
-        <p className="text-sm sm:text-base font-semibold text-[var(--text-primary)] leading-snug whitespace-pre-line">
+        <p className="mr-lead font-semibold text-[var(--text-primary)] whitespace-pre-line">
           {renderInlineMarkdown(currentCard.question)}
         </p>
 
@@ -330,7 +352,7 @@ export const ModuleDrillArena: React.FC<ModuleDrillArenaProps> = ({
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {currentCard.options.map((opt, idx) => {
+          {displayedOptions.map((opt, idx) => {
             const letter = OPTION_LETTERS[idx] ?? String(idx + 1);
             const isSel = selectedOpt === opt;
             const isCorr = opt === currentCard.correctAnswer;
@@ -347,7 +369,7 @@ export const ModuleDrillArena: React.FC<ModuleDrillArenaProps> = ({
                 disabled={checked}
                 onClick={() => handleChooseOption(opt)}
                 className={cn(
-                  "px-4 py-3 rounded-2xl border text-left text-xs sm:text-sm transition-all cursor-pointer disabled:cursor-default flex items-baseline gap-2",
+                  "px-4 py-3 rounded-2xl border text-left mr-body transition-all cursor-pointer disabled:cursor-default flex items-baseline gap-2",
                   cls,
                 )}
               >
@@ -361,7 +383,7 @@ export const ModuleDrillArena: React.FC<ModuleDrillArenaProps> = ({
         {checked && (
           <div className="gm-glass-ribbon space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className={cn("text-xs font-bold", isCorrectNow ? "gm-accent-text" : "text-[var(--text-secondary)]")}>
+              <span className={cn("mr-sub font-bold", isCorrectNow ? "gm-accent-text" : "text-[var(--text-secondary)]")}>
                 {isCorrectNow
                   ? "Tepat! Kartu ini ditandai dikuasai."
                   : "Belum tepat. Kartu dimasukkan ke antrean akhir & Bank SRS."}
@@ -375,7 +397,7 @@ export const ModuleDrillArena: React.FC<ModuleDrillArenaProps> = ({
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
-            <ModuleRichMarkdown text={currentCard.explanation} className="text-[var(--text-secondary)] text-xs" />
+            <ModuleRichMarkdown text={currentCard.explanation} className="mr-body text-[var(--text-secondary)]" />
           </div>
         )}
       </div>

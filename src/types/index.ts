@@ -604,3 +604,17 @@ export interface SmartDailyMission {
   roadmapModule?: EvaluatedRoadmapModule;
   artifactId?: string | number;
 }
+
+export interface SkdTryoutHistoryEntry {
+  id: string;
+  dateISO: string;
+  title: string;
+  twk: number;
+  tiu: number;
+  tkp: number;
+  total: number;
+  quotaTrack: CpnsQuotaTrack;
+  passed: boolean;
+  source: "official" | "weekend" | "estimated";
+  updatedAt: string;
+}

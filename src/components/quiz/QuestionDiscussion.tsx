@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { useTheme } from "../../contexts/ThemeContext";
-import { formatInlineMathNotation } from "../../lib/formatMathText";
+import { resolveQuestionPhaseTone } from "../../lib/questionVisualParser";
 import { areAnswersEqual } from "../../lib/quizGrading";
 import { getDiscussionForOptions, optionLabel } from "../../lib/questionOptions";
 import { themeQuestionSvg } from "../../lib/questionSvg";
+import { RichMathText } from "./RichMathText";
 import type { QuestionItem, ThemeMode } from "../../types";
 
 function readOptionScore(scores: Record<string, number>, id: string): number | undefined {
@@ -33,6 +34,7 @@ export function QuestionDiscussion({
     () => (rawImage ? themeQuestionSvg(rawImage, activeTheme) : undefined),
     [rawImage, activeTheme],
   );
+  const phaseTone = useMemo(() => resolveQuestionPhaseTone(question), [question]);
   const { text, sourceLabels } = getDiscussionForOptions(question);
   const blocks = text ? text.split(/\n\s*\n/) : [];
   const scores = question.scores ?? {};
@@ -64,7 +66,11 @@ export function QuestionDiscussion({
       : null;
 
   return (
-    <section className="expl question-discussion" aria-label="Pembahasan">
+    <section
+      className="expl question-discussion"
+      data-phase-tone={phaseTone}
+      aria-label="Pembahasan"
+    >
       <div className="question-discussion-heading">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <h3>Pembahasan</h3>
@@ -89,7 +95,9 @@ export function QuestionDiscussion({
               <li key={row.option.id} className={row.isChosen ? "is-chosen" : undefined}>
                 <span className={`q-tkp-pts q-tkp-pts-${row.pts}`}>{row.pts} pt</span>
                 <span className="q-tkp-opt-letter">{row.label}</span>
-                <span className="q-tkp-opt-text">{formatInlineMathNotation(row.option.text)}</span>
+                <span className="q-tkp-opt-text">
+                  <RichMathText text={row.option.text} allowRoutePills />
+                </span>
                 {row.isChosen && <span className="q-tkp-chosen-tag">Pilihanmu</span>}
               </li>
             ))}
@@ -110,7 +118,9 @@ export function QuestionDiscussion({
               return (
                 <li key={option.id} className={statusClass}>
                   <span className="q-tkp-opt-letter">{optionLabel(idx)}</span>
-                  <span className="q-tkp-opt-text">{formatInlineMathNotation(option.text)}</span>
+                  <span className="q-tkp-opt-text">
+                    <RichMathText text={option.text} allowRoutePills />
+                  </span>
                   {(isCorrectOpt || isChosenOpt) && (
                     <span className="q-bin-tags">
                       {isCorrectOpt && <span className="q-bin-tag is-correct">Kunci</span>}
@@ -131,11 +141,20 @@ export function QuestionDiscussion({
         Padanan huruf pembahasan ke opsi soal · {sourceLabels.map(([original, label]) => `${original} → ${label}`).join(" · ")}
       </p>}
       {blocks.map((block, index) => {
-        const formatted = formatInlineMathNotation(block);
-        const rows = formatted.split(/\r?\n/);
-        return rows.length > 1 && rows.every((row) => /^\d+[.)]\s/.test(row))
-          ? <ol key={index}>{rows.map((row, step) => <li key={step}>{row.replace(/^\d+[.)]\s+/, "")}</li>)}</ol>
-          : <p key={index}>{formatted}</p>;
+        const rows = block.split(/\r?\n/);
+        return rows.length > 1 && rows.every((row) => /^\d+[.)]\s/.test(row)) ? (
+          <ol key={index}>
+            {rows.map((row, step) => (
+              <li key={step}>
+                <RichMathText text={row.replace(/^\d+[.)]\s+/, "")} />
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p key={index}>
+            <RichMathText text={block} />
+          </p>
+        );
       })}
       {image && <img src={image} alt="Ilustrasi pembahasan soal" loading="lazy" onError={() => setFailedUrl(rawImage)} />}
       {!blocks.length && !image && <p className="mut">Pembahasan belum tersedia untuk soal ini.</p>}

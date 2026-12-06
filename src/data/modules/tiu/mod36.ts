@@ -663,7 +663,7 @@ export const MOD_36: LearningModule = {
       difficulty: "Dasar",
       question:
         "Matriks 3x3: Baris 1 `(3, 5 → 16)` dan Baris 2 `(4, 6 → 20)`. Jika Baris 3 adalah `(7, 8 → ?)`, bilangan pengganti `?` adalah ...",
-      options: ["30", "28", "32", "26"],
+      options: ["26", "30", "28", "32"],
       correctAnswer: "30",
       ruleReference: "Aturan baris: k(A + B)",
       explanation: [
@@ -678,7 +678,7 @@ export const MOD_36: LearningModule = {
       difficulty: "Dasar",
       question:
         "Tabel `(X, Y → Z)`: `(2, 9 → 13)`, `(3, 7 → 16)`, `(5, 1 → 26)`, `(4, 11 → ?)`. Nilai `?` adalah ...",
-      options: ["27", "25", "29", "23"],
+      options: ["29", "23", "27", "25"],
       correctAnswer: "27",
       ruleReference: "Tabel kuadrat: X² + Y",
       explanation: [
@@ -710,7 +710,7 @@ export const MOD_36: LearningModule = {
       difficulty: "Menengah",
       question:
         "Matriks 3x3: Baris 1 `(5, 6, 7)`, Baris 2 `(4, 10, 2)`, Baris 3 `(21, 26, ?)`. Dengan aturan kolom `bawah = atas² − tengah`, nilai `?` adalah ...",
-      options: ["47", "51", "45", "25"],
+      options: ["51", "45", "25", "47"],
       correctAnswer: "47",
       ruleReference: "Aturan kolom: kuadrat dikurangi sel tengah",
       explanation: [
@@ -729,7 +729,7 @@ export const MOD_36: LearningModule = {
       difficulty: "Lanjutan",
       question:
         "Tabel `(A, B, C → Hasil)`: `(6, 4, 5 → 19)`, `(7, 3, 8 → 13)`, `(9, 5, 12 → 33)`, `(8, ?, 10 → 30)`. Nilai `?` pada kolom B adalah ...",
-      options: ["5", "4", "6", "3"],
+      options: ["6", "3", "5", "4"],
       correctAnswer: "5",
       ruleReference: "Target tengah: A × B − C",
       explanation: [

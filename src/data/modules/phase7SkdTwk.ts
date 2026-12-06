@@ -448,10 +448,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Perbedaan prinsip antara `Sila 2` (Kemanusiaan) dan `Sila 5` (Keadilan Sosial) pada studi kasus TWK paling tajam diuji melalui ...",
         options: [
+          "Kebanggaan memakai produk impor vs penyelenggaraan bazar kecamatan gratis",
           "Empati martabat manusia universal vs keseimbangan fungsi sosial hak milik & distribusi publik",
           "Jumlah peserta musyawarah desa vs tingkat pendidikan tokoh masyarakat setempat",
           "Kebebasan memilih rumah ibadah vs pembangunan pelabuhan di pulau terluar",
-          "Kebanggaan memakai produk impor vs penyelenggaraan bazar kecamatan gratis",
         ],
         correctAnswer:
           "Empati martabat manusia universal vs keseimbangan fungsi sosial hak milik & distribusi publik",
@@ -481,10 +481,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Sesuai prinsip negara hukum dalam `Pasal 1 ayat (3)` dan `Pasal 28E ayat (3) UUD 1945`, pembubaran organisasi yang dituding menyimpang harus ditempuh lewat ...",
         options: [
-          "Teguran administratif dan pembuktian hukum yang adil di pengadilan",
           "Surat edaran camat yang langsung membekukan rekening pimpinan",
           "Penyegelan kantor oleh forum warga sebelum pemeriksaan bukti",
           "Penangkapan pengurus tanpa pendampingan hukum resmi",
+          "Teguran administratif dan pembuktian hukum yang adil di pengadilan",
         ],
         correctAnswer: "Teguran administratif dan pembuktian hukum yang adil di pengadilan",
         ruleReference: "Pasal 1(3) jo. Pasal 28E(3) & 28J(2) UUD 1945",
@@ -497,10 +497,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Seorang pemilik pabrik bersertifikat resmi membangun instalasi olah limbah mandiri dan membuka jalan setapak ke sumber air desa. Prinsip konstitusional yang tecermin adalah ...",
         options: [
-          "Fungsi sosial hak milik sesuai Sila Kelima dan Pasal 33 UUD 1945",
-          "Hak monopoli usaha swasta atas sumber daya alam pedesaan",
           "Primordialisme ekonomi daerah terhadap investor luar desa",
           "Kebebasan mutlak kepemilikan tanah tanpa batas kepentingan publik",
+          "Fungsi sosial hak milik sesuai Sila Kelima dan Pasal 33 UUD 1945",
+          "Hak monopoli usaha swasta atas sumber daya alam pedesaan",
         ],
         correctAnswer: "Fungsi sosial hak milik sesuai Sila Kelima dan Pasal 33 UUD 1945",
         ruleReference: "Pasal 33 UUD 1945 & UU Pokok Agraria",
@@ -1010,10 +1010,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Pegawai mengubah nomor folio bukti penginapan pada buku kendali pengeluaran satuan kerja demi mencairkan klaim hotel ganda. Delik khusus yang menjeratnya adalah ...",
         options: [
+          "Pasal 7 UU Tipikor tentang kecurangan pemborong konstruksi negara",
           "Pasal 9 UU Tipikor tentang pemalsuan buku pemeriksaan administrasi",
           "Pasal 12 huruf e UU Tipikor tentang pemerasan jabatan terhadap bendahara",
           "Pasal 12B UU Tipikor karena menginap di hotel yang dibiayai panitia resmi",
-          "Pasal 7 UU Tipikor tentang kecurangan pemborong konstruksi negara",
         ],
         correctAnswer: "Pasal 9 UU Tipikor tentang pemalsuan buku pemeriksaan administrasi",
         ruleReference: "Pasal 9 UU No. 20 Tahun 2001",
@@ -1026,10 +1026,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Pembenahan paling fundamental untuk memutus praktik percaloan antrean tatap muka di loket perizinan daerah sesuai Stranas PK adalah ...",
         options: [
-          "Integrasi sistem perizinan daring dengan transparansi biaya resmi dan SLA waktu layanan",
           "Penambahan jumlah loket fisik dan ruang tunggu pemohon izin setiap awal bulan",
           "Kewajiban melampirkan surat rekomendasi asosiasi pengusaha sebelum input berkas",
           "Pemindahan gedung pelayanan ke luar kota agar perantara sulit datang",
+          "Integrasi sistem perizinan daring dengan transparansi biaya resmi dan SLA waktu layanan",
         ],
         correctAnswer:
           "Integrasi sistem perizinan daring dengan transparansi biaya resmi dan SLA waktu layanan",
@@ -1043,10 +1043,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Seorang pejabat pajak rutin memamerkan jam mewah hasil warisan keluarga yang sudah dicatat lengkap di LHKPN. Aspek integritas yang paling tepat menilai tindakan itu adalah ...",
         options: [
-          "Nilai kesederhanaan etos kerja dan kepantasan publik pejabat negara",
-          "Pelanggaran kewajiban lapor LHKPN karena kepemilikan barang mewah",
           "Delik gratifikasi Pasal 12B dari wajib pajak di lingkungan kerja",
           "Delik kerugian keuangan negara Pasal 3 karena unggahan media sosial",
+          "Nilai kesederhanaan etos kerja dan kepantasan publik pejabat negara",
+          "Pelanggaran kewajiban lapor LHKPN karena kepemilikan barang mewah",
         ],
         correctAnswer: "Nilai kesederhanaan etos kerja dan kepantasan publik pejabat negara",
         ruleReference: "9 Nilai Integritas KPK (Kesederhanaan) & Kode Perilaku ASN",
@@ -1059,10 +1059,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Jika pimpinan membocorkan identitas pelapor pelanggaran di rapat terbuka lalu memutasinya ke gudang arsip, dampak tata kelola utamanya adalah ...",
         options: [
+          "Membentuk kehati-hatian positif sebelum pegawai mengirim bukti audit",
           "Lumpuhnya efektivitas Whistleblowing System karena aparatur takut melapor",
           "Mempercepat klarifikasi terbuka langsung antara pelapor dan pejabat terlapor",
           "Meningkatkan kedisiplinan arsip kepegawaian di gudang dokumen instansi",
-          "Membentuk kehati-hatian positif sebelum pegawai mengirim bukti audit",
         ],
         correctAnswer: "Lumpuhnya efektivitas Whistleblowing System karena aparatur takut melapor",
         ruleReference: "Tata Kelola WBS & Perlindungan Pelapor",
@@ -1539,10 +1539,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Menurut `Pasal 23D UUD NRI 1945`, mengapa Bank Indonesia berhak menolak instruksi kementerian mencetak uang demi menutup proyek daerah?",
         options: [
-          "Bank sentral bersifat independen guna menjaga stabilitas nilai Rupiah",
           "Suku bunga acuan harus disetujui asosiasi bank swasta nasional dahulu",
           "Pencetakan uang kertas merupakan wewenang rapat paripurna DPR RI",
           "Bank sentral hanya boleh mengelola uang logam dan perizinan loket",
+          "Bank sentral bersifat independen guna menjaga stabilitas nilai Rupiah",
         ],
         correctAnswer: "Bank sentral bersifat independen guna menjaga stabilitas nilai Rupiah",
         ruleReference: "Pasal 23D UUD NRI 1945 & UU P2SK",
@@ -1555,10 +1555,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Dalam sistem presidensial `Pasal 7A-7B UUD 1945`, usulan pemberhentian Presiden oleh DPR sah apabila memenuhi dua syarat kunci yakni ...",
         options: [
-          "Berdasar pelanggaran hukum tertentu serta diputus melalui sidang Mahkamah Konstitusi",
-          "Mencapai mosi tidak percaya mayoritas atas kebijakan subsidi yang tidak populer",
           "Mendapat rekomendasi tertulis Dewan Pertahanan sebelum sidang paripurna MPR",
           "Diajukan oleh hakim Pengadilan Tata Usaha Negara sebagai sengketa kabinet",
+          "Berdasar pelanggaran hukum tertentu serta diputus melalui sidang Mahkamah Konstitusi",
+          "Mencapai mosi tidak percaya mayoritas atas kebijakan subsidi yang tidak populer",
         ],
         correctAnswer:
           "Berdasar pelanggaran hukum tertentu serta diputus melalui sidang Mahkamah Konstitusi",
@@ -1572,10 +1572,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Sesuai `Pasal 11 ayat (2)` dan `Putusan MK No. 13/PUU-XVI/2018`, perjanjian dagang yang mengubah UU kepabeanan disahkan dengan ...",
         options: [
+          "Undang-undang atas persetujuan DPR untuk semua MoU teknis termasuk modul diklat",
           "Undang-undang atas persetujuan DPR, sedangkan MoU teknis pelatihan disahkan eksekutif",
           "Peraturan Presiden langsung tanpa DPR untuk seluruh kesepakatan perdagangan bebas",
           "Ketetapan MPR setelah mendapat persetujuan bersama pimpinan DPD dan DPR",
-          "Undang-undang atas persetujuan DPR untuk semua MoU teknis termasuk modul diklat",
         ],
         correctAnswer:
           "Undang-undang atas persetujuan DPR, sedangkan MoU teknis pelatihan disahkan eksekutif",
@@ -1606,10 +1606,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Solusi utama menurut `Perpres No. 95/2018 (SPBE)` untuk mengatasi 12 aplikasi dinas pemda yang membuat warga mengunggah KTP berulang adalah ...",
         options: [
-          "Interoperabilitas pertukaran data terstandar lintas unit dengan prinsip sekali unggah",
-          "Mencetak berkas PDF dari 12 portal agar dicek manual oleh petugas loket",
           "Menambah aplikasi khusus kecamatan dan menyerahkan database kependudukan ke swasta",
           "Mengembalikan semua perizinan menjadi antrean kertas agar server tidak terganggu",
+          "Interoperabilitas pertukaran data terstandar lintas unit dengan prinsip sekali unggah",
+          "Mencetak berkas PDF dari 12 portal agar dicek manual oleh petugas loket",
         ],
         correctAnswer:
           "Interoperabilitas pertukaran data terstandar lintas unit dengan prinsip sekali unggah",
@@ -2086,10 +2086,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Dari episode sejarah kebuntuan Konstituante hingga Dekrit Presiden 5 Juli 1959, pelajaran utama bagi aparatur negara adalah ...",
         options: [
-          "Menjaga tertib hukum dasar & efektivitas lembaga negara mencegah krisis nasional",
-          "Membekukan persidangan legislatif setiap lima tahun untuk efisiensi biaya negara",
           "Mengubah UUD sewaktu-waktu lewat surat keputusan rapat koordinasi menteri",
           "Bersikap pasif ketika pelayanan dasar masyarakat berhenti akibat konflik partai",
+          "Menjaga tertib hukum dasar & efektivitas lembaga negara mencegah krisis nasional",
+          "Membekukan persidangan legislatif setiap lima tahun untuk efisiensi biaya negara",
         ],
         correctAnswer: "Menjaga tertib hukum dasar & efektivitas lembaga negara mencegah krisis nasional",
         ruleReference: "Dekrit 5 Juli 1959 & Kesetiaan Konstitusi",
@@ -2102,10 +2102,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Perluasan kanal pembayaran QRIS nasional dan edukasi kewajiban transaksi Rupiah di destinasi wisata perbatasan termasuk ...",
         options: [
-          "Bela negara bidang ekonomi moneter guna menjaga kedaulatan Rupiah",
           "Adaptasi kosmetik perangkat kasir toko untuk memperindah tampilan gambar uang",
           "Pembatasan kunjungan wisatawan mancanegara ke daerah wisata terluar",
           "Sekadar administrasi pencatatan pajak retribusi kas dinas pariwisata",
+          "Bela negara bidang ekonomi moneter guna menjaga kedaulatan Rupiah",
         ],
         correctAnswer: "Bela negara bidang ekonomi moneter guna menjaga kedaulatan Rupiah",
         ruleReference: "UU No. 7/2011 tentang Mata Uang & Bela Negara Nonmiliter",
@@ -2118,10 +2118,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Portal penyiaran publik menulis liputan terverifikasi dalam bahasa Indonesia baku tanpa menghapus istilah budaya lokal demi melawan polarisasi. Langkah ini menguatkan ...",
         options: [
+          "Standar perangkat keras pemancar sinyal televisi digital perbatasan",
           "Ketahanan sosial budaya nonmiliter yang merawat bahasa persatuan serta budaya daerah",
           "Penyeragaman dialek seluruh daerah menuju satu tuturan tunggal tanpa istilah lokal",
           "Dominasi perizinan bisnis media penyiaran terhadap siaran radio swasta",
-          "Standar perangkat keras pemancar sinyal televisi digital perbatasan",
         ],
         correctAnswer:
           "Ketahanan sosial budaya nonmiliter yang merawat bahasa persatuan serta budaya daerah",
@@ -2152,10 +2152,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Di daerah perbatasan yang warganya apatis karena pungli dan pilih kasih bansos, langkah paling mendasar untuk memulihkan ketahanan sosial adalah ...",
         options: [
-          "Menghadirkan layanan publik bersih tanpa pilih kasih guna memulihkan kepercayaan warga",
           "Menyewa konsultan iklan humas swasta tanpa mengubah mekanisme antrean di loket",
           "Menjatuhkan denda harian kepada warga yang tidak hadir saat musyawarah desa",
           "Menempel jadwal pembagian bantuan di papan kantor lalu menutup ruang aduan",
+          "Menghadirkan layanan publik bersih tanpa pilih kasih guna memulihkan kepercayaan warga",
         ],
         correctAnswer:
           "Menghadirkan layanan publik bersih tanpa pilih kasih guna memulihkan kepercayaan warga",
@@ -2633,10 +2633,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Penulisan gabungan kata dan unsur terikat berikut yang 100% sesuai kaidah `EYD Edisi V` adalah ...",
         options: [
+          "paska penugasan, antarwilayah, menyebar luaskan, tanda-tangan",
           "pascapenugasan, antarwilayah, kerja sama, tanggung jawab",
           "paska penugasan, antar wilayah, kerjasama, tanggungjawab",
           "pascapenugasan, antar wilayah, menanda tangani, kerjasama",
-          "paska penugasan, antarwilayah, menyebar luaskan, tanda-tangan",
         ],
         correctAnswer: "pascapenugasan, antarwilayah, kerja sama, tanggung jawab",
         ruleReference: "EYD V: Penulisan Gabungan Kata & Unsur Terikat",
@@ -2666,10 +2666,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Kalimat laporan dinas berikut yang memenuhi syarat **keparalelan** imbuhan secara tepat adalah ...",
         options: [
-          "Tahapan pembenahan meliputi pemetaan ulang prosedur, penyederhanaan syarat berkas, dan pemantauan berkala.",
           "Agenda arsip mencakup penertiban dokumen lama, pemutakhiran pangkalan data, serta mengawasi akses pegawai.",
           "Tim digital bertugas merancang antarmuka aduan, menguji ketahanan peladen, lalu dievaluasi tiap triwulan.",
           "Setiap perda harus diverifikasi biro hukum, diselaraskan dengan aturan pusat, dan pengesahan gubernur.",
+          "Tahapan pembenahan meliputi pemetaan ulang prosedur, penyederhanaan syarat berkas, dan pemantauan berkala.",
         ],
         correctAnswer:
           "Tahapan pembenahan meliputi pemetaan ulang prosedur, penyederhanaan syarat berkas, dan pemantauan berkala.",
@@ -2683,10 +2683,10 @@ export const PHASE7_MODULES: LearningModule[] = [
         question:
           "Dalam paragraf tentang kewajiban sensor air limbah waktu nyata guna menggantikan pelaporan manual triwulanan & pengawasan reaktif, frasa `mekanisme tersebut` di kalimat terakhir merujuk pada ...",
         options: [
-          "Pemasangan sensor pemantau mutu air limbah waktu nyata yang terhubung ke peladen dinas lingkungan",
-          "Pola pengawasan reaktif menunggu aduan warga sekitar kawasan industri",
           "Pelaporan manual triwulanan berbasis sampel berkala yang lamban mendeteksi kebocoran",
           "Alokasi ganti rugi kerusakan sungai sesudah limbah mencemari permukiman warga",
+          "Pemasangan sensor pemantau mutu air limbah waktu nyata yang terhubung ke peladen dinas lingkungan",
+          "Pola pengawasan reaktif menunggu aduan warga sekitar kawasan industri",
         ],
         correctAnswer:
           "Pemasangan sensor pemantau mutu air limbah waktu nyata yang terhubung ke peladen dinas lingkungan",

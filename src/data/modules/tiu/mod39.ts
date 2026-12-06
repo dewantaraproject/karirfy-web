@@ -865,10 +865,10 @@ export const MOD_39: LearningModule = {
       question:
         "Harga barang dinaikkan 20% lalu didiskon 20%. Dibandingkan harga awal, harga akhirnya menjadi ...",
       options: [
-        "Turun 4% (96% dari harga awal)",
         "Tetap sama 100%",
         "Naik 4% (104% dari harga awal)",
         "Turun 2% (98% dari harga awal)",
+        "Turun 4% (96% dari harga awal)",
       ],
       correctAnswer: "Turun 4% (96% dari harga awal)",
       ruleReference: "Persen berantai: kalikan faktor",
@@ -905,7 +905,7 @@ export const MOD_39: LearningModule = {
       difficulty: "Menengah",
       question:
         "Modal beli produk Rp200.000 dan biaya kirim Rp20.000. Jika dijual seharga Rp264.000, persentase keuntungan terhadap total modal (termasuk ongkir) adalah ...",
-      options: ["20%", "22%", "32%", "16,7%"],
+      options: ["32%", "16,7%", "20%", "22%"],
       correctAnswer: "20%",
       ruleReference: "Dasar laba: total biaya perolehan",
       explanation: [
@@ -923,10 +923,10 @@ export const MOD_39: LearningModule = {
       question:
         "Vendor X mematok Rp300.000 untuk 50 buku (+ongkir Rp50.000). Vendor Y mematok Rp420.000 untuk 60 buku (bebas ongkir). Pernyataan yang BENAR adalah ...",
       options: [
+        "Selisih total tagihan kedua vendor lebih dari Rp100.000",
         "Harga total per buku di Vendor X dan Vendor Y sama persis (Rp7.000 per buku)",
         "Vendor X jauh lebih murah daripada Vendor Y",
         "Vendor Y lebih murah Rp1.000 per buku daripada Vendor X",
-        "Selisih total tagihan kedua vendor lebih dari Rp100.000",
       ],
       correctAnswer: "Harga total per buku di Vendor X dan Vendor Y sama persis (Rp7.000 per buku)",
       ruleReference: "Kolom turunan: total dan biaya per unit",
@@ -946,10 +946,10 @@ export const MOD_39: LearningModule = {
       question:
         "Sebuah rombongan wajib memuat minimal 100 penumpang. Bus kecil: 20 kursi, Rp350.000 per unit, tersedia 6 unit. Bus besar: 45 kursi, Rp600.000 per unit, tersedia 3 unit. Kombinasi termurah yang memenuhi kapasitas adalah ...",
       options: [
-        "3 bus besar",
         "2 bus besar + 1 bus kecil",
         "1 bus besar + 3 bus kecil",
         "5 bus kecil",
+        "3 bus besar",
       ],
       correctAnswer: "2 bus besar + 1 bus kecil",
       ruleReference: "Kombinasi optimal: tabel per jumlah unit terbesar",

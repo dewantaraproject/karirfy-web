@@ -677,7 +677,7 @@ export const MOD_37: LearningModule = {
       id: "m37-q1",
       difficulty: "Dasar",
       question: "Jika `P = 4/7` dan `Q = 7/12`, hubungan yang benar adalah ...",
-      options: ["P < Q", "P > Q", "P = Q", "Hubungan P dan Q tidak dapat ditentukan"],
+      options: ["P = Q", "Hubungan P dan Q tidak dapat ditentukan", "P < Q", "P > Q"],
       correctAnswer: "P < Q",
       ruleReference: "Soal konstan: kali silang",
       explanation: [
@@ -695,7 +695,7 @@ export const MOD_37: LearningModule = {
       difficulty: "Dasar",
       question:
         "Diketahui `X = 2n + 9` dan `Y = 2n + 5`, dengan n bilangan real sembarang. Hubungan X dan Y adalah ...",
-      options: ["X > Y", "X < Y", "X = Y", "Hubungan X dan Y tidak dapat ditentukan"],
+      options: ["X < Y", "X = Y", "Hubungan X dan Y tidak dapat ditentukan", "X > Y"],
       correctAnswer: "X > Y",
       ruleReference: "Berparameter: selisih",
       explanation: [
@@ -714,7 +714,7 @@ export const MOD_37: LearningModule = {
       difficulty: "Menengah",
       question:
         "Diketahui `-1 < x < 0`. Urutan `P = x`, `Q = x²`, dan `R = x³` dari terkecil ke terbesar yang pasti benar adalah ...",
-      options: ["P < R < Q", "R < P < Q", "P < Q < R", "Urutan tidak dapat ditentukan"],
+      options: ["Urutan tidak dapat ditentukan", "P < R < Q", "R < P < Q", "P < Q < R"],
       correctAnswer: "P < R < Q",
       ruleReference: "Selang terkunci: uji dua titik",
       explanation: [

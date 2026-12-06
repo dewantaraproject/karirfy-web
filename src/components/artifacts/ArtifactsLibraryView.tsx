@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
+import { useTheme } from "../../contexts/ThemeContext";
 import { SpatialPopupSheet } from "../layout/SpatialPopupSheet";
 import { cn } from "../../lib/utils";
 import type { ArtifactItem } from "../../types";
@@ -42,10 +43,10 @@ export const ArtifactsLibraryView: React.FC<ArtifactsLibraryViewProps> = ({
   onInitialArtifactHandled,
 }) => {
   const { artifacts, readArtifactIds, markArtifactRead } = useKarirfyData();
+  const { textScale: readerFont, cycleTextScale } = useTheme();
   const [search, setSearch] = useState("");
   const [selectedCat, setSelectedCat] = useState("ALL");
   const [activeArtifact, setActiveArtifact] = useState<ArtifactItem | null>(null);
-  const [readerFont, setReaderFont] = useState<"sm" | "md" | "lg">("md");
   const [scrollPct, setScrollPct] = useState(0);
   const [activeSectionId, setActiveSectionId] = useState<string>("intro");
   const [drawerOpen, setDrawerOpen] = useState<boolean>(() =>
@@ -176,10 +177,10 @@ export const ArtifactsLibraryView: React.FC<ArtifactsLibraryViewProps> = ({
 
   const readerProseClass =
     readerFont === "sm"
-      ? "text-[14px] leading-[1.78]"
+      ? "text-[14.5px] leading-[1.78]"
       : readerFont === "lg"
-        ? "text-[18px] leading-[1.88]"
-        : "text-[15.5px] leading-[1.82]";
+        ? "text-[19.5px] leading-[1.88]"
+        : "text-[16px] leading-[1.82]";
 
   const renderOutlinePanel = (closeAfter?: boolean) => (
     <>
@@ -369,9 +370,7 @@ export const ArtifactsLibraryView: React.FC<ArtifactsLibraryViewProps> = ({
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setReaderFont((f) => (f === "sm" ? "md" : f === "md" ? "lg" : "sm"))
-                  }
+                  onClick={cycleTextScale}
                   title="Ubah ukuran font baca"
                   aria-label={`Ukuran font ${readerFont.toUpperCase()}`}
                   className="spatial-popup-btn w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1"
@@ -460,7 +459,7 @@ export const ArtifactsLibraryView: React.FC<ArtifactsLibraryViewProps> = ({
                             ref={(el) => {
                               sectionRefs.current[secId] = el;
                             }}
-                            className="text-lg sm:text-xl font-bold text-[var(--text-primary)] pt-3 tracking-tight"
+                            className="text-[1.22em] font-bold text-[var(--text-primary)] pt-3 tracking-tight"
                           >
                             {block.text}
                           </h3>
@@ -470,7 +469,7 @@ export const ArtifactsLibraryView: React.FC<ArtifactsLibraryViewProps> = ({
                             ref={(el) => {
                               sectionRefs.current[secId] = el;
                             }}
-                            className="text-base font-bold text-[var(--text-primary)] pt-2"
+                            className="text-[1.06em] font-bold text-[var(--text-primary)] pt-2"
                           >
                             {block.text}
                           </h4>
@@ -484,7 +483,7 @@ export const ArtifactsLibraryView: React.FC<ArtifactsLibraryViewProps> = ({
                           >
                             "{block.text}"
                             {block.author && (
-                              <footer className="text-xs text-[var(--text-tertiary)] mt-2 not-italic font-semibold">
+                              <footer className="text-[0.82em] text-[var(--text-tertiary)] mt-2 not-italic font-semibold">
                                 {block.author}
                               </footer>
                             )}
@@ -504,7 +503,7 @@ export const ArtifactsLibraryView: React.FC<ArtifactsLibraryViewProps> = ({
                         return (
                           <div
                             key={idx}
-                            className="apple-sub-box px-4 py-3 font-mono text-xs sm:text-sm text-[var(--text-primary)] overflow-x-auto"
+                            className="apple-sub-box px-4 py-3 font-mono text-[0.88em] text-[var(--text-primary)] overflow-x-auto"
                           >
                             {block.latex}
                           </div>

@@ -19,8 +19,6 @@ import {
   X,
 } from "lucide-react";
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   ResponsiveContainer,
@@ -28,6 +26,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { SkdScoreTrendCard } from "./SkdScoreTrendCard";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useKarirfyData } from "../../contexts/KarirfyDataContext";
@@ -65,6 +64,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     streak,
     weeklyBuckets,
     trajectory,
+    skdTryoutTrend,
     trackReadiness,
     dueMistakeCount,
     examPlan,
@@ -510,85 +510,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         {/* Monochrome Bento Charts Row (Accrual High-Contrast Monochrome Charts) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-7 apple-card p-5 min-w-0">
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                  Tren Skor Terakhir
-                </h3>
-                <p className="text-[11px] text-[var(--text-tertiary)]">
-                  Perkembangan akurasi lintas simulasi dan latihan
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigateTab("statistics")}
-                className="inner-pseudo-glass px-3 py-1 rounded-full text-[11px] font-semibold text-[var(--text-secondary)]"
-              >
-                Detail →
-              </button>
-            </div>
-            <div className="h-[190px] w-full min-w-0">
-              {trajectory.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={180}>
-                  <AreaChart data={trajectory.slice(-12)}>
-                    <defs>
-                      <linearGradient id="karirfyAreaFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="var(--chart-area-stroke)" stopOpacity={0.28} />
-                        <stop offset="95%" stopColor="var(--chart-area-stroke)" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis
-                      dataKey="label"
-                      tick={{ fontSize: 10, fill: "var(--text-tertiary)" }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      domain={[0, 100]}
-                      tick={{ fontSize: 10, fill: "var(--text-tertiary)" }}
-                      axisLine={false}
-                      tickLine={false}
-                      width={28}
-                    />
-                    <Tooltip
-                      formatter={(val: unknown) => [`${val}%`, "Skor"]}
-                      contentStyle={{
-                        backgroundColor: "var(--bg-elevated)",
-                        border: "1px solid var(--glass-border)",
-                        borderRadius: "14px",
-                        fontSize: "12px",
-                        color: "var(--text-primary)",
-                      }}
-                      itemStyle={{ color: "var(--text-primary)" }}
-                      labelStyle={{ color: "var(--text-secondary)" }}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="score"
-                      name="Skor"
-                      stroke="var(--chart-area-stroke)"
-                      strokeWidth={2}
-                      fillOpacity={1}
-                      fill="url(#karirfyAreaFill)"
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="h-full flex flex-col items-center justify-center text-center apple-sub-box p-4">
-                  <p className="text-xs font-semibold text-[var(--text-secondary)]">
-                    Belum ada riwayat sesi di akun ini
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => onNavigateTab("exercises")}
-                    className="mt-2 px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[11px] font-bold"
-                  >
-                    Mulai Latihan Pertama
-                  </button>
-                </div>
-              )}
-            </div>
+          <div className="lg:col-span-7 min-w-0">
+            <SkdScoreTrendCard
+              compact
+              skdTrend={skdTryoutTrend}
+              trajectory={trajectory}
+              careerGoal={profile.careerGoal}
+              isPrivacyMode={isPrivacyMode}
+              onOpenDetail={() => onNavigateTab("statistics")}
+              onStartSkdTryout={() => onLaunchAssessment("Tryout SKD CPNS Paket 1 (110 Soal)")}
+              onStartExercise={() => onNavigateTab("exercises")}
+            />
           </div>
 
           <div className="lg:col-span-5 apple-card p-5 min-w-0">

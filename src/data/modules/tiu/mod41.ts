@@ -760,7 +760,7 @@ export const MOD_41: LearningModule = {
       difficulty: "Dasar",
       question:
         "Penunjuk pada roda 8 sektor (dinomori 1 sampai 8 searah jarum jam) berada di sektor 2, 5, 8 pada tiga kotak pertama. Pada kotak keempat, penunjuk berada di ...",
-      options: ["sektor 3", "sektor 1", "sektor 4", "sektor 5"],
+      options: ["sektor 5", "sektor 3", "sektor 1", "sektor 4"],
       correctAnswer: "sektor 3",
       ruleReference: "Beda tetap dan sisa putaran mod 8",
       explanation: [
@@ -777,10 +777,10 @@ export const MOD_41: LearningModule = {
       question:
         "Pada deret lima kotak, kotak 1 adalah segitiga dengan 1 titik, kotak 2 persegi dengan 1 titik, kotak 3 segitiga dengan 2 titik, dan kotak 4 persegi dengan 2 titik. Kotak 5 adalah ...",
       options: [
-        "segitiga dengan 3 titik",
-        "persegi dengan 3 titik",
         "segitiga dengan 2 titik",
         "persegi dengan 2 titik",
+        "segitiga dengan 3 titik",
+        "persegi dengan 3 titik",
       ],
       correctAnswer: "segitiga dengan 3 titik",
       ruleReference: "Deret 2-larik",
@@ -817,10 +817,10 @@ export const MOD_41: LearningModule = {
       question:
         "Pada roda 8 sektor, penunjuk maju 2 sektor tiap kotak dan sektor arsir mundur 2 sektor tiap kotak. Pada kotak 1, penunjuk di sektor 2 dan arsir di sektor 7. Pada kotak 5, penunjuk dan arsir berada di ...",
       options: [
-        "penunjuk sektor 2, arsir sektor 7",
         "penunjuk sektor 2, arsir sektor 1",
         "penunjuk sektor 1, arsir sektor 7",
         "penunjuk sektor 8, arsir sektor 1",
+        "penunjuk sektor 2, arsir sektor 7",
       ],
       correctAnswer: "penunjuk sektor 2, arsir sektor 7",
       ruleReference: "Dua deret beda tetap dan putaran penuh",
@@ -840,10 +840,10 @@ export const MOD_41: LearningModule = {
       question:
         "Sebuah batang berputar ↺90° tiap kotak: kotak 1 menghadap kanan, kotak 2 atas, kotak 3 kiri. Bulatan kecil bergantian putih (kotak 1), hitam (kotak 2), putih (kotak 3), dan seterusnya. Pada kotak 6 ...",
       options: [
-        "batang ke atas, bulatan hitam",
-        "batang ke atas, bulatan putih",
         "batang ke bawah, bulatan hitam",
         "batang ke kiri, bulatan putih",
+        "batang ke atas, bulatan hitam",
+        "batang ke atas, bulatan putih",
       ],
       correctAnswer: "batang ke atas, bulatan hitam",
       ruleReference: "Deret berulang: siklus 4 arah dan 2 warna",

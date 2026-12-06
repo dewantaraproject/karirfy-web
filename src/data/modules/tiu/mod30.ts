@@ -958,10 +958,10 @@ export const MOD_30: LearningModule = {
       question:
         "Seorang pegawai hanya dapat mengikuti diklat lanjutan jika masa kerjanya minimal 2 tahun. Budi masa kerjanya 1 tahun. Simpulan yang sah adalah ...",
       options: [
-        "Budi tidak dapat mengikuti diklat lanjutan",
         "Pegawai bermasa kerja 3 tahun pasti dapat mengikuti diklat lanjutan",
         "Budi wajib mengulang orientasi pegawai",
         "Sebagian pegawai bermasa kerja 1 tahun dapat mengikuti diklat lanjutan",
+        "Budi tidak dapat mengikuti diklat lanjutan",
       ],
       correctAnswer: "Budi tidak dapat mengikuti diklat lanjutan",
       ruleReference: "Tollens pada 'hanya jika'",
@@ -1009,10 +1009,10 @@ export const MOD_30: LearningModule = {
       question:
         "(1) Semua kendaraan dinas terdaftar di Biro Umum. (2) Tidak ada kendaraan terdaftar di Biro Umum yang dibawa pulang. Pernyataan yang MUSTAHIL benar adalah ...",
       options: [
-        "Sebagian kendaraan dinas dibawa pulang",
-        "Sebagian kendaraan yang dibawa pulang bukan kendaraan dinas",
         "Ada kendaraan terdaftar di Biro Umum yang bukan kendaraan dinas",
         "Tidak ada kendaraan dinas yang dibawa pulang",
+        "Sebagian kendaraan dinas dibawa pulang",
+        "Sebagian kendaraan yang dibawa pulang bukan kendaraan dinas",
       ],
       correctAnswer: "Sebagian kendaraan dinas dibawa pulang",
       ruleReference: "Status pasti, mungkin, mustahil pada kuantor",
@@ -1039,10 +1039,10 @@ export const MOD_30: LearningModule = {
       question:
         "Kepala BKD menyatakan: 'Berkas Anda lengkap dan sudah diverifikasi.' Pernyataan itu ternyata SALAH. Simpulan yang pasti benar adalah ...",
       options: [
+        "Berkas tidak lengkap",
         "Berkas tidak lengkap atau belum diverifikasi",
         "Berkas tidak lengkap dan belum diverifikasi",
         "Berkas lengkap tetapi belum diverifikasi",
-        "Berkas tidak lengkap",
       ],
       correctAnswer: "Berkas tidak lengkap atau belum diverifikasi",
       ruleReference: "De Morgan: ¬(A ∧ B) setara ¬A ∨ ¬B",

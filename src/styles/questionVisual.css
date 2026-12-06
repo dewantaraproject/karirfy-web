@@ -1221,3 +1221,663 @@
   background: var(--accent);
   color: var(--accent-ink);
 }
+
+/* ============================================================
+   INLINE MATH TYPOGRAPHY (RichMathText)
+   ============================================================ */
+.q-math-sym {
+  font-weight: 700;
+}
+
+.q-sup-wrap {
+  display: inline;
+}
+
+.q-sup {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: 0.42em;
+  font-weight: 700;
+}
+
+.q-sup.q-sup-glyph {
+  font-size: 1em;
+  line-height: 0;
+  vertical-align: baseline;
+  font-weight: 700;
+}
+
+.q-frac-wrap {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.q-frac-whole,
+.q-frac-suffix {
+  font-weight: 700;
+}
+
+.q-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  line-height: 1.04;
+  margin: 0 2px;
+  text-align: center;
+}
+
+.q-frac-num {
+  display: block;
+  font-size: 0.78em;
+  font-weight: 700;
+  padding: 0 3px 1.5px;
+  border-bottom: 1.25px solid currentColor;
+  min-width: 1.15em;
+}
+
+.q-frac-den {
+  display: block;
+  font-size: 0.78em;
+  font-weight: 700;
+  padding: 1.5px 3px 0;
+  min-width: 1.15em;
+}
+
+.q-frac-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.q-radical {
+  display: inline-flex;
+  align-items: baseline;
+  vertical-align: baseline;
+  margin: 0 1px;
+}
+
+.q-radical-prefix {
+  font-weight: 700;
+  margin-right: 0.14em;
+}
+
+.q-radical-box {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: baseline;
+  position: relative;
+}
+
+.q-radical-hook {
+  width: 0.62em;
+  height: auto;
+  align-self: stretch;
+  flex-shrink: 0;
+  display: block;
+  margin-right: -0.5px;
+}
+
+.q-radicand {
+  display: inline-flex;
+  align-items: baseline;
+  border-top: 1.5px solid currentColor;
+  padding: 1px 3.5px 0 2px;
+  line-height: 1.2;
+  margin-top: 0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.q-route-chain {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 4px;
+}
+
+.q-route-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.65em;
+  padding: 1px 8px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 0.92em;
+  line-height: 1.38;
+  font-variant-numeric: tabular-nums;
+  background: var(--phase-tint, var(--ctrl));
+  border: 1px solid var(--phase-border, var(--line-strong));
+  color: var(--phase-ink, var(--text-primary));
+}
+
+.q-route-arrow {
+  font-weight: 800;
+  color: var(--phase-ink, var(--text-tertiary));
+  opacity: 0.78;
+}
+
+[aria-checked="true"] .q-route-pill {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border-color: color-mix(in srgb, currentColor 32%, transparent);
+  color: inherit;
+}
+
+[aria-checked="true"] .q-route-arrow {
+  color: inherit;
+  opacity: 0.86;
+}
+
+/* ============================================================
+   MODULE-STYLE JEWEL LIQUID GLASS STEM VISUALS (QuestionStructuredStem)
+   ============================================================ */
+.qv-stem {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  white-space: normal;
+  min-width: 0;
+}
+
+.qv-prose {
+  white-space: pre-line;
+  line-height: 1.72;
+  color: var(--text-primary);
+}
+
+.qv-card {
+  position: relative;
+  border-radius: 18px;
+  padding: 12px 14px;
+  background: var(--phase-tint, var(--ctrl));
+  border: 1px solid var(--phase-border, var(--line));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 24px -14px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  min-width: 0;
+}
+
+.light .qv-card,
+:root[data-theme="light"] .qv-card {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 8px 20px -12px rgba(15, 23, 42, 0.12);
+}
+
+.qv-card-title {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  color: var(--phase-ink, var(--text-primary));
+}
+
+/* Pipe Tables */
+.qv-table-card {
+  padding: 10px 12px;
+}
+
+.qv-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 13px;
+  border: 1px solid var(--phase-border, var(--line));
+  background: var(--bg-card, var(--surface));
+}
+
+.light .qv-table-scroll,
+:root[data-theme="light"] .qv-table-scroll {
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.qv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84em;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.qv-table th,
+.qv-table td {
+  padding: 8px 11px;
+  text-align: left;
+  border-bottom: 1px solid var(--phase-border, var(--line));
+  border-right: 1px solid var(--line);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.qv-table th:last-child,
+.qv-table td:last-child {
+  border-right: none;
+}
+
+.qv-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.qv-table thead th {
+  background: var(--phase-soft, var(--ctrl));
+  color: var(--phase-ink, var(--text-primary));
+  font-weight: 800;
+  font-size: 0.92em;
+  border-bottom: 1.5px solid var(--phase-border, var(--line-strong));
+  white-space: nowrap;
+}
+
+.qv-table th.is-num,
+.qv-table td.is-num {
+  text-align: center;
+}
+
+.qv-table td.is-row-label {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.qv-table tbody tr.is-query-row td {
+  background: var(--phase-tint, transparent);
+}
+
+.qv-qmark-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--phase-grad, var(--accent));
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.95em;
+  box-shadow: 0 5px 12px -5px rgba(0, 0, 0, 0.48);
+}
+
+/* Route Network Graph */
+.qv-graph-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+
+.qv-constraint-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.qv-constraint-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  background: var(--phase-soft, var(--ctrl));
+  border: 1px solid var(--phase-border, var(--line));
+  color: var(--phase-ink, var(--text-primary));
+}
+
+.qv-constraint-chip.is-must {
+  background: var(--phase-tint-strong, var(--ctrl));
+  border-color: var(--phase-stroke, var(--line-strong));
+}
+
+.qv-constraint-chip.is-ban {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--line-strong);
+  color: var(--text-secondary);
+}
+
+.qv-graph-frame {
+  border-radius: 14px;
+  padding: 6px 4px;
+  background: var(--bg-card, var(--surface));
+  border: 1px solid var(--phase-border, var(--line));
+  overflow-x: auto;
+}
+
+.light .qv-graph-frame,
+:root[data-theme="light"] .qv-graph-frame {
+  background: rgba(255, 255, 255, 0.84);
+}
+
+.qv-graph-svg {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.qv-graph-edge {
+  stroke: var(--phase-stroke);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+
+.qv-graph-edge--two {
+  stroke-width: 2.7;
+}
+
+.qv-graph-edge--ban {
+  opacity: 0.46;
+  stroke-dasharray: 4 3;
+}
+
+.qv-graph-head-mark {
+  fill: var(--phase-stroke);
+}
+
+.qv-graph-node circle {
+  stroke-width: 2;
+}
+
+.qv-graph-node text {
+  font-size: 14px;
+  font-weight: 800;
+  font-family: inherit;
+}
+
+.qv-gn-plain circle {
+  fill: var(--phase-tint-strong);
+  stroke: var(--phase-border);
+}
+
+.qv-gn-plain text {
+  fill: var(--phase-ink);
+}
+
+.qv-gn-start circle {
+  stroke: var(--phase-stroke);
+}
+
+.qv-gn-start text {
+  fill: #ffffff;
+}
+
+.qv-graph-goal-halo {
+  fill: none;
+  stroke: var(--phase-ink);
+  stroke-width: 1.5;
+  opacity: 0.65;
+}
+
+.qv-gn-goal circle:not(.qv-graph-goal-halo) {
+  fill: var(--phase-tint-strong);
+  stroke: var(--phase-ink);
+  stroke-width: 2.6;
+}
+
+.qv-gn-goal text {
+  fill: var(--phase-ink);
+}
+
+.qv-graph-must-halo {
+  fill: none;
+  stroke: var(--phase-border);
+  stroke-width: 2;
+}
+
+.qv-gn-must circle:not(.qv-graph-must-halo) {
+  fill: var(--phase-soft);
+  stroke: var(--phase-stroke);
+  stroke-width: 2.4;
+}
+
+.qv-gn-must text {
+  fill: var(--phase-ink);
+}
+
+.qv-gn-ban circle {
+  fill: transparent;
+  stroke: var(--line-strong);
+  stroke-dasharray: 4 3;
+}
+
+.qv-gn-ban text {
+  fill: var(--text-tertiary);
+}
+
+.qv-graph-ban-strike {
+  stroke: var(--text-tertiary);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.qv-graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.qv-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.qv-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+}
+
+.qv-dot--start {
+  background: var(--phase-grad);
+  border-color: var(--phase-stroke);
+}
+
+.qv-dot--goal {
+  background: var(--phase-tint-strong);
+  border: 2px solid var(--phase-ink);
+  box-shadow: 0 0 0 1.5px var(--phase-tint);
+}
+
+.qv-dot--must {
+  background: var(--phase-soft);
+  border: 2px solid var(--phase-stroke);
+}
+
+.qv-dot--ban {
+  background: transparent;
+  border-style: dashed;
+}
+
+/* Fraction Sequence */
+.qv-seq-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.qv-seq-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.qv-seq-tile {
+  min-width: 50px;
+  min-height: 50px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--phase-soft, var(--ctrl));
+  border: 1px solid var(--phase-border, var(--line));
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.qv-seq-tile.is-query {
+  background: var(--phase-grad, var(--accent));
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.45);
+}
+
+.qv-seq-arrow {
+  font-weight: 800;
+  color: var(--phase-ink, var(--text-tertiary));
+  font-size: 0.95em;
+}
+
+/* Quantity Comparison Cards */
+.qv-quant-grid {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.qv-quant-grid.is-two {
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+}
+
+.qv-quant-grid.is-three {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.qv-quant-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 14px;
+  text-align: center;
+  background: linear-gradient(
+    155deg,
+    var(--phase-tint, var(--ctrl)) 0%,
+    var(--phase-soft, var(--ctrl)) 100%
+  );
+}
+
+.qv-quant-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--phase-grad, var(--accent));
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.qv-quant-val {
+  font-size: 1.08em;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+/* Math Expression Spotlight */
+.qv-formula-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 18px;
+  text-align: center;
+  background: var(--phase-soft, var(--ctrl));
+}
+
+.qv-formula-kicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--phase-ink, var(--text-tertiary));
+}
+
+.qv-formula-expr {
+  font-size: 1.16em;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+/* Roman & Sufficiency Statement Cards */
+.qv-stmt-card {
+  padding: 10px 12px;
+}
+
+.qv-stmt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.qv-stmt-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 13px;
+  background: var(--bg-card, var(--surface));
+  border: 1px solid var(--phase-border, var(--line));
+}
+
+.light .qv-stmt-row,
+:root[data-theme="light"] .qv-stmt-row {
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.qv-stmt-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--phase-grad, var(--accent));
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.qv-stmt-text {
+  color: var(--text-primary);
+  line-height: 1.55;
+  min-width: 0;
+}

@@ -724,10 +724,10 @@ export const MOD_32: LearningModule = {
       question:
         "Sebuah soal urutan 4 slot menghasilkan tepat dua susunan sah: Susunan 1 = A B C D dan Susunan 2 = B A C D. Pernyataan yang mungkin benar tetapi tidak pasti adalah ...",
       options: [
-        "A berada di slot 1",
-        "C berada di slot 3",
         "D berada di slot 1",
         "B berada di slot 1 atau slot 2",
+        "A berada di slot 1",
+        "C berada di slot 3",
       ],
       correctAnswer: "A berada di slot 1",
       ruleReference: "Tiga jenis pertanyaan",
@@ -765,10 +765,10 @@ export const MOD_32: LearningModule = {
       question:
         "Empat peserta Ayu, Budi, Citra, dan Dedi memiliki skor berbeda. (1) Ayu lebih tinggi dari Budi. (2) Citra lebih rendah dari Budi. (3) Dedi lebih rendah dari Ayu, tetapi bukan yang terendah. Pernyataan yang pasti benar adalah ...",
       options: [
-        "Citra berada di peringkat terendah",
         "Budi berada di peringkat kedua",
         "Dedi berada di peringkat ketiga",
         "Ayu berada di peringkat kedua",
+        "Citra berada di peringkat terendah",
       ],
       correctAnswer: "Citra berada di peringkat terendah",
       ruleReference: "Peringkat dan status pernyataan",
@@ -787,7 +787,7 @@ export const MOD_32: LearningModule = {
       difficulty: "Lanjutan",
       question:
         "Rute searah tersedia: A → B, B → C, C → A, dan B → D. Dari simpul C ke simpul D tanpa mengulang halte, lintasan sah adalah ...",
-      options: ["C → A → B → D", "C → B → D", "C → D langsung", "C → A → D"],
+      options: ["C → D langsung", "C → A → D", "C → A → B → D", "C → B → D"],
       correctAnswer: "C → A → B → D",
       ruleReference: "Graf jalur searah",
       explanation: [

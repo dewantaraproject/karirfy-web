@@ -48,7 +48,8 @@ export const TopNav: React.FC<TopNavProps> = ({
 }) => {
   const navigate = useNavigate();
   const { profile, isGuest, signOut, refreshProfile } = useAuth();
-  const { theme, toggleTheme, isPrivacyMode, togglePrivacyMode } = useTheme();
+  const { theme, toggleTheme, isPrivacyMode, togglePrivacyMode, textScale, cycleTextScale } =
+    useTheme();
   const { syncing, refreshAllData } = useKarirfyData();
 
   const handleSyncAll = async () => {
@@ -162,6 +163,19 @@ export const TopNav: React.FC<TopNavProps> = ({
           className="hidden sm:flex inner-pseudo-glass w-9 h-9 rounded-full items-center justify-center text-[var(--text-secondary)]"
         >
           {isPrivacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={cycleTextScale}
+          title={`Ukuran Teks Global (${textScale === "sm" ? "Kecil" : textScale === "lg" ? "Besar" : "Normal"}) - klik untuk ubah`}
+          aria-label={`Ubah ukuran teks global (saat ini ${textScale.toUpperCase()})`}
+          className="inner-pseudo-glass h-10 sm:h-9 px-2.5 sm:px-3 rounded-full flex items-center justify-center gap-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        >
+          <span className="text-xs font-bold leading-none">Aa</span>
+          <span className="hidden md:inline text-[10px] font-bold uppercase opacity-75">
+            {textScale}
+          </span>
         </button>
 
         <button

@@ -262,7 +262,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         difficulty: "Dasar",
         question:
           "Sebuah mesin mencetak `240` lembar brosur dalam `8` menit. Berapa lembar brosur yang dapat dicetak mesin tersebut dalam `15` menit?",
-        options: ["400 lembar", "420 lembar", "450 lembar", "480 lembar"],
+        options: ["420 lembar", "450 lembar", "480 lembar", "400 lembar"],
         correctAnswer: "450 lembar",
         ruleReference: "Perbandingan Senilai",
         explanation:
@@ -273,7 +273,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         difficulty: "Dasar",
         question:
           "Persediaan makanan di asrama cukup untuk `30` siswa selama `24` hari. Jika jumlah penghuni bertambah menjadi `36` siswa, persediaan makanan akan habis dalam ...",
-        options: ["18 hari", "20 hari", "21 hari", "22 hari"],
+        options: ["20 hari", "21 hari", "22 hari", "18 hari"],
         correctAnswer: "20 hari",
         ruleReference: "Perbandingan Berbalik Nilai",
         explanation:
@@ -284,7 +284,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Perbandingan kelereng Rian dan Sena adalah `3 : 4`, sedangkan Sena dan Tio adalah `6 : 7`. Jika jumlah kelereng Rian dan Tio `46` butir, berapa jumlah kelereng Sena?",
-        options: ["18 butir", "22 butir", "24 butir", "28 butir"],
+        options: ["28 butir", "18 butir", "22 butir", "24 butir"],
         correctAnswer: "24 butir",
         ruleReference: "Rasio Bertingkat Tiga Variabel",
         explanation:
@@ -295,7 +295,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Pembangunan jembatan ditargetkan rampung dalam `50` hari oleh `25` pekerja. Setelah bekerja `14` hari, proyek terhenti `6` hari akibat cuaca buruk. Berapa tambahan pekerja yang diperlukan agar selesai tepat waktu?",
-        options: ["4 orang", "5 orang", "6 orang", "8 orang"],
+        options: ["8 orang", "4 orang", "5 orang", "6 orang"],
         correctAnswer: "5 orang",
         ruleReference: "Proyek Terhenti di Tengah Jalan",
         explanation:
@@ -306,7 +306,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         difficulty: "Lanjutan",
         question:
           "Sebuah lahan pada denah berskala `1 : 400` digambarkan dengan luas `25 cm^2`. Luas lahan sebenarnya dalam satuan meter persegi adalah ...",
-        options: ["100 m^2", "200 m^2", "400 m^2", "1.600 m^2"],
+        options: ["400 m^2", "1.600 m^2", "100 m^2", "200 m^2"],
         correctAnswer: "400 m^2",
         ruleReference: "Konversi Skala Luas (1 : n^2)",
         explanation:
@@ -566,7 +566,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         id: "m06-q1",
         difficulty: "Dasar",
         question: "Kecepatan `72 km/jam` jika dinyatakan dalam satuan `m/detik` adalah ...",
-        options: ["15 m/detik", "18 m/detik", "20 m/detik", "24 m/detik"],
+        options: ["20 m/detik", "24 m/detik", "15 m/detik", "18 m/detik"],
         correctAnswer: "20 m/detik",
         ruleReference: "Konversi Satuan Kecepatan (5/18)",
         explanation:
@@ -577,7 +577,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         difficulty: "Dasar",
         question:
           "Dua bus berangkat bersamaan pukul `09.00` dari dua kota berjarak `300 km` dan melaju saling mendekat dengan kecepatan `65 km/jam` dan `55 km/jam`. Keduanya akan berpapasan pukul ...",
-        options: ["11.00", "11.15", "11.30", "12.00"],
+        options: ["11.15", "11.30", "12.00", "11.00"],
         correctAnswer: "11.30",
         ruleReference: "Berpapasan Waktu Berangkat Sama",
         explanation:
@@ -588,7 +588,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Sepeda motor berangkat pukul `07.00` dengan kecepatan `40 km/jam`. Sebuah mobil menyusul dari titik yang sama pukul `07.30` dengan kecepatan `60 km/jam`. Mobil akan menyusul sepeda motor pada pukul ...",
-        options: ["08.15", "08.30", "08.45", "09.00"],
+        options: ["08.45", "09.00", "08.15", "08.30"],
         correctAnswer: "08.30",
         ruleReference: "Rumus Menyusul Satu Arah",
         explanation:
@@ -599,7 +599,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Sebuah mobil pergi ke luar kota dengan kecepatan `45 km/jam` dan pulang melewati rute yang sama dengan kecepatan `90 km/jam`. Kecepatan rata-rata seluruh perjalanan mobil tersebut adalah ...",
-        options: ["55 km/jam", "60 km/jam", "65 km/jam", "67,5 km/jam"],
+        options: ["67,5 km/jam", "55 km/jam", "60 km/jam", "65 km/jam"],
         correctAnswer: "60 km/jam",
         ruleReference: "Kecepatan Rata-Rata Harmonik Pulang-Pergi",
         explanation:
@@ -611,10 +611,10 @@ export const PHASE2_MODULES: LearningModule[] = [
         question:
           "Jarak kota X dan Y adalah `245 km`. Andi berangkat dari X pukul `08.00` (`50 km/jam`), sedangkan Bima berangkat dari Y pukul `08.30` (`60 km/jam`). Pada pukul berapa dan di jarak berapa km dari kota X mereka berpapasan?",
         options: [
-          "Pukul 10.00, jarak 100 km dari X",
           "Pukul 10.30, jarak 120 km dari X",
           "Pukul 10.30, jarak 125 km dari X",
           "Pukul 11.00, jarak 150 km dari X",
+          "Pukul 10.00, jarak 100 km dari X",
         ],
         correctAnswer: "Pukul 10.30, jarak 125 km dari X",
         ruleReference: "Berpapasan Beda Jam Berangkat + Posisi Pertemuan",
@@ -861,7 +861,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         difficulty: "Dasar",
         question:
           "Pekerja A dapat menyelesaikan laporan dalam `12` jam dan pekerja B dalam `24` jam. Jika keduanya bekerja bersama, laporan tersebut selesai dalam ...",
-        options: ["6 jam", "8 jam", "9 jam", "10 jam"],
+        options: ["9 jam", "10 jam", "6 jam", "8 jam"],
         correctAnswer: "8 jam",
         ruleReference: "Pintasan Dua Pekerja Bersama",
         explanation:
@@ -872,7 +872,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         difficulty: "Dasar",
         question:
           "Tiga mesin X, Y, dan Z masing-masing mampu menuntaskan satu batch pesanan dalam `6`, `12`, dan `12` jam. Jika ketiga mesin dijalankan bersamaan, pesanan rampung dalam ...",
-        options: ["2 jam", "3 jam", "4 jam", "5 jam"],
+        options: ["5 jam", "2 jam", "3 jam", "4 jam"],
         correctAnswer: "3 jam",
         ruleReference: "Metode KPK Beban Kerja",
         explanation:
@@ -894,7 +894,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Bagas dapat mengetik sebuah naskah dalam `10` jam dan Citra dalam `15` jam. Mereka mengetik bersama selama `3` jam, lalu Bagas keluar. Berapa jam lagi Citra menyelesaikan sisa naskah tersebut sendirian?",
-        options: ["6 jam", "7 jam", "7,5 jam", "8,5 jam"],
+        options: ["7,5 jam", "8,5 jam", "6 jam", "7 jam"],
         correctAnswer: "7,5 jam",
         ruleReference: "Pekerja Keluar di Tengah Pekerjaan",
         explanation:
@@ -1185,7 +1185,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         id: "m08-q1",
         difficulty: "Dasar",
         question: "Median dari data `12, 8, 15, 10, 14, 9, 18, 11` adalah ...",
-        options: ["11", "11,5", "12", "12,5"],
+        options: ["12,5", "11", "11,5", "12"],
         correctAnswer: "11,5",
         ruleReference: "Median Data Genap Terurut",
         explanation:
@@ -1196,7 +1196,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         difficulty: "Dasar",
         question:
           "Rata-rata tinggi `10` siswa kelas A adalah `160 cm`, sedangkan rata-rata tinggi `15` siswa kelas B adalah `165 cm`. Rata-rata tinggi gabungan kedua kelas adalah ...",
-        options: ["162 cm", "162,5 cm", "163 cm", "163,5 cm"],
+        options: ["163,5 cm", "162 cm", "162,5 cm", "163 cm"],
         correctAnswer: "163 cm",
         ruleReference: "Rata-Rata Gabungan via Rasio Simpangan",
         explanation:
@@ -1218,7 +1218,7 @@ export const PHASE2_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Rata-rata nilai `7` ulangan Fajar adalah `78`. Agar rata-rata setelah ulangan ke-8 naik menjadi `80`, berapakah nilai yang harus diraih Fajar pada ulangan ke-8?",
-        options: ["90", "92", "94", "96"],
+        options: ["94", "96", "90", "92"],
         correctAnswer: "94",
         ruleReference: "Efek Penambahan Satu Data (Metode Simpangan)",
         explanation:
@@ -1230,10 +1230,10 @@ export const PHASE2_MODULES: LearningModule[] = [
         question:
           "Penjualan cabang A naik dari `200` menjadi `260` unit, cabang B dari `400` menjadi `500` unit, dan cabang C dari `500` menjadi `620` unit. Cabang manakah yang mencatat persentase pertumbuhan tertinggi dan berapa besarnya?",
         options: [
-          "Cabang A sebesar 30%",
           "Cabang B sebesar 25%",
           "Cabang C sebesar 24%",
           "Cabang C sebesar 30%",
+          "Cabang A sebesar 30%",
         ],
         correctAnswer: "Cabang A sebesar 30%",
         ruleReference: "Analisis Persentase Pertumbuhan Data Tabel",

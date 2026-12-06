@@ -1,4 +1,13 @@
-import type { CategoryBreakdownItem, QuestionItem, QuizSessionConfig, SkillId, StudySession, StudyTrack, WeekendTrack } from "../types";
+import type {
+  CategoryBreakdownItem,
+  QuestionItem,
+  QuizSessionConfig,
+  SkillId,
+  SkdTryoutHistoryEntry,
+  StudySession,
+  StudyTrack,
+  WeekendTrack,
+} from "../types";
 import { resolveTrackKey, toLocalISO } from "./curriculumRoadmap";
 import { KIPRAH_STORAGE_KEYS } from "./sessionCleanup";
 import type { AgendaItem } from "./selectionCalendar";
@@ -180,6 +189,7 @@ export interface PreparationState {
   agenda?: AgendaItem[];
   applications?: JobApplicationEntry[];
   moduleProgress?: ModuleProgressState;
+  skdHistory?: SkdTryoutHistoryEntry[];
 }
 
 export function createApplicationId(existing: JobApplicationEntry[] = []): string {
@@ -211,6 +221,21 @@ export function removeJobApplication(
   id: string,
 ): JobApplicationEntry[] {
   return (list ?? []).filter((item) => item.id !== id);
+}
+
+export function recordSkdTryoutHistoryEntry(
+  list: SkdTryoutHistoryEntry[] | undefined,
+  entry: SkdTryoutHistoryEntry,
+  limit = 40,
+): SkdTryoutHistoryEntry[] {
+  const current = Array.isArray(list) ? list : [];
+  const filtered = current.filter((item) => item && item.id !== entry.id);
+  const next = [entry, ...filtered].sort(
+    (a, b) =>
+      new Date(b.dateISO || b.updatedAt).getTime() -
+      new Date(a.dateISO || a.updatedAt).getTime(),
+  );
+  return next.slice(0, limit);
 }
 
 export const EMPTY_PREPARATION: PreparationState = { plans: {}, skills: {}, targets: {}, stage: {} };

@@ -3,7 +3,9 @@ import { createPortal } from "react-dom";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
 import type { AlgebraShape, QuestionItem, QuestionVisual as VisualData, ThemeMode } from "../../types";
 import { themeQuestionSvg } from "../../lib/questionSvg";
+import { resolveQuestionPhaseTone } from "../../lib/questionVisualParser";
 import { QuestionMatrix } from "./QuestionMatrix";
+import { RichMathText } from "./RichMathText";
 import { FiguralCubeNetVisual, FiguralOddOneVisual } from "./FiguralSpatialVisuals";
 import "../../styles/questionVisual.css";
 
@@ -230,6 +232,7 @@ export function QuestionVisual({
 }) {
   const source = question.imageUrl;
   const image = useMemo(() => (source ? themeQuestionSvg(source, theme) : undefined), [source, theme]);
+  const phaseTone = useMemo(() => resolveQuestionPhaseTone(question), [question]);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoomScale, setZoomScale] = useState<1 | 1.5 | 2>(1);
   const visual = question.visual;
@@ -333,7 +336,7 @@ export function QuestionVisual({
     return (
       <>
         {illustration}
-        <QuestionMatrix rows={question.matrixData} />
+        <QuestionMatrix rows={question.matrixData} question={question} phaseTone={phaseTone} />
       </>
     );
   }
@@ -488,8 +491,8 @@ export function QuestionVisual({
   if (visual?.kind === "ratio-bars") {
     const maxSeg = Math.max(...visual.rows.map((r) => r.segments), 1);
     return (
-      <figure className="glass q-visual q-ratio-bars">
-        <figcaption>{visual.caption}</figcaption>
+      <figure className="glass q-visual q-ratio-bars" data-phase-tone={phaseTone}>
+        <figcaption><RichMathText text={visual.caption} /></figcaption>
         <ul>
           {visual.rows.map((row) => (
             <li key={row.label}>
@@ -542,14 +545,14 @@ export function QuestionVisual({
 
   if (visual?.kind === "table") {
     return (
-      <div className="glass q-visual q-visual-scroll" role="region" tabIndex={0} aria-label={visual.caption}>
+      <div className="glass q-visual q-visual-scroll" data-phase-tone={phaseTone} role="region" tabIndex={0} aria-label={visual.caption}>
         <table className="q-data-table">
-          <caption>{visual.caption}</caption>
+          <caption><RichMathText text={visual.caption} /></caption>
           <thead>
             <tr>
               {visual.headings.map((heading) => (
                 <th key={heading} scope="col">
-                  {heading}
+                  <RichMathText text={heading} />
                 </th>
               ))}
             </tr>
@@ -557,10 +560,10 @@ export function QuestionVisual({
           <tbody>
             {visual.rows.map(([header, ...data]) => (
               <tr key={String(header)}>
-                <th scope="row">{header}</th>
+                <th scope="row"><RichMathText text={String(header)} /></th>
                 {data.map((value, i) => (
                   <td className="matrix-cell" key={i}>
-                    {value}
+                    <RichMathText text={String(value)} />
                   </td>
                 ))}
               </tr>
@@ -574,9 +577,9 @@ export function QuestionVisual({
   if (visual?.kind === "bars") {
     const largest = Math.max(...visual.entries.map(({ value }) => value), 1);
     return (
-      <figure className="glass q-visual q-bars">
+      <figure className="glass q-visual q-bars" data-phase-tone={phaseTone}>
         <figcaption>
-          {visual.caption} · {visual.unit}
+          <RichMathText text={visual.caption} /> · {visual.unit}
         </figcaption>
         <ul>
           {visual.entries.map(({ label, value }) => (

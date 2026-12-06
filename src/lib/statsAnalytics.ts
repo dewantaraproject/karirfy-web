@@ -1,13 +1,19 @@
 import { resolveTrackKey, toLocalISO } from "./curriculumRoadmap";
 import { studyTopicName } from "./studyPreparation";
 import { gradeQuestionAnswer, isWeightedQuestion } from "./examTaxonomy";
-import { getSkdTopicDisplayLabel } from "./quizGrading";
+import { getSkdSubtestKey, getSkdTopicDisplayLabel } from "./quizGrading";
 import type { TopicSession } from "./topicTrends";
 
 function studyMinutes(seconds: number, sessions: number): number {
   return seconds > 0 ? Math.max(1, Math.round(seconds / 60)) : sessions * 8;
 }
-import type { AttemptRecord, CpnsQuotaTrack, QuizResultPayload, SavedQuestionEntry } from "../types";
+import type {
+  AttemptRecord,
+  CpnsQuotaTrack,
+  QuizResultPayload,
+  SavedQuestionEntry,
+  SkdTryoutHistoryEntry,
+} from "../types";
 import { buildTopicTrends } from "./topicTrends";
 
 export type TopicTrendEntry = ReturnType<typeof buildTopicTrends>[number];
@@ -1150,5 +1156,318 @@ export function computeMistakeAutopsy(
     topGapTopicCount,
     primaryCause,
     recommendation,
+  };
+}
+
+export interface SkdQuotaThresholds {
+  twk: number;
+  tiu: number;
+  tkp: number;
+  total: number;
+}
+
+export interface SkdTryoutTrendPoint {
+  id: string;
+  index: number;
+  label: string;
+  dateISO: string;
+  dateLabel: string;
+  title: string;
+  twk: number;
+  tiu: number;
+  tkp: number;
+  total: number;
+  passed: boolean;
+  twkPassed: boolean;
+  tiuPassed: boolean;
+  tkpPassed: boolean;
+  totalPassed: boolean;
+  source: "official" | "weekend" | "estimated" | "backfill";
+}
+
+export interface SkdTryoutTrendSummary {
+  points: SkdTryoutTrendPoint[];
+  quotaTrack: CpnsQuotaTrack;
+  thresholds: SkdQuotaThresholds;
+  latest: SkdTryoutTrendPoint | null;
+  bestTotal: number | null;
+  avgTotal: number | null;
+  deltaTotal: number | null;
+  passCount: number;
+  passRate: number;
+}
+
+export function getSkdQuotaThresholds(quotaTrack: CpnsQuotaTrack = "umum"): SkdQuotaThresholds {
+  if (quotaTrack === "cumlaude_diaspora") {
+    return { twk: 0, tiu: 85, tkp: 0, total: 311 };
+  }
+  if (quotaTrack === "disabilitas_papua") {
+    return { twk: 0, tiu: 60, tkp: 0, total: 286 };
+  }
+  if (quotaTrack === "olahragawan") {
+    return { twk: 0, tiu: 0, tkp: 0, total: 0 };
+  }
+  return { twk: 65, tiu: 80, tkp: 166, total: 311 };
+}
+
+function clampSkdInt(val: number, min: number, max: number): number {
+  if (!Number.isFinite(val)) return min;
+  return Math.max(min, Math.min(max, Math.round(val)));
+}
+
+function parseSkdEpochMs(raw: string | undefined | null): number | null {
+  if (!raw || typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const dt = /^\d{4}-\d{2}-\d{2}$/.test(trimmed)
+    ? new Date(`${trimmed}T12:00:00`)
+    : new Date(trimmed);
+  const ms = dt.getTime();
+  return Number.isNaN(ms) ? null : ms;
+}
+
+export function buildSkdTryoutTrend(params: {
+  skdHistory?: SkdTryoutHistoryEntry[];
+  topicSessions?: TopicSession[];
+  attempts?: AttemptRecord[];
+  quotaTrack?: CpnsQuotaTrack;
+  maxPoints?: number;
+}): SkdTryoutTrendSummary {
+  const quotaTrack = params.quotaTrack ?? "umum";
+  const maxPoints = Math.max(1, params.maxPoints ?? 12);
+  const thresholds = getSkdQuotaThresholds(quotaTrack);
+
+  interface RawSkdEntry {
+    id: string;
+    epochMs: number;
+    dateISO: string;
+    dayISO: string;
+    title: string;
+    twk: number;
+    tiu: number;
+    tkp: number;
+    total: number;
+    source: SkdTryoutTrendPoint["source"];
+  }
+
+  const rawEntries: RawSkdEntry[] = [];
+  const attemptsById = new Map<string, AttemptRecord>();
+  for (const a of params.attempts ?? []) {
+    if (a?.id) attemptsById.set(a.id, a);
+  }
+
+  const hasCloseMatch = (id: string, epochMs: number, dayISO: string, total: number): boolean =>
+    rawEntries.some(
+      (item) =>
+        item.id === id ||
+        Math.abs(item.epochMs - epochMs) <= 120_000 ||
+        (item.dayISO === dayISO && Math.abs(item.total - total) <= 2),
+    );
+
+  for (const entry of params.skdHistory ?? []) {
+    if (!entry || typeof entry.id !== "string") continue;
+    const epochMs = parseSkdEpochMs(entry.dateISO) ?? parseSkdEpochMs(entry.updatedAt);
+    if (epochMs === null) continue;
+    const dt = new Date(epochMs);
+    const twk = clampSkdInt(entry.twk, 0, 150);
+    const tiu = clampSkdInt(entry.tiu, 0, 175);
+    const tkp = clampSkdInt(entry.tkp, 0, 225);
+    const total = clampSkdInt(twk + tiu + tkp, 0, 550);
+    const dayISO = toLocalISO(dt);
+    if (hasCloseMatch(entry.id, epochMs, dayISO, total)) continue;
+    rawEntries.push({
+      id: entry.id,
+      epochMs,
+      dateISO: entry.dateISO,
+      dayISO,
+      title: entry.title || "Tryout SKD CPNS",
+      twk,
+      tiu,
+      tkp,
+      total,
+      source: entry.source ?? "official",
+    });
+  }
+
+  for (const session of params.topicSessions ?? []) {
+    if (!session || typeof session.id !== "string") continue;
+    const linkedAttempt = attemptsById.get(session.id);
+    const epochMs = parseSkdEpochMs(linkedAttempt?.created_at) ?? parseSkdEpochMs(session.date);
+    if (epochMs === null) continue;
+
+    let twkPts = 0;
+    let twkMax = 0;
+    let tiuPts = 0;
+    let tiuMax = 0;
+    let tkpPts = 0;
+    let tkpMax = 0;
+    let totalQuestions = 0;
+
+    for (const topic of session.topics ?? []) {
+      const subtest = getSkdSubtestKey(topic.type);
+      if (!subtest) continue;
+      const tot = Math.max(0, Number(topic.total) || 0);
+      if (tot <= 0) continue;
+      totalQuestions += tot;
+      const cor = Math.max(0, Math.min(tot, Number(topic.correct) || 0));
+      const pts =
+        typeof topic.earnedPoints === "number" && Number.isFinite(topic.earnedPoints)
+          ? Math.max(0, topic.earnedPoints)
+          : cor * 5;
+      const max =
+        typeof topic.maxPoints === "number" &&
+        Number.isFinite(topic.maxPoints) &&
+        topic.maxPoints > 0
+          ? topic.maxPoints
+          : tot * 5;
+
+      if (subtest === "TWK") {
+        twkPts += pts;
+        twkMax += max;
+      } else if (subtest === "TIU") {
+        tiuPts += pts;
+        tiuMax += max;
+      } else {
+        tkpPts += pts;
+        tkpMax += max;
+      }
+    }
+
+    const presentSubtests =
+      (twkMax > 0 ? 1 : 0) + (tiuMax > 0 ? 1 : 0) + (tkpMax > 0 ? 1 : 0);
+    const isFullOfficialScale = twkMax >= 140 && tiuMax >= 165 && tkpMax >= 205;
+    const isTryoutTitle = /tryout|skd|simulasi/i.test(linkedAttempt?.subject_category || "");
+    if (presentSubtests < 2) continue;
+    if (!isFullOfficialScale && totalQuestions < 40 && !isTryoutTitle) continue;
+    if (/kedinasan/i.test(linkedAttempt?.subject_category || "")) continue;
+
+    const ratios: number[] = [];
+    if (twkMax > 0) ratios.push(twkPts / twkMax);
+    if (tiuMax > 0) ratios.push(tiuPts / tiuMax);
+    if (tkpMax > 0) ratios.push(tkpPts / tkpMax);
+    const avgRatio = ratios.reduce((s, v) => s + v, 0) / Math.max(1, ratios.length);
+
+    const twk =
+      twkMax >= 140
+        ? clampSkdInt(twkPts, 0, 150)
+        : twkMax > 0
+          ? clampSkdInt((twkPts / twkMax) * 150, 0, 150)
+          : clampSkdInt(avgRatio * 150, 0, 150);
+    const tiu =
+      tiuMax >= 165
+        ? clampSkdInt(tiuPts, 0, 175)
+        : tiuMax > 0
+          ? clampSkdInt((tiuPts / tiuMax) * 175, 0, 175)
+          : clampSkdInt(avgRatio * 175, 0, 175);
+    const tkp =
+      tkpMax >= 205
+        ? clampSkdInt(tkpPts, 0, 225)
+        : tkpMax > 0
+          ? clampSkdInt((tkpPts / tkpMax) * 225, 0, 225)
+          : clampSkdInt(avgRatio * 225, 0, 225);
+
+    const total = clampSkdInt(twk + tiu + tkp, 0, 550);
+    const dt = new Date(epochMs);
+    const dayISO = toLocalISO(dt);
+    if (hasCloseMatch(session.id, epochMs, dayISO, total)) continue;
+
+    rawEntries.push({
+      id: session.id,
+      epochMs,
+      dateISO: linkedAttempt?.created_at || session.date,
+      dayISO,
+      title: linkedAttempt?.subject_category || "Simulasi SKD CPNS",
+      twk,
+      tiu,
+      tkp,
+      total,
+      source: "backfill",
+    });
+  }
+
+  for (const a of params.attempts ?? []) {
+    if (!a || typeof a.id !== "string") continue;
+    if (a.attempt_type !== "assessment" || (Number(a.total_questions) || 0) < 60) continue;
+    const title = a.subject_category || "";
+    if (!/(cpns|skd|twk|tiu|tkp)/i.test(title) || /kedinasan/i.test(title)) continue;
+    const epochMs = parseSkdEpochMs(a.created_at);
+    if (epochMs === null) continue;
+    const dt = new Date(epochMs);
+    const dayISO = toLocalISO(dt);
+    const pct = Math.max(0, Math.min(100, Number(a.score) || 0));
+    const total = clampSkdInt(Math.round((pct / 100) * 550), 0, 550);
+    if (hasCloseMatch(a.id, epochMs, dayISO, total)) continue;
+    const twk = clampSkdInt(Math.round(total * (150 / 550)), 0, 150);
+    const tiu = clampSkdInt(Math.round(total * (175 / 550)), 0, 175);
+    const tkp = clampSkdInt(total - twk - tiu, 0, 225);
+    rawEntries.push({
+      id: a.id,
+      epochMs,
+      dateISO: a.created_at,
+      dayISO,
+      title: title || "Simulasi SKD CPNS",
+      twk,
+      tiu,
+      tkp,
+      total,
+      source: "estimated",
+    });
+  }
+
+  const ordered = rawEntries
+    .sort((a, b) => a.epochMs - b.epochMs)
+    .slice(-maxPoints);
+
+  const points: SkdTryoutTrendPoint[] = ordered.map((item, idx) => {
+    const dt = new Date(item.epochMs);
+    const twkPassed = thresholds.twk <= 0 || item.twk >= thresholds.twk;
+    const tiuPassed = thresholds.tiu <= 0 || item.tiu >= thresholds.tiu;
+    const tkpPassed = thresholds.tkp <= 0 || item.tkp >= thresholds.tkp;
+    const totalPassed = thresholds.total <= 0 || item.total >= thresholds.total;
+    return {
+      id: item.id,
+      index: idx + 1,
+      label: `TO ${idx + 1}`,
+      dateISO: item.dateISO,
+      dateLabel: shortDateFormatter.format(dt),
+      title: item.title,
+      twk: item.twk,
+      tiu: item.tiu,
+      tkp: item.tkp,
+      total: item.total,
+      passed: twkPassed && tiuPassed && tkpPassed && totalPassed,
+      twkPassed,
+      tiuPassed,
+      tkpPassed,
+      totalPassed,
+      source: item.source,
+    };
+  });
+
+  const latest = points.length > 0 ? points[points.length - 1] : null;
+  const bestTotal =
+    points.length > 0 ? Math.max(...points.map((pt) => pt.total)) : null;
+  const avgTotal =
+    points.length > 0
+      ? Math.round(points.reduce((sum, pt) => sum + pt.total, 0) / points.length)
+      : null;
+  const deltaTotal =
+    points.length >= 2
+      ? points[points.length - 1].total - points[points.length - 2].total
+      : null;
+  const passCount = points.filter((pt) => pt.passed).length;
+  const passRate =
+    points.length > 0 ? Math.round((passCount / points.length) * 100) : 0;
+
+  return {
+    points,
+    quotaTrack,
+    thresholds,
+    latest,
+    bestTotal,
+    avgTotal,
+    deltaTotal,
+    passCount,
+    passRate,
   };
 }

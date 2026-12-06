@@ -28,7 +28,7 @@ import {
   type PreparationState,
 } from "./studyPreparation";
 import { supabase } from "./supabase";
-import type { SavedQuestionEntry } from "../types";
+import type { SavedQuestionEntry, SkdTryoutHistoryEntry } from "../types";
 
 const MAX_SYNC_CV_VERSIONS = 8;
 
@@ -242,6 +242,11 @@ export function mergePreparationStates(
           remote.moduleProgress,
         )
       : undefined;
+  const skdHistory = mergeByUpdatedAt<SkdTryoutHistoryEntry>(
+    local.skdHistory ?? [],
+    remote.skdHistory ?? [],
+    40,
+  );
   return {
     plans,
     skills,
@@ -250,6 +255,7 @@ export function mergePreparationStates(
     ...(agenda.length ? { agenda } : {}),
     ...(applications.length ? { applications } : {}),
     ...(moduleProgress ? { moduleProgress } : {}),
+    ...(skdHistory.length ? { skdHistory } : {}),
   };
 }
 

@@ -311,6 +311,8 @@ describe("Modul Belajar data integrity across all 48 modules", () => {
     expect(allModules.map((m) => m.id)).toEqual([...EXPECTED_MODULE_IDS]);
 
     const seenDiagramKinds = new Set<ModuleDiagramKind>();
+    const globalOptionCounts = [0, 0, 0, 0];
+    const phaseOptionCounts: Record<number, number[]> = {};
 
     for (let idx = 0; idx < allModules.length; idx += 1) {
       const mod = allModules[idx];
@@ -378,9 +380,11 @@ describe("Modul Belajar data integrity across all 48 modules", () => {
       expect(mod.examBridge.bumnApplication.trim().length).toBeGreaterThan(20);
       expect(mod.examBridge.lpdpScoringImpact.trim().length).toBeGreaterThan(20);
 
-      // MCQs: 5 each, 4 unique options, verbatim correctAnswer
+      // MCQs: 5 each, 4 unique options, verbatim correctAnswer, balanced distribution
       expect(mod.questions, `Expected 5 MCQs on ${mod.id}`).toHaveLength(5);
       const qIds = new Set<string>();
+      const modOptCounts = [0, 0, 0, 0];
+      const modOptIndices: number[] = [];
       for (const q of mod.questions) {
         expect(qIds.has(q.id)).toBe(false);
         qIds.add(q.id);
@@ -390,7 +394,24 @@ describe("Modul Belajar data integrity across all 48 modules", () => {
           q.options.includes(q.correctAnswer),
           `correctAnswer "${q.correctAnswer}" missing in options of ${q.id}`,
         ).toBe(true);
+        const ansIdx = q.options.indexOf(q.correctAnswer);
+        globalOptionCounts[ansIdx] += 1;
+        modOptCounts[ansIdx] += 1;
+        modOptIndices.push(ansIdx);
+        phaseOptionCounts[mod.phaseNumber] ??= [0, 0, 0, 0];
+        phaseOptionCounts[mod.phaseNumber][ansIdx] += 1;
         expect(q.explanation.trim().length).toBeGreaterThan(20);
+      }
+      expect(
+        modOptCounts.filter((c) => c > 0).length,
+        `Too little answer key variety in ${mod.id}`,
+      ).toBeGreaterThanOrEqual(3);
+      expect(Math.max(...modOptCounts), `Skewed option count in ${mod.id}`).toBeLessThanOrEqual(2);
+      for (let qPos = 1; qPos < modOptIndices.length; qPos += 1) {
+        expect(
+          modOptIndices[qPos],
+          `Adjacent identical answer key in ${mod.id}`,
+        ).not.toBe(modOptIndices[qPos - 1]);
       }
 
       // Error spotting tasks: 2 each
@@ -416,6 +437,18 @@ describe("Modul Belajar data integrity across all 48 modules", () => {
     // All 33 interactive diagram kinds (24 foundation + 9 SKD walkthrough) are actively used across 48 modules
     for (const kind of ALL_DIAGRAM_KINDS) {
       expect(seenDiagramKinds.has(kind), `Unused diagram kind: ${kind}`).toBe(true);
+    }
+
+    // Balanced global (20%-30% per option A-D) & per-phase option distribution
+    for (const c of globalOptionCounts) {
+      expect(c).toBeGreaterThanOrEqual(48);
+      expect(c).toBeLessThanOrEqual(72);
+    }
+    for (const [phaseNum, counts] of Object.entries(phaseOptionCounts)) {
+      const totalInPhase = counts.reduce((sum, n) => sum + n, 0);
+      for (const c of counts) {
+        expect(c / totalInPhase, `Phase ${phaseNum} option skew: ${counts.join("/")}`).toBeLessThanOrEqual(0.36);
+      }
     }
 
     // Invalid ID returns null cleanly

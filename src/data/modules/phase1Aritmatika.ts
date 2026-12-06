@@ -254,7 +254,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m01-q1",
         difficulty: "Dasar",
         question: "Hasil dari `60 ÷ 5 × 3 - 4 × (7 - 5)^2` adalah ...",
-        options: ["-12", "4", "20", "28"],
+        options: ["4", "20", "28", "-12"],
         correctAnswer: "20",
         ruleReference: "Hierarki KABATAKU & Operasi Setara Kiri ke Kanan",
         explanation:
@@ -264,7 +264,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m01-q2",
         difficulty: "Dasar",
         question: "Nilai dari `73 × 44 + 73 × 56` adalah ...",
-        options: ["7.100", "7.250", "7.300", "7.420"],
+        options: ["7.300", "7.420", "7.100", "7.250"],
         correctAnswer: "7.300",
         ruleReference: "Sifat Distributif Pemfaktoran",
         explanation:
@@ -274,7 +274,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m01-q3",
         difficulty: "Menengah",
         question: "Hasil dari `75^2 - 25^2` adalah ...",
-        options: ["2.500", "4.500", "5.000", "5.250"],
+        options: ["5.250", "2.500", "4.500", "5.000"],
         correctAnswer: "5.000",
         ruleReference: "Identitas Selisih Dua Kuadrat",
         explanation:
@@ -284,7 +284,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m01-q4",
         difficulty: "Menengah",
         question: "Nilai dari `95^2 + 36 × 25` adalah ...",
-        options: ["9.825", "9.925", "10.025", "10.125"],
+        options: ["10.125", "9.825", "9.925", "10.025"],
         correctAnswer: "9.925",
         ruleReference: "Trik Kuadrat Akhir 5 & Perkalian 25",
         explanation:
@@ -294,7 +294,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m01-q5",
         difficulty: "Lanjutan",
         question: "Jika `M = 247 × 39 - 247 × 19 + 45^2`, berapakah nilai `M` yang tepat?",
-        options: ["6.865", "6.945", "6.965", "7.065"],
+        options: ["6.965", "7.065", "6.865", "6.945"],
         correctAnswer: "6.965",
         ruleReference: "Kombinasi Distributif & Kuadrat Akhir 5",
         explanation:
@@ -560,7 +560,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m02-q1",
         difficulty: "Dasar",
         question: "Hasil dari `0,375 × 96 - 0,125 × 32` adalah ...",
-        options: ["28", "30", "32", "36"],
+        options: ["32", "36", "28", "30"],
         correctAnswer: "32",
         ruleReference: "Konversi Pecahan Istimewa Basis 8",
         explanation:
@@ -570,7 +570,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m02-q2",
         difficulty: "Dasar",
         question: "Manakah di antara pecahan berikut yang nilainya paling besar?",
-        options: ["5/8", "7/11", "9/14", "2/3"],
+        options: ["9/14", "2/3", "5/8", "7/11"],
         correctAnswer: "2/3",
         ruleReference: "Perbandingan Pecahan dengan Kali Silang",
         explanation:
@@ -580,7 +580,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m02-q3",
         difficulty: "Menengah",
         question: "Nilai dari `(3/4 + 1/6) ÷ (11/12 - 1/3)` adalah ...",
-        options: ["7/11", "11/7", "11/8", "13/7"],
+        options: ["11/8", "13/7", "7/11", "11/7"],
         correctAnswer: "11/7",
         ruleReference: "Operasi Pecahan Bertingkat",
         explanation:
@@ -590,7 +590,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m02-q4",
         difficulty: "Menengah",
         question: "Jika `p = 0,363636...`, bentuk pecahan biasa paling sederhana dari `p` adalah ...",
-        options: ["9/25", "4/11", "3/8", "11/30"],
+        options: ["11/30", "9/25", "4/11", "3/8"],
         correctAnswer: "4/11",
         ruleReference: "Konversi Desimal Berulang 2 Digit",
         explanation:
@@ -600,7 +600,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m02-q5",
         difficulty: "Lanjutan",
         question: "Hasil dari `0,625 × 56 + 0,8333... × 24` (dengan `0,8333... = 5/6`) adalah ...",
-        options: ["51", "53", "55", "57"],
+        options: ["53", "55", "57", "51"],
         correctAnswer: "55",
         ruleReference: "Kombinasi Pecahan Istimewa & Desimal Berulang",
         explanation:
@@ -879,7 +879,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m03-q1",
         difficulty: "Dasar",
         question: "Berapakah nilai dari `32% dari 25` ditambah `18% dari 50`?",
-        options: ["15", "16", "17", "19"],
+        options: ["19", "15", "16", "17"],
         correctAnswer: "17",
         ruleReference: "Sifat Simetri Persentase",
         explanation:
@@ -912,7 +912,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Modal sebesar `Rp12.000.000` ditabung dengan bunga tunggal `9%` per tahun. Setelah `8` bulan, jumlah bunga yang diperoleh adalah ...",
-        options: ["Rp640.000", "Rp720.000", "Rp810.000", "Rp900.000"],
+        options: ["Rp720.000", "Rp810.000", "Rp900.000", "Rp640.000"],
         correctAnswer: "Rp720.000",
         ruleReference: "Rumus Bunga Tunggal Bulanan",
         explanation:
@@ -923,7 +923,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         difficulty: "Lanjutan",
         question:
           "Harga suatu komoditas naik `25%` pada kuartal pertama. Agar harganya kembali tepat ke harga semula, berapa persen penurunan yang diperlukan dari harga baru?",
-        options: ["15%", "20%", "22,5%", "25%"],
+        options: ["25%", "15%", "20%", "22,5%"],
         correctAnswer: "20%",
         ruleReference: "Perubahan Basis Persentase",
         explanation:
@@ -1188,7 +1188,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m04-q1",
         difficulty: "Dasar",
         question: "Hasil dari `(2^5 × 8^2) ÷ 4^4` adalah ...",
-        options: ["4", "8", "16", "32"],
+        options: ["32", "4", "8", "16"],
         correctAnswer: "8",
         ruleReference: "Konversi Basis Prima & Hukum Eksponen",
         explanation:
@@ -1198,7 +1198,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m04-q2",
         difficulty: "Dasar",
         question: "Bentuk paling sederhana dari `√50 + √32 - √18` adalah ...",
-        options: ["4√2", "5√2", "6√2", "8√2"],
+        options: ["8√2", "4√2", "5√2", "6√2"],
         correctAnswer: "6√2",
         ruleReference: "Penyederhanaan Akar Sejenis",
         explanation:
@@ -1208,7 +1208,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m04-q3",
         difficulty: "Menengah",
         question: "Bentuk rasional dari `12 / (√10 - √6)` adalah ...",
-        options: ["2√10 + 2√6", "3√10 - 3√6", "3√10 + 3√6", "4√10 + 4√6"],
+        options: ["3√10 - 3√6", "3√10 + 3√6", "4√10 + 4√6", "2√10 + 2√6"],
         correctAnswer: "3√10 + 3√6",
         ruleReference: "Rasionalisasi Penyebut Sekawan",
         explanation:
@@ -1218,7 +1218,7 @@ export const PHASE1_MODULES: LearningModule[] = [
         id: "m04-q4",
         difficulty: "Menengah",
         question: "Nilai pendekatan terdekat dari `√115` adalah ...",
-        options: ["10,3", "10,5", "10,7", "10,9"],
+        options: ["10,7", "10,9", "10,3", "10,5"],
         correctAnswer: "10,7",
         ruleReference: "Aproksimasi Akar Kuadrat",
         explanation:

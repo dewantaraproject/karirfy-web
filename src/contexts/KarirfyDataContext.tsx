@@ -19,6 +19,7 @@ import type {
   QuizSessionConfig,
   SavedQuestionEntry,
   SkdScoreSnapshot,
+  SkdTryoutHistoryEntry,
   SmartDailyMission,
 } from "../types";
 import { useAuth } from "./AuthContext";
@@ -62,6 +63,7 @@ import {
   applyStudyResult,
   EMPTY_PREPARATION,
   loadPreparation,
+  recordSkdTryoutHistoryEntry,
   savePreparation,
   type PreparationState,
 } from "../lib/studyPreparation";
@@ -75,9 +77,11 @@ import {
   buildActivityBuckets,
   buildCompetencyRadar,
   buildScoreTrajectory,
+  buildSkdTryoutTrend,
   buildTopicTrendBundle,
   buildTrackPassingReadiness,
   computeStudyStreakAndHabits,
+  getSkdQuotaThresholds,
   summarizeMistakeBank,
 } from "../lib/statsAnalytics";
 import {
@@ -222,6 +226,7 @@ interface KarirfyDataContextValue {
   trajectory: ReturnType<typeof buildScoreTrajectory>;
   weeklyBuckets: ReturnType<typeof buildActivityBuckets>;
   trackReadiness: ReturnType<typeof buildTrackPassingReadiness>;
+  skdTryoutTrend: ReturnType<typeof buildSkdTryoutTrend>;
   mistakeSummary: ReturnType<typeof summarizeMistakeBank>;
   dueMistakeCount: number;
   activeQuiz: QuizSessionConfig | null;
@@ -843,11 +848,12 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         }
       }
 
+      const nowISO = new Date().toISOString();
       const attemptId = newOfflineAttemptId();
       const attemptRecord: AttemptRecord = {
         id: attemptId,
         user_id: userId ?? "guest",
-        created_at: new Date().toISOString(),
+        created_at: nowISO,
         attempt_type: result.source,
         subject_category: result.quizName,
         score: result.score,
@@ -855,6 +861,36 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         correct_answers_count: result.correctAnswers,
         time_taken_seconds: result.timeTaken,
       };
+
+      const skdEntry: SkdTryoutHistoryEntry | null = skdSnap
+        ? (() => {
+            const activeQuotaTrack = result.cpnsQuotaTrack ?? cpnsQuotaTrack;
+            const thresholds = getSkdQuotaThresholds(activeQuotaTrack);
+            return {
+              id: attemptId,
+              dateISO: nowISO,
+              title: result.quizName || "Tryout SKD CPNS",
+              twk: skdSnap.twk,
+              tiu: skdSnap.tiu,
+              tkp: skdSnap.tkp,
+              total: skdSnap.total,
+              quotaTrack: activeQuotaTrack,
+              passed: Boolean(
+                result.officialSummary?.passed ??
+                  ((thresholds.twk <= 0 || skdSnap.twk >= thresholds.twk) &&
+                    (thresholds.tiu <= 0 || skdSnap.tiu >= thresholds.tiu) &&
+                    (thresholds.tkp <= 0 || skdSnap.tkp >= thresholds.tkp) &&
+                    (thresholds.total <= 0 || skdSnap.total >= thresholds.total)),
+              ),
+              source: result.weekendEventId
+                ? "weekend"
+                : result.officialSummary
+                  ? "official"
+                  : "estimated",
+              updatedAt: nowISO,
+            };
+          })()
+        : null;
 
       setAttempts((prev) => {
         const next = [attemptRecord, ...prev];
@@ -883,21 +919,26 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         });
       }
 
-      if (result.studySession) {
+      if (result.studySession || skdEntry) {
         const studySession = result.studySession;
         const secPerQ = result.questions.length
           ? Math.max(1, Math.round(result.timeTaken / result.questions.length))
           : 45;
         setPreparation((prev) => {
-          const plans = applyStudyResult(
-            prev.plans,
-            studySession,
-            result.categoryBreakdown,
-            secPerQ,
-            todayISO,
-            result.questions,
-          );
-          const next = { ...prev, plans };
+          const plans = studySession
+            ? applyStudyResult(
+                prev.plans,
+                studySession,
+                result.categoryBreakdown,
+                secPerQ,
+                todayISO,
+                result.questions,
+              )
+            : prev.plans;
+          const skdHistory = skdEntry
+            ? recordSkdTryoutHistoryEntry(prev.skdHistory, skdEntry)
+            : prev.skdHistory;
+          const next = { ...prev, plans, ...(skdHistory ? { skdHistory } : {}) };
           savePreparation(next);
           return next;
         });
@@ -925,7 +966,7 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         scheduleStudyVaultPush(userId, 600);
       }
     },
-    [userId, todayISO, draftOwner, commitSavedQuestions],
+    [userId, todayISO, draftOwner, commitSavedQuestions, cpnsQuotaTrack],
   );
 
   const recordKraepelinAttempt = useCallback(
@@ -1143,6 +1184,16 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
     () => buildTrackPassingReadiness(profile.careerGoal, trends, cpnsQuotaTrack),
     [profile.careerGoal, trends, cpnsQuotaTrack],
   );
+  const skdTryoutTrend = useMemo(
+    () =>
+      buildSkdTryoutTrend({
+        skdHistory: preparation?.skdHistory,
+        topicSessions,
+        attempts,
+        quotaTrack: cpnsQuotaTrack,
+      }),
+    [preparation?.skdHistory, topicSessions, attempts, cpnsQuotaTrack],
+  );
 
   return (
     <KarirfyDataContext.Provider
@@ -1171,6 +1222,7 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         trajectory,
         weeklyBuckets,
         trackReadiness,
+        skdTryoutTrend,
         mistakeSummary,
         dueMistakeCount,
         activeQuiz,

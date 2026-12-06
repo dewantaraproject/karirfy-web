@@ -187,10 +187,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Saat situs resmi dinas belum mencantumkan syarat tambahan terbaru padahal pemohon sudah mengambil cuti kerja membawa berkas lama lengkap sesuai web, respons bernilai **Skor 5** adalah ...",
         options: [
-          "Memverifikasi berkas utama yang sah sambil membuka jalur unggah daring susulan untuk syarat tambahan",
-          "Menjelaskan dengan amat sopan bahwa syarat berubah minggu ini lalu meminta pemohon kembali besok membawa map baru",
           "Menempelkan salinan surat edaran syarat terbaru di kaca loket tanpa menerima berkas hari itu",
           "Menerima seluruh berkas tanpa meminta syarat tambahan selamanya di luar pengetahuan atasan",
+          "Memverifikasi berkas utama yang sah sambil membuka jalur unggah daring susulan untuk syarat tambahan",
+          "Menjelaskan dengan amat sopan bahwa syarat berubah minggu ini lalu meminta pemohon kembali besok membawa map baru",
         ],
         correctAnswer:
           "Memverifikasi berkas utama yang sah sambil membuka jalur unggah daring susulan untuk syarat tambahan",
@@ -204,10 +204,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Apa pembeda terpenting antara opsi **Skor 5** dan opsi **Skor 4** pada skenario Pelayanan Publik TKP?",
         options: [
+          "Skor 5 melimpahkan seluruh pemohon keluhan langsung kepada kepala dinas di ruang kerja",
           "Skor 5 menuntaskan masalah lewat jalur alternatif sah sekarang juga, sedangkan Skor 4 masih menyuruh warga menunggu/bolak-balik",
           "Skor 5 berani melanggar semua aturan SOP secara diam-diam demi mempercepat waktu tunggu",
           "Skor 4 tidak pernah menyapa warga sedangkan Skor 5 hanya memberi senyuman dan pamflet",
-          "Skor 5 melimpahkan seluruh pemohon keluhan langsung kepada kepala dinas di ruang kerja",
         ],
         correctAnswer:
           "Skor 5 menuntaskan masalah lewat jalur alternatif sah sekarang juga, sedangkan Skor 4 masih menyuruh warga menunggu/bolak-balik",
@@ -238,10 +238,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Dalam memulihkan dokumen warga korban banjir bandang yang seluruh arsip rumahnya hanyut (`#91`), prinsip layanan darurat bernilai **Skor 5** menekankan ...",
         options: [
-          "Menggelar layanan darurat berbasis verifikasi silang basis data kependudukan/induk agar dokumen terbit cepat tanpa syarat berkas hanyut",
           "Mensyaratkan fotokopi dokumen lama dan kartu keluarga asli agar arsip pencetakan baru tertib secara hukum",
           "Menunggu seluruh lingkungan permukiman warga selesai dibersihkan total dua bulan setelah banjir",
           "Meminta warga datang antre satu per satu ke kantor pusat provinsi dengan surat pengantar RT berstempel basah",
+          "Menggelar layanan darurat berbasis verifikasi silang basis data kependudukan/induk agar dokumen terbit cepat tanpa syarat berkas hanyut",
         ],
         correctAnswer:
           "Menggelar layanan darurat berbasis verifikasi silang basis data kependudukan/induk agar dokumen terbit cepat tanpa syarat berkas hanyut",
@@ -255,10 +255,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Ketika antrean loket terhenti sementara akibat perbaikan teknis sistem, tindakan komunikasi antrean bernilai **Skor 5** ialah ...",
         options: [
+          "Menyalahkan tim TI internal secara terbuka di depan kerumunan pemohon agar loket dianggap bersih",
           "Menjelaskan penyebab gangguan secara jujur, menyampaikan estimasi waktu, dan menyusun solusi cadangan tertib",
           "Diam melayani seadanya supaya pemohon tidak bertanya tentang durasi perbaikan alat",
           "Membatalkan semua nomor antrean hari itu dan menyuruh seluruh warga pulang tanpa catatan",
-          "Menyalahkan tim TI internal secara terbuka di depan kerumunan pemohon agar loket dianggap bersih",
         ],
         correctAnswer:
           "Menjelaskan penyebab gangguan secara jujur, menyampaikan estimasi waktu, dan menyusun solusi cadangan tertib",
@@ -466,10 +466,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Ketika eksportir, dinas pertanian, dan balai karantina mendapati perbedaan hasil uji kadar air pada komoditas pertanian (`#81`), langkah **Skor 5** paling tepat adalah ...",
         options: [
-          "Memfasilitasi mediasi tiga pihak untuk mengkalibrasi alat ukur serta menyamakan protokol pengujian bersama",
-          "Mengirim surat teguran resmi agar kelompok tani menyesuaikan diri memakai alat ukur dinas sendiri saja",
           "Menyarankan eksportir menunda seluruh pengiriman dua bulan sampai keluhan mereda dengan sendirinya",
           "Meneruskan laporan aduan ke pimpinan kementerian tanpa mempertemukan ketiga tim teknis lapangan",
+          "Memfasilitasi mediasi tiga pihak untuk mengkalibrasi alat ukur serta menyamakan protokol pengujian bersama",
+          "Mengirim surat teguran resmi agar kelompok tani menyesuaikan diri memakai alat ukur dinas sendiri saja",
         ],
         correctAnswer:
           "Memfasilitasi mediasi tiga pihak untuk mengkalibrasi alat ukur serta menyamakan protokol pengujian bersama",
@@ -483,10 +483,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Tiga kabupaten bertetangga selama ini menggelar festival wisata pada tanggal bentrok sehingga turis terpecah (`#86`). Langkah bernilai **Skor 5** adalah ...",
         options: [
-          "Mengusulkan forum koordinasi tiga pemda menyusun kalender wisata terintegrasi & rute paket promosi bersama",
           "Memperbesar hadiah panggung di kabupaten sendiri supaya seluruh wisatawan tersedot ke satu daerah saja",
           "Memindahkan tanggal festival secara mendadak seminggu sebelum acara tanpa memberi tahu dinas tetangga",
           "Mengurangi anggaran promosi luar daerah agar hanya warga lokal kabupaten yang menghadiri festival",
+          "Mengusulkan forum koordinasi tiga pemda menyusun kalender wisata terintegrasi & rute paket promosi bersama",
         ],
         correctAnswer:
           "Mengusulkan forum koordinasi tiga pemda menyusun kalender wisata terintegrasi & rute paket promosi bersama",
@@ -500,10 +500,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Tiga bidang sering meminta rekap data yang substansinya identik namun berbeda format di jam mepet tenggat (`#93`). Solusi bernilai **Skor 5** ialah ...",
         options: [
+          "Mengirim data seadanya yang kurang lengkap supaya ketiga bidang berhenti meminta pada hari kerja sibuk",
           "Menyajikan data mendesak tepat waktu sambil mengusulkan templat terstandar bersama antartiga bidang",
           "Menolak seluruh permintaan unit lain dan meminta mereka mengolah sendiri data mentah di gudang arsip",
           "Membiarkan tim kerja lembur mengetik format baru tiap pekan tanpa mengajak diskusi penyederhanaan format",
-          "Mengirim data seadanya yang kurang lengkap supaya ketiga bidang berhenti meminta pada hari kerja sibuk",
         ],
         correctAnswer:
           "Menyajikan data mendesak tepat waktu sambil mengusulkan templat terstandar bersama antartiga bidang",
@@ -534,10 +534,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Pembeda utama antara sikap **Jejaring Kerja Skor 5** dan **Skor 4** ketika membantu unit daerah tetangga yang mengalami kendala (`#94`) adalah ...",
         options: [
-          "Skor 5 bergerak cepat menyelaraskan posko & pertanggungjawaban paralel, bukan sekadar bersimpati menunggu surat berjenjang",
           "Skor 5 membagikan aset dinas tanpa pencatatan apa pun demi menghindari dokumen serah terima",
           "Skor 4 langsung berangkat ke perbatasan tanpa melaporkan tujuan maupun isi bantuan kepada pimpinan",
           "Skor 5 membebankan seluruh ongkos pengiriman kepada warga desa perbatasan agar hemat kas dinas",
+          "Skor 5 bergerak cepat menyelaraskan posko & pertanggungjawaban paralel, bukan sekadar bersimpati menunggu surat berjenjang",
         ],
         correctAnswer:
           "Skor 5 bergerak cepat menyelaraskan posko & pertanggungjawaban paralel, bukan sekadar bersimpati menunggu surat berjenjang",
@@ -790,10 +790,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Saat jalur pipa air bersih mendesak melintasi wilayah berbatas zona sakral masyarakat adat (`#80`), keputusan bernilai **Skor 5** adalah ...",
         options: [
-          "Menghadirkan musyawarah setara dengan tetua adat untuk memetakan batas sakral & menyepakati rute alternatif",
           "Mengirim tim penggali beserta surat izin resmi dinas dan meminta aparat menertibkan warga penghalang",
           "Membatalkan total proyek air bersih selamanya sehingga desa hilir ikut kekurangan air minum",
           "Mengerjakan penggalian pada malam hari secara diam-diam di tepi hutan sebelum tetua mengetahui",
+          "Menghadirkan musyawarah setara dengan tetua adat untuk memetakan batas sakral & menyepakati rute alternatif",
         ],
         correctAnswer:
           "Menghadirkan musyawarah setara dengan tetua adat untuk memetakan batas sakral & menyepakati rute alternatif",
@@ -807,10 +807,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Sebagai ASN baru yang ditempatkan di pulau terluar bercorak adat kuat (`#85`), sikap adaptif bernilai **Skor 5** ialah ...",
         options: [
-          "Aktif belajar bahasa lokal dan tata krama adat warga sambil menjaga netralitas serta standar kode etik layanan",
-          "Hanya berinteraksi dengan sesama ASN perantau di asrama dinas sesudah jam kerja berakhir",
           "Meminta pindah tugas sebelum masa penempatan selesai karena kuliner dan adat setempat berbeda jauh",
           "Menerima segala bentuk pungutan atau bingkisan khusus di luar aturan atas nama menghormati tamu lokal",
+          "Aktif belajar bahasa lokal dan tata krama adat warga sambil menjaga netralitas serta standar kode etik layanan",
+          "Hanya berinteraksi dengan sesama ASN perantau di asrama dinas sesudah jam kerja berakhir",
         ],
         correctAnswer:
           "Aktif belajar bahasa lokal dan tata krama adat warga sambil menjaga netralitas serta standar kode etik layanan",
@@ -824,10 +824,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Warga pesisir kebingungan mengikuti paparan regulasi kelautan berisi puluhan istilah teknis birokrasi (`#87`). Solusi **Skor 5** ialah ...",
         options: [
+          "Mengganti acara penyuluhan dialog warga dengan menempel brosur teks panjang di kantor kecamatan",
           "Menyederhanakan materi memakai peraga visual, contoh keseharian melaut, dan jadwal diskusi sesuai ritme warga",
           "Mengulangi pembacaan slide yang sama lebih keras dengan menyorot nomor pasal undang-undang resmi",
           "Mewajibkan seluruh nelayan membeli buku pedoman teknis kementerian sebelum pertemuan berikutnya",
-          "Mengganti acara penyuluhan dialog warga dengan menempel brosur teks panjang di kantor kecamatan",
         ],
         correctAnswer:
           "Menyederhanakan materi memakai peraga visual, contoh keseharian melaut, dan jadwal diskusi sesuai ritme warga",
@@ -858,10 +858,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Apa kelemahan utama opsi **Skor 4** pada kasus mediasi budaya (`#80`) bila dibandingkan dengan opsi **Skor 5**?",
         options: [
-          "Skor 4 sudah sopan mendengarkan cerita tokoh adat, tetapi belum menginisiasi pemetaan batas & kesepakatan solusi bersama",
-          "Skor 4 selalu menandatangani surat izin penggusuran memakai pasukan pengamanan",
           "Skor 5 tidak pernah mendengarkan masukan tetua adat dan langsung menentukan jalur pipa dari kota",
           "Skor 4 selalu membatalkan program pemerintah pusat setiap kali ada pertanyaan dari warga",
+          "Skor 4 sudah sopan mendengarkan cerita tokoh adat, tetapi belum menginisiasi pemetaan batas & kesepakatan solusi bersama",
+          "Skor 4 selalu menandatangani surat izin penggusuran memakai pasukan pengamanan",
         ],
         correctAnswer:
           "Skor 4 sudah sopan mendengarkan cerita tokoh adat, tetapi belum menginisiasi pemetaan batas & kesepakatan solusi bersama",
@@ -1069,10 +1069,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Saat senior melobi Anda meluluskan dokumen mitra kerabat yang tak memenuhi ambang rubrik teknis (`#66`), tindakan bernilai **Skor 5** adalah ...",
         options: [
-          "Menegakkan hasil penilaian objektif sesuai rubrik tanpa kompromi sekaligus mendokumentasikan upaya lobi melalui saluran resmi",
           "Menolak secara santun melalui pesan pribadi agar relasi terjaga lalu menyimpannya sendiri tanpa pencatatan unit",
           "Meluluskan bersyarat berkas kerabat senior asalkan berkas perbaikannya dikirim susulan bulan depan",
           "Meminta rekan lain menandatangani berita acara kelulusan agar tanggung jawab tidak berada di Anda",
+          "Menegakkan hasil penilaian objektif sesuai rubrik tanpa kompromi sekaligus mendokumentasikan upaya lobi melalui saluran resmi",
         ],
         correctAnswer:
           "Menegakkan hasil penilaian objektif sesuai rubrik tanpa kompromi sekaligus mendokumentasikan upaya lobi melalui saluran resmi",
@@ -1103,10 +1103,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Sesudah penugasan dinas rampung, biaya hotel riil ternyata Rp900.000 lebih hemat dari plafon panjar awal (`#82`). Tindakan bernilai **Skor 5** ialah ...",
         options: [
-          "Mengembalikan penuh sisa Rp900.000 ke bendahara instansi disertai seluruh bukti pertanggungjawaban riil (`at cost`)",
-          "Menggunakan sisa panjar untuk membelikan camilan tim kantor sebagai ucapan terima kasih",
           "Menyimpan selisih dana ke kas kecil tidak resmi bidang demi keperluan mendadak staf",
           "Meminta hotel mencetak nota nominal plafon maksimal selama tarifnya masih di bawah batas atas",
+          "Mengembalikan penuh sisa Rp900.000 ke bendahara instansi disertai seluruh bukti pertanggungjawaban riil (`at cost`)",
+          "Menggunakan sisa panjar untuk membelikan camilan tim kantor sebagai ucapan terima kasih",
         ],
         correctAnswer:
           "Mengembalikan penuh sisa Rp900.000 ke bendahara instansi disertai seluruh bukti pertanggungjawaban riil (`at cost`)",
@@ -1120,10 +1120,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Seorang pimpinan meminta Anda seorang diri meneken rancangan arsitektur keamanan sistem berisiko tinggi yang sama sekali di luar keahlian teknis Anda (`#92`). Sikap **Skor 5** ialah ...",
         options: [
+          "Meminta staf magang meninjau keamanan sistem lalu meneken persetujuan mengatasnamakan bidang Anda",
           "Jujur menyampaikan batas kompetensi teknis sambil mengusulkan keterlibatan pakar bersertifikat untuk menelaah bersama",
           "Meneken langsung berkas tersebut setelah membaca ringkasan manual internet semalaman demi menjaga nama baik",
           "Menolak seluruh keterlibatan dalam tim proyek dan mengembalikan surat tugas tanpa solusi alternatif",
-          "Meminta staf magang meninjau keamanan sistem lalu meneken persetujuan mengatasnamakan bidang Anda",
         ],
         correctAnswer:
           "Jujur menyampaikan batas kompetensi teknis sambil mengusulkan keterlibatan pakar bersertifikat untuk menelaah bersama",
@@ -1350,10 +1350,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Saat antrean loket memanjang dan rekan baru belum memiliki username sendiri (`#103`), keputusan bernilai **Skor 5** ialah ...",
         options: [
-          "Menjaga akun pribadi tetap terkunci demi jejak audit sah sekaligus membantu menyiapkan jalur darurat dan meminta penerbitan akun resmi ke TI",
-          "Meminjamkan akun yang sudah login agar pelayanan cepat berjalan selama pengawasan berlangsung",
           "Menuliskan username serta kata sandi bersama di kertas tempel monitor meja loket supaya bergantian mudah",
           "Mengunci akun sendiri tanpa berbuat apa-apa membiarkan antrean rekan menumpuk tanpa solusi",
+          "Menjaga akun pribadi tetap terkunci demi jejak audit sah sekaligus membantu menyiapkan jalur darurat dan meminta penerbitan akun resmi ke TI",
+          "Meminjamkan akun yang sudah login agar pelayanan cepat berjalan selama pengawasan berlangsung",
         ],
         correctAnswer:
           "Menjaga akun pribadi tetap terkunci demi jejak audit sah sekaligus membantu menyiapkan jalur darurat dan meminta penerbitan akun resmi ke TI",
@@ -1367,10 +1367,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Batas etika wajib ASN saat memanfaatkan AI generatif untuk membantu menyusun ringkasan kebijakan (`#107`) adalah ...",
         options: [
+          "Melarang total penggunaan komputer dan hanya menulis laporan dengan mesin ketik selamanya",
           "Tidak memasukkan data rahasia/pribadi warga ke alat publik dan memverifikasi ulang seluruh fakta serta dasar hukumnya secara manusiawi",
           "Menempel langsung salinan berkas NIK dan rekam aduan masyarakat ke chatbot agar ringkasan lebih akurat",
           "Mengirim mentah keluaran AI menjadi keputusan final dinas tanpa membaca ulang referensi pasalnya",
-          "Melarang total penggunaan komputer dan hanya menulis laporan dengan mesin ketik selamanya",
         ],
         correctAnswer:
           "Tidak memasukkan data rahasia/pribadi warga ke alat publik dan memverifikasi ulang seluruh fakta serta dasar hukumnya secara manusiawi",
@@ -1401,10 +1401,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Menerima pesan berisi tautan pembaruan akun mendesak bernada mengancam pemblokiran jika tak diisi 1 jam ke depan (`#109`), respons **Skor 5** ialah ...",
         options: [
-          "Tidak mengklik tautan, mengecek ulang langsung lewat portal resmi terverifikasi, melaporkan indikasi phishing ke CSIRT/TI, dan mengingatkan rekan",
           "Mengklik tautan sekali memakai tab penyamaran untuk melihat wujud formulir aslinya",
           "Meneruskan tautan mentah tersebut ke grup dinas lengkap dengan ajakan agar teman lain ikut mencoba login",
           "Memasukkan password cadangan di formulir email agar akun tidak diblokir mendadak",
+          "Tidak mengklik tautan, mengecek ulang langsung lewat portal resmi terverifikasi, melaporkan indikasi phishing ke CSIRT/TI, dan mengingatkan rekan",
         ],
         correctAnswer:
           "Tidak mengklik tautan, mengecek ulang langsung lewat portal resmi terverifikasi, melaporkan indikasi phishing ke CSIRT/TI, dan mengingatkan rekan",
@@ -1418,10 +1418,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Ketika rekan senior kesulitan beradaptasi dengan aplikasi pelaporan digital baru (`#106`), bentuk pendampingan bernilai **Skor 5** adalah ...",
         options: [
+          "Menyuruh rekan senior mencari tutorial video berjam-jam sendirian tanpa bimbingan unit",
           "Membuatkan catatan ringkas langkah praktik dan mendampingi latihan sampai rekan senior mampu mengoperasikan mandiri",
           "Mengambil alih permanen seluruh input data rekan senior setiap bulan supaya laporan lekas terkirim",
           "Menyarankan rekan senior minta pensiun dini atau dipindah ke bagian arsip manual",
-          "Menyuruh rekan senior mencari tutorial video berjam-jam sendirian tanpa bimbingan unit",
         ],
         correctAnswer:
           "Membuatkan catatan ringkas langkah praktik dan mendampingi latihan sampai rekan senior mampu mengoperasikan mandiri",
@@ -1630,10 +1630,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Saat artikel bernada provokasi intoleran telanjur terbit di portal komunikasi internal instansi (`#96`), respons bernilai **Skor 5** ialah ...",
         options: [
-          "Segera memulihkan netralitas portal dengan menarik konten bermasalah sekaligus membenahi prosedur kurasi pra-publikasi admin",
-          "Menegur admin portal secara lisan lewat telepon tanpa menyentuh konten yang masih terbaca staf di portal",
           "Mengirim pesan sanggahan pribadi di kolom komentar sembari membiarkan artikel provokatif tetap tayang sepekan",
           "Mengunggah artikel balasan bernada menyindir penulis agar suasana portal terlihat imbang",
+          "Segera memulihkan netralitas portal dengan menarik konten bermasalah sekaligus membenahi prosedur kurasi pra-publikasi admin",
+          "Menegur admin portal secara lisan lewat telepon tanpa menyentuh konten yang masih terbaca staf di portal",
         ],
         correctAnswer:
           "Segera memulihkan netralitas portal dengan menarik konten bermasalah sekaligus membenahi prosedur kurasi pra-publikasi admin",
@@ -1647,10 +1647,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Ketika mendapati rekan satu bidang mulai menyebarkan narasi eksklusif yang menolak kerja sama dengan kolega berbeda keyakinan (`#101`), tindakan **Skor 5** adalah ...",
         options: [
-          "Mengajak dialog klarifikasi bermartabat, mencatat bukti objektif, serta melaporkan secara berjenjang untuk pembinaan resmi pimpinan",
           "Mengumumkan langsung di grup obrolan besar kantor bahwa rekan tersebut pasti menganut paham terlarang",
           "Membiarkan perilakunya selama laporan pekerjaan bulanannya masih selesai tepat waktu",
           "Mengajak seluruh anggota bidang memboikot dan mengucilkan rekan tersebut dari daftar makan maupun tugas kantor",
+          "Mengajak dialog klarifikasi bermartabat, mencatat bukti objektif, serta melaporkan secara berjenjang untuk pembinaan resmi pimpinan",
         ],
         correctAnswer:
           "Mengajak dialog klarifikasi bermartabat, mencatat bukti objektif, serta melaporkan secara berjenjang untuk pembinaan resmi pimpinan",
@@ -1664,10 +1664,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Bagaimana sikap ASN **Skor 5** dalam membedakan kritik warga yang sah vs konten yang harus ditindak di kanal aduan (`#98`)?",
         options: [
+          "Membiarkan pertengkaran antarwarga bernuansa SARA di akun resmi dinas tanpa moderasi apa pun",
           "Menampung kritik kinerja publik berbasis data secara konstruktif, sambil menolak & memproses ajaran kebencian SARA atau penolakan Pancasila",
           "Menghapus seluruh komentar warga yang bernada kritis terhadap pelayanan loket agar citra instansi tetap bersih",
           "Membebaskan ajakan kekerasan dan perusakan fasilitas umum di kolom forum atas nama kebebasan berekspresi",
-          "Membiarkan pertengkaran antarwarga bernuansa SARA di akun resmi dinas tanpa moderasi apa pun",
         ],
         correctAnswer:
           "Menampung kritik kinerja publik berbasis data secara konstruktif, sambil menolak & memproses ajaran kebencian SARA atau penolakan Pancasila",
@@ -1698,10 +1698,10 @@ export const PHASE9_MODULES: LearningModule[] = [
         question:
           "Saat grup kerja ASN ramai saling melempar meme partisan menjelekkan peserta pemilu yang berbeda pandangan (`#99`), langkah bernilai **Skor 5** ialah ...",
         options: [
-          "Mengingatkan pedoman netralitas ASN dengan santun, mengajak grup kembali ke koordinasi kerja, dan menindaklanjuti lewat mekanisme etika bila berulang",
           "Ikut mengunggah perbandingan prestasi kandidat favorit agar suasana diskusi menjadi seimbang",
           "Keluar diam-diam dari grup kerja resmi supaya tidak mengetahui urusan koordinasi kedinasan lagi",
           "Menghapus diri dari tugas layanan sambil membiarkan pertengkaran politik di saluran resmi kantor",
+          "Mengingatkan pedoman netralitas ASN dengan santun, mengajak grup kembali ke koordinasi kerja, dan menindaklanjuti lewat mekanisme etika bila berulang",
         ],
         correctAnswer:
           "Mengingatkan pedoman netralitas ASN dengan santun, mengajak grup kembali ke koordinasi kerja, dan menindaklanjuti lewat mekanisme etika bila berulang",

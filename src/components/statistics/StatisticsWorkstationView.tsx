@@ -3,8 +3,6 @@ import { Calculator, ChevronDown, ChevronUp, History, Play } from "lucide-react"
 import {
   Bar,
   BarChart,
-  Line,
-  LineChart,
   PolarAngleAxis,
   PolarGrid,
   PolarRadiusAxis,
@@ -20,6 +18,8 @@ import { useKarirfyData } from "../../contexts/KarirfyDataContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { toLocalISO } from "../../lib/curriculumRoadmap";
 import { buildActivityBuckets, buildPacingQuadrants } from "../../lib/statsAnalytics";
+import { ASSESSMENT_CATEGORIES } from "../../data/curriculum";
+import { SkdScoreTrendCard } from "../dashboard/SkdScoreTrendCard";
 import { Cpns2026ScoreSimulator } from "../roadmap/Cpns2026ScoreSimulator";
 import { cn, formatDurationSeconds, formatRelativeTime } from "../../lib/utils";
 
@@ -33,11 +33,47 @@ const PACING_QUADRANT_LABEL = {
 export const StatisticsWorkstationView: React.FC = () => {
   const { profile } = useAuth();
   const { isPrivacyMode } = useTheme();
-  const { attempts, trends, radar, trajectory, startQuizSession } = useKarirfyData();
+  const {
+    attempts,
+    trends,
+    radar,
+    trajectory,
+    skdTryoutTrend,
+    cpnsQuotaTrack,
+    startQuizSession,
+  } = useKarirfyData();
   const [windowRange, setWindowRange] = useState<"7D" | "30D" | "6M">("7D");
   const isCpnsTrack =
     profile.careerGoal === "CPNS" || profile.careerGoal === "Kedinasan";
   const [showCpnsSim, setShowCpnsSim] = useState<boolean>(isCpnsTrack);
+
+  const launchSkdPaket1 = () => {
+    const skdBattery = ASSESSMENT_CATEGORIES[0]?.batteries.find((b) =>
+      b.type.includes("Tryout SKD CPNS Paket 1"),
+    );
+    startQuizSession({
+      category: skdBattery?.type ?? "Tryout SKD CPNS Paket 1 (110 Soal)",
+      title: skdBattery?.title ?? "Tryout SKD CPNS Paket 1 (110 Soal)",
+      totalQuestions: skdBattery?.defaultQuestions ?? 110,
+      timeLimit: skdBattery?.defaultMinutes ?? 100,
+      source: "assessment",
+      sessionMode: "simulation",
+      tryoutPackageIndex: skdBattery?.tryoutPackageIndex ?? 1,
+      assessmentCategories: skdBattery?.exerciseCategories,
+      categoryQuotas: skdBattery?.categoryQuotas,
+      cpnsQuotaTrack,
+    });
+  };
+
+  const launchQuickExercise = () => {
+    startQuizSession({
+      category: "National Foundation",
+      title: "Wawasan Kebangsaan",
+      totalQuestions: 10,
+      timeLimit: 10,
+      source: "exercise",
+    });
+  };
 
   const todayISO = toLocalISO(new Date());
   const buckets = useMemo(
@@ -148,59 +184,15 @@ export const StatisticsWorkstationView: React.FC = () => {
 
       {/* Top Charts Bento */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <div className="lg:col-span-7 apple-card p-5 min-w-0 flex flex-col">
-          <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3">
-            Lintasan Skor Sesi ({trajectory.length} Sesi)
-          </h2>
-          <div className="h-[240px] w-full min-w-0">
-            {trajectory.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={220}>
-                <LineChart data={trajectory.slice(-20)}>
-                  <XAxis
-                    dataKey="label"
-                    tick={{ fontSize: 10, fill: "var(--text-tertiary)" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    domain={[0, 100]}
-                    tick={{ fontSize: 10, fill: "var(--text-tertiary)" }}
-                    axisLine={false}
-                    tickLine={false}
-                    width={28}
-                  />
-                  <Tooltip
-                    formatter={(val: unknown) => [`${val}%`, "Skor"]}
-                    labelFormatter={(_label, payload) => {
-                      const pt = payload?.[0]?.payload as { title?: string; dateLabel?: string } | undefined;
-                      return pt?.title ? `${pt.title} (${pt.dateLabel})` : String(_label);
-                    }}
-                    contentStyle={{
-                      backgroundColor: "var(--bg-elevated)",
-                      border: "1px solid var(--glass-border)",
-                      borderRadius: "14px",
-                      fontSize: "12px",
-                      color: "var(--text-primary)",
-                    }}
-                    itemStyle={{ color: "var(--text-primary)" }}
-                    labelStyle={{ color: "var(--text-secondary)" }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="score"
-                    name="Skor"
-                    stroke="var(--chart-line)"
-                    strokeWidth={2.2}
-                    dot={{ r: 3, fill: "var(--chart-line)" }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="h-full apple-sub-box flex items-center justify-center p-4 text-center text-xs text-[var(--text-tertiary)]">
-                Belum ada sesi tercatat. Selesaikan latihan atau simulasi pertama untuk memetakan lintasan skor.
-              </div>
-            )}
-          </div>
+        <div className="lg:col-span-7 min-w-0 flex flex-col">
+          <SkdScoreTrendCard
+            skdTrend={skdTryoutTrend}
+            trajectory={trajectory}
+            careerGoal={profile.careerGoal}
+            isPrivacyMode={isPrivacyMode}
+            onStartSkdTryout={launchSkdPaket1}
+            onStartExercise={launchQuickExercise}
+          />
         </div>
 
         <div className="lg:col-span-5 apple-card p-5 min-w-0 flex flex-col">

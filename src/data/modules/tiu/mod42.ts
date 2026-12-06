@@ -797,7 +797,7 @@ export const MOD_42: LearningModule = {
       difficulty: "Dasar",
       question:
         "Kotak 1 berisi 1 persegi putih. Kotak 2 berisi 2 persegi putih. Kotak 3 berisi 1 lingkaran hitam. Isi kotak tanya adalah ...",
-      options: ["2 lingkaran hitam", "1 lingkaran hitam", "3 lingkaran hitam", "2 persegi putih"],
+      options: ["3 lingkaran hitam", "2 persegi putih", "2 lingkaran hitam", "1 lingkaran hitam"],
       correctAnswer: "2 lingkaran hitam",
       ruleReference: "Operator jumlah",
       explanation: [
@@ -814,7 +814,7 @@ export const MOD_42: LearningModule = {
       difficulty: "Dasar",
       question:
         "Kotak 1 berisi panah hitam menunjuk atas. Kotak 2 berisi panah hitam menunjuk kanan (hanya diputar, tanpa pencerminan). Kotak 3 berisi panah hitam menunjuk bawah. Panah pada kotak tanya menunjuk ke ...",
-      options: ["kiri", "kanan", "atas", "bawah"],
+      options: ["kanan", "atas", "bawah", "kiri"],
       correctAnswer: "kiri",
       ruleReference: "Operator rotasi ↻90°",
       explanation: [
@@ -832,10 +832,10 @@ export const MOD_42: LearningModule = {
       question:
         "Kotak 1: kiri-atas lingkaran, kanan-atas segitiga, kiri-bawah persegi, kanan-bawah belah ketupat. Kotak 2: kiri-atas belah ketupat, kanan-atas persegi, kiri-bawah segitiga, kanan-bawah lingkaran. Kotak 3: kiri-atas segitiga, kanan-atas lingkaran, kiri-bawah belah ketupat, kanan-bawah persegi. Susunan pada kotak tanya adalah ...",
       options: [
+        "kiri-atas segitiga, kanan-atas lingkaran, kiri-bawah belah ketupat, kanan-bawah persegi",
         "kiri-atas persegi, kanan-atas belah ketupat, kiri-bawah lingkaran, kanan-bawah segitiga",
         "kiri-atas belah ketupat, kanan-atas segitiga, kiri-bawah persegi, kanan-bawah lingkaran",
         "kiri-atas lingkaran, kanan-atas persegi, kiri-bawah segitiga, kanan-bawah belah ketupat",
-        "kiri-atas segitiga, kanan-atas lingkaran, kiri-bawah belah ketupat, kanan-bawah persegi",
       ],
       correctAnswer:
         "kiri-atas persegi, kanan-atas belah ketupat, kiri-bawah lingkaran, kanan-bawah segitiga",
@@ -881,10 +881,10 @@ export const MOD_42: LearningModule = {
       question:
         "Kotak 1: figur asli dengan bendera hitam. Kotak 2: figur itu diputar ↻180° dan benderanya putih. Kotak 3: figur asli diputar ↻90° dengan bendera putih. Figur pada kotak tanya adalah ... (figur asli: tiang tegak, bendera di ujung atas menunjuk kanan, titik di kiri jalan)",
       options: [
-        "tiang mendatar, bendera hitam di ujung kiri menunjuk atas, titik di kiri jalan",
         "tiang mendatar, bendera hitam di ujung kanan menunjuk atas, titik di kanan jalan",
         "tiang mendatar, bendera putih di ujung kiri menunjuk atas, titik di kiri jalan",
         "tiang mendatar, bendera hitam di ujung kanan menunjuk bawah, titik di kiri jalan",
+        "tiang mendatar, bendera hitam di ujung kiri menunjuk atas, titik di kiri jalan",
       ],
       correctAnswer: "tiang mendatar, bendera hitam di ujung kiri menunjuk atas, titik di kiri jalan",
       ruleReference: "Operator ganda: rotasi, tukar warna, dan uji cermin",

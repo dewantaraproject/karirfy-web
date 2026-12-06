@@ -35,15 +35,20 @@ import {
   getSkdTopicDisplayLabel,
 } from "../../lib/quizGrading";
 import { optionLabel } from "../../lib/questionOptions";
-import { formatInlineMathNotation } from "../../lib/formatMathText";
+import {
+  parseQuestionStem,
+  resolveQuestionPhaseTone,
+} from "../../lib/questionVisualParser";
 import { rankedSelections, saveWeekendAnswers } from "../../lib/weekendTryoutService";
 import { SpatialPopupSheet } from "../layout/SpatialPopupSheet";
 import { useModalDialog } from "../../hooks/useModalDialog";
 import { QuestionDiscussion } from "./QuestionDiscussion";
 import { QuestionReportModal } from "./QuestionReportModal";
+import { QuestionStructuredStem } from "./QuestionStructuredStem";
 import { QuestionVisual } from "./QuestionVisual";
+import { RichMathText } from "./RichMathText";
 import { cn } from "../../lib/utils";
-import type { CpnsQuotaTrack, QuestionItem, QuizFontSize } from "../../types";
+import type { CpnsQuotaTrack, QuestionItem } from "../../types";
 
 function formatCatCountdown(seconds: number): string {
   const safe = Math.max(0, Math.floor(seconds));
@@ -472,7 +477,7 @@ const QuestionMapPanel = React.memo<QuestionMapPanelProps>(
 );
 
 export const WebQuizRunner: React.FC = () => {
-  const { theme } = useTheme();
+  const { theme, textScale: fontSize, cycleTextScale: cycleFontSize } = useTheme();
   const { user } = useAuth();
   const {
     activeQuiz,
@@ -502,7 +507,6 @@ export const WebQuizRunner: React.FC = () => {
     baseSec: 0,
     switchedAtMs: Date.now(),
   });
-  const [fontSize, setFontSize] = useState<QuizFontSize>("md");
   const [confirmExit, setConfirmExit] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
@@ -1470,6 +1474,22 @@ export const WebQuizRunner: React.FC = () => {
     return base;
   }, [hasMultiSubtests, mapSubtestFilter, examSections, questions, mapStatusFilter, userAnswers, flaggedSet]);
 
+  const activeStemQuestion = questions[currentIndex];
+  const parsedCurrentStem = useMemo(
+    () => (activeStemQuestion ? parseQuestionStem(activeStemQuestion.question) : null),
+    [activeStemQuestion],
+  );
+  const currentStemPhaseTone = useMemo(
+    () =>
+      activeStemQuestion
+        ? resolveQuestionPhaseTone(
+            activeStemQuestion,
+            parsedCurrentStem?.primaryVisualKind,
+          )
+        : "c-sapphire",
+    [activeStemQuestion, parsedCurrentStem],
+  );
+
   if (!activeQuiz) return null;
 
   const sessionTitle = activeQuiz.title || activeQuiz.category;
@@ -1705,21 +1725,17 @@ export const WebQuizRunner: React.FC = () => {
 
   const stemFontClass =
     fontSize === "sm"
-      ? "text-[14.5px] leading-[1.72]"
+      ? "text-[14px] leading-[1.7]"
       : fontSize === "lg"
-        ? "text-[18.5px] leading-[1.82]"
+        ? "text-[19.5px] leading-[1.86]"
         : "text-[16px] leading-[1.78]";
 
   const optionFontClass =
     fontSize === "sm"
       ? "text-[13px] leading-relaxed"
       : fontSize === "lg"
-        ? "text-[16px] leading-relaxed"
+        ? "text-[17.5px] leading-relaxed"
         : "text-[14.5px] leading-relaxed";
-
-  const cycleFontSize = () => {
-    setFontSize((prev) => (prev === "sm" ? "md" : prev === "md" ? "lg" : "sm"));
-  };
 
   const currentQuestionSubtest = getSkdSubtestKey(currentQuestion.type);
   const currentSubtestMeta = getRunnerSubtestMeta(currentQuestion.type, sessionTitle);
@@ -1765,10 +1781,14 @@ export const WebQuizRunner: React.FC = () => {
       ? Math.max(15, Math.round((activeQuiz.timeLimit * 60) / questions.length))
       : 0;
 
+  const isStructuredVisualStem =
+    parsedCurrentStem?.primaryVisualKind === "table" ||
+    parsedCurrentStem?.primaryVisualKind === "route-graph";
+
   const isLongPassage =
     !currentQuestion.visual &&
     !currentQuestion.imageUrl &&
-    currentQuestion.question.trim().length >= 340;
+    (currentQuestion.question.trim().length >= 340 || isStructuredVisualStem);
 
   const showInstantDiscussion =
     canUseStudyFeedback && Boolean(currentAnswer) && (studyFeedbackOn || isCurrentLocked);
@@ -2560,18 +2580,19 @@ export const WebQuizRunner: React.FC = () => {
               >
                 <div
                   className={cn(
-                    "font-medium text-[var(--text-primary)] whitespace-pre-line",
+                    "font-medium text-[var(--text-primary)]",
                     stemFontClass,
                     isLongPassage &&
                       "apple-sub-box p-5 rounded-2xl border border-[var(--glass-border)] lg:sticky lg:top-0",
                   )}
                 >
-                  {formatInlineMathNotation(currentQuestion.question)}
+                  <QuestionStructuredStem question={currentQuestion} />
                 </div>
 
                 <div
                   role="radiogroup"
                   aria-label={`Pilihan jawaban soal ${currentIndex + 1}`}
+                  data-phase-tone={currentStemPhaseTone}
                   className={cn(
                     useCompactVisualOptionGrid
                       ? "grid grid-cols-5 gap-1.5 sm:gap-2.5 pt-1"
@@ -2597,7 +2618,6 @@ export const WebQuizRunner: React.FC = () => {
                       : selected
                         ? "bg-[var(--accent)] text-[var(--accent-ink)] border-transparent shadow-md"
                         : "spatial-popup-opt text-[var(--text-primary)]";
-                    const formattedOptText = formatInlineMathNotation(opt.text);
 
                     if (useCompactVisualOptionGrid) {
                       return (
@@ -2646,7 +2666,7 @@ export const WebQuizRunner: React.FC = () => {
                                 eliminated && "line-through",
                               )}
                             >
-                              {formattedOptText}
+                              <RichMathText text={opt.text} allowRoutePills />
                             </span>
                             {selected && <Check className="w-3.5 h-3.5 shrink-0" />}
                           </button>
@@ -2724,7 +2744,7 @@ export const WebQuizRunner: React.FC = () => {
                                 eliminated && "line-through",
                               )}
                             >
-                              {formattedOptText}
+                              <RichMathText text={opt.text} allowRoutePills />
                             </span>
                           </div>
                           {selected && <Check className="w-4 h-4 shrink-0 mt-1" />}

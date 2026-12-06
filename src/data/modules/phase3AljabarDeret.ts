@@ -279,7 +279,7 @@ export const PHASE3_MODULES: LearningModule[] = [
         id: "m09-q2",
         difficulty: "Dasar",
         question: "Nilai dari `(205^2 - 195^2) / 40` adalah...",
-        options: ["10", "40", "100", "400"],
+        options: ["100", "400", "10", "40"],
         correctAnswer: "100",
         ruleReference: "Identitas Selisih Dua Kuadrat: a^2 - b^2 = (a - b)(a + b)",
         explanation:
@@ -290,7 +290,7 @@ export const PHASE3_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Jika `7x + 4y = 43` dan `4x + 7y = 34`, maka nilai `x + y` adalah...",
-        options: ["5", "7", "9", "11"],
+        options: ["9", "11", "5", "7"],
         correctAnswer: "7",
         ruleReference: "Pintasan Penjumlahan Langsung SPLDV Simetris",
         explanation:
@@ -301,7 +301,7 @@ export const PHASE3_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Diketahui `p - q = 6` dan `pq = 16`. Berapakah nilai dari `p^2 + q^2`?",
-        options: ["52", "68", "84", "100"],
+        options: ["100", "52", "68", "84"],
         correctAnswer: "68",
         ruleReference: "Identitas Turunan Kuadrat Selisih: a^2 + b^2 = (a - b)^2 + 2ab",
         explanation:
@@ -312,7 +312,7 @@ export const PHASE3_MODULES: LearningModule[] = [
         difficulty: "Lanjutan",
         question:
           "Lima tahun yang lalu, umur Ibu `4` kali umur Dina. Saat ini, jumlah umur mereka `60` tahun. Berapakah umur Dina saat ini?",
-        options: ["12 tahun", "15 tahun", "18 tahun", "20 tahun"],
+        options: ["15 tahun", "18 tahun", "20 tahun", "12 tahun"],
         correctAnswer: "15 tahun",
         ruleReference: "Translasi Soal Cerita Umur & Pergeseran Waktu Serentak",
         explanation:
@@ -581,7 +581,7 @@ export const PHASE3_MODULES: LearningModule[] = [
         id: "m10-q1",
         difficulty: "Dasar",
         question: "Tentukan suku berikutnya dari deret `5, 9, 15, 23, 33, ...`",
-        options: ["43", "45", "47", "49"],
+        options: ["45", "47", "49", "43"],
         correctAnswer: "45",
         ruleReference: "Deret Bertingkat Dua (Beda Tingkat Kedua Konstan)",
         explanation:
@@ -602,7 +602,7 @@ export const PHASE3_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Tentukan dua bilangan berikutnya dari deret `4, 20, 8, 17, 16, 14, 32, ...`",
-        options: ["11 dan 64", "11 dan 48", "10 dan 64", "12 dan 64"],
+        options: ["11 dan 48", "10 dan 64", "12 dan 64", "11 dan 64"],
         correctAnswer: "11 dan 64",
         ruleReference: "Deret 2-Larik Selang-Seling (Geometri + Aritmatika)",
         explanation:
@@ -911,10 +911,10 @@ export const PHASE3_MODULES: LearningModule[] = [
         question:
           "Diketahui `0 < m < 1`. Jika `P = 1/m` dan `Q = m^2`, maka hubungan antara `P` dan `Q` adalah...",
         options: [
-          "P > Q",
-          "P < Q",
           "P = Q",
           "Hubungan P dan Q tidak dapat ditentukan",
+          "P > Q",
+          "P < Q",
         ],
         correctAnswer: "P > Q",
         ruleReference: "Uji Zona 3 (Pecahan Positif 0 < m < 1)",
@@ -926,7 +926,7 @@ export const PHASE3_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Diketahui `X = 12,5%` dari `64` dan `Y = 2/5` dari `20`. Hubungan yang tepat antara `X` dan `Y` adalah...",
-        options: ["X > Y", "X < Y", "X = Y", "2X = Y"],
+        options: ["X < Y", "X = Y", "2X = Y", "X > Y"],
         correctAnswer: "X = Y",
         ruleReference: "Konversi Pecahan Istimewa dalam Perbandingan Kuantitatif",
         explanation:
@@ -954,10 +954,10 @@ export const PHASE3_MODULES: LearningModule[] = [
         question:
           "Apakah bilangan bulat `k` merupakan bilangan genap?\n(1) `3k + 1` adalah bilangan ganjil.\n(2) `k^2` habis dibagi `4`.\nPutuskan kecukupan pernyataan (1) dan (2) untuk menjawab pertanyaan tersebut.",
         options: [
-          "Pernyataan (1) SAJA cukup, tetapi (2) SAJA tidak cukup",
           "Pernyataan (2) SAJA cukup, tetapi (1) SAJA tidak cukup",
           "Dua pernyataan BERSAMA-SAMA cukup, tetapi SATU saja tidak cukup",
           "Pernyataan (1) SAJA cukup atau pernyataan (2) SAJA cukup",
+          "Pernyataan (1) SAJA cukup, tetapi (2) SAJA tidak cukup",
         ],
         correctAnswer: "Pernyataan (1) SAJA cukup atau pernyataan (2) SAJA cukup",
         ruleReference: "Protokol Isolasi Kecukupan Data & Sifat Paritas Bilangan",
@@ -1234,7 +1234,7 @@ export const PHASE3_MODULES: LearningModule[] = [
         difficulty: "Dasar",
         question:
           "Dalam sebuah rapat yang dihadiri `9` kepala divisi, setiap peserta berjabat tangan tepat satu kali dengan setiap peserta lainnya. Berapa total jabat tangan yang terjadi?",
-        options: ["18", "36", "45", "72"],
+        options: ["45", "72", "18", "36"],
         correctAnswer: "36",
         ruleReference: "Kombinasi Pasangan / Rumus Jabat Tangan C(n, 2)",
         explanation:
@@ -1245,7 +1245,7 @@ export const PHASE3_MODULES: LearningModule[] = [
         difficulty: "Menengah",
         question:
           "Dari `7` calon pengurus akan dipilih `1` Ketua, `1` Sekretaris, dan `1` Bendahara dengan syarat tidak ada rangkap jabatan. Banyaknya susunan pengurus berbeda yang dapat dibentuk adalah...",
-        options: ["35", "105", "210", "343"],
+        options: ["105", "210", "343", "35"],
         correctAnswer: "210",
         ruleReference: "Permutasi P(n, r) karena Urutan Jabatan Berpengaruh",
         explanation:
@@ -1267,7 +1267,7 @@ export const PHASE3_MODULES: LearningModule[] = [
         difficulty: "Lanjutan",
         question:
           "Dua buah dadu bermata enam dilempar bersamaan satu kali. Peluang munculnya jumlah mata dadu minimal `10` adalah...",
-        options: ["1/9", "1/6", "5/36", "1/4"],
+        options: ["5/36", "1/4", "1/9", "1/6"],
         correctAnswer: "1/6",
         ruleReference: "Ruang Sampel Dua Dadu & Pencacahan Kejadian Terarah",
         explanation:

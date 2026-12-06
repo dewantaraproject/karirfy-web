@@ -19,6 +19,7 @@ import {
   Sun,
   Target,
   Trash2,
+  Type,
   User,
   X,
 } from "lucide-react";
@@ -67,7 +68,14 @@ export const SettingsView: React.FC = () => {
     signOut,
     deleteAccount,
   } = useAuth();
-  const { theme, toggleTheme, isPrivacyMode, togglePrivacyMode } = useTheme();
+  const {
+    theme,
+    toggleTheme,
+    isPrivacyMode,
+    togglePrivacyMode,
+    textScale,
+    setTextScale,
+  } = useTheme();
   const { lastSyncedAt, refreshAllData, examPlan, updateExamPlan, quotaStatus } = useKarirfyData();
 
   const [name, setName] = useState(profile.name);
@@ -729,6 +737,43 @@ export const SettingsView: React.FC = () => {
                 >
                   {isPrivacyMode ? "Tampilkan Skor" : "Sembunyikan Skor"}
                 </button>
+              </div>
+
+              <div className="apple-sub-box p-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 text-xs">
+                    <Type className="w-4 h-4 shrink-0" />
+                    <div>
+                      <span className="font-semibold text-[var(--text-primary)] block">
+                        Ukuran Teks Global ({textScale === "sm" ? "Kecil" : textScale === "lg" ? "Besar" : "Normal"})
+                      </span>
+                      <span className="text-[11px] text-[var(--text-tertiary)]">
+                        Tersinkron di seluruh halaman, modul, soal CAT, dan Pustaka.
+                      </span>
+                    </div>
+                  </div>
+                  <div className="apple-segmented-track" role="group" aria-label="Pilih ukuran teks global">
+                    {(
+                      [
+                        { id: "sm", label: "Kecil" },
+                        { id: "md", label: "Normal" },
+                        { id: "lg", label: "Besar" },
+                      ] as const
+                    ).map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setTextScale(item.id)}
+                        className={cn(
+                          "apple-segmented-btn",
+                          textScale === item.id && "apple-segmented-btn-active",
+                        )}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
 
