@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
+import { ModuleVisualBlock } from "./ModuleVisualBlock";
 
 const TABLE_SEP_RE = /^\s*\|?[\s:-]+\|[\s|:-]*$/;
 const HEADING_RE = /^(#{1,4})\s+(.+)$/;
 const UL_RE = /^\s*[-•*]\s+(.+)$/;
 const OL_RE = /^\s*(\d+)[.)]\s+(.+)$/;
 const QUOTE_RE = /^\s*>\s?(.*)$/;
+const FENCE_RE = /^```\s*([a-z]*)\s*$/;
 
 function normalizeArrows(input: string): string {
   return input.replace(/\s*<->\s*/g, " ↔ ").replace(/\s*->\s*/g, " → ");
@@ -127,6 +129,26 @@ export const ModuleRichMarkdown: React.FC<ModuleRichMarkdownProps> = ({
       continue;
     }
 
+    // 0. Fenced visual block (board, chain, steps, bars, graph, venn)
+    const fenceMatch = trimmed.match(FENCE_RE);
+    if (fenceMatch) {
+      const specLines: string[] = [];
+      i += 1;
+      while (i < lines.length && lines[i].trim() !== "```") {
+        specLines.push(lines[i]);
+        i += 1;
+      }
+      i += 1;
+      blocks.push(
+        <ModuleVisualBlock
+          key={`v-${blockKey++}`}
+          kind={fenceMatch[1]}
+          spec={specLines.join("\n")}
+        />,
+      );
+      continue;
+    }
+
     // 1. GFM Markdown Table
     if (isTableStart(i)) {
       const headers = splitTableRow(lines[i]);
@@ -237,6 +259,7 @@ export const ModuleRichMarkdown: React.FC<ModuleRichMarkdownProps> = ({
     while (
       i < lines.length &&
       lines[i].trim() &&
+      !FENCE_RE.test(lines[i].trim()) &&
       !isTableStart(i) &&
       !HEADING_RE.test(lines[i].trim()) &&
       !QUOTE_RE.test(lines[i].trim()) &&

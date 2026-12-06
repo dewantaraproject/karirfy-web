@@ -344,14 +344,24 @@ describe("Modul Belajar data integrity across all 48 modules", () => {
       // Pedagogical structure
       expect(mod.mentalModelIntro.trim().length).toBeGreaterThan(80);
       expect(mod.goldenRules.length).toBeGreaterThanOrEqual(3);
-      expect(mod.sections).toHaveLength(4);
-      expect(mod.sections.map((s) => s.stepNumber)).toEqual(["01", "02", "03", "04"]);
+      if (mod.phaseNumber === 8) {
+        // TIU (Fase 8) mengikuti kerangka runtut: kamus, jenis soal, metode, contoh, rangkuman.
+        expect(mod.sections.length).toBeGreaterThanOrEqual(6);
+        expect(mod.sections.map((s) => s.stepNumber)).toEqual(
+          mod.sections.map((_, i) => String(i + 1).padStart(2, "0")),
+        );
+      } else {
+        expect(mod.sections).toHaveLength(4);
+        expect(mod.sections.map((s) => s.stepNumber)).toEqual(["01", "02", "03", "04"]);
+      }
 
       let totalExamples = 0;
       for (const sec of mod.sections) {
         expect(sec.title.trim().length).toBeGreaterThan(3);
         expect(sec.explanation.trim().length).toBeGreaterThan(40);
-        expect(sec.formula?.includes("|")).toBe(true);
+        if (mod.phaseNumber !== 8 || sec.formula) {
+          expect(sec.formula?.includes("|")).toBe(true);
+        }
         totalExamples += sec.examples?.length ?? 0;
         if (sec.diagram) {
           seenDiagramKinds.add(sec.diagram.kind);
@@ -1939,13 +1949,22 @@ describe("SKD Walkthrough Paket 1 & TIU Fokus (24 Modules, 132 Examples, 12 SVGs
       if (mod.phaseNumber === 8) {
         expect(mod.tone).toBe("c-sapphire");
       }
-      expect(mod.sections.map((s) => s.stepNumber)).toEqual(["01", "02", "03", "04"]);
+      if (mod.phaseNumber === 8) {
+        expect(mod.sections.length).toBeGreaterThanOrEqual(6);
+        expect(mod.sections.map((s) => s.stepNumber)).toEqual(
+          mod.sections.map((_, i) => String(i + 1).padStart(2, "0")),
+        );
+      } else {
+        expect(mod.sections.map((s) => s.stepNumber)).toEqual(["01", "02", "03", "04"]);
+      }
       expect(mod.questions).toHaveLength(5);
       expect(mod.errorSpottingTasks).toHaveLength(2);
 
       let modExamples = 0;
       for (const sec of mod.sections) {
-        expect(sec.formula?.includes("|")).toBe(true);
+        if (mod.phaseNumber !== 8 || sec.formula) {
+          expect(sec.formula?.includes("|")).toBe(true);
+        }
         for (const ex of sec.examples ?? []) {
           modExamples += 1;
           expect(ex.sourceBadge).toBeTruthy();

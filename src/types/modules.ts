@@ -85,6 +85,15 @@ export interface ModuleSection {
   contrastive?: ModuleContrastive;
   examples?: ModuleExample[];
   commonPitfall?: string;
+  /** Latihan terbimbing: soal separuh dikerjakan, pembaca mengisi langkah terakhir. */
+  guided?: ModuleGuidedPractice;
+}
+
+export interface ModuleGuidedPractice {
+  /** Markdown: soal + langkah yang sudah dikerjakan + pertanyaan untuk pembaca. */
+  prompt: string;
+  /** Markdown: langkah yang dikosongkan beserta jawaban. */
+  reveal: string;
 }
 
 export interface ModuleStrategyLadder {

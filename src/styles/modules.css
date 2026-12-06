@@ -1067,3 +1067,388 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+
+/* ---------------------------------------------------------------
+   Module Visual Blocks (board, chain, steps, bars, graph, venn)
+   Phase-accent only, so tones stay on theme in light and dark.
+   --------------------------------------------------------------- */
+.mv {
+  margin: 10px 0;
+  padding: 12px 14px 14px;
+  border-radius: 18px;
+  background: var(--phase-tint, var(--ctrl));
+  border: 1px solid var(--phase-border, var(--line));
+}
+
+.mv__title {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--phase-ink, var(--text-primary));
+  margin-bottom: 9px;
+}
+
+.mv__note {
+  margin: 9px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.mv-scroll {
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.mv-board {
+  display: grid;
+  gap: 6px;
+  align-items: stretch;
+  min-width: min-content;
+}
+
+.mv-head {
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.mv-rowlabel {
+  align-self: center;
+  padding-right: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.mv-cell,
+.mv-node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  border: 1.5px solid var(--line);
+  color: var(--text-primary);
+  background: var(--ctrl, transparent);
+}
+
+.mv-node {
+  min-height: 34px;
+  font-size: 13px;
+}
+
+.mv-t-a {
+  background: var(--phase-grad);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.mv-t-b {
+  background: var(--phase-tint-strong);
+  border-color: var(--phase-border);
+  color: var(--phase-ink);
+}
+
+.mv-t-c {
+  background: transparent;
+  border-color: var(--phase-stroke);
+  color: var(--phase-ink);
+}
+
+.mv-t-n {
+  background: var(--ctrl, transparent);
+  border-color: var(--line-strong, var(--line));
+  color: var(--text-primary);
+}
+
+.mv-t-g {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--line-strong, var(--line));
+  color: var(--text-tertiary);
+  min-width: 30px;
+}
+
+.mv-t-h {
+  background: var(--phase-soft);
+  border: 2px solid var(--phase-stroke);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 3px var(--phase-tint);
+}
+
+.mv-t-x {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--line-strong, var(--line));
+  color: var(--text-tertiary);
+  text-decoration: line-through;
+}
+
+.mv-chains {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mv-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mv-conn {
+  min-width: 20px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--phase-ink, var(--text-secondary));
+  font-variant-numeric: tabular-nums;
+}
+
+.mv-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  counter-reset: none;
+}
+
+.mv-step {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--ctrl, transparent);
+  border: 1px solid var(--phase-border, var(--line));
+}
+
+.mv-step__num {
+  align-self: flex-start;
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--phase-grad);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.mv-step__head {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.mv-step__body {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.mv-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mv-bar {
+  display: grid;
+  grid-template-columns: minmax(70px, 30%) 1fr max-content;
+  align-items: center;
+  gap: 9px;
+}
+
+.mv-bar__label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.mv-bar__track {
+  height: 20px;
+  border-radius: 8px;
+  background: var(--ctrl, transparent);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.mv-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  border-width: 0;
+}
+
+.mv-bar__value {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.mv-graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.mv-graph__edge {
+  stroke: var(--phase-stroke);
+  stroke-width: 2.2;
+}
+
+.mv-graph__edge--two {
+  stroke-width: 2.8;
+}
+
+.mv-graph__head {
+  fill: var(--phase-stroke);
+}
+
+.mv-graph__node circle {
+  stroke-width: 2;
+}
+
+.mv-graph__node text {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.mv-gt-n circle {
+  fill: var(--phase-tint-strong);
+  stroke: var(--phase-border);
+}
+
+.mv-gt-n text {
+  fill: var(--phase-ink);
+}
+
+.mv-gt-a circle {
+  fill: var(--phase-ink);
+  stroke: var(--phase-ink);
+}
+
+.mv-gt-a text {
+  fill: var(--bg, #ffffff);
+}
+
+.mv-gt-h circle {
+  fill: var(--phase-tint);
+  stroke: var(--phase-ink);
+  stroke-width: 3.5;
+}
+
+.mv-gt-h text {
+  fill: var(--phase-ink);
+}
+
+.mv-gt-x circle {
+  fill: transparent;
+  stroke: var(--line-strong, var(--line));
+  stroke-dasharray: 4 3;
+}
+
+.mv-gt-x text {
+  fill: var(--text-tertiary);
+  text-decoration: line-through;
+}
+
+.mv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.mv-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mv-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong, var(--line));
+}
+
+.mv-dot--start {
+  background: var(--phase-ink);
+  border-color: var(--phase-ink);
+}
+
+.mv-dot--goal {
+  background: var(--phase-tint);
+  border: 3px solid var(--phase-ink);
+}
+
+.mv-dot--ban {
+  border-style: dashed;
+}
+
+.mv-venn {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.mv-venn__set {
+  fill: var(--phase-tint);
+  stroke: var(--phase-stroke);
+  stroke-width: 1.8;
+}
+
+.mv-venn__set--1 {
+  fill: var(--phase-tint-strong);
+}
+
+.mv-venn__set--2 {
+  fill: var(--phase-tint-strong);
+  stroke-dasharray: 5 3;
+}
+
+.mv-venn__label {
+  font-size: 12px;
+  font-weight: 800;
+  fill: var(--phase-ink);
+}
+
+.mv-venn__dot {
+  fill: var(--phase-ink);
+}
+
+.mv-venn__dotlabel {
+  font-size: 11.5px;
+  font-weight: 800;
+  fill: var(--text-primary);
+}
+
+.gm-guided {
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--phase-tint, var(--ctrl));
+  border: 1px dashed var(--phase-stroke, var(--line-strong));
+}

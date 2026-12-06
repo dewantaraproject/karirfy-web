@@ -178,6 +178,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [submittedQuiz, setSubmittedQuiz] = useState<Record<string, boolean>>({});
   const [revealedFixes, setRevealedFixes] = useState<Record<string, boolean>>({});
+  const [revealedGuided, setRevealedGuided] = useState<Record<string, boolean>>({});
   const [quizFinished, setQuizFinished] = useState(false);
   const [practiceMode, setPracticeMode] = useState<"list" | "drill">("list");
 
@@ -440,6 +441,8 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
   const isBookmarked = (progress.bookmarkedModuleIds ?? []).includes(currentMeta.id);
   const bestScore = progress.bestScores[currentMeta.id];
   const heroTone = currentMeta.tone;
+  // Fase 8 (TIU): kaidah jadi rangkuman di akhir, kunci & audit opsi tampil setelah langkah.
+  const recapLayout = currentMeta.phaseNumber === 8;
   const practiceCount =
     (loadedModule?.questions?.length ?? 5) +
     (loadedModule?.errorSpottingTasks?.length ?? 2);
@@ -888,7 +891,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
             </div>
 
             {/* Golden Rules Quick Cards */}
-            {loadedModule?.goldenRules && loadedModule.goldenRules.length > 0 && (
+            {!recapLayout && loadedModule?.goldenRules && loadedModule.goldenRules.length > 0 && (
               <div
                 className="pt-3 border-t space-y-2.5 hero-chip-scope"
                 style={{ borderColor: "var(--card-pill-border)" }}
@@ -1078,8 +1081,8 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                   {ex.options && ex.options.length > 0 && (
                                     <div className="grid grid-cols-1 gap-1.5">
                                       {ex.options.map((opt) => {
-                                        const isWinner = isRevealed && (opt.isCorrect || opt.score === 5);
-                                        const hasScore = isRevealed && typeof opt.score === "number";
+                                        const isWinner = isRevealed && !recapLayout && (opt.isCorrect || opt.score === 5);
+                                        const hasScore = isRevealed && !recapLayout && typeof opt.score === "number";
                                         return (
                                           <div
                                             key={opt.id}
@@ -1095,13 +1098,13 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                                 <strong className="uppercase mr-1.5">{opt.id}.</strong>
                                                 {renderInlineMarkdown(opt.text)}
                                               </span>
-                                              {isRevealed && (opt.isCorrect || hasScore) && (
+                                              {isRevealed && !recapLayout && (opt.isCorrect || hasScore) && (
                                                 <span className="shrink-0 px-2 py-0.5 rounded-full apple-card text-[10px] font-bold amount">
                                                   {hasScore ? `Skor ${opt.score}` : "Kunci"}
                                                 </span>
                                               )}
                                             </div>
-                                            {isRevealed && opt.trapReason && !isWinner && (
+                                            {isRevealed && !recapLayout && opt.trapReason && !isWinner && (
                                               <span className="text-[11px] text-[var(--text-tertiary)] pl-4">
                                                 Audit opsi: {renderInlineMarkdown(opt.trapReason)}
                                               </span>
@@ -1123,10 +1126,51 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                             <span className="font-bold text-[var(--text-primary)] amount shrink-0">
                                               {stIdx + 1}.
                                             </span>
-                                            <span>{renderInlineMarkdown(step)}</span>
+                                            <div className="min-w-0 flex-1">
+                                               {step.includes("\n") ? (
+                                                 <ModuleRichMarkdown text={step} />
+                                               ) : (
+                                                 renderInlineMarkdown(step)
+                                               )}
+                                             </div>
                                           </li>
                                         ))}
                                       </ol>
+                                      {recapLayout && ex.options && ex.options.length > 0 && (
+                                        <div className="space-y-1.5">
+                                          <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                                            Uji Tiap Opsi
+                                          </span>
+                                          {ex.options.map((opt) => (
+                                            <div
+                                              key={opt.id}
+                                              className={cn(
+                                                "px-3 py-2 rounded-xl border text-xs flex flex-col gap-1",
+                                                opt.isCorrect
+                                                  ? "gm-option-correct font-semibold"
+                                                  : "apple-sub-box border-[var(--line)] text-[var(--text-secondary)]",
+                                              )}
+                                            >
+                                              <div className="flex items-start justify-between gap-2">
+                                                <span>
+                                                  <strong className="uppercase mr-1.5">{opt.id}.</strong>
+                                                  {renderInlineMarkdown(opt.text)}
+                                                </span>
+                                                {opt.isCorrect && (
+                                                  <span className="shrink-0 px-2 py-0.5 rounded-full apple-card text-[10px] font-bold amount">
+                                                    Kunci
+                                                  </span>
+                                                )}
+                                              </div>
+                                              {opt.trapReason && !opt.isCorrect && (
+                                                <span className="text-[11px] text-[var(--text-tertiary)] pl-4">
+                                                  Audit opsi: {renderInlineMarkdown(opt.trapReason)}
+                                                </span>
+                                              )}
+                                            </div>
+                                          ))}
+                                        </div>
+                                      )}
                                       <div className="gm-glass-ribbon text-xs flex flex-wrap items-center justify-between gap-2">
                                         <span className="font-bold text-[var(--text-primary)]">
                                           Jawaban: {renderInlineMarkdown(ex.answer)}
@@ -1150,6 +1194,38 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                         </div>
                       )}
 
+                      {sec.guided && (
+                        <div className="gm-guided space-y-3">
+                          <span className="text-[11px] font-bold uppercase tracking-wider gm-accent-text">
+                            Latihan Terbimbing: Giliran Anda
+                          </span>
+                          <ModuleRichMarkdown
+                            text={sec.guided.prompt}
+                            className="text-[var(--text-secondary)]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setRevealedGuided((prev) => ({
+                                ...prev,
+                                [`${currentMeta.id}-${sIdx}`]: !prev[`${currentMeta.id}-${sIdx}`],
+                              }))
+                            }
+                            className="px-3.5 py-1.5 rounded-full gm-cta-grad text-xs font-bold cursor-pointer"
+                          >
+                            {revealedGuided[`${currentMeta.id}-${sIdx}`]
+                              ? "Sembunyikan Jawaban"
+                              : "Cek Jawaban Saya"}
+                          </button>
+                          {revealedGuided[`${currentMeta.id}-${sIdx}`] && (
+                            <ModuleRichMarkdown
+                              text={sec.guided.reveal}
+                              className="text-[var(--text-secondary)]"
+                            />
+                          )}
+                        </div>
+                      )}
+
                       {sec.commonPitfall && (
                         <div className="gm-callout flex items-start gap-2.5 text-xs text-[var(--text-primary)]">
                           <AlertTriangle className="w-4 h-4 gm-accent-text shrink-0 mt-0.5" />
@@ -1163,6 +1239,30 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                       )}
                     </section>
                   ))}
+
+                  {recapLayout &&
+                    loadedModule.goldenRules &&
+                    loadedModule.goldenRules.length > 0 && (
+                      <section className="p-5 sm:p-7 rounded-[26px] apple-card gm-glass-card space-y-3">
+                        <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--line)]">
+                          <Sparkles className="w-4 h-4 gm-accent-text" />
+                          <h2 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">
+                            Rangkuman &amp; Kaidah Utama
+                          </h2>
+                        </div>
+                        <ol className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                          {loadedModule.goldenRules.map((rule, rIdx) => (
+                            <li
+                              key={rIdx}
+                              className="gm-callout text-xs leading-relaxed text-[var(--text-primary)] flex gap-2"
+                            >
+                              <span className="font-bold gm-accent-text amount">{rIdx + 1}.</span>
+                              <span>{renderInlineMarkdown(rule)}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </section>
+                    )}
                 </div>
               )}
 
@@ -1413,7 +1513,7 @@ export const ModuleReaderModal: React.FC<ModuleReaderModalProps> = ({
                                   )}
                                 </div>
 
-                                <p className="text-sm sm:text-base font-semibold text-[var(--text-primary)] leading-snug">
+                                <p className="text-sm sm:text-base font-semibold text-[var(--text-primary)] leading-snug whitespace-pre-line">
                                   {renderInlineMarkdown(q.question)}
                                 </p>
 
