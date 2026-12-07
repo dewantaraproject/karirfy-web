@@ -241,13 +241,17 @@ export type VerbalLogicSubtype2026 =
   | "fallback_argumen"
   | "excluded_legacy";
 
-export type SkdPackageBand = "standard" | "hard" | "extreme";
+export type SkdPackageBand = "standard" | "hard" | "extreme" | "p13" | "p14";
 
 export const SKD_HARD_ID_PREFIX = "cpns26_hard_";
 export const SKD_EXTREME_ID_PREFIX = "cpns26_ext_";
+export const SKD_P13_ID_PREFIX = "cpns26_p13_";
+export const SKD_P14_ID_PREFIX = "cpns26_p14_";
 
 export function getSkdPackageBand(packageIndex?: number): SkdPackageBand {
   const idx = Math.floor(packageIndex ?? 0);
+  if (idx === 14) return "p14";
+  if (idx === 13) return "p13";
   if (idx >= 11) return "extreme";
   if (idx >= 9) return "hard";
   return "standard";
@@ -255,6 +259,7 @@ export function getSkdPackageBand(packageIndex?: number): SkdPackageBand {
 
 export function getSkdRelativePackageIndex(packageIndex: number): number {
   const idx = Math.floor(packageIndex);
+  if (idx >= 13) return 1;
   if (idx >= 11) return idx - 10;
   if (idx >= 9) return idx - 8;
   return Math.max(1, idx);
@@ -262,6 +267,8 @@ export function getSkdRelativePackageIndex(packageIndex: number): number {
 
 export function getQuestionSkdBand(q: Pick<QuestionItem, "id">): SkdPackageBand {
   const idLower = String(q.id ?? "").trim().toLowerCase();
+  if (idLower.startsWith(SKD_P14_ID_PREFIX)) return "p14";
+  if (idLower.startsWith(SKD_P13_ID_PREFIX)) return "p13";
   if (idLower.startsWith(SKD_EXTREME_ID_PREFIX)) return "extreme";
   if (idLower.startsWith(SKD_HARD_ID_PREFIX)) return "hard";
   return "standard";
@@ -1649,7 +1656,12 @@ export async function fetchQuizQuestions(
             ? getSkdRelativePackageIndex(config.tryoutPackageIndex)
             : config.tryoutPackageIndex
           : undefined;
-      const bandCapacity = packageBand === "standard" ? 8 : 2;
+      const bandCapacity =
+        packageBand === "standard"
+          ? 8
+          : packageBand === "hard" || packageBand === "extreme"
+            ? 2
+            : 1;
       const skdFilterOpts: SkdFilterOptions = {
         pure2026: isPure2026Skd,
         packageBand,
