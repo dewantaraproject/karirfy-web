@@ -116,11 +116,11 @@ const PROMPT_TABEL_ARMADA: QuestionItem = {
   question:
     "Panitia logistik harus mengirim minimal 150 kotak bantuan dengan pilihan armada berikut:\nArmada | Kapasitas (kotak) | Biaya Sewa | Stok Maksimal\nTruk | 60 | Rp900.000 | 2 unit\nVan | 40 | Rp650.000 | 4 unit\nMobil Box | 25 | Rp470.000 | 4 unit\nKombinasi armada manakah yang memenuhi kebutuhan minimal 150 kotak dengan total biaya sewa paling murah?",
   options: [
-    { id: "a", text: "1 Truk, 1 Van, dan 2 Mobil Box (total Rp2.490.000)" },
-    { id: "b", text: "2 Truk dan 1 Van (total Rp2.450.000)" },
-    { id: "c", text: "4 Van tanpa Truk dan Mobil Box (total Rp2.600.000)" },
-    { id: "d", text: "1 Truk, 2 Van, dan 1 Mobil Box (total Rp2.670.000)" },
-    { id: "e", text: "2 Van dan 3 Mobil Box (total Rp2.710.000)" },
+    { id: "a", text: "1 Truk, 1 Van, dan 2 Mobil Box" },
+    { id: "b", text: "2 Truk dan 1 Van" },
+    { id: "c", text: "4 Van tanpa Truk dan Mobil Box" },
+    { id: "d", text: "1 Truk, 2 Van, dan 1 Mobil Box" },
+    { id: "e", text: "2 Van dan 3 Mobil Box" },
   ],
   correct: "b",
   discussion:

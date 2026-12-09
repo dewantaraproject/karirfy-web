@@ -283,6 +283,22 @@ describe("Landing page refresh & Mini-CAT HOTS psychometric gates", () => {
     expect(html).toContain("v1.0.6 · Tanpa Play Store");
     expect(html).not.toContain("<span>PPPK</span>");
     expect(html).not.toMatch(/PCPM Bank Indonesia, PPPK,/);
+
+    // Brand hygiene: website displays Karirfy only (no Dewantara Project label)
+    const brandCheckedFiles = [
+      INDEX_HTML_PATH,
+      APP_HTML_PATH,
+      path.join(WEB_ROOT, "public", "privacy.html"),
+      path.join(WEB_ROOT, "public", "support.html"),
+      path.join(WEB_ROOT, "public", "terms.html"),
+      path.join(WEB_ROOT, "src", "components", "auth", "LoginPage.tsx"),
+    ];
+    for (const filePath of brandCheckedFiles) {
+      const content = fs.readFileSync(filePath, "utf8");
+      expect(content, `Unexpected Dewantara Project label in ${path.basename(filePath)}`).not.toMatch(
+        /by\s+dewantara\s+project|dewantara\s+project/i,
+      );
+    }
   });
 
   it("hides #launchPromoStrip cleanly after 2026-12-31T23:59:59+07:00, captures ?ref=CODE, and reveals target section on anchor click", () => {

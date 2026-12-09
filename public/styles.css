@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KARIRFY WEB - Part of Dewantara Project
+   KARIRFY WEB
    Chromatic Metal & Liquid Glass · Asymmetric Editorial Hero · iOS Showcase
    ========================================================================== */
 
@@ -353,13 +353,6 @@ em { font-style: italic; font-family: var(--font-serif); font-weight: 400; }
   font-size: 24px;
   line-height: 1;
   color: #ffffff;
-}
-.hero__brand-sub {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(240, 244, 250, 0.78);
 }
 .hero__nav {
   display: flex;
@@ -1532,7 +1525,6 @@ body.is-modal-open { overflow: hidden; }
   .hero__stage { max-width: 100%; }
   .hero__headline { font-size: clamp(27px, 7.2vw, 38px); }
   .hero__line { white-space: normal; }
-  .hero__brand-sub { display: none; }
   .hero__nav a[data-mobile="hide"] { display: none; }
   .hero__metrics { gap: 8px 18px; }
   .floating-nav__links { display: none; }

@@ -283,7 +283,7 @@ export const LoginPage: React.FC = () => {
                   Karirfy Workstation
                 </div>
                 <div className="text-[11px] text-[var(--text-tertiary)]">
-                  Dewantara Project · Web &amp; iOS Continuity
+                  Karirfy · Web &amp; iOS Continuity
                 </div>
               </div>
             </a>

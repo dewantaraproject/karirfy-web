@@ -1,6 +1,6 @@
 # Karirfy Web (`karirfy-web`)
 
-Situs web komersial & dokumentasi legal publik untuk aplikasi iOS **Karirfy by Dewantara Project**.
+Situs web komersial & dokumentasi legal publik untuk aplikasi iOS **Karirfy**.
 
 ## Halaman
 

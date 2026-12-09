@@ -241,15 +241,19 @@ export type VerbalLogicSubtype2026 =
   | "fallback_argumen"
   | "excluded_legacy";
 
-export type SkdPackageBand = "standard" | "hard" | "extreme" | "p13" | "p14";
+export type SkdPackageBand = "standard" | "hard" | "extreme" | "p13" | "p14" | "p15" | "p16";
 
 export const SKD_HARD_ID_PREFIX = "cpns26_hard_";
 export const SKD_EXTREME_ID_PREFIX = "cpns26_ext_";
 export const SKD_P13_ID_PREFIX = "cpns26_p13_";
 export const SKD_P14_ID_PREFIX = "cpns26_p14_";
+export const SKD_P15_ID_PREFIX = "cpns26_p15_";
+export const SKD_P16_ID_PREFIX = "cpns26_p16_";
 
 export function getSkdPackageBand(packageIndex?: number): SkdPackageBand {
   const idx = Math.floor(packageIndex ?? 0);
+  if (idx === 16) return "p16";
+  if (idx === 15) return "p15";
   if (idx === 14) return "p14";
   if (idx === 13) return "p13";
   if (idx >= 11) return "extreme";
@@ -267,6 +271,8 @@ export function getSkdRelativePackageIndex(packageIndex: number): number {
 
 export function getQuestionSkdBand(q: Pick<QuestionItem, "id">): SkdPackageBand {
   const idLower = String(q.id ?? "").trim().toLowerCase();
+  if (idLower.startsWith(SKD_P16_ID_PREFIX)) return "p16";
+  if (idLower.startsWith(SKD_P15_ID_PREFIX)) return "p15";
   if (idLower.startsWith(SKD_P14_ID_PREFIX)) return "p14";
   if (idLower.startsWith(SKD_P13_ID_PREFIX)) return "p13";
   if (idLower.startsWith(SKD_EXTREME_ID_PREFIX)) return "extreme";

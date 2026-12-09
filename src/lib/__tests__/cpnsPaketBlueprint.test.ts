@@ -578,7 +578,7 @@ describe("Wave 1A CPNS SKD Stratified Blueprint, SVG Fidelity, Remapper, Remedia
     expect(logika001.text).toContain("'Semua A adalah B'");
   });
 
-  it("isolates Paket 1-8 (standard), Paket 9-10 (cpns26_hard_*), Paket 11-12 (cpns26_ext_*), Paket 13 (cpns26_p13_*), and Paket 14 (cpns26_p14_*) with zero leakage", () => {
+  it("isolates Paket 1-8 (standard), Paket 9-10 (cpns26_hard_*), Paket 11-12 (cpns26_ext_*), Paket 13-14 (p13/p14), and Paket 15-16 (p15/p16) with zero leakage", () => {
     expect(getSkdPackageBand(1)).toBe("standard");
     expect(getSkdPackageBand(8)).toBe("standard");
     expect(getSkdPackageBand(9)).toBe("hard");
@@ -587,12 +587,16 @@ describe("Wave 1A CPNS SKD Stratified Blueprint, SVG Fidelity, Remapper, Remedia
     expect(getSkdPackageBand(12)).toBe("extreme");
     expect(getSkdPackageBand(13)).toBe("p13");
     expect(getSkdPackageBand(14)).toBe("p14");
+    expect(getSkdPackageBand(15)).toBe("p15");
+    expect(getSkdPackageBand(16)).toBe("p16");
     expect(getSkdRelativePackageIndex(9)).toBe(1);
     expect(getSkdRelativePackageIndex(10)).toBe(2);
     expect(getSkdRelativePackageIndex(11)).toBe(1);
     expect(getSkdRelativePackageIndex(12)).toBe(2);
     expect(getSkdRelativePackageIndex(13)).toBe(1);
     expect(getSkdRelativePackageIndex(14)).toBe(1);
+    expect(getSkdRelativePackageIndex(15)).toBe(1);
+    expect(getSkdRelativePackageIndex(16)).toBe(1);
 
     const stdSpatial = TIU_FIGURAL_SPATIAL_QUESTIONS;
     const hardMatriks = Array.from({ length: 4 }, (_, i) =>
@@ -631,7 +635,25 @@ describe("Wave 1A CPNS SKD Stratified Blueprint, SVG Fidelity, Remapper, Remedia
       ),
       makeItem("cpns26_p14_fig_ana_1", "TIU Figural Spasial", "TIU Figural - Analogi"),
     ];
-    const mixed = [...stdSpatial, ...hardMatriks, ...hardSerial, ...hardAnalogi, ...extMatriks, ...extSerial, ...extAnalogi, ...p13Spatial, ...p14Spatial];
+    const p15Spatial = [
+      ...Array.from({ length: 2 }, (_, i) =>
+        makeItem(`cpns26_p15_fig_mat_${i + 1}`, "TIU Figural Spasial", "TIU Figural - Penalaran Matriks 3x3"),
+      ),
+      ...Array.from({ length: 2 }, (_, i) =>
+        makeItem(`cpns26_p15_fig_ser_${i + 1}`, "TIU Figural Spasial", "TIU Figural - Serial"),
+      ),
+      makeItem("cpns26_p15_fig_ana_1", "TIU Figural Spasial", "TIU Figural - Analogi"),
+    ];
+    const p16Spatial = [
+      ...Array.from({ length: 2 }, (_, i) =>
+        makeItem(`cpns26_p16_fig_mat_${i + 1}`, "TIU Figural Spasial", "TIU Figural - Penalaran Matriks 3x3"),
+      ),
+      ...Array.from({ length: 2 }, (_, i) =>
+        makeItem(`cpns26_p16_fig_ser_${i + 1}`, "TIU Figural Spasial", "TIU Figural - Serial"),
+      ),
+      makeItem("cpns26_p16_fig_ana_1", "TIU Figural Spasial", "TIU Figural - Analogi"),
+    ];
+    const mixed = [...stdSpatial, ...hardMatriks, ...hardSerial, ...hardAnalogi, ...extMatriks, ...extSerial, ...extAnalogi, ...p13Spatial, ...p14Spatial, ...p15Spatial, ...p16Spatial];
 
     const baselineStd = filterSkdCategoryPool("TIU Figural Spasial", stdSpatial, {
       pure2026: true,
@@ -691,6 +713,25 @@ describe("Wave 1A CPNS SKD Stratified Blueprint, SVG Fidelity, Remapper, Remedia
     expect(sliceP14.every((q) => getQuestionSkdBand(q) === "p14")).toBe(true);
     expect(new Set([...sliceP13, ...sliceP14].map((q) => q.id)).size).toBe(10);
 
+    const p15Pool = filterSkdCategoryPool("TIU Figural Spasial", mixed, {
+      pure2026: true,
+      packageBand: "p15",
+      minNeeded: 5,
+    });
+    const sliceP15 = pickTryoutPackageSlice(p15Pool, 5, getSkdRelativePackageIndex(15));
+    expect(sliceP15).toHaveLength(5);
+    expect(sliceP15.every((q) => getQuestionSkdBand(q) === "p15")).toBe(true);
+
+    const p16Pool = filterSkdCategoryPool("TIU Figural Spasial", mixed, {
+      pure2026: true,
+      packageBand: "p16",
+      minNeeded: 5,
+    });
+    const sliceP16 = pickTryoutPackageSlice(p16Pool, 5, getSkdRelativePackageIndex(16));
+    expect(sliceP16).toHaveLength(5);
+    expect(sliceP16.every((q) => getQuestionSkdBand(q) === "p16")).toBe(true);
+    expect(new Set([...sliceP13, ...sliceP14, ...sliceP15, ...sliceP16].map((q) => q.id)).size).toBe(20);
+
     expect(
       filterSkdCategoryPool("TIU Figural Spasial", stdSpatial, {
         pure2026: true,
@@ -700,12 +741,12 @@ describe("Wave 1A CPNS SKD Stratified Blueprint, SVG Fidelity, Remapper, Remedia
     ).toEqual([]);
   });
 
-  it("registers Paket 9-10, 13-14 (c-plum hard) and Paket 11-12 (c-wine extreme) with full 110q KepmenPANRB quotas", () => {
+  it("registers Paket 9-10, 13-14 (c-plum hard) and Paket 11-12, 15-16 (c-wine extreme) with full 110q KepmenPANRB quotas", () => {
     const govt = ASSESSMENT_CATEGORIES.find((c) => c.key === "Government_BUMN");
-    expect(govt?.description).toContain("Paket 1-14");
-    expect(govt?.description).toContain("1.540 soal unik");
+    expect(govt?.description).toContain("Paket 1-16");
+    expect(govt?.description).toContain("1.760 soal unik");
 
-    const pakets = Array.from({ length: 14 }, (_, i) =>
+    const pakets = Array.from({ length: 16 }, (_, i) =>
       govt?.batteries.find((b) => b.tryoutPackageIndex === i + 1),
     );
     expect(pakets.every(Boolean)).toBe(true);
@@ -730,7 +771,7 @@ describe("Wave 1A CPNS SKD Stratified Blueprint, SVG Fidelity, Remapper, Remedia
       expect(p.difficultyLabel).toContain("Zona Pusat 430+");
       expect(p.cardVariant).toBe("c-plum");
     }
-    for (const idx of [11, 12]) {
+    for (const idx of [11, 12, 15, 16]) {
       const p = pakets[idx - 1]!;
       expect(p.difficultyTier).toBe("extreme");
       expect(p.difficultyLabel).toContain("Top 1%");

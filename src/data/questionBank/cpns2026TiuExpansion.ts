@@ -584,11 +584,11 @@ export const CPNS_2026_TIU_EXPANSION_QUESTIONS: Cpns2026RawQuestion[] = [
     question:
       "Panitia logistik harus mengirim minimal 150 kotak bantuan dengan pilihan armada berikut:\nArmada | Kapasitas (kotak) | Biaya Sewa | Stok Maksimal\nTruk | 60 | Rp900.000 | 2 unit\nVan | 40 | Rp650.000 | 4 unit\nMobil Box | 25 | Rp470.000 | 4 unit\nKombinasi armada manakah yang memenuhi kebutuhan minimal 150 kotak dengan total biaya sewa paling murah?",
     options: [
-      { id: "a", text: "1 Truk, 1 Van, dan 2 Mobil Box (total Rp2.490.000)" },
-      { id: "b", text: "2 Truk dan 1 Van (total Rp2.450.000)" },
-      { id: "c", text: "4 Van tanpa Truk dan Mobil Box (total Rp2.600.000)" },
-      { id: "d", text: "1 Truk, 2 Van, dan 1 Mobil Box (total Rp2.670.000)" },
-      { id: "e", text: "2 Van dan 3 Mobil Box (total Rp2.710.000)" },
+      { id: "a", text: "1 Truk, 1 Van, dan 2 Mobil Box" },
+      { id: "b", text: "2 Truk dan 1 Van" },
+      { id: "c", text: "4 Van tanpa Truk dan Mobil Box" },
+      { id: "d", text: "1 Truk, 2 Van, dan 1 Mobil Box" },
+      { id: "e", text: "2 Van dan 3 Mobil Box" },
     ],
     correct: "b",
     discussion:
@@ -601,11 +601,11 @@ export const CPNS_2026_TIU_EXPANSION_QUESTIONS: Cpns2026RawQuestion[] = [
     question:
       "Sebuah balai diklat membutuhkan pencetakan minimal 220 eksemplar modul dengan tarif paket percetakan berikut:\nPaket | Isi (eksemplar) | Harga Paket | Kuota Maksimal\nPaket A | 90 | Rp1.300.000 | 2 paket\nPaket B | 50 | Rp780.000 | 4 paket\nPaket C | 30 | Rp500.000 | 4 paket\nKombinasi paket manakah yang memenuhi minimal 220 eksemplar dengan total biaya paling rendah?",
     options: [
-      { id: "a", text: "2 Paket A dan 1 Paket B (total Rp3.380.000)" },
-      { id: "b", text: "2 Paket B dan 4 Paket C (total Rp3.560.000)" },
-      { id: "c", text: "1 Paket A, 2 Paket B, dan 1 Paket C (total Rp3.360.000)" },
-      { id: "d", text: "1 Paket A, 1 Paket B, dan 3 Paket C (total Rp3.580.000)" },
-      { id: "e", text: "2 Paket A dan 2 Paket C (total Rp3.600.000)" },
+      { id: "a", text: "2 Paket A dan 1 Paket B" },
+      { id: "b", text: "2 Paket B dan 4 Paket C" },
+      { id: "c", text: "1 Paket A, 2 Paket B, dan 1 Paket C" },
+      { id: "d", text: "1 Paket A, 1 Paket B, dan 3 Paket C" },
+      { id: "e", text: "2 Paket A dan 2 Paket C" },
     ],
     correct: "c",
     discussion:
@@ -618,11 +618,11 @@ export const CPNS_2026_TIU_EXPANSION_QUESTIONS: Cpns2026RawQuestion[] = [
     question:
       "Panitia ujian perlu menyewa ruang kelas berkapasitas total minimal 130 peserta dengan daftar tarif berikut:\nRuang | Kapasitas (peserta) | Tarif Sewa | Ketersediaan\nAula Besar | 55 | Rp2.200.000 | 2 ruang\nRuang Sedang | 35 | Rp1.500.000 | 3 ruang\nRuang Kecil | 20 | Rp950.000 | 4 ruang\nKombinasi ruang manakah yang memenuhi kuota minimal 130 peserta dengan total tarif sewa paling hemat?",
     options: [
-      { id: "a", text: "2 Aula Besar dan 1 Ruang Kecil (total Rp5.350.000)" },
-      { id: "b", text: "1 Aula Besar, 1 Ruang Sedang, dan 2 Ruang Kecil (total Rp5.600.000)" },
-      { id: "c", text: "2 Ruang Sedang dan 3 Ruang Kecil (total Rp5.850.000)" },
-      { id: "d", text: "2 Aula Besar dan 1 Ruang Sedang (total Rp5.900.000)" },
-      { id: "e", text: "1 Aula Besar dan 4 Ruang Kecil (total Rp6.000.000)" },
+      { id: "a", text: "2 Aula Besar dan 1 Ruang Kecil" },
+      { id: "b", text: "1 Aula Besar, 1 Ruang Sedang, dan 2 Ruang Kecil" },
+      { id: "c", text: "2 Ruang Sedang dan 3 Ruang Kecil" },
+      { id: "d", text: "2 Aula Besar dan 1 Ruang Sedang" },
+      { id: "e", text: "1 Aula Besar dan 4 Ruang Kecil" },
     ],
     correct: "a",
     discussion:
