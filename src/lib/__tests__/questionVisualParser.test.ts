@@ -96,11 +96,26 @@ describe("tokenizeInlineMath", () => {
       { kind: "text", value: " 0,25" },
     ]);
 
-    // Clock times, variable x, and ratios must NOT be mangled
+    // Clock times, variable x, and ratios must NOT be mangled; 1/2^2, tight 1x2, <=, >=, !=, -> stay accurate
     expect(tokenizeInlineMath("Pukul 07:30, skala 1 : 20.000, dan x^2 - 6x + 14")).toEqual([
       { kind: "text", value: "Pukul 07:30, skala 1 : 20.000, dan " },
       { kind: "sup", base: "x", exp: "2" },
       { kind: "text", value: " - 6x + 14" },
+    ]);
+    expect(tokenizeInlineMath("1 - 1/2^2 + 1/(1x2) dengan x <= 3, y >= 0, a != b, P -> Q")).toEqual([
+      { kind: "text", value: "1 - 1/" },
+      { kind: "sup", base: "2", exp: "2" },
+      { kind: "text", value: " + 1/(1" },
+      { kind: "symbol", value: "\u00d7" },
+      { kind: "text", value: "2) dengan x " },
+      { kind: "symbol", value: "\u2264" },
+      { kind: "text", value: " 3, y " },
+      { kind: "symbol", value: "\u2265" },
+      { kind: "text", value: " 0, a " },
+      { kind: "symbol", value: "\u2260" },
+      { kind: "text", value: " b, P " },
+      { kind: "symbol", value: "\u2192" },
+      { kind: "text", value: " Q" },
     ]);
   });
 });
@@ -296,6 +311,77 @@ describe("parseQuestionStem", () => {
       const parsed = parseQuestionStem(q.question);
       expect(parsed.primaryVisualKind, `Unexpected visual for ${q.id}`).toBe("none");
       expect(parsed.hasRichVisual).toBe(false);
+    }
+
+    // Regression checks for screenshot stems & multiline P/Q cards:
+    // 1. Nested ellipsis + 4-level radical strips prose cleanly into math-spotlight without duplicating stem
+    const hardQr06 =
+      "Hitung hasil paling tepat dari [(1/(1x2) + 1/(2x3) + 1/(3x4) + ... + 1/(15x16)) x 64] + [((8,4^2 - 1,6^2) / 6,8) x (125^(2/3) / 5)] - akar(21 + akar(12 + akar(13 + akar(9)))) = ...";
+    const parsedHard06 = parseQuestionStem(hardQr06);
+    expect(parsedHard06.primaryVisualKind).toBe("math-spotlight");
+    expect(parsedHard06.blocks).toEqual([
+      { kind: "prose", text: "Hitung hasil paling tepat dari:" },
+      {
+        kind: "math-spotlight",
+        expression:
+          "[(1/(1x2) + 1/(2x3) + 1/(3x4) + ... + 1/(15x16)) x 64] + [((8,4^2 - 1,6^2) / 6,8) x (125^(2/3) / 5)] - akar(21 + akar(12 + akar(13 + akar(9))))",
+      },
+    ]);
+
+    // 2. Two-sentence quadratic stem preserves Sentence 1 + extracts Sentence 2 full expression (never "2 - 4")
+    const extQr05 =
+      "Diketahui bilangan real a memenuhi persamaan kuadrat a^2 - 4a + 1 = 0. Nilai eksak dari (a^3 + 1/a^3) - 2(a^2 + 1/a^2) + [(68,75% dari 48) / (37,5% dari 8)] adalah ...";
+    const parsedExt05 = parseQuestionStem(extQr05);
+    expect(parsedExt05.primaryVisualKind).toBe("math-spotlight");
+    expect(parsedExt05.blocks).toEqual([
+      {
+        kind: "prose",
+        text: "Diketahui bilangan real a memenuhi persamaan kuadrat a^2 - 4a + 1 = 0. Nilai eksak dari:",
+      },
+      {
+        kind: "math-spotlight",
+        expression: "(a^3 + 1/a^3) - 2(a^2 + 1/a^2) + [(68,75% dari 48) / (37,5% dari 8)]",
+      },
+    ]);
+
+    // 3. Division ':' inside formula is NOT split at division colon
+    const p16Qr02 =
+      "Tanpa memakai kalkulator, sederhanakan operasi pembagian campuran akar dan desimal di bawah ini:\n  (akar(3.844) x 2,75) : (0,6875 x 0,8) = ...\n  Pasangan bagi bilangan bulat manakah yang menghasilkan kuosien tepat sama?";
+    const parsedP16Qr02 = parseQuestionStem(p16Qr02);
+    expect(parsedP16Qr02.blocks).toEqual([
+      {
+        kind: "prose",
+        text: "Tanpa memakai kalkulator, sederhanakan operasi pembagian campuran akar dan desimal di bawah ini:",
+      },
+      { kind: "math-spotlight", expression: "(akar(3.844) x 2,75) : (0,6875 x 0,8)" },
+      {
+        kind: "prose",
+        text: "Pasangan bagi bilangan bulat manakah yang menghasilkan kuosien tepat sama?",
+      },
+    ]);
+
+    // 4. Algebraic X/Y quadratic, discount percentage, and CPM sum never emit garbage math-spotlight
+    const noSpotlightStems = [
+      "Sebuah parameter real m dibatasi oleh syarat jarak mutlak |2m - 5| < 3. Bandingkan besar nilai fungsi kuadrat X = m^2 - 4m + 7 terhadap konstanta Y = 7 pada seluruh rentang m yang sah!",
+      "Pada penjualan ritel, ia menetapkan diskon bertingkat 20% + 10% dari harga label.",
+      "Jalur Atas (P -> Q) memakan waktu 6 + 4 = 10 hari sebelum penggabungan ke S.",
+    ];
+    for (const s of noSpotlightStems) {
+      expect(parseQuestionStem(s).primaryVisualKind).toBe("none");
+    }
+
+    // 5. Multiline P = / Q = upgrades to quantity-cards cleanly
+    const tbsQuant =
+      "Untuk bilangan real x dengan x < \u22122, bandingkan P dan Q.\n\nP = \u221a(x\u00b2 + 4x + 4) \u2212 x\nQ = 2\n\nTentukan hubungan yang berlaku pada domain soal.";
+    const parsedTbs = parseQuestionStem(tbsQuant);
+    expect(parsedTbs.primaryVisualKind).toBe("quantity-cards");
+    const tbsCards = parsedTbs.blocks.find((b) => b.kind === "quantity-cards");
+    expect(tbsCards?.kind).toBe("quantity-cards");
+    if (tbsCards?.kind === "quantity-cards") {
+      expect(tbsCards.items).toEqual([
+        { label: "P", expression: "\u221a(x\u00b2 + 4x + 4) \u2212 x" },
+        { label: "Q", expression: "2" },
+      ]);
     }
   });
 });

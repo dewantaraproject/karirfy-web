@@ -294,8 +294,27 @@ describe("Module-style Jewel Glass Quiz Visuals Upgrade", () => {
     expect(container.querySelector(".q-frac-num")?.textContent?.trim()).toBe("1");
     expect(container.querySelector(".q-frac-den")?.textContent?.trim()).toBe("3");
     expect(container.querySelectorAll(".q-radical").length).toBe(2);
-    expect(container.querySelector(".q-radical-prefix")?.textContent?.trim()).toBe("12");
+    expect(container.querySelector("svg.q-radical-hook path")?.getAttribute("vector-effect")).toBe(
+      "non-scaling-stroke",
+    );
+    expect(container.querySelector(".q-radical-prefix")?.textContent).toBe("12");
     expect(container.querySelector("sup")?.textContent).toBe("²");
+
+    // Dedicated formula spotlight renders cleanly without duplicating the full expression in .qv-prose
+    act(() => {
+      root.render(
+        <QuestionStructuredStem
+          question={{
+            type: "Quantitative Reasoning",
+            category: "TIU Numerik - Hitung Cepat",
+            question:
+              "Hitung hasil paling tepat dari [(1/(1x2) + 1/(2x3)) x 6] - akar(21 + akar(13 + akar(9))) = ...",
+          }}
+        />,
+      );
+    });
+    expect(container.querySelector(".qv-prose")?.textContent).toBe("Hitung hasil paling tepat dari:");
+    expect(container.querySelectorAll(".qv-formula-expr .q-radical").length).toBe(3);
 
     // Verify CSS rules center .matrix-grid and style .qv-stem / .q-radical
     const indexCss = fs.readFileSync(path.resolve(__dirname, "../../index.css"), "utf8");

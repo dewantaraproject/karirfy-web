@@ -87,7 +87,7 @@ function renderTokens(
     return (
       <span key={key} className="q-radical">
         {token.prefix ? (
-          <span className="q-radical-prefix">{token.prefix.trim()} </span>
+          <span className="q-radical-prefix">{token.prefix.trim()}</span>
         ) : null}
         <span className="q-radical-box">
           <span className="q-frac-sr">{needsSrParens ? "√(" : "√"}</span>
@@ -98,12 +98,13 @@ function renderTokens(
             aria-hidden="true"
           >
             <path
-              d="M1 11.5 L3.2 11.5 L5.6 18.2 L10.6 1 L12 1"
+              d="M1 11.5 L3.2 11.5 L5.6 18.6 L10.6 0.75 L12 0.75"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.65"
               strokeLinecap="round"
               strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
             />
           </svg>
           <span className="q-radicand">{bodyNode}</span>

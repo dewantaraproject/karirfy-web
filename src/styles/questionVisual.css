@@ -1304,6 +1304,7 @@
   display: inline-flex;
   align-items: baseline;
   vertical-align: baseline;
+  white-space: nowrap;
   margin: 0 1px;
 }
 
@@ -1332,10 +1333,14 @@
   display: inline-flex;
   align-items: baseline;
   border-top: 1.5px solid currentColor;
-  padding: 1px 3.5px 0 2px;
-  line-height: 1.2;
-  margin-top: 0.05em;
+  padding: 2px 3.5px 0 2px;
+  line-height: 1.25;
+  margin-top: 0;
   font-variant-numeric: tabular-nums;
+}
+
+.q-radicand .q-radical-box {
+  margin-top: 2px;
 }
 
 .q-route-chain {
@@ -1826,11 +1831,14 @@
 }
 
 .qv-formula-expr {
-  font-size: 1.16em;
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: clamp(0.95rem, 1.45vw, 1.12rem);
   font-weight: 800;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
-  line-height: 1.5;
+  line-height: 1.8;
+  overflow-wrap: break-word;
 }
 
 /* Roman & Sufficiency Statement Cards */

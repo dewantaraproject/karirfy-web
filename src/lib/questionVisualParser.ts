@@ -90,6 +90,8 @@ const TABLE_DIVIDER_RE = /^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$/;
 const ROMAN_STMT_RE = /^\s*\((I|II|III|IV|V|VI)\)\s+(.+)$/;
 const NUM_STMT_RE = /^\s*\((\d+)\)\s+(.+)$/;
 const MULTILINE_QUANT_RE = /^\s*((?:Kuantitas|Kolom)\s+[A-Z])\s*[:=]\s*(.+)$/i;
+const SINGLE_LETTER_QUANT_RE = /^\s*([PQRXYZ])\s*=\s*(.+)$/;
+const PAIRED_SINGLE_LETTER_SETS = new Set(["P,Q", "P,Q,R", "X,Y", "X,Y,Z"]);
 const NUMERIC_CELL_RE =
   /^(?:[+-]?\s*(?:Rp\.?\s*)?\d[\d.,]*(?:\s*(?:%|persen|unit|paket|ruang|orang|hari|jam|menit|detik|kg|ton|liter|l|eks|eksemplar|buah|lembar|juta|jt|ribu|rb|m|cm|km|ha|m\^?2|cm\^?2))?|\?)$/i;
 
@@ -149,7 +151,10 @@ function isDivisionContext(text: string, wsStart: number, afterEnd: number): boo
   const left = text.slice(Math.max(0, wsStart - 24), wsStart);
   const right = text.slice(afterEnd, Math.min(text.length, afterEnd + 24));
 
-  // Any decimal comma/fraction/paren/exponent operand strongly implies division
+  // Relational operators: <= -> ≤, >= -> ≥, != -> ≠
+  // Arrows (inline prose): <-> -> ↔, -> -> →
+  // Tight digit x digit: 1x2 -> 1×2, 3x3 -> 3×3 (excluding hex 0x...)
+  // Variable `a x` or `b y` stays literal.
   if (/\d,\d\s*$/.test(left) || /^\s*\d+,\d/.test(right)) return true;
   if (/(?:\d+\/\d+|\))\s*$/.test(left) || /^\s*(?:\(|akar|sqrt|\u221a|\d+\/\d+)/i.test(right)) {
     return true;
@@ -177,6 +182,33 @@ export function tokenizeInlineMath(text: string): InlineMathToken[] {
     const rest = text.slice(i);
     const prevChar = i > 0 ? text[i - 1] : "";
     const boundaryBefore = i === 0 || !/[A-Za-z0-9_.]/.test(prevChar);
+
+    // 0. Relational operators & inline arrows
+    if (rest.startsWith("<->")) {
+      tokens.push({ kind: "symbol", value: "\u2194" });
+      i += 3;
+      continue;
+    }
+    if (rest.startsWith("->")) {
+      tokens.push({ kind: "symbol", value: "\u2192" });
+      i += 2;
+      continue;
+    }
+    if (rest.startsWith("<=")) {
+      tokens.push({ kind: "symbol", value: "\u2264" });
+      i += 2;
+      continue;
+    }
+    if (rest.startsWith(">=")) {
+      tokens.push({ kind: "symbol", value: "\u2265" });
+      i += 2;
+      continue;
+    }
+    if (rest.startsWith("!=")) {
+      tokens.push({ kind: "symbol", value: "\u2260" });
+      i += 2;
+      continue;
+    }
 
     // 1. Radicals: optional numeric/single-var prefix + akar(...)/sqrt(...)/√(...)
     if (boundaryBefore) {
@@ -280,9 +312,9 @@ export function tokenizeInlineMath(text: string): InlineMathToken[] {
       }
     }
 
-    // 3. Mixed & simple numeric fractions
+    // 3. Mixed & simple numeric fractions (negative lookahead excludes '^' so 1/2^2 renders 1/2²)
     if (i === 0 || !/[A-Za-z0-9_.,/]/.test(prevChar)) {
-      const mixedMatch = rest.match(/^(\d+)\s+(\d+)\/(\d+)(%?)(?![A-Za-z0-9_./])/);
+      const mixedMatch = rest.match(/^(\d+)\s+(\d+)\/(\d+)(%?)(?![A-Za-z0-9_./^])/);
       if (mixedMatch) {
         const whole = mixedMatch[1];
         const num = mixedMatch[2];
@@ -301,7 +333,7 @@ export function tokenizeInlineMath(text: string): InlineMathToken[] {
         }
       }
 
-      const fracMatch = rest.match(/^(\d+)\/(\d+)(%?)(?![A-Za-z0-9_./])/);
+      const fracMatch = rest.match(/^(\d+)\/(\d+)(%?)(?![A-Za-z0-9_./^])/);
       if (fracMatch) {
         const num = fracMatch[1];
         const den = fracMatch[2];
@@ -341,7 +373,20 @@ export function tokenizeInlineMath(text: string): InlineMathToken[] {
       }
     }
 
-    // 5. Numeric `x` -> × and division `:` -> ÷
+    // 5a. Tight digit multiplication: 1x2, 15x16, 3x3 (skip hex 0x...)
+    if (
+      text[i] === "x" &&
+      i > 0 &&
+      /\d/.test(prevChar) &&
+      /\d/.test(text[i + 1] ?? "") &&
+      !(prevChar === "0" && (i === 1 || !/[A-Za-z0-9]/.test(text[i - 2])))
+    ) {
+      tokens.push({ kind: "symbol", value: "\u00d7" });
+      i += 1;
+      continue;
+    }
+
+    // 5b. Numeric `x` -> × and division `:` -> ÷
     if (/\s/.test(text[i])) {
       const opMatch = rest.match(/^(\s+)(x|:)(\s+)/);
       if (opMatch) {
@@ -905,77 +950,163 @@ function tryParseMultilineQuantities(
     items.push({ label: m[1].trim(), expression: m[2].trim() });
     idx += 1;
   }
-  return items.length >= 2 ? { items, endIdx: idx } : null;
+  if (items.length >= 2) {
+    return { items, endIdx: idx };
+  }
+
+  // Paired P = ... / Q = ... (+ R = ...) or X = ... / Y = ... (+ Z = ...) lines
+  const firstSingle = lines[startIdx].match(SINGLE_LETTER_QUANT_RE);
+  if (firstSingle && (firstSingle[1] === "P" || firstSingle[1] === "X")) {
+    const singleItems: ParsedQuantityItem[] = [];
+    let sIdx = startIdx;
+    while (sIdx < lines.length) {
+      const line = lines[sIdx];
+      if (!line.trim()) {
+        if (
+          singleItems.length > 0 &&
+          sIdx + 1 < lines.length &&
+          SINGLE_LETTER_QUANT_RE.test(lines[sIdx + 1])
+        ) {
+          sIdx += 1;
+          continue;
+        }
+        break;
+      }
+      const m = line.match(SINGLE_LETTER_QUANT_RE);
+      if (!m) break;
+      singleItems.push({
+        label: m[1],
+        expression: m[2].trim().replace(/\.$/, "").trim(),
+      });
+      sIdx += 1;
+    }
+    const labelKey = singleItems.map((it) => it.label).join(",");
+    if (PAIRED_SINGLE_LETTER_SETS.has(labelKey)) {
+      return { items: singleItems, endIdx: sIdx };
+    }
+  }
+
+  return null;
 }
 
-function tryParseMathSpotlight(prose: string): string | null {
+function hasBalancedBrackets(text: string): boolean {
+  const stack: string[] = [];
+  for (const ch of text) {
+    if (ch === "(" || ch === "[") stack.push(ch);
+    else if (ch === ")") {
+      if (stack.pop() !== "(") return false;
+    } else if (ch === "]") {
+      if (stack.pop() !== "[") return false;
+    }
+  }
+  return stack.length === 0;
+}
+
+function isValidSpotlightExpr(raw: string, fullProse: string): boolean {
+  const expr = raw.replace(/\s*(?:=|\badalah\b)\s*(?:\.\.\.|\u2026|\?)?\s*$/i, "").trim();
+  if (expr.length < 5 || !hasBalancedBrackets(expr)) return false;
+  // Reject multi-word prose phrases inside expression (`dari` is allowed as math connective: 15% dari 80)
+  if (/\b(?!dari\b)[A-Za-z]{3,}\s+(?!dari\b)[A-Za-z]{3,}\b/i.test(expr)) return false;
+  // Reject units like 52 m x 36 m or 8 cm x 5 cm
+  if (/\b(?:cm|mm|km|m|kg|ton|liter|jam|menit|detik|hari|orang|unit)\s+[x\u00d7]/i.test(expr)) {
+    return false;
+  }
+  if (/[x\u00d7]\s*\d+(?:[.,]\d+)?\s*(?:cm|mm|km|m)\b/i.test(expr)) {
+    return false;
+  }
+  const hasArith =
+    /(?:akar|sqrt|\u221a)\s*\(/i.test(expr) ||
+    /\^/.test(expr) ||
+    /\s[+*\u00d7\u00f7/]\s/.test(expr) ||
+    /\s-\s/.test(expr) ||
+    /(?:\d|%|pi|\))\s*x\s*(?:\d|\(|akar|sqrt|\u221a|pi\b)/i.test(expr) ||
+    /(?:\d,\d|\))\s*:\s*(?:\d|\(|akar|sqrt|\d+\/\d+)/i.test(expr) ||
+    (/\b(?:pembagian|dibagi|operasi)\b/i.test(fullProse) &&
+      !/\bskala\b/i.test(fullProse) &&
+      /\d[\d.,]*\s*:\s*\d[\d.,]*/.test(expr));
+
+  if (!hasArith) return false;
+  if (/^\d{1,2}:\d{2}$/.test(expr)) return false;
+  if (/^\d+\s*:\s*\d+\s*:\s*\d+$/.test(expr)) return false;
+  return true;
+}
+
+function splitLeadSentenceAndExpr(lhs: string): { lead: string; expr: string } {
+  // Match a prose intro colon (preceded by letters, never a division operator like `) : (` or `2,25 : 0,625`)
+  const proseColonMatch = lhs.match(/^([^\n]*?[A-Za-z]{2,}:)\s+([\s\S]+)$/);
+  if (proseColonMatch && proseColonMatch[2].trim().length >= 5) {
+    return {
+      lead: proseColonMatch[1].trim(),
+      expr: proseColonMatch[2].trim(),
+    };
+  }
+
+  const working = lhs.trim();
+  const cueRe =
+    /^(.*?\b(?:hitung(?:lah)?|tentukan(?:lah)?|sederhanakan|nilai|hasil)(?:\s+(?:yang|paling|eksak|pasti|tepat|akhir|operasi|hitung|nilai|hasil))*\s+dari(?:\s+operasi(?:\s+hitung)?)?)\s*:?\s*(.+)$/i;
+  const cueMatch = working.match(cueRe);
+  if (cueMatch) {
+    return {
+      lead: `${cueMatch[1].trim().replace(/[:\s]+$/, "")}:`,
+      expr: cueMatch[2].trim(),
+    };
+  }
+
+  // Fallback sentence boundary (ignoring ellipsis `...` and decimals)
+  const sentMatch = working.match(/^(.+?(?<!\.)\.(?!\.))\s+([^.].*)$/);
+  if (sentMatch && hasBalancedBrackets(sentMatch[1])) {
+    return { lead: sentMatch[1].trim(), expr: sentMatch[2].trim() };
+  }
+
+  return { lead: "", expr: working };
+}
+
+function tryExtractMathSpotlight(
+  prose: string,
+): { before: string; expression: string; after: string; stripFromProse: boolean } | null {
   if (!prose.trim()) return null;
 
-  const isValidSpotlightExpr = (raw: string): boolean => {
-    const expr = raw.replace(/\s*=\s*(?:\.\.\.|\u2026|\?)?\s*$/, "").trim();
-    if (expr.length < 5) return false;
-    // Reject units like 52 m x 36 m or 8 cm x 5 cm
-    if (/\b(?:cm|mm|km|m|kg|ton|liter|jam|menit|detik|hari|orang|unit)\s+[x\u00d7]/i.test(expr)) {
-      return false;
-    }
-    if (/[x\u00d7]\s*\d+(?:[.,]\d+)?\s*(?:cm|mm|km|m)\b/i.test(expr)) {
-      return false;
-    }
-    // Must contain arithmetic operations
-    const hasArith =
-      /(?:akar|sqrt|\u221a)\s*\(/i.test(expr) ||
-      /\^/.test(expr) ||
-      /\s[+*\u00d7\u00f7/]\s/.test(expr) ||
-      /\s-\s/.test(expr) ||
-      /(?:\d|%|pi|\))\s+x\s+(?:\d|\(|akar|sqrt|\u221a|pi\b)/i.test(expr) ||
-      /(?:\d,\d|\))\s*:\s*(?:\d|\(|akar|sqrt|\d+\/\d+)/i.test(expr) ||
-      (/\b(?:pembagian|dibagi|operasi)\b/i.test(prose) &&
-        !/\bskala\b/i.test(prose) &&
-        /\d[\d.,]*\s*:\s*\d[\d.,]*/.test(expr));
-
-    if (!hasArith) return false;
-    if (/^\d{1,2}:\d{2}$/.test(expr)) return false;
-    if (/^\d+\s*:\s*\d+\s*:\s*\d+$/.test(expr)) return false;
-    return true;
-  };
-
-  // Strategy 1: Target expression ending in `= ...` or `= ?` (allowing division ':' inside math expr)
-  const eqTargetMatch = prose.match(/^(.*?)\s*=\s*(?:\.\.\.|\u2026|\?)(?=\s|$|[.?!])/m);
-  if (eqTargetMatch) {
-    let lhs = eqTargetMatch[1].trim();
-    const introSplit = lhs.match(/^.*[A-Za-z]{2,}\s*:\s+(.+)$/);
-    if (introSplit) {
-      lhs = introSplit[1].trim();
-    } else {
-      const verbMatch = lhs.match(
-        /^.*?\b(?:berikut|nilai(?:\s+tepat)?\s+dari|hasil(?:\s+(?:tepat|operasi(?:\s+hitung)?))?\s+dari|hitunglah|tentukan(?:\s+nilai)?|sederhanakan)\s*:?\s+(.+)$/i,
-      );
-      if (verbMatch) lhs = verbMatch[1].trim();
-    }
-    if (isValidSpotlightExpr(lhs)) {
-      return lhs;
-    }
-  }
-
-  // Strategy 2: Expression introduced after `berikut:` / `nilai dari` / `hasil dari` / `operasi` / `perkalian` / `pembagian`
-  const leadMatch = prose.match(
-    /(?:\b(?:berikut|nilai(?:\s+tepat)?\s+dari|hasil(?:\s+tepat)?\s+dari|operasi(?:\s+(?:perkalian|pembagian))?|bentuk\s+(?:perkalian|pembagian)|menghitung(?:\s+cepat)?(?:\s+nilai)?)\s*:?\s+)((?:\(*(?:(?:akar|sqrt)\s*\([^)]*\)|\u221a[^\s)]+|\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\/\d+)?%?|\^[(-]?\w+\)?))(?:\s*(?:[+\-*/\u00d7\u00f7:^]|x|dari)\s*\(*(?:(?:akar|sqrt)\s*\([^)]*\)|\u221a[^\s)]+|\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\/\d+)?%?|\^[(-]?\w+\)?)\)*)+)/i,
+  // Strategy 1: Target expression line/sentence ending in `= ...` / `= ?` OR `adalah ...`
+  // Extract cleanly into `before` + `math-spotlight` + `after` with ZERO duplication.
+  const eqTargetMatch = prose.match(
+    /^(.*?)\s*(?:=\s*(?:\.\.\.|\u2026|\?)|(?<=\S)\s+adalah\s+(?:\.\.\.|\u2026|\?))(?=\s*$|\s*\n|[.?!])/m,
   );
-  if (leadMatch && isValidSpotlightExpr(leadMatch[1])) {
-    return leadMatch[1].replace(/[.,;?]+$/, "").trim();
+  if (eqTargetMatch) {
+    const fullMatchIdx = eqTargetMatch.index ?? 0;
+    const prefixLines = prose.slice(0, fullMatchIdx).trim();
+    const matchedLhs = eqTargetMatch[1].trim();
+    const tailAfter = prose
+      .slice(fullMatchIdx + eqTargetMatch[0].length)
+      .replace(/^[.\s]+/, "")
+      .trim();
+
+    const { lead, expr } = splitLeadSentenceAndExpr(matchedLhs);
+    if (isValidSpotlightExpr(expr, prose)) {
+      const beforeParts = [prefixLines, lead].filter(Boolean);
+      return {
+        before: beforeParts.join("\n").trim(),
+        expression: expr,
+        after: tailAfter,
+        stripFromProse: true,
+      };
+    }
   }
 
-  // Strategy 3: Standalone arithmetic binary expression like `48 x 12,5`, `36% x 125`, `8,75 : 0,25`
-  const binaryRe =
-    /((?:\(*(?:(?:akar|sqrt)\s*\([^)]*\)|\u221a\S+|\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\/\d+)?%?(?:\^(?:\([^)]+\)|-?[0-9]+|n))?)\)*)(?:\s+(?:[+\-*/\u00d7\u00f7:]|x)\s+(?:\(*(?:(?:akar|sqrt)\s*\([^)]*\)|\u221a\S+|\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\/\d+)?%?(?:\^(?:\([^)]+\)|-?[0-9]+|n))?)\)*))+)/gi;
+  // Strategy 2 & 3: Inline equivalence prompts (e.g. cpns26_tiu_setara_01..06: "48 x 12,5", "8,75 : 0,25").
+  // Restrict to explicit multiplication/division so polynomial subtractions (a^2 - 4a) or sums (6 + 4 = 10) never match.
+  const binaryMulDivRe =
+    /(?<![A-Za-z0-9_^])((?:\(*(?:(?:akar|sqrt)\s*\([^)]*\)|\u221a\([^)]*\)|\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\/\d+)?%?)\)*)(?:\s+(?:[*\u00d7\u00f7/:]|x)\s+(?:\(*(?:(?:akar|sqrt)\s*\([^)]*\)|\u221a\([^)]*\)|\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\/\d+)?%?)\)*))+)(?![A-Za-z0-9_^])/gi;
 
-  for (const m of prose.matchAll(binaryRe)) {
+  for (const m of prose.matchAll(binaryMulDivRe)) {
     const candidate = m[1].replace(/[.,;?]+$/, "").trim();
     const startIdx = m.index ?? 0;
+    const endIdx = startIdx + m[1].length;
     const leftSlice = prose.slice(Math.max(0, startIdx - 18), startIdx);
+    const rightSlice = prose.slice(endIdx, Math.min(prose.length, endIdx + 12));
     if (/\b(?:skala|perbandingan|pukul|jam)\s*$/i.test(leftSlice)) continue;
-    if (isValidSpotlightExpr(candidate)) {
-      return candidate;
+    if (/^\s*=/.test(rightSlice)) continue;
+    if (isValidSpotlightExpr(candidate, prose)) {
+      return { before: prose, expression: candidate, after: "", stripFromProse: false };
     }
   }
 
@@ -1013,7 +1144,11 @@ export function parseQuestionStem(questionText: string): ParsedQuestionVisuals {
   let proseBuf: string[] = [];
 
   const flushProse = () => {
-    const joined = proseBuf.join("\n").trim();
+    const joined = proseBuf
+      .map((line) => line.trim())
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
     if (joined) segments.push({ kind: "prose", text: joined });
     proseBuf = [];
   };
@@ -1089,10 +1224,27 @@ export function parseQuestionStem(questionText: string): ParsedQuestionVisuals {
 
   // 4. Math spotlight only if no table / graph / sequence / quantity-cards / statements matched
   if (!hasStructural) {
-    const spotlight = tryParseMathSpotlight(raw);
-    if (spotlight) {
-      blocks = [...blocks, { kind: "math-spotlight", expression: spotlight }];
+    const nextBlocks: QuestionStemBlock[] = [];
+    let matchedSpotlight = false;
+    for (const b of blocks) {
+      if (!matchedSpotlight && b.kind === "prose") {
+        const spot = tryExtractMathSpotlight(b.text);
+        if (spot) {
+          matchedSpotlight = true;
+          if (spot.stripFromProse) {
+            if (spot.before) nextBlocks.push({ kind: "prose", text: spot.before });
+            nextBlocks.push({ kind: "math-spotlight", expression: spot.expression });
+            if (spot.after) nextBlocks.push({ kind: "prose", text: spot.after });
+          } else {
+            nextBlocks.push(b);
+            nextBlocks.push({ kind: "math-spotlight", expression: spot.expression });
+          }
+          continue;
+        }
+      }
+      nextBlocks.push(b);
     }
+    blocks = nextBlocks;
   }
 
   const kinds = new Set(blocks.map((b) => b.kind));

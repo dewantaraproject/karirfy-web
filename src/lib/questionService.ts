@@ -269,6 +269,25 @@ export function getSkdRelativePackageIndex(packageIndex: number): number {
   return Math.max(1, idx);
 }
 
+export function getSkdBandIdPrefix(band?: SkdPackageBand): string | null {
+  switch (band) {
+    case "hard":
+      return SKD_HARD_ID_PREFIX;
+    case "extreme":
+      return SKD_EXTREME_ID_PREFIX;
+    case "p13":
+      return SKD_P13_ID_PREFIX;
+    case "p14":
+      return SKD_P14_ID_PREFIX;
+    case "p15":
+      return SKD_P15_ID_PREFIX;
+    case "p16":
+      return SKD_P16_ID_PREFIX;
+    default:
+      return null;
+  }
+}
+
 export function getQuestionSkdBand(q: Pick<QuestionItem, "id">): SkdPackageBand {
   const idLower = String(q.id ?? "").trim().toLowerCase();
   if (idLower.startsWith(SKD_P16_ID_PREFIX)) return "p16";
@@ -1445,6 +1464,10 @@ export async function fetchQuizQuestions(
     const categories = Array.from(new Set(config.assessmentCategories));
     const isSkdBlueprint = isCpnsSkdAssessmentConfig(config);
     const isPure2026Skd = isPureCpns2026AssessmentConfig(config);
+    const tryoutBandPrefix =
+      isSkdBlueprint && config.tryoutPackageIndex
+        ? getSkdBandIdPrefix(getSkdPackageBand(config.tryoutPackageIndex))
+        : null;
     const perCat = Math.floor(config.totalQuestions / categories.length);
     let remainder = config.totalQuestions % categories.length;
     const batchOptions = createBatchFetchOptions(options);
@@ -1459,17 +1482,20 @@ export async function fetchQuizQuestions(
         .filter((type) => config.categoryQuotas?.[type] !== 0)
         .map((type) => loadQuestionPool(
           () => {
-            const query = supabase.from("questions").select(QUESTION_SELECT).eq("type", type);
+            const baseQuery = supabase.from("questions").select(QUESTION_SELECT).eq("type", type);
+            const scopedQuery = tryoutBandPrefix
+              ? baseQuery.like("id", `${tryoutBandPrefix}%`)
+              : baseQuery;
             return config.tryoutPackageIndex
-              ? query.order("id", { ascending: true }).limit(450)
-              : query.limit(450);
+              ? scopedQuery.order("id", { ascending: true }).limit(450)
+              : scopedQuery.limit(450);
           },
-          [type], 5500, batchOptions,
+          [type], 12000, batchOptions,
         )))).flat()
         : await loadQuestionPool(
         () => supabase.from("questions").select(QUESTION_SELECT)
           .in("type", categories).limit(Math.max(500, config.totalQuestions * 4)),
-        categories, 5500, batchOptions,
+        categories, 12000, batchOptions,
       );
 
     const difficulty = config.studySession?.kind === "diagnostic" ? await loadItemDifficulty(pool) : undefined;

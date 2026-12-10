@@ -15,6 +15,7 @@ import {
   deduplicateQuestionContent,
   filterSkdCategoryPool,
   getQuestionSkdBand,
+  getSkdBandIdPrefix,
   getSkdPackageBand,
   getSkdRelativePackageIndex,
   isCpnsSkdAssessmentConfig,
@@ -780,5 +781,12 @@ describe("Wave 1A CPNS SKD Stratified Blueprint, SVG Fidelity, Remapper, Remedia
     for (const idx of [1, 2, 3, 4, 5, 6, 7, 8]) {
       expect(pakets[idx - 1]!.cardVariant).toBeUndefined();
     }
+    expect(getSkdBandIdPrefix("standard")).toBeNull();
+    expect(getSkdBandIdPrefix("hard")).toBe("cpns26_hard_");
+    expect(getSkdBandIdPrefix("extreme")).toBe("cpns26_ext_");
+    expect(getSkdBandIdPrefix("p13")).toBe("cpns26_p13_");
+    expect(getSkdBandIdPrefix("p14")).toBe("cpns26_p14_");
+    expect(getSkdBandIdPrefix("p15")).toBe("cpns26_p15_");
+    expect(getSkdBandIdPrefix("p16")).toBe("cpns26_p16_");
   });
 });
