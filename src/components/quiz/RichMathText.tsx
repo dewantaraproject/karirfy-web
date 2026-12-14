@@ -90,7 +90,14 @@ function renderTokens(
           <span className="q-radical-prefix">{token.prefix.trim()}</span>
         ) : null}
         <span className="q-radical-box">
-          <span className="q-frac-sr">{needsSrParens ? "√(" : "√"}</span>
+          <span className="q-frac-sr">
+            {token.index === "3" ? (needsSrParens ? "∛(" : "∛") : needsSrParens ? "√(" : "√"}
+          </span>
+          {token.index ? (
+            <sup className="q-radical-index" aria-hidden="true">
+              {token.index}
+            </sup>
+          ) : null}
           <svg
             className="q-radical-hook"
             viewBox="0 0 12 20"

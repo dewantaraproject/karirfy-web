@@ -151,7 +151,8 @@ export function isQuotaExemptAttempt(
     cat.startsWith("review jatuh tempo") ||
     cat.startsWith("tryout akhir pekan") ||
     cat.startsWith("drill") ||
-    cat.startsWith("ketahanan fokus kraepelin · sprint")
+    cat.startsWith("ketahanan fokus kraepelin · sprint") ||
+    cat.startsWith("lab mencongak")
   );
 }
 

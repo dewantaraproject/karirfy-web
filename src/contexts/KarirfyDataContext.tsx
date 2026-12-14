@@ -99,6 +99,7 @@ import {
   type QuizDraft,
 } from "../lib/quizDraft";
 import type { KraepelinEvaluation } from "../lib/kraepelinEngine";
+import { MENCONGAK_MODES, MENCONGAK_OPERATIONS, type MencongakEvaluation } from "../lib/mencongakEngine";
 
 export interface QuotaPromptState {
   reason: QuotaLockReason;
@@ -249,6 +250,10 @@ interface KarirfyDataContextValue {
   recordKraepelinAttempt: (
     evaluation: KraepelinEvaluation,
     presetTitle: string,
+    durationSec: number,
+  ) => Promise<void>;
+  recordMencongakAttempt: (
+    evaluation: MencongakEvaluation,
     durationSec: number,
   ) => Promise<void>;
   markArtifactRead: (id: number | string) => Promise<void>;
@@ -1016,6 +1021,58 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [userId],
   );
 
+  const recordMencongakAttempt = useCallback(
+    async (evaluation: MencongakEvaluation, durationSec: number) => {
+      const opLabel =
+        MENCONGAK_OPERATIONS.find((o) => o.key === evaluation.operation)?.label ??
+        evaluation.operation;
+      const modeLabel =
+        MENCONGAK_MODES.find((m) => m.key === evaluation.mode)?.label ?? evaluation.mode;
+      const attemptId = newOfflineAttemptId();
+      const attemptRecord: AttemptRecord = {
+        id: attemptId,
+        user_id: userId ?? "guest",
+        created_at: new Date().toISOString(),
+        attempt_type: "exercise",
+        subject_category: `Lab Mencongak · ${opLabel} (${modeLabel})`,
+        score: evaluation.compositeScore,
+        total_questions: Math.max(1, evaluation.totalAnswered),
+        correct_answers_count: evaluation.totalCorrect,
+        time_taken_seconds: Math.max(1, Math.round(durationSec)),
+      };
+
+      setAttempts((prev) => {
+        const next = [attemptRecord, ...prev];
+        if (!userId) {
+          try {
+            localStorage.setItem(
+              KIPRAH_STORAGE_KEYS.guestAttempts,
+              JSON.stringify(next.slice(0, 80)),
+            );
+          } catch {
+            // ignore
+          }
+        }
+        return next;
+      });
+
+      if (userId) {
+        const queued = {
+          localAttemptId: attemptId,
+          userId,
+          attempt: attemptRecord,
+          answers: [],
+        };
+        const uploaded = await uploadOfflineAttempt(queued);
+        if (!uploaded) {
+          await enqueueOfflineAttempt(queued);
+        }
+        scheduleStudyVaultPush(userId, 600);
+      }
+    },
+    [userId],
+  );
+
   const markArtifactReadHandler = useCallback(
     async (id: number | string) => {
       const strId = String(id);
@@ -1243,6 +1300,7 @@ export const KarirfyDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         closeQuizSession,
         completeQuizSession,
         recordKraepelinAttempt,
+        recordMencongakAttempt,
         markArtifactRead: markArtifactReadHandler,
         toggleBookmark,
         updateQuestionNote,

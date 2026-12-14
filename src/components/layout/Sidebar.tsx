@@ -4,6 +4,7 @@ import {
   Activity,
   BarChart3,
   BookOpen,
+  Calculator,
   CalendarClock,
   ChevronRight,
   Clock,
@@ -36,6 +37,7 @@ export type NavTabId =
   | "mistakes"
   | "cv-studio"
   | "kraepelin"
+  | "mencongak"
   | "artifacts"
   | "settings";
 
@@ -101,6 +103,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { id: "cv-studio", label: "Studio CV ATS", icon: FileText },
         { id: "kraepelin", label: "Lab Kraepelin", icon: Activity },
+        { id: "mencongak", label: "Lab Mencongak", icon: Calculator },
       ],
     },
     {

@@ -46,6 +46,12 @@ describe("tokenizeInlineMath", () => {
       { kind: "text", value: " dan " },
       { kind: "radical", body: "0,81" },
     ]);
+
+    expect(tokenizeInlineMath("\u221a1.296 + \u221b729")).toEqual([
+      { kind: "radical", body: "1.296" },
+      { kind: "text", value: " + " },
+      { kind: "radical", body: "729", index: "3" },
+    ]);
   });
 
   it("parses mixed and numeric fractions without false positives on dates, units, or 41/110", () => {

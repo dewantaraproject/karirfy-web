@@ -22,6 +22,7 @@ export const KIPRAH_STORAGE_KEYS = {
   starStudio: "karirfy_star_studio_v1",
   dailyTodosPrefix: "kiprah_daily_todos_",
   linkedWebSessions: "karirfy_linked_web_sessions_v1",
+  mencongakProgress: "karirfy_mencongak_progress_v1",
 } as const;
 
 export function onboardedKeyForUser(userId?: string | null): string {

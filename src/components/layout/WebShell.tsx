@@ -4,6 +4,7 @@ import {
   Activity,
   BarChart3,
   BookOpen,
+  Calculator,
   CalendarClock,
   Clock,
   FileText,
@@ -47,6 +48,7 @@ const VALID_NAV_TABS = new Set<NavTabId>([
   "mistakes",
   "cv-studio",
   "kraepelin",
+  "mencongak",
   "artifacts",
   "settings",
 ]);
@@ -87,6 +89,9 @@ const CvStudioWorkstationView = lazyWithRetry(() =>
 );
 const KraepelinLabView = lazyWithRetry(() =>
   import("../career/KraepelinLabView").then((m) => ({ default: m.KraepelinLabView })),
+);
+const MencongakLabView = lazyWithRetry(() =>
+  import("../career/MencongakLabView").then((m) => ({ default: m.MencongakLabView })),
 );
 const ArtifactsLibraryView = lazyWithRetry(() =>
   import("../artifacts/ArtifactsLibraryView").then((m) => ({
@@ -357,6 +362,7 @@ export const WebShell: React.FC = () => {
       items: [
         { id: "cv-studio", label: "Studio CV ATS", icon: FileText },
         { id: "kraepelin", label: "Lab Kraepelin", icon: Activity },
+        { id: "mencongak", label: "Lab Mencongak", icon: Calculator },
       ],
     },
     {
@@ -435,7 +441,9 @@ export const WebShell: React.FC = () => {
                         onOpenExercisesTab={() => selectTab("exercises")}
                       />
                     )}
-                    {activeTab === "exercises" && <ExercisesView />}
+                    {activeTab === "exercises" && (
+                      <ExercisesView onOpenMencongak={() => selectTab("mencongak")} />
+                    )}
                     {activeTab === "assessment" && <AssessmentView />}
                     {activeTab === "statistics" && <StatisticsWorkstationView />}
                     {activeTab === "mistakes" && (
@@ -446,6 +454,7 @@ export const WebShell: React.FC = () => {
                     )}
                     {activeTab === "cv-studio" && <CvStudioWorkstationView />}
                     {activeTab === "kraepelin" && <KraepelinLabView />}
+                    {activeTab === "mencongak" && <MencongakLabView />}
                     {activeTab === "artifacts" && (
                       <ArtifactsLibraryView
                         initialArtifactId={new URLSearchParams(location.search).get("open")}

@@ -90,6 +90,11 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       { label: "Riwayat & Evaluasi (SRS)", sub: "Riwayat assessment, kelemahan & bank evaluasi SRS", tab: "mistakes" },
       { label: "Studio CV ATS Gratis", sub: "16 Template ekspor PDF & DOCX", tab: "cv-studio" },
       { label: "Lab Kraepelin", sub: "Ketahanan fokus dengan keyboard numpad", tab: "kraepelin" },
+      {
+        label: "Lab Mencongak (Hitung Cepat)",
+        sub: "Perkalian, pembagian, kuadrat, faktorial & akar dari nol (100% Gratis)",
+        tab: "mencongak",
+      },
       { label: "Pustaka Artifact", sub: "Esai konseptual & regulasi", tab: "artifacts" },
       { label: "Pengaturan & Tautan QR", sub: "Profil, Paket Pro & sinkronisasi iOS", tab: "settings" },
     ];

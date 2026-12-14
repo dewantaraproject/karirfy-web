@@ -10,7 +10,7 @@ export type QuestionPhaseTone =
 
 export type InlineMathToken =
   | { kind: "text"; value: string }
-  | { kind: "radical"; body: string; prefix?: string }
+  | { kind: "radical"; body: string; prefix?: string; index?: string }
   | { kind: "fraction"; num: string; den: string; whole?: string; suffix?: string }
   | { kind: "sup"; base: string; exp: string }
   | { kind: "symbol"; value: string };
@@ -269,10 +269,28 @@ export function tokenizeInlineMath(text: string): InlineMathToken[] {
             continue;
           }
         } else {
-          const bareSymRad = rest.match(/^\u221a([A-Za-z0-9]+(?:[.,]\d+)?)/);
+          const bareSymRad = rest.match(/^\u221a([A-Za-z0-9]+(?:[.,]\d+)*)/);
           if (bareSymRad) {
             tokens.push({ kind: "radical", body: bareSymRad[1] });
             i += bareSymRad[0].length;
+            continue;
+          }
+        }
+      }
+
+      if (text[i] === "\u221b") {
+        if (text[i + 1] === "(") {
+          const closeIdx = findMatchingParen(text, i + 1);
+          if (closeIdx > i + 1) {
+            tokens.push({ kind: "radical", body: text.slice(i + 2, closeIdx), index: "3" });
+            i = closeIdx + 1;
+            continue;
+          }
+        } else {
+          const bareCubeRad = rest.match(/^\u221b([A-Za-z0-9]+(?:[.,]\d+)*)/);
+          if (bareCubeRad) {
+            tokens.push({ kind: "radical", body: bareCubeRad[1], index: "3" });
+            i += bareCubeRad[0].length;
             continue;
           }
         }

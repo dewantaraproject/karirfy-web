@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   BookOpen,
   BookOpenCheck,
+  Calculator,
   Clock,
   Eye,
   Play,
@@ -75,7 +76,10 @@ const CHALLENGE_TOPIC_ALIASES: Record<string, string> = {
 type ExerciseSmartFilter = "ALL" | "UNTESTED" | "NEEDS_WORK" | "VISUAL";
 type DomainSelection = "ALL" | "MY_TRACK" | ExerciseDomainKey;
 
-export const ExercisesView: React.FC = () => {
+export const ExercisesView: React.FC<{ onOpenMencongak?: () => void }> = ({
+  onOpenMencongak,
+}) => {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const topicParam = (searchParams.get("topic") || "").trim();
   const incomingChallenge = useMemo(
@@ -351,6 +355,36 @@ export const ExercisesView: React.FC = () => {
             <span>{untimed ? "Tanpa Timer" : "Dengan Timer"}</span>
           </button>
         </div>
+      </div>
+
+      {/* Quick-access banner for Lab Mencongak (100% Gratis, Dari Nol) */}
+      <div className="c-rose p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0">
+            <Calculator className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-bold text-white">
+                Lab Mencongak · Hitung Cepat Tanpa Kertas Buram
+              </h2>
+              <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wider text-white">
+                100% Gratis
+              </span>
+            </div>
+            <p className="text-xs text-white/80 mt-0.5">
+              Latih perkalian, pembagian, kuadrat, faktorial, dan akar dari pola dasar hingga Sprint CAT 60 detik.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => (onOpenMencongak ? onOpenMencongak() : navigate("/dashboard/mencongak"))}
+          className="px-4 py-2 rounded-full bg-white text-[#121212] hover:bg-white/90 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 self-start sm:self-center transition-opacity"
+        >
+          <Play className="w-3.5 h-3.5" />
+          <span>Buka Lab Mencongak</span>
+        </button>
       </div>
 
       {/* Monochrome Domain Pills + Smart Filter Row */}

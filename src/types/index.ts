@@ -10,7 +10,8 @@ export type ActiveView =
   | "roadmap"
   | "preparation"
   | "agenda"
-  | "kraepelin";
+  | "kraepelin"
+  | "mencongak";
 
 export type ThemeMode = "light" | "dark";
 
