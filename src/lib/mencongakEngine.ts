@@ -6,6 +6,9 @@ export type MencongakOperation =
   | "kuadrat"
   | "faktorial"
   | "akar"
+  | "persen"
+  | "eksponen"
+  | "aljabar"
   | "campuran";
 
 export type MencongakBaseOperation = Exclude<MencongakOperation, "campuran">;
@@ -13,21 +16,21 @@ export type MencongakLevel = "dasar" | "menengah" | "lanjut";
 export type MencongakMode = "belajar" | "latihan" | "sprint";
 export type MencongakMasteryTier = "baru" | "paham" | "cepat" | "refleks";
 
-export type MencongakTone =
-  | "c-rose"
-  | "c-sapphire"
-  | "c-mauve"
-  | "c-dune"
-  | "c-crimson"
-  | "c-navy";
+export type MencongakCardVariant =
+  | "c-wine"
+  | "c-navy"
+  | "c-plum"
+  | "c-amber"
+  | "c-red"
+  | "c-emerald"
+  | "c-pearl";
 
 export interface MencongakOperationMeta {
   key: MencongakOperation;
   label: string;
   shortLabel: string;
   symbol: string;
-  tone: MencongakTone;
-  cardVariant: "c-rose" | "c-navy" | "c-plum" | "c-amber" | "c-red" | "c-emerald";
+  cardVariant: MencongakCardVariant;
   summary: string;
 }
 
@@ -70,12 +73,24 @@ export interface MencongakEvaluation {
   hintCount: number;
   compositeScore: number;
   masteryTier: MencongakMasteryTier;
+  weakestOperation: MencongakBaseOperation | null;
   nextRecommendation: string;
   byOperation: Record<
     MencongakBaseOperation,
     { answered: number; correct: number; accuracyPct: number }
   >;
   mistakes: MencongakAnswerLog[];
+}
+
+export interface MencongakWeakItem {
+  promptExpr: string;
+  operation: MencongakBaseOperation;
+  level: MencongakLevel;
+  answer: number;
+  trickTitle: string;
+  trickSteps: string[];
+  missCount: number;
+  updatedAt: string;
 }
 
 export interface MencongakProgressEntry {
@@ -89,6 +104,7 @@ export interface MencongakProgressEntry {
 export type MencongakProgressMap = Record<string, MencongakProgressEntry>;
 
 export const MENCONGAK_STORAGE_KEY = "karirfy_mencongak_progress_v1";
+export const MENCONGAK_WEAK_STORAGE_KEY = "karirfy_mencongak_weak_v1";
 
 export const MENCONGAK_BASE_OPERATIONS: MencongakBaseOperation[] = [
   "perkalian",
@@ -96,6 +112,9 @@ export const MENCONGAK_BASE_OPERATIONS: MencongakBaseOperation[] = [
   "kuadrat",
   "faktorial",
   "akar",
+  "persen",
+  "eksponen",
+  "aljabar",
 ];
 
 export const MENCONGAK_OPERATIONS: MencongakOperationMeta[] = [
@@ -104,34 +123,30 @@ export const MENCONGAK_OPERATIONS: MencongakOperationMeta[] = [
     label: "Perkalian",
     shortLabel: "Kali",
     symbol: "\u00d7",
-    tone: "c-rose",
-    cardVariant: "c-rose",
-    summary: "Dari tabel dasar hingga trik x11, x25, dan selisih kuadrat tanpa kertas buram.",
+    cardVariant: "c-wine",
+    summary: "Dari tabel dasar hingga trik \u00d711, \u00d725, dan selisih kuadrat tanpa buram.",
   },
   {
     key: "pembagian",
     label: "Pembagian",
     shortLabel: "Bagi",
     symbol: "\u00f7",
-    tone: "c-sapphire",
     cardVariant: "c-navy",
-    summary: "Bagi cepat bulat melalui scaling x2/x4 dan pemecahan kelipatan puluhan.",
+    summary: "Bagi cepat bulat melalui scaling \u00d72/\u00d74 dan pemecahan kelipatan puluhan.",
   },
   {
     key: "kuadrat",
     label: "Kuadrat",
     shortLabel: "Pangkat 2",
     symbol: "n\u00b2",
-    tone: "c-mauve",
     cardVariant: "c-plum",
-    summary: "Jangkar 1-20, jurus akhiran 5 ([n(n+1)]|25), dekat 50, dan dekat 100.",
+    summary: "Jangkar 1-20, jurus akhiran 5 ([n(n+1)] lalu 25), dekat 50, dan dekat 100.",
   },
   {
     key: "faktorial",
     label: "Faktorial",
     shortLabel: "Faktorial",
     symbol: "n!",
-    tone: "c-dune",
     cardVariant: "c-amber",
     summary: "Paham nilai 0!-7! dan coret ekor pecahan permutasi serta kombinasi.",
   },
@@ -140,18 +155,40 @@ export const MENCONGAK_OPERATIONS: MencongakOperationMeta[] = [
     label: "Akar Pangkat",
     shortLabel: "Akar",
     symbol: "\u221a",
-    tone: "c-crimson",
     cardVariant: "c-red",
     summary: "Pisah 2 digit + kunci ekor kuadrat serta ekor unik akar pangkat tiga.",
+  },
+  {
+    key: "persen",
+    label: "Persen & Pecahan",
+    shortLabel: "Persen",
+    symbol: "%",
+    cardVariant: "c-emerald",
+    summary: "Konversi cepat 12,5%, 37,5%, 68,75%, dan 33 1/3% menjadi pecahan bersih.",
+  },
+  {
+    key: "eksponen",
+    label: "Pangkat & Eksponen",
+    shortLabel: "Eksponen",
+    symbol: "a\u207f",
+    cardVariant: "c-navy",
+    summary: "Jangkar 2\u207f, 3\u207f, 5\u207f, hukum pangkat, hingga pangkat pecahan CAT.",
+  },
+  {
+    key: "aljabar",
+    label: "Aljabar Kilat",
+    shortLabel: "Aljabar",
+    symbol: "a\u00b2-b\u00b2",
+    cardVariant: "c-wine",
+    summary: "Faktor bersama distributif dan pemfaktoran selisih dua kuadrat dalam 3 detik.",
   },
   {
     key: "campuran",
     label: "Campuran CAT",
     shortLabel: "Campuran",
     symbol: "CAT",
-    tone: "c-navy",
-    cardVariant: "c-emerald",
-    summary: "Latih perpindahan konteks cepat lintas seluruh 5 operasi inti ujian.",
+    cardVariant: "c-pearl",
+    summary: "Latih perpindahan konteks cepat lintas seluruh 8 operasi inti ujian.",
   },
 ];
 
@@ -228,115 +265,175 @@ export const MENCONGAK_OPERATION_GUIDES: Record<MencongakOperation, MencongakChe
   perkalian: [
     {
       title: "Pecah Puluhan & Satuan (Distributif)",
-      formula: "a x (10p + q) = (a x 10p) + (a x q)",
-      example: "24 x 7 = (20 x 7) + (4 x 7) = 140 + 28 = 168",
+      formula: "a \u00d7 (10p + q) = (a \u00d7 10p) + (a \u00d7 q)",
+      example: "24 \u00d7 7 = (20 \u00d7 7) + (4 \u00d7 7) = 140 + 28 = 168",
       tip: "Mulai hitung dari angka paling kiri (puluhan) dulu, baru tambahkan ekor satuannya.",
     },
     {
       title: "Jangkar Kelipatan 5, 15, 25, dan 125",
-      formula: "n x 5 = (n x 10) : 2 | n x 25 = (n : 4) x 100 | n x 125 = (n : 8) x 1.000",
-      example: "48 x 25 = (48 : 4) x 100 = 12 x 100 = 1.200",
+      formula: "n \u00d7 5 = (n \u00d7 10) \u00f7 2 | n \u00d7 25 = (n \u00f7 4) \u00d7 100 | n \u00d7 125 = (n \u00f7 8) \u00d7 1.000",
+      example: "48 \u00d7 25 = (48 \u00f7 4) \u00d7 100 = 12 \u00d7 100 = 1.200",
       tip: "Pasangan emas 25 adalah 4 (= 100), pasangan emas 125 adalah 8 (= 1.000).",
     },
     {
       title: "Trik Kali 11 & Selisih Kuadrat",
-      formula: "ab x 11 -> a | (a+b) | b || (m - d)(m + d) = m^2 - d^2",
-      example: "34 x 11 = 374 || 29 x 31 = 30^2 - 1^2 = 899",
-      tip: "Untuk x11, sisipkan hasil jumlah dua digit di tengah (bawa 1 ke kiri jika >= 10).",
+      formula: "ab \u00d7 11 \u2192 a | (a+b) | b | (m - d)(m + d) = m^2 - d^2",
+      example: "34 \u00d7 11 = 374 ; 29 \u00d7 31 = 30^2 - 1^2 = 899",
+      tip: "Untuk \u00d711, sisipkan hasil jumlah dua digit di tengah (simpan 1 ke kiri jika >= 10).",
     },
   ],
   pembagian: [
     {
       title: "Baca sebagai Kebalikan Perkalian Bersih",
-      formula: "A : B = C  <->  B x C = A",
-      example: "56 : 7 = 8 karena 7 x 8 = 56",
-      tip: "Ubah pembagian di kepala menjadi tebakan: 'B kali berapa yang pas mendekati A?'",
+      formula: "A \u00f7 B = C \u2194 B \u00d7 C = A",
+      example: "56 \u00f7 7 = 8 karena 7 \u00d7 8 = 56",
+      tip: "Ubah pembagian di kepala menjadi tebakan: 'B kali berapa yang pas tepat sama dengan A?'",
     },
     {
       title: "Pecah Kelipatan Bulat Terdekat",
-      formula: "(P + Q) : B = (P : B) + (Q : B)",
-      example: "216 : 6 = (180 : 6) + (36 : 6) = 30 + 6 = 36",
-      tip: "Ambil kelipatan 10 x pembagi terbesar terlebih dahulu agar sisanya kecil.",
+      formula: "(P + Q) \u00f7 B = (P \u00f7 B) + (Q \u00f7 B)",
+      example: "216 \u00f7 6 = (180 \u00f7 6) + (36 \u00f7 6) = 30 + 6 = 36",
+      tip: "Ambil kelipatan 10 \u00d7 pembagi terbesar terlebih dahulu agar sisanya kecil.",
     },
     {
-      title: "Skala Balik (:5, :25, :125) & Bagi Bertahap",
-      formula: "n : 5 = (n x 2) : 10 | n : 25 = (n x 4) : 100 | n : 12 = (n : 3) : 4",
-      example: "325 : 25 = (325 x 4) : 100 = 1.300 : 100 = 13",
-      tip: "Daripada membagi angka jelek seperti 12 atau 18 sekaligus, pecah menjadi dua kali bagi kecil.",
+      title: "Skala Balik (\u00f75, \u00f725, \u00f7125) & Bagi Bertahap",
+      formula: "n \u00f7 5 = (n \u00d7 2) \u00f7 10 | n \u00f7 25 = (n \u00d7 4) \u00f7 100 | n \u00f7 12 = (n \u00f7 3) \u00f7 4",
+      example: "325 \u00f7 25 = (325 \u00d7 4) \u00f7 100 = 1.300 \u00f7 100 = 13",
+      tip: "Daripada membagi angka besar seperti 12 atau 18 sekaligus, pecah menjadi dua kali bagi kecil.",
     },
   ],
   kuadrat: [
     {
       title: "Jurus Akhiran 5 (Paling Cepat)",
-      formula: "(n5)^2 = [n x (n + 1)] ditempel 25",
-      example: "35^2 -> 3 x 4 = 12, tempel 25 -> 1.225",
-      tip: "Berlaku mutlak untuk semua bilangan berakhiran 5 dari 15^2 sampai 95^2.",
+      formula: "(n5)^2 \u2192 [n \u00d7 (n + 1)] lalu tempel 25",
+      example: "35^2 \u2192 3 \u00d7 4 = 12, tempel 25 \u2192 1.225",
+      tip: "Berlaku mutlak untuk semua bilangan berakhiran 5 dari 15^2 s.d. 95^2.",
     },
     {
       title: "Pola Dekat 50 (Jangkar 25)",
-      formula: "(50 +/- d)^2 = (25 +/- d) | d^2 (2 digit)",
-      example: "48^2 -> d = -2 -> 25 - 2 = 23, 2^2 = 04 -> 2.304",
+      formula: "(50 \u00b1 d)^2 \u2192 depan (25 \u00b1 d), belakang d^2 (2 digit)",
+      example: "48^2 = (50 - 2)^2 \u2192 depan 25 - 2 = 23, belakang 2^2 = 04 \u2192 2.304",
       tip: "Pastikan bagian belakang d^2 selalu ditulis dua digit (misal 2^2 ditulis 04).",
     },
     {
-      title: "Pola Dekat 100 & Aljabar (a +/- b)^2",
-      formula: "(100 - d)^2 = (100 - 2d) | d^2 || (a + b)^2 = a^2 + 2ab + b^2",
-      example: "97^2 -> d = 3 -> 97 - 3 = 94, 3^2 = 09 -> 9.409",
-      tip: "Untuk angka bebas seperti 32^2, hitung dari 30^2 + 2(30)(2) + 2^2 = 900 + 120 + 4 = 1.024.",
+      title: "Pola Dekat 100 & Aljabar (a \u00b1 b)^2",
+      formula: "(100 - d)^2 \u2192 (100 - 2d) dan d^2 | (a \u00b1 b)^2 = a^2 \u00b1 2ab + b^2",
+      example: "97^2 = (100 - 3)^2 \u2192 depan 94, belakang 09 \u2192 9.409",
+      tip: "Untuk angka bebas seperti 32^2, hitung 30^2 + 2(30)(2) + 2^2 = 900 + 120 + 4 = 1.024.",
     },
   ],
   faktorial: [
     {
       title: "Rantai Kali Mundur & Aturan 0!",
-      formula: "n! = n x (n - 1) x ... x 1 | 0! = 1 | 1! = 1",
-      example: "5! = 5 x 4 x 3 x 2 x 1 = 120; 6! = 6 x 5! = 720",
+      formula: "n! = n \u00d7 (n - 1) \u00d7 ... \u00d7 1 | 0! = 1 | 1! = 1",
+      example: "5! = 5 \u00d7 4 \u00d7 3 \u00d7 2 \u00d7 1 = 120 ; 6! = 6 \u00d7 5! = 720",
       tip: "Hafalkan jangkar 3! = 6, 4! = 24, 5! = 120, 6! = 720, lalu kalikan satu langkah lagi.",
     },
     {
       title: "Coret Ekor Pembagian Faktorial",
-      formula: "n! : k! = n x (n - 1) x ... x (k + 1)",
-      example: "8! : 6! = (8 x 7 x 6!) : 6! = 8 x 7 = 56",
-      tip: "Jangan pernah menghitung 8! = 40.320! Langsung buka pembilang sampai bertemu penyebut lalu coret.",
+      formula: "n! \u00f7 k! = n \u00d7 (n - 1) \u00d7 ... \u00d7 (k + 1)",
+      example: "8! \u00f7 6! = (8 \u00d7 7 \u00d7 6!) \u00f7 6! = 8 \u00d7 7 = 56",
+      tip: "Jangan pernah menghitung 8! = 40.320; langsung buka pembilang sampai bertemu penyebut lalu coret.",
     },
     {
       title: "Pola Kombinasi C(n, 2) & C(n, 3)",
-      formula: "n! : ((n - 2)! x 2!) = n x (n - 1) : 2",
-      example: "10! : (8! x 2!) = (10 x 9) : 2 = 45",
-      tip: "Bentuk ini sering muncul di soal peluang & jabatan panitia TIU CPNS.",
+      formula: "n! \u00f7 ((n - 2)! \u00d7 2!) = n \u00d7 (n - 1) \u00f7 2",
+      example: "10! \u00f7 (8! \u00d7 2!) = (10 \u00d7 9) \u00f7 2 = 45",
+      tip: "Bentuk ini sangat sering muncul pada soal peluang & pemilihan panitia TIU CPNS.",
     },
   ],
   akar: [
     {
       title: "Pisah 2 Digit + Kunci Ekor Akar Kuadrat",
-      formula: "Ekor 1->1/9 | 4->2/8 | 5->5 | 6->4/6 | 9->3/7 | 0->0",
-      example: "akar(1.296) -> 12|96 -> puluh 3 (3^2=9). Cek 3x4=12 <= 12 -> pilih ekor besar (6) -> 36",
-      tip: "Pisahkan 2 angka paling kanan. Bandingkan blok kiri dengan [puluh x (puluh + 1)] untuk pilih ekor kecil (<) atau besar (>=).",
+      formula: "Ekor 1 \u2192 1 atau 9 | Ekor 4 \u2192 2 atau 8 | Ekor 5 \u2192 5 | Ekor 6 \u2192 4 atau 6 | Ekor 9 \u2192 3 atau 7 | Ekor 0 \u2192 0",
+      example: "\u221a1.296 \u2192 12|96 \u2192 puluh 3 (3^2 = 9). Uji 3 \u00d7 4 = 12 \u2264 12 \u2192 pilih ekor besar (6) \u2192 36",
+      tip: "Pisah 2 digit kanan. Bandingkan blok kiri dengan [puluh \u00d7 (puluh + 1)] untuk pilih ekor kecil (<) atau besar (\u2265).",
     },
     {
       title: "Kunci Ekor Unik Akar Pangkat Tiga",
-      formula: "Ekor sama kecuali pasangan tukar 2<->8 dan 3<->7",
-      example: "\u221b1.728 -> pisah 3 digit (1|728) -> 1^3 <= 1 (puluh 1), ekor 8 -> 2 -> 12",
-      tip: "Untuk akar pangkat 3, pisahkan 3 digit kanan; digit ekor 0,1,4,5,6,9 tidak pernah berubah.",
+      formula: "Ekor sama kecuali pasangan tukar 2 \u2194 8 dan 3 \u2194 7",
+      example: "\u221b1.728 \u2192 pisah 3 digit (1|728) \u2192 1^3 \u2264 1 (puluh 1), ekor 8 \u2192 2 \u2192 12",
+      tip: "Untuk akar pangkat 3, pisahkan 3 digit kanan; digit ekor 0, 1, 4, 5, 6, 9 tidak pernah berubah.",
     },
     {
       title: "Jangkar Wajib Kuadrat & Kubik Dasar",
-      formula: "Hafalkan 1^2..15^2 dan 2^3..10^3 sebagai patokan blok kiri",
-      example: "akar(144) + akar(81) = 12 + 9 = 21",
-      tip: "Begitu hafal 11^2=121 s.d. 15^2=225 dan 1^3..10^3, hampir semua soal akar CAT selesai di bawah 4 detik.",
+      formula: "Hafalkan 1^2 s.d. 15^2 dan 2^3 s.d. 10^3 sebagai patokan blok kiri",
+      example: "\u221a144 + \u221a81 = 12 + 9 = 21",
+      tip: "Begitu hafal 11^2 = 121 s.d. 15^2 = 225 dan 1^3 s.d. 10^3, hampir semua soal akar CAT selesai di bawah 4 detik.",
+    },
+  ],
+  persen: [
+    {
+      title: "Konversi Persen Perempat & Persepuluh",
+      formula: "25% = 1/4 | 50% = 1/2 | 75% = 3/4 | 20% = 1/5 | 10% = 1/10",
+      example: "75% \u00d7 64 = (64 \u00f7 4) \u00d7 3 = 16 \u00d7 3 = 48",
+      tip: "Selalu bagi basisnya dengan penyebut terlebih dahulu sebelum dikali pembilang agar angkanya tetap kecil.",
+    },
+    {
+      title: "Pecahan Emas Perdelapan (12,5% s.d. 87,5%)",
+      formula: "12,5% = 1/8 | 37,5% = 3/8 | 62,5% = 5/8 | 87,5% = 7/8",
+      example: "37,5% \u00d7 64 = (64 \u00f7 8) \u00d7 3 = 8 \u00d7 3 = 24",
+      tip: "Setiap kenaikan 12,5% bertambah 1/8. Jika terlihat angka kelipatan 8, langsung ubah ke perdelapan.",
+    },
+    {
+      title: "Persen Pecahan Campuran & Pernambelas CAT",
+      formula: "33 1/3% = 1/3 | 66 2/3% = 2/3 | 16 2/3% = 1/6 | 68,75% = 11/16 | 14 2/7% = 1/7",
+      example: "68,75% \u00d7 48 = (48 \u00f7 16) \u00d7 11 = 3 \u00d7 11 = 33",
+      tip: "Jangan pernah menghitung 68,75 \u00d7 48 \u00f7 100! Hafalkan 6,25% = 1/16 dan kelipatannya.",
+    },
+  ],
+  eksponen: [
+    {
+      title: "Jangkar Basis Pangkat 2, 3, dan 5",
+      formula: "2^5 = 32 | 2^6 = 64 | 2^10 = 1.024 | 3^4 = 81 | 5^3 = 125",
+      example: "2^8 = 256 ; 3^5 = 243 ; 5^4 = 625",
+      tip: "Menguasai perpangkatan 2 sampai 2^10 mempercepat soal deret, eksponen, dan estimasi numerik.",
+    },
+    {
+      title: "Hukum Pangkat (Tambah, Kurang, Samakan Basis)",
+      formula: "a^m \u00d7 a^n = a^(m+n) | a^m \u00f7 a^n = a^(m-n) | (a^m)^n = a^(m \u00d7 n)",
+      example: "2^5 \u00d7 2^3 \u00f7 2^4 = 2^(5 + 3 - 4) = 2^4 = 16",
+      tip: "Jika basis berbeda (misal 9^3 \u00f7 3^4), ubah ke basis terkecil (3^2)^3 \u00f7 3^4 = 3^2 = 9.",
+    },
+    {
+      title: "Pangkat Pecahan a^(p/q) ala CAT",
+      formula: "a^(p/q) = (\u221aa berpangkat q)^p (ambil akar q dulu lalu pangkatkan p)",
+      example: "27^(2/3) \u2192 \u221b27 = 3, lalu 3^2 = 9",
+      tip: "Selalu ambil akarnya dulu agar bilangan menjadi kecil, baru dipangkatkan pembilang p.",
+    },
+  ],
+  aljabar: [
+    {
+      title: "Tarik Faktor Bersama (Distributif)",
+      formula: "(k \u00d7 a) \u00b1 (k \u00d7 b) = k \u00d7 (a \u00b1 b)",
+      example: "17 \u00d7 64 + 17 \u00d7 36 = 17 \u00d7 (64 + 36) = 17 \u00d7 100 = 1.700",
+      tip: "Jangan mengalikan satu per satu! Cari angka yang muncul dua kali lalu keluarkan sebagai pengali.",
+    },
+    {
+      title: "Selisih Dua Kuadrat Sekejap",
+      formula: "a^2 - b^2 = (a + b) \u00d7 (a - b)",
+      example: "23^2 - 17^2 = (23 + 17) \u00d7 (23 - 17) = 40 \u00d7 6 = 240",
+      tip: "Begitu melihat pola dua kuadrat dikurangi, langsung ubah menjadi (jumlah) \u00d7 (selisih).",
+    },
+    {
+      title: "Coret Pecahan & Identitas 4ab",
+      formula: "(a^2 - b^2) \u00f7 (a - b) = a + b | (a + b)^2 - (a - b)^2 = 4 \u00d7 a \u00d7 b",
+      example: "(68^2 - 32^2) \u00f7 36 = 68 + 32 = 100",
+      tip: "Lihat penyebut pembaginya: jika sama dengan (a - b), jawabannya otomatis a + b!",
     },
   ],
   campuran: [
     {
       title: "Pindai Jenis Operasi dalam 1 Detik",
-      formula: "Faktorial -> coret ekor | Kuadrat -> cari jangkar 5/50/100 | Akar -> pisah 2/3 digit",
-      example: "Kombinasi lintas topik melatih otak tidak kaku saat menghadapi soal TIU acak",
+      formula: "Persen \u2192 pecahan | Eksponen \u2192 akar/pangkat | a^2 - b^2 \u2192 (a+b)(a-b) | Akar \u2192 pisah 2/3 digit",
+      example: "Kombinasi lintas 8 topik melatih otak tidak kaku saat menghadapi soal TIU acak",
       tip: "Aktifkan mode Sprint 60 detik hanya jika akurasi Mode Belajar di tiap topik sudah >= 85%.",
     },
     {
       title: "Amankan Akurasi Sebelum Kejar Tempo",
-      formula: "Target Refleks CAT: Akurasi >= 92% dengan rata-rata <= 5 detik/soal",
+      formula: "Target Refleks CAT: Akurasi >= 92% dengan rata-rata \u2264 5 detik/soal",
       example: "Salah tebak hanya membuang tempo; pahami pola dasar sekali lalu ulangi cepat",
-      tip: "Gunakan tombol Trik (H) di Mode Belajar kapan saja menemukan angka yang belum familier.",
+      tip: "Gunakan tombol Trik (H) di Mode Belajar atau Cek Refleks Awal untuk mendeteksi operasi terlemah.",
     },
   ],
 };
@@ -345,6 +442,10 @@ export const MENCONGAK_ANCHOR_TABLES = {
   squares1to20: Array.from({ length: 20 }, (_, idx) => {
     const n = idx + 1;
     return { n, val: n * n };
+  }),
+  cubes1to10: Array.from({ length: 10 }, (_, idx) => {
+    const n = idx + 1;
+    return { n, val: n * n * n };
   }),
   factorials0to7: [
     { n: 0, val: 1 },
@@ -356,13 +457,53 @@ export const MENCONGAK_ANCHOR_TABLES = {
     { n: 6, val: 720 },
     { n: 7, val: 5040 },
   ],
+  powersQuick: [
+    { expr: "2^2", val: 4 },
+    { expr: "2^3", val: 8 },
+    { expr: "2^4", val: 16 },
+    { expr: "2^5", val: 32 },
+    { expr: "2^6", val: 64 },
+    { expr: "2^7", val: 128 },
+    { expr: "2^8", val: 256 },
+    { expr: "2^9", val: 512 },
+    { expr: "2^10", val: 1024 },
+    { expr: "3^2", val: 9 },
+    { expr: "3^3", val: 27 },
+    { expr: "3^4", val: 81 },
+    { expr: "3^5", val: 243 },
+    { expr: "5^2", val: 25 },
+    { expr: "5^3", val: 125 },
+    { expr: "5^4", val: 625 },
+  ],
+  specialFractions: [
+    { frac: "1/2", pct: "50%" },
+    { frac: "1/3", pct: "33 1/3%" },
+    { frac: "2/3", pct: "66 2/3%" },
+    { frac: "1/4", pct: "25%" },
+    { frac: "3/4", pct: "75%" },
+    { frac: "1/5", pct: "20%" },
+    { frac: "2/5", pct: "40%" },
+    { frac: "3/5", pct: "60%" },
+    { frac: "4/5", pct: "80%" },
+    { frac: "1/6", pct: "16 2/3%" },
+    { frac: "5/6", pct: "83 1/3%" },
+    { frac: "1/7", pct: "14 2/7%" },
+    { frac: "1/8", pct: "12,5%" },
+    { frac: "3/8", pct: "37,5%" },
+    { frac: "5/8", pct: "62,5%" },
+    { frac: "7/8", pct: "87,5%" },
+    { frac: "1/16", pct: "6,25%" },
+    { frac: "3/16", pct: "18,75%" },
+    { frac: "11/16", pct: "68,75%" },
+    { frac: "3/20", pct: "15%" },
+  ],
   squareRootEndings: [
     { lastDigit: "0", candidates: "0", note: "Akhiran 00 -> 0" },
-    { lastDigit: "1", candidates: "1 atau 9", note: "1^2=1, 9^2=81" },
-    { lastDigit: "4", candidates: "2 atau 8", note: "2^2=4, 8^2=64" },
+    { lastDigit: "1", candidates: "1 atau 9", note: "1^2 = 1, 9^2 = 81" },
+    { lastDigit: "4", candidates: "2 atau 8", note: "2^2 = 4, 8^2 = 64" },
     { lastDigit: "5", candidates: "5", note: "Akhiran 25 -> 5" },
-    { lastDigit: "6", candidates: "4 atau 6", note: "4^2=16, 6^2=36" },
-    { lastDigit: "9", candidates: "3 atau 7", note: "3^2=9, 7^2=49" },
+    { lastDigit: "6", candidates: "4 atau 6", note: "4^2 = 16, 6^2 = 36" },
+    { lastDigit: "9", candidates: "3 atau 7", note: "3^2 = 9, 7^2 = 49" },
   ],
   cubeRootEndings: [
     { lastDigit: "0, 1, 4, 5, 6, 9", rootDigit: "Tetap sama", note: "Cukup salin digit ekor" },
@@ -763,20 +904,23 @@ function buildKuadratItem(
         ],
       };
     }
-    const n = randInt(rng, 16, 29);
+    const n = pickFrom(rng, [16, 17, 18, 19, 21, 22, 23, 24, 26, 27, 28, 29] as const);
     const answer = n * n;
     const base = 20;
-    const d = n - base;
+    const absD = Math.abs(n - base);
+    const opSign = n > base ? "+" : "-";
+    const midTerm = 2 * base * absD;
+    const sqTail = absD * absD;
     return {
       id,
       operation: "kuadrat",
       level,
       promptExpr: `${n}^2`,
       answer,
-      trickTitle: "Identitas (a + b)^2 dari Basis Puluhan",
+      trickTitle: "Identitas (a \u00b1 b)^2 dari Basis 20",
       trickSteps: [
-        `Uraikan ${n}^2 = (${base} + ${d})^2 = ${base}^2 + 2(${base})(${d}) + ${d}^2.`,
-        `= ${base * base} + ${2 * base * d} + ${d * d} = ${formatIdNumber(answer)}.`,
+        `Uraikan ${n}^2 = (${base} ${opSign} ${absD})^2 = ${base}^2 ${opSign} 2(${base})(${absD}) + ${absD}^2.`,
+        `= 400 ${opSign} ${midTerm} + ${sqTail} = ${formatIdNumber(answer)}.`,
       ],
     };
   }
@@ -864,7 +1008,7 @@ function buildFaktorialItem(
         trickTitle: `Definisi Dasar ${n}!`,
         trickSteps: [
           `Secara kesepakatan matematika, nilai 0! dan 1! selalu tepat sama dengan 1.`,
-          `Ingat pola mundur: 1! = 1! / 1, jadi 0! = 1! : 1 = 1.`,
+          `Pola mundur: 2! = 3! \u00f7 3 = 2, 1! = 2! \u00f7 2 = 1, sehingga 0! = 1! \u00f7 1 = 1.`,
         ],
       };
     }
@@ -1156,8 +1300,364 @@ function buildAkarItem(
     answer,
     trickTitle: "Evaluasi Tiap Akar Terlebih Dahulu",
     trickSteps: [
-      `Hitung masing-masing akar: akar(${a * a}) = ${a} dan akar(${b * b}) = ${b}.`,
+      `Hitung masing-masing akar: \u221a${a * a} = ${a} dan \u221a${b * b} = ${b}.`,
       `Operasikan: ${a} ${isAdd ? "+" : "-"} ${b} = ${answer}.`,
+    ],
+  };
+}
+
+const PERSEN_DASAR = [
+  { label: "10%", num: 1, den: 10 },
+  { label: "20%", num: 1, den: 5 },
+  { label: "25%", num: 1, den: 4 },
+  { label: "50%", num: 1, den: 2 },
+  { label: "75%", num: 3, den: 4 },
+] as const;
+
+const PERSEN_MENENGAH = [
+  { label: "12,5%", num: 1, den: 8 },
+  { label: "37,5%", num: 3, den: 8 },
+  { label: "62,5%", num: 5, den: 8 },
+  { label: "87,5%", num: 7, den: 8 },
+  { label: "15%", num: 3, den: 20 },
+  { label: "30%", num: 3, den: 10 },
+  { label: "40%", num: 2, den: 5 },
+  { label: "60%", num: 3, den: 5 },
+  { label: "80%", num: 4, den: 5 },
+  { label: "120%", num: 6, den: 5 },
+] as const;
+
+const PERSEN_LANJUT = [
+  { label: "33 1/3%", num: 1, den: 3 },
+  { label: "66 2/3%", num: 2, den: 3 },
+  { label: "16 2/3%", num: 1, den: 6 },
+  { label: "83 1/3%", num: 5, den: 6 },
+  { label: "6,25%", num: 1, den: 16 },
+  { label: "18,75%", num: 3, den: 16 },
+  { label: "68,75%", num: 11, den: 16 },
+  { label: "14 2/7%", num: 1, den: 7 },
+] as const;
+
+function buildPersenItem(
+  level: MencongakLevel,
+  rng: () => number,
+  id: string,
+): MencongakItem {
+  const pool: ReadonlyArray<{ label: string; num: number; den: number }> =
+    level === "dasar"
+      ? PERSEN_DASAR
+      : level === "menengah"
+        ? PERSEN_MENENGAH
+        : PERSEN_LANJUT;
+  const pct = pickFrom(rng, pool);
+  const maxMult = level === "dasar" ? 24 : level === "menengah" ? 16 : 12;
+  const k = randInt(rng, 2, maxMult);
+  const base = k * pct.den;
+  const answer = k * pct.num;
+  return {
+    id,
+    operation: "persen",
+    level,
+    promptExpr: `${pct.label} \u00d7 ${formatIdNumber(base)}`,
+    answer,
+    trickTitle: `Konversi Persen Istimewa (${pct.label} = ${pct.num}/${pct.den})`,
+    trickSteps: [
+      `Ubah ${pct.label} ke pecahan istimewa: ${pct.num}/${pct.den}.`,
+      `Bagi basisnya dulu: (${formatIdNumber(base)} \u00f7 ${pct.den}) \u00d7 ${pct.num} = ${k} \u00d7 ${pct.num} = ${formatIdNumber(answer)}.`,
+    ],
+  };
+}
+
+const EKSPONEN_DASAR = [
+  { b: 2, e: 3, ans: 8 },
+  { b: 2, e: 4, ans: 16 },
+  { b: 2, e: 5, ans: 32 },
+  { b: 2, e: 6, ans: 64 },
+  { b: 2, e: 7, ans: 128 },
+  { b: 2, e: 8, ans: 256 },
+  { b: 2, e: 9, ans: 512 },
+  { b: 2, e: 10, ans: 1024 },
+  { b: 3, e: 2, ans: 9 },
+  { b: 3, e: 3, ans: 27 },
+  { b: 3, e: 4, ans: 81 },
+  { b: 3, e: 5, ans: 243 },
+  { b: 5, e: 2, ans: 25 },
+  { b: 5, e: 3, ans: 125 },
+  { b: 5, e: 4, ans: 625 },
+  { b: 4, e: 3, ans: 64 },
+  { b: 6, e: 3, ans: 216 },
+  { b: 7, e: 3, ans: 343 },
+  { b: 8, e: 3, ans: 512 },
+  { b: 9, e: 3, ans: 729 },
+] as const;
+
+const EKSPONEN_POWER_OF_POWER = [
+  { b: 2, p1: 2, p2: 3 },
+  { b: 2, p1: 3, p2: 2 },
+  { b: 2, p1: 2, p2: 4 },
+  { b: 2, p1: 4, p2: 2 },
+  { b: 3, p1: 2, p2: 2 },
+  { b: 5, p1: 2, p2: 2 },
+  { b: 2, p1: 3, p2: 3 },
+] as const;
+
+const EKSPONEN_SAME_BASE = [
+  { expr: "9^2 \u00f7 3^2", ans: 9, step: "Ubah 9 = 3^2 sehingga (3^2)^2 \u00f7 3^2 = 3^4 \u00f7 3^2 = 3^2 = 9." },
+  { expr: "9^3 \u00f7 3^4", ans: 9, step: "Ubah 9^3 = 3^6, lalu 3^6 \u00f7 3^4 = 3^2 = 9." },
+  { expr: "4^3 \u00f7 2^4", ans: 4, step: "Ubah 4^3 = 2^6, lalu 2^6 \u00f7 2^4 = 2^2 = 4." },
+  { expr: "8^2 \u00f7 2^3", ans: 8, step: "Ubah 8^2 = (2^3)^2 = 2^6, lalu 2^6 \u00f7 2^3 = 2^3 = 8." },
+  { expr: "16^2 \u00f7 4^2", ans: 16, step: "Ubah 16^2 = 4^4, lalu 4^4 \u00f7 4^2 = 4^2 = 16." },
+  { expr: "25^2 \u00f7 5^2", ans: 25, step: "Ubah 25^2 = 5^4, lalu 5^4 \u00f7 5^2 = 5^2 = 25." },
+  { expr: "27^2 \u00f7 9^2", ans: 9, step: "Ubah ke basis 3: 3^6 \u00f7 3^4 = 3^2 = 9." },
+] as const;
+
+const EKSPONEN_FRAC = [
+  { base: 8, p: 2, q: 3, root: 2, ans: 4 },
+  { base: 27, p: 2, q: 3, root: 3, ans: 9 },
+  { base: 64, p: 2, q: 3, root: 4, ans: 16 },
+  { base: 125, p: 2, q: 3, root: 5, ans: 25 },
+  { base: 216, p: 2, q: 3, root: 6, ans: 36 },
+  { base: 16, p: 3, q: 4, root: 2, ans: 8 },
+  { base: 81, p: 3, q: 4, root: 3, ans: 27 },
+  { base: 256, p: 3, q: 4, root: 4, ans: 64 },
+  { base: 32, p: 2, q: 5, root: 2, ans: 4 },
+  { base: 32, p: 3, q: 5, root: 2, ans: 8 },
+  { base: 32, p: 4, q: 5, root: 2, ans: 16 },
+  { base: 64, p: 5, q: 6, root: 2, ans: 32 },
+  { base: 4, p: 5, q: 2, root: 2, ans: 32 },
+  { base: 9, p: 3, q: 2, root: 3, ans: 27 },
+  { base: 16, p: 3, q: 2, root: 4, ans: 64 },
+  { base: 25, p: 3, q: 2, root: 5, ans: 125 },
+  { base: 36, p: 3, q: 2, root: 6, ans: 216 },
+  { base: 100, p: 3, q: 2, root: 10, ans: 1000 },
+] as const;
+
+function buildEksponenItem(
+  level: MencongakLevel,
+  rng: () => number,
+  id: string,
+): MencongakItem {
+  if (level === "dasar") {
+    const pick = pickFrom(rng, EKSPONEN_DASAR);
+    const prevExp = pick.e - 1;
+    const prevVal = pick.b ** prevExp;
+    return {
+      id,
+      operation: "eksponen",
+      level,
+      promptExpr: `${pick.b}^${pick.e}`,
+      answer: pick.ans,
+      trickTitle: `Jangkar Perpangkatan Basis ${pick.b}`,
+      trickSteps: [
+        `${pick.b}^${pick.e} = ${pick.b} \u00d7 ${pick.b}^${prevExp}.`,
+        `Dari jangkar ${pick.b}^${prevExp} = ${formatIdNumber(prevVal)}, kalikan ${pick.b} \u2192 ${formatIdNumber(pick.ans)}.`,
+      ],
+    };
+  }
+
+  if (level === "menengah") {
+    const pattern = randInt(rng, 0, 3);
+    if (pattern === 0) {
+      const net = randInt(rng, 2, 8);
+      const c = randInt(rng, 1, 4);
+      const sum = net + c;
+      const a = Math.ceil(sum / 2);
+      const b = sum - a;
+      const ans = 2 ** net;
+      return {
+        id,
+        operation: "eksponen",
+        level,
+        promptExpr: `2^${a} \u00d7 2^${b} \u00f7 2^${c}`,
+        answer: ans,
+        trickTitle: "Hukum Pangkat Kali-Tambah & Bagi-Kurang",
+        trickSteps: [
+          `Satukan eksponen basis 2: ${a} + ${b} - ${c} = ${net}.`,
+          `Hitung 2^${net} = ${formatIdNumber(ans)}.`,
+        ],
+      };
+    }
+    if (pattern === 1) {
+      const base = pickFrom(rng, [3, 4, 5] as const);
+      const diff = randInt(rng, 2, base === 3 ? 4 : 3);
+      const b = randInt(rng, 1, 3);
+      const a = b + diff;
+      const ans = base ** diff;
+      return {
+        id,
+        operation: "eksponen",
+        level,
+        promptExpr: `${base}^${a} \u00f7 ${base}^${b}`,
+        answer: ans,
+        trickTitle: "Pembagian Pangkat Basis Sama",
+        trickSteps: [
+          `Kurangkan eksponen: ${base}^(${a} - ${b}) = ${base}^${diff}.`,
+          `Hitung ${base}^${diff} = ${formatIdNumber(ans)}.`,
+        ],
+      };
+    }
+    if (pattern === 2) {
+      const row = pickFrom(rng, EKSPONEN_POWER_OF_POWER);
+      const e = row.p1 * row.p2;
+      const ans = row.b ** e;
+      return {
+        id,
+        operation: "eksponen",
+        level,
+        promptExpr: `(${row.b}^${row.p1})^${row.p2}`,
+        answer: ans,
+        trickTitle: "Pangkat Dipangkatkan (Kalikan Eksponen)",
+        trickSteps: [
+          `Kalikan kedua eksponen: ${row.p1} \u00d7 ${row.p2} = ${e}.`,
+          `Evaluasi ${row.b}^${e} = ${formatIdNumber(ans)}.`,
+        ],
+      };
+    }
+    const conv = pickFrom(rng, EKSPONEN_SAME_BASE);
+    return {
+      id,
+      operation: "eksponen",
+      level,
+      promptExpr: conv.expr,
+      answer: conv.ans,
+      trickTitle: "Samakan Basis Terkecil Dahulu",
+      trickSteps: [
+        conv.step,
+        `Hasil akhirnya tetap bulat bersih = ${conv.ans}.`,
+      ],
+    };
+  }
+
+  const f = pickFrom(rng, EKSPONEN_FRAC);
+  const rootWord = f.q === 2 ? `\u221a${f.base}` : f.q === 3 ? `\u221b${f.base}` : `akar ke-${f.q} dari ${f.base}`;
+  return {
+    id,
+    operation: "eksponen",
+    level,
+    promptExpr: `${f.base}^(${f.p}/${f.q})`,
+    answer: f.ans,
+    trickTitle: "Pangkat Pecahan (Akar Dulu Baru Pangkat)",
+    trickSteps: [
+      `Ambil penyebut q = ${f.q}: ${rootWord} = ${f.root} (karena ${f.root}^${f.q} = ${f.base}).`,
+      `Pangkatkan pembilang p = ${f.p}: ${f.root}^${f.p} = ${formatIdNumber(f.ans)}.`,
+    ],
+  };
+}
+
+function buildAljabarItem(
+  level: MencongakLevel,
+  rng: () => number,
+  id: string,
+): MencongakItem {
+  if (level === "dasar") {
+    const isPlus = rng() < 0.6;
+    const k = randInt(rng, 4, 24);
+    if (isPlus) {
+      const targetSum = pickFrom(rng, [10, 20, 50, 100] as const);
+      const a = randInt(rng, 3, targetSum - 3);
+      const b = targetSum - a;
+      const ans = k * targetSum;
+      return {
+        id,
+        operation: "aljabar",
+        level,
+        promptExpr: `${k} \u00d7 ${a} + ${k} \u00d7 ${b}`,
+        answer: ans,
+        trickTitle: "Faktor Bersama Distributif (Jumlah)",
+        trickSteps: [
+          `Keluarkan faktor bersama ${k}: ${k} \u00d7 (${a} + ${b}) = ${k} \u00d7 ${targetSum}.`,
+          `Kalikan cepat: ${k} \u00d7 ${targetSum} = ${formatIdNumber(ans)}.`,
+        ],
+      };
+    }
+    const targetDiff = pickFrom(rng, [10, 20, 50] as const);
+    const b = randInt(rng, 3, 25);
+    const a = b + targetDiff;
+    const ans = k * targetDiff;
+    return {
+      id,
+      operation: "aljabar",
+      level,
+      promptExpr: `${k} \u00d7 ${a} - ${k} \u00d7 ${b}`,
+      answer: ans,
+      trickTitle: "Faktor Bersama Distributif (Selisih)",
+      trickSteps: [
+        `Keluarkan faktor bersama ${k}: ${k} \u00d7 (${a} - ${b}) = ${k} \u00d7 ${targetDiff}.`,
+        `Kalikan cepat: ${k} \u00d7 ${targetDiff} = ${formatIdNumber(ans)}.`,
+      ],
+    };
+  }
+
+  if (level === "menengah") {
+    const sum = pickFrom(rng, [20, 30, 40, 50, 60, 80, 100] as const);
+    const diff = pickFrom(rng, [2, 4, 6, 8, 10] as const);
+    const a = (sum + diff) / 2;
+    const b = (sum - diff) / 2;
+    const ans = sum * diff;
+    return {
+      id,
+      operation: "aljabar",
+      level,
+      promptExpr: `${a}^2 - ${b}^2`,
+      answer: ans,
+      trickTitle: "Selisih Dua Kuadrat a^2 - b^2 = (a + b)(a - b)",
+      trickSteps: [
+        `Jumlahkan & kurangkan: (${a} + ${b}) \u00d7 (${a} - ${b}) = ${sum} \u00d7 ${diff}.`,
+        `Kalikan cepat: ${sum} \u00d7 ${diff} = ${formatIdNumber(ans)}.`,
+      ],
+    };
+  }
+
+  const pattern = randInt(rng, 0, 2);
+  if (pattern === 0) {
+    const a = randInt(rng, 18, 85);
+    const b = randInt(rng, 7, a - 4);
+    const diff = a - b;
+    const ans = a + b;
+    return {
+      id,
+      operation: "aljabar",
+      level,
+      promptExpr: `(${a}^2 - ${b}^2) \u00f7 ${diff}`,
+      answer: ans,
+      trickTitle: "Coret Faktor Selisih (a - b)",
+      trickSteps: [
+        `Faktorkan pembilang: (${a} + ${b})(${a} - ${b}) \u00f7 ${diff}.`,
+        `Coret (${a} - ${b}) = ${diff} di atas dan bawah \u2192 tersisa ${a} + ${b} = ${ans}.`,
+      ],
+    };
+  }
+  if (pattern === 1) {
+    const a = randInt(rng, 22, 85);
+    const b = randInt(rng, 6, a - 5);
+    const sum = a + b;
+    const ans = a - b;
+    return {
+      id,
+      operation: "aljabar",
+      level,
+      promptExpr: `(${a}^2 - ${b}^2) \u00f7 ${sum}`,
+      answer: ans,
+      trickTitle: "Coret Faktor Jumlah (a + b)",
+      trickSteps: [
+        `Faktorkan pembilang: (${a} + ${b})(${a} - ${b}) \u00f7 ${sum}.`,
+        `Coret (${a} + ${b}) = ${sum} di atas dan bawah \u2192 tersisa ${a} - ${b} = ${ans}.`,
+      ],
+    };
+  }
+  const a = randInt(rng, 6, 25);
+  const b = randInt(rng, 2, Math.min(9, a - 1));
+  const ans = 4 * a * b;
+  return {
+    id,
+    operation: "aljabar",
+    level,
+    promptExpr: `(${a} + ${b})^2 - (${a} - ${b})^2`,
+    answer: ans,
+    trickTitle: "Identitas (a + b)^2 - (a - b)^2 = 4ab",
+    trickSteps: [
+      `Jangan kuadratkan satu per satu! Gunakan rumus cepat 4 \u00d7 a \u00d7 b.`,
+      `Hitung 4 \u00d7 ${a} \u00d7 ${b} = ${4 * a} \u00d7 ${b} = ${formatIdNumber(ans)}.`,
     ],
   };
 }
@@ -1179,6 +1679,12 @@ function generateSingleBaseItem(
       return buildFaktorialItem(level, rng, id);
     case "akar":
       return buildAkarItem(level, rng, id);
+    case "persen":
+      return buildPersenItem(level, rng, id);
+    case "eksponen":
+      return buildEksponenItem(level, rng, id);
+    case "aljabar":
+      return buildAljabarItem(level, rng, id);
   }
 }
 
@@ -1253,6 +1759,30 @@ export function generateMencongakBatch(params: {
   return items;
 }
 
+export function generateDiagnosticBatch(seed: string): MencongakItem[] {
+  const rng = createQuestionRandom(hashQuestionSeed(seed));
+  const items: MencongakItem[] = [];
+  const seen = new Set<string>();
+  const rounds: Array<{ level: MencongakLevel; idxOffset: number }> = [
+    { level: "dasar", idxOffset: 0 },
+    { level: "menengah", idxOffset: MENCONGAK_BASE_OPERATIONS.length },
+  ];
+
+  for (const round of rounds) {
+    for (let i = 0; i < MENCONGAK_BASE_OPERATIONS.length; i += 1) {
+      const op = MENCONGAK_BASE_OPERATIONS[i];
+      const itemId = `mc-diag-${round.level}-${op}-${round.idxOffset + i + 1}`;
+      let candidate = generateSingleBaseItem(op, round.level, rng, itemId);
+      for (let retry = 0; retry < 20 && seen.has(candidate.promptExpr); retry += 1) {
+        candidate = generateSingleBaseItem(op, round.level, rng, itemId);
+      }
+      seen.add(candidate.promptExpr);
+      items.push(candidate);
+    }
+  }
+  return items;
+}
+
 const MASTERY_RANK: Record<MencongakMasteryTier, number> = {
   baru: 0,
   paham: 1,
@@ -1310,21 +1840,48 @@ export function evaluateMencongakSession(params: {
     }
   }
 
-  const byOperation = {
-    perkalian: { answered: 0, correct: 0, accuracyPct: 0 },
-    pembagian: { answered: 0, correct: 0, accuracyPct: 0 },
-    kuadrat: { answered: 0, correct: 0, accuracyPct: 0 },
-    faktorial: { answered: 0, correct: 0, accuracyPct: 0 },
-    akar: { answered: 0, correct: 0, accuracyPct: 0 },
+  const byOperation: Record<
+    MencongakBaseOperation,
+    { answered: number; correct: number; accuracyPct: number; totalTimeMs: number }
+  > = {
+    perkalian: { answered: 0, correct: 0, accuracyPct: 0, totalTimeMs: 0 },
+    pembagian: { answered: 0, correct: 0, accuracyPct: 0, totalTimeMs: 0 },
+    kuadrat: { answered: 0, correct: 0, accuracyPct: 0, totalTimeMs: 0 },
+    faktorial: { answered: 0, correct: 0, accuracyPct: 0, totalTimeMs: 0 },
+    akar: { answered: 0, correct: 0, accuracyPct: 0, totalTimeMs: 0 },
+    persen: { answered: 0, correct: 0, accuracyPct: 0, totalTimeMs: 0 },
+    eksponen: { answered: 0, correct: 0, accuracyPct: 0, totalTimeMs: 0 },
+    aljabar: { answered: 0, correct: 0, accuracyPct: 0, totalTimeMs: 0 },
   };
   for (const l of logs) {
     const bucket = byOperation[l.item.operation];
     bucket.answered += 1;
+    bucket.totalTimeMs += l.timeMs;
     if (l.correct) bucket.correct += 1;
   }
+  const cleanByOperation = {} as Record<
+    MencongakBaseOperation,
+    { answered: number; correct: number; accuracyPct: number }
+  >;
   for (const op of MENCONGAK_BASE_OPERATIONS) {
     const b = byOperation[op];
-    b.accuracyPct = b.answered > 0 ? Math.round((b.correct * 100) / b.answered) : 0;
+    const pct = b.answered > 0 ? Math.round((b.correct * 100) / b.answered) : 0;
+    b.accuracyPct = pct;
+    cleanByOperation[op] = { answered: b.answered, correct: b.correct, accuracyPct: pct };
+  }
+
+  const answeredOps = MENCONGAK_BASE_OPERATIONS.filter((op) => byOperation[op].answered > 0);
+  let weakestOperation: MencongakBaseOperation | null = null;
+  if (answeredOps.length >= 2) {
+    weakestOperation = [...answeredOps].sort((a, b) => {
+      const accDiff = byOperation[a].accuracyPct - byOperation[b].accuracyPct;
+      if (accDiff !== 0) return accDiff;
+      const avgA = byOperation[a].totalTimeMs / byOperation[a].answered;
+      const avgB = byOperation[b].totalTimeMs / byOperation[b].answered;
+      return avgB - avgA;
+    })[0];
+  } else if (answeredOps.length === 1 && byOperation[answeredOps[0]].accuracyPct < 80) {
+    weakestOperation = answeredOps[0];
   }
 
   const targetSec = MENCONGAK_LEVELS.find((l) => l.key === level)?.targetSeconds ?? 7;
@@ -1383,8 +1940,9 @@ export function evaluateMencongakSession(params: {
     hintCount,
     compositeScore,
     masteryTier,
+    weakestOperation,
     nextRecommendation,
-    byOperation,
+    byOperation: cleanByOperation,
     mistakes,
   };
 }
@@ -1450,4 +2008,73 @@ export function saveMencongakSessionProgress(evaluation: MencongakEvaluation): {
   }
 
   return { progress: updated, isNewBestRpm };
+}
+
+export function loadMencongakWeakItems(): MencongakWeakItem[] {
+  if (typeof window === "undefined" || !window.localStorage) return [];
+  try {
+    const raw = window.localStorage.getItem(MENCONGAK_WEAK_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as MencongakWeakItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveMencongakWeakItems(items: MencongakWeakItem[]): void {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    window.localStorage.setItem(MENCONGAK_WEAK_STORAGE_KEY, JSON.stringify(items));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function recordMencongakMistakes(mistakes: MencongakAnswerLog[]): MencongakWeakItem[] {
+  const existing = loadMencongakWeakItems();
+  if (mistakes.length === 0) return existing;
+
+  const map = new Map<string, MencongakWeakItem>();
+  for (const item of existing) {
+    map.set(item.promptExpr, item);
+  }
+  const now = new Date().toISOString();
+  for (const log of mistakes) {
+    const prev = map.get(log.item.promptExpr);
+    map.set(log.item.promptExpr, {
+      promptExpr: log.item.promptExpr,
+      operation: log.item.operation,
+      level: log.item.level,
+      answer: log.item.answer,
+      trickTitle: log.item.trickTitle,
+      trickSteps: log.item.trickSteps,
+      missCount: (prev?.missCount ?? 0) + 1,
+      updatedAt: now,
+    });
+  }
+
+  const next = Array.from(map.values())
+    .sort((a, b) => b.missCount - a.missCount || b.updatedAt.localeCompare(a.updatedAt))
+    .slice(0, 24);
+  saveMencongakWeakItems(next);
+  return next;
+}
+
+export function resolveMencongakWeakItem(promptExpr: string): MencongakWeakItem[] {
+  const next = loadMencongakWeakItems().filter((x) => x.promptExpr !== promptExpr);
+  saveMencongakWeakItems(next);
+  return next;
+}
+
+export function weakItemToMencongakItem(entry: MencongakWeakItem, idx: number): MencongakItem {
+  return {
+    id: `mc-weak-${idx + 1}-${hashQuestionSeed(entry.promptExpr)}`,
+    operation: entry.operation,
+    level: entry.level,
+    promptExpr: entry.promptExpr,
+    answer: entry.answer,
+    trickTitle: entry.trickTitle,
+    trickSteps: entry.trickSteps,
+  };
 }

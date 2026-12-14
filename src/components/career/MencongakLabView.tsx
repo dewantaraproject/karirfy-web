@@ -5,10 +5,13 @@ import {
   Award,
   BookOpen,
   Calculator,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Delete,
+  Eye,
+  EyeOff,
   Flame,
   Gauge,
   HelpCircle,
@@ -17,6 +20,7 @@ import {
   RotateCcw,
   SkipForward,
   Sparkles,
+  Target,
   Timer,
   XCircle,
   Zap,
@@ -27,16 +31,21 @@ import {
   evaluateMencongakSession,
   formatIdNumber,
   formatMencongakMasteryLabel,
+  generateDiagnosticBatch,
   generateMencongakBatch,
   getMencongakProgressKey,
   loadMencongakProgress,
+  loadMencongakWeakItems,
   MENCONGAK_ANCHOR_TABLES,
   MENCONGAK_BASE_OPERATIONS,
   MENCONGAK_LEVELS,
   MENCONGAK_MODES,
   MENCONGAK_OPERATION_GUIDES,
   MENCONGAK_OPERATIONS,
+  recordMencongakMistakes,
+  resolveMencongakWeakItem,
   saveMencongakSessionProgress,
+  weakItemToMencongakItem,
   type MencongakAnswerLog,
   type MencongakBaseOperation,
   type MencongakEvaluation,
@@ -45,6 +54,7 @@ import {
   type MencongakMode,
   type MencongakOperation,
   type MencongakProgressMap,
+  type MencongakWeakItem,
 } from "../../lib/mencongakEngine";
 import { cn } from "../../lib/utils";
 import { RichMathText } from "../quiz/RichMathText";
@@ -54,6 +64,27 @@ const KEYPAD_NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const NEXT_LEVEL: Partial<Record<MencongakLevel, MencongakLevel>> = {
   dasar: "menengah",
   menengah: "lanjut",
+};
+
+type AnchorTabKey = "kuadrat" | "kubik" | "faktorial" | "pangkat" | "pecahan" | "ekor";
+type SessionKind = "standard" | "diagnostic" | "weakbank";
+
+const ANCHOR_TABS: Array<{ key: AnchorTabKey; label: string }> = [
+  { key: "kuadrat", label: "Kuadrat 1-20" },
+  { key: "kubik", label: "Kubik 1-10" },
+  { key: "faktorial", label: "Faktorial 0!-7!" },
+  { key: "pangkat", label: "Pangkat 2/3/5" },
+  { key: "pecahan", label: "Pecahan Istimewa" },
+  { key: "ekor", label: "Kunci Ekor" },
+];
+
+const DEFAULT_ANCHOR_BY_OP: Partial<Record<MencongakOperation, AnchorTabKey>> = {
+  kuadrat: "kuadrat",
+  faktorial: "faktorial",
+  akar: "ekor",
+  persen: "pecahan",
+  eksponen: "pangkat",
+  aljabar: "kuadrat",
 };
 
 export const MencongakLabView: React.FC = () => {
@@ -70,6 +101,10 @@ export const MencongakLabView: React.FC = () => {
   const [autoAdvance, setAutoAdvance] = useState(true);
   const [guideOpen, setGuideOpen] = useState(true);
   const [guideTab, setGuideTab] = useState<"trik" | "jangkar">("trik");
+  const [anchorTab, setAnchorTab] = useState<AnchorTabKey>("kuadrat");
+  const [flashcardMode, setFlashcardMode] = useState(false);
+  const [revealedCells, setRevealedCells] = useState<Set<string>>(() => new Set());
+  const [sessionKind, setSessionKind] = useState<SessionKind>("standard");
 
   const [phase, setPhase] = useState<"setup" | "running" | "result">("setup");
   const [items, setItems] = useState<MencongakItem[]>([]);
@@ -90,6 +125,9 @@ export const MencongakLabView: React.FC = () => {
   const [progressMap, setProgressMap] = useState<MencongakProgressMap>(() =>
     loadMencongakProgress(),
   );
+  const [weakItems, setWeakItems] = useState<MencongakWeakItem[]>(() =>
+    loadMencongakWeakItems(),
+  );
 
   // Refs prevent stale closures inside keyboard & timer callbacks
   const phaseRef = useRef(phase);
@@ -100,6 +138,7 @@ export const MencongakLabView: React.FC = () => {
   const logsRef = useRef<MencongakAnswerLog[]>([]);
   const retryQueueRef = useRef<MencongakItem[]>([]);
   const remediationIdsRef = useRef<Set<string>>(new Set());
+  const sessionKindRef = useRef<SessionKind>("standard");
   const sessionStartRef = useRef(0);
   const itemStartRef = useRef(0);
   const autoTimerRef = useRef<number | null>(null);
@@ -110,6 +149,7 @@ export const MencongakLabView: React.FC = () => {
   itemsRef.current = items;
   cursorRef.current = cursor;
   inputRef.current = inputValue;
+  sessionKindRef.current = sessionKind;
 
   const activeOpMeta = useMemo(
     () => MENCONGAK_OPERATIONS.find((o) => o.key === operation) ?? MENCONGAK_OPERATIONS[0],
@@ -159,6 +199,9 @@ export const MencongakLabView: React.FC = () => {
     const saved = saveMencongakSessionProgress(result);
     setProgressMap(saved.progress);
     setIsNewBestRpm(saved.isNewBestRpm);
+    if (result.mistakes.length > 0) {
+      setWeakItems(recordMencongakMistakes(result.mistakes));
+    }
     setEvaluation(result);
     setPhase("result");
     phaseRef.current = "result";
@@ -175,11 +218,13 @@ export const MencongakLabView: React.FC = () => {
       op?: MencongakOperation;
       lvl?: MencongakLevel;
       m?: MencongakMode;
+      kind?: SessionKind;
       customItems?: MencongakItem[];
     }) => {
       const chosenOp = opts.op ?? operation;
       const chosenLvl = opts.lvl ?? level;
       const chosenMode = opts.m ?? mode;
+      const nextKind = opts.kind ?? "standard";
       const modeCfg = MENCONGAK_MODES.find((x) => x.key === chosenMode) ?? MENCONGAK_MODES[0];
 
       const batch =
@@ -201,6 +246,7 @@ export const MencongakLabView: React.FC = () => {
       logsRef.current = [];
       retryQueueRef.current = [];
       remediationIdsRef.current = new Set();
+      sessionKindRef.current = nextKind;
       advancingRef.current = false;
       finishedRef.current = false;
       sessionStartRef.current = Date.now();
@@ -209,6 +255,7 @@ export const MencongakLabView: React.FC = () => {
       if (opts.op) setOperation(chosenOp);
       if (opts.lvl) setLevel(chosenLvl);
       if (opts.m) setMode(chosenMode);
+      setSessionKind(nextKind);
 
       setItems(batch);
       setCursor(0);
@@ -226,6 +273,29 @@ export const MencongakLabView: React.FC = () => {
     },
     [clearAutoTimer, includeOps, level, mode, operation, sprintDuration],
   );
+
+  const startDiagnosticSession = useCallback(() => {
+    const diagItems = generateDiagnosticBatch(`web-diag-${Date.now()}`);
+    startSessionWith({
+      op: "campuran",
+      lvl: "menengah",
+      m: "latihan",
+      kind: "diagnostic",
+      customItems: diagItems,
+    });
+  }, [startSessionWith]);
+
+  const startWeakBankSession = useCallback(() => {
+    const currentWeak = loadMencongakWeakItems();
+    if (currentWeak.length === 0) return;
+    startSessionWith({
+      op: "campuran",
+      lvl: "menengah",
+      m: "belajar",
+      kind: "weakbank",
+      customItems: currentWeak.map((w, idx) => weakItemToMencongakItem(w, idx)),
+    });
+  }, [startSessionWith]);
 
   const stepForward = useCallback(() => {
     const nextIdx = cursorRef.current + 1;
@@ -308,6 +378,9 @@ export const MencongakLabView: React.FC = () => {
       }
 
       if (params.correct) {
+        if (sessionKindRef.current === "weakbank" && !isRemediationItem) {
+          setWeakItems(resolveMencongakWeakItem(current.promptExpr));
+        }
         setStreak((s) => s + 1);
         setFeedbackState({ kind: "correct", text: "Tepat!" });
         autoTimerRef.current = window.setTimeout(() => {
@@ -347,7 +420,7 @@ export const MencongakLabView: React.FC = () => {
   const appendDigit = useCallback(
     (digit: string) => {
       if (phaseRef.current !== "running" || advancingRef.current || feedbackState?.showTrick) return;
-      const next = (inputRef.current + digit).slice(0, 7);
+      const next = (inputRef.current === "0" ? digit : inputRef.current + digit).slice(0, 7);
       inputRef.current = next;
       setInputValue(next);
 
@@ -447,6 +520,49 @@ export const MencongakLabView: React.FC = () => {
     });
   };
 
+  const toggleRevealCell = (cellKey: string) => {
+    setRevealedCells((prev) => {
+      const next = new Set(prev);
+      if (next.has(cellKey)) next.delete(cellKey);
+      else next.add(cellKey);
+      return next;
+    });
+  };
+
+  const renderAnchorCell = (cellKey: string, prompt: React.ReactNode, answerText: string) => {
+    const isHidden = flashcardMode && !revealedCells.has(cellKey);
+    if (!flashcardMode) {
+      return (
+        <div
+          key={cellKey}
+          className="px-3 py-2 rounded-xl bg-[var(--glass-fill-strong)] border border-[var(--glass-border)] flex items-center justify-between gap-2 whitespace-nowrap text-xs amount"
+        >
+          <span className="text-[var(--text-secondary)] font-semibold">{prompt}</span>
+          <b className="text-[var(--text-primary)]">{answerText}</b>
+        </div>
+      );
+    }
+    return (
+      <button
+        key={cellKey}
+        type="button"
+        onClick={() => toggleRevealCell(cellKey)}
+        aria-pressed={!isHidden}
+        className={cn(
+          "px-3 py-2 rounded-xl border flex items-center justify-between gap-2 whitespace-nowrap text-xs amount transition-all text-left",
+          isHidden
+            ? "bg-[var(--glass-fill)] border-dashed border-[var(--glass-border)] hover:border-[var(--text-tertiary)]"
+            : "bg-[var(--glass-fill-strong)] border-[var(--text-tertiary)]/50",
+        )}
+      >
+        <span className="text-[var(--text-secondary)] font-semibold">{prompt}</span>
+        <b className={isHidden ? "px-2 py-0.5 rounded-md bg-[var(--glass-fill-strong)] text-[var(--text-tertiary)]" : "text-[var(--text-primary)]"}>
+          {isHidden ? "?" : answerText}
+        </b>
+      </button>
+    );
+  };
+
   const currentItem = items[cursor] ?? null;
   const activeGuides = MENCONGAK_OPERATION_GUIDES[operation];
   const progressPct =
@@ -469,9 +585,11 @@ export const MencongakLabView: React.FC = () => {
               100% Gratis
             </span>
           </div>
-          <p className="text-xs text-[var(--text-tertiary)] mt-1">
-            Pahami pola mental perkalian, pembagian, kuadrat, faktorial, dan akar dari nol lalu ubah menjadi refleks CAT.
-          </p>
+          {phase === "setup" && (
+            <p className="text-xs text-[var(--text-tertiary)] mt-1">
+              Pahami pola mental kali, bagi, kuadrat, faktorial, akar, persen, eksponen, dan aljabar kilat lalu ubah menjadi refleks CAT.
+            </p>
+          )}
         </div>
 
         {phase === "setup" && (
@@ -499,7 +617,44 @@ export const MencongakLabView: React.FC = () => {
       {/* PHASE 1: SETUP & BEGINNER PATTERN GUIDE */}
       {phase === "setup" && (
         <div className="space-y-4">
-          {/* 6 Operation Cards */}
+          {/* Quick Diagnostic & Personal Weak-Item Bank Strip */}
+          <div className="apple-card p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-9 h-9 rounded-2xl bg-[var(--glass-fill-strong)] border border-[var(--glass-border)] flex items-center justify-center text-[var(--text-primary)] shrink-0">
+                <Target className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[var(--text-primary)]">
+                  Cek Refleks Awal &amp; Bank Soal Rawan Salah
+                </div>
+                <p className="text-[11px] text-[var(--text-tertiary)] mt-0.5">
+                  Uji 16 soal lintas 8 topik untuk menemukan operasi paling lambat atau ulangi soal yang sering meleset.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {weakItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={startWeakBankSession}
+                  className="px-3.5 py-2 rounded-full inner-pseudo-glass text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Latih Bank Salah ({weakItems.length})</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={startDiagnosticSession}
+                className="px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] hover:opacity-90 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-opacity"
+              >
+                <Zap className="w-3.5 h-3.5" />
+                <span>Cek Refleks Awal (16 Soal)</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 9 Operation Cards (Apple Liquid Glass Neutral + Active Jewel Card) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
             {MENCONGAK_OPERATIONS.map((op) => {
               const selected = operation === op.key;
@@ -509,32 +664,77 @@ export const MencongakLabView: React.FC = () => {
                   key={op.key}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => setOperation(op.key)}
+                  onClick={() => {
+                    setOperation(op.key);
+                    const nextAnchor = DEFAULT_ANCHOR_BY_OP[op.key];
+                    if (nextAnchor) setAnchorTab(nextAnchor);
+                  }}
                   className={cn(
-                    op.cardVariant,
-                    "p-4 text-left flex flex-col justify-between gap-3 transition-all",
-                    selected && "ring-2 ring-white/90 scale-[1.01]",
+                    selected
+                      ? cn(op.cardVariant, "p-4 text-left flex flex-col justify-between gap-2.5 transition-all shadow-md")
+                      : "apple-sub-box p-4 rounded-[22px] border border-[var(--glass-border)] hover:border-[var(--text-tertiary)] text-left flex flex-col justify-between gap-2.5 transition-all",
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-10 h-10 rounded-2xl bg-black/20 border border-white/15 flex items-center justify-center text-base font-extrabold text-white shrink-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={cn(
+                          "w-10 h-10 rounded-xl flex items-center justify-center text-sm font-extrabold text-white shrink-0",
+                          selected
+                            ? "bg-white/15 border border-white/25"
+                            : cn(op.cardVariant, "!rounded-xl"),
+                        )}
+                      >
                         {op.symbol}
                       </span>
-                      <div>
-                        <div className="text-sm font-bold text-white leading-tight">{op.label}</div>
-                        <div className="text-[10px] font-semibold text-white/75 mt-0.5">
+                      <div className="min-w-0">
+                        <div
+                          className={cn(
+                            "text-sm font-bold leading-tight truncate",
+                            selected ? "text-white" : "text-[var(--text-primary)]",
+                          )}
+                        >
+                          {op.label}
+                        </div>
+                        <div
+                          className={cn(
+                            "text-[10.5px] font-semibold mt-0.5",
+                            selected ? "text-white/80" : "text-[var(--text-tertiary)]",
+                          )}
+                        >
                           {formatMencongakMasteryLabel(entry?.masteryTier)}
                         </div>
                       </div>
                     </div>
-                    {entry?.bestRpm ? (
-                      <span className="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-bold text-white amount">
-                        {entry.bestRpm} rpm
-                      </span>
-                    ) : null}
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {entry?.bestRpm ? (
+                        <span
+                          className={cn(
+                            "px-2 py-0.5 rounded-full text-[10px] font-bold amount",
+                            selected
+                              ? "bg-white/15 text-white"
+                              : "bg-[var(--glass-fill-strong)] text-[var(--text-secondary)]",
+                          )}
+                        >
+                          {entry.bestRpm} rpm
+                        </span>
+                      ) : null}
+                      {selected && (
+                        <span className="px-2 py-0.5 rounded-full bg-white text-[#121212] text-[10px] font-extrabold inline-flex items-center gap-1">
+                          <Check className="w-2.5 h-2.5" />
+                          <span>Aktif</span>
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <p className="text-[11.5px] text-white/85 leading-relaxed">{op.summary}</p>
+                  <p
+                    className={cn(
+                      "text-[11.5px] leading-relaxed",
+                      selected ? "text-white/85" : "text-[var(--text-secondary)]",
+                    )}
+                  >
+                    {op.summary}
+                  </p>
                 </button>
               );
             })}
@@ -751,88 +951,182 @@ export const MencongakLabView: React.FC = () => {
 
             {guideOpen && guideTab === "trik" && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {activeGuides.map((rule) => (
-                  <div
-                    key={rule.title}
-                    className="apple-sub-box p-4 space-y-2 border border-[var(--glass-border)]"
-                  >
-                    <div className="text-xs font-bold text-[var(--text-primary)]">{rule.title}</div>
-                    <div className="px-2.5 py-1.5 rounded-xl bg-[var(--glass-fill-strong)] text-xs font-semibold text-[var(--text-primary)]">
-                      <RichMathText text={rule.formula} />
+                {activeGuides.map((rule) => {
+                  const clauses = rule.formula
+                    .split(" | ")
+                    .map((c) => c.trim())
+                    .filter(Boolean);
+                  return (
+                    <div
+                      key={rule.title}
+                      className="apple-sub-box p-4 space-y-2.5 border border-[var(--glass-border)]"
+                    >
+                      <div className="text-xs font-bold text-[var(--text-primary)]">{rule.title}</div>
+                      {clauses.length > 1 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {clauses.map((clause, cIdx) => (
+                            <span
+                              key={cIdx}
+                              className="px-2.5 py-1 rounded-xl bg-[var(--glass-fill-strong)] border border-[var(--glass-border)] text-[11.5px] font-semibold text-[var(--text-primary)]"
+                            >
+                              <RichMathText text={clause} />
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="px-2.5 py-1.5 rounded-xl bg-[var(--glass-fill-strong)] text-xs font-semibold text-[var(--text-primary)]">
+                          <RichMathText text={rule.formula} />
+                        </div>
+                      )}
+                      <div className="text-[11px] font-medium text-[var(--text-secondary)] leading-relaxed">
+                        Contoh: <RichMathText text={rule.example} />
+                      </div>
+                      <p className="text-[11px] text-[var(--text-tertiary)] leading-relaxed">
+                        Tips: <RichMathText text={rule.tip} />
+                      </p>
                     </div>
-                    <div className="text-[11px] font-medium text-[var(--text-secondary)] leading-relaxed">
-                      Contoh: <RichMathText text={rule.example} />
-                    </div>
-                    <p className="text-[11px] text-[var(--text-tertiary)] leading-relaxed">
-                      Tips: {rule.tip}
-                    </p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
             {guideOpen && guideTab === "jangkar" && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="apple-sub-box p-4 space-y-2">
-                  <div className="text-xs font-bold text-[var(--text-primary)]">
-                    Jangkar Kuadrat 1-20
-                  </div>
-                  <div className="grid grid-cols-4 gap-1.5 text-[11px] amount">
-                    {MENCONGAK_ANCHOR_TABLES.squares1to20.map((row) => (
-                      <div
-                        key={row.n}
-                        className="px-2 py-1 rounded-lg bg-[var(--glass-fill-strong)] text-center text-[var(--text-primary)]"
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {ANCHOR_TABS.map((tab) => (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        onClick={() => setAnchorTab(tab.key)}
+                        className={cn(
+                          "px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all",
+                          anchorTab === tab.key
+                            ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                            : "inner-pseudo-glass text-[var(--text-secondary)]",
+                        )}
                       >
-                        {row.n}² = <b>{formatIdNumber(row.val)}</b>
-                      </div>
+                        {tab.label}
+                      </button>
                     ))}
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      aria-pressed={flashcardMode}
+                      onClick={() => {
+                        setFlashcardMode((v) => !v);
+                        setRevealedCells(new Set());
+                      }}
+                      className={cn(
+                        "px-3 py-1.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 transition-all",
+                        flashcardMode
+                          ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                          : "inner-pseudo-glass text-[var(--text-primary)]",
+                      )}
+                    >
+                      {flashcardMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      <span>Mode Uji Hafalan</span>
+                    </button>
+                    {flashcardMode && revealedCells.size > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setRevealedCells(new Set())}
+                        className="px-2.5 py-1.5 rounded-full inner-pseudo-glass text-[11px] font-semibold text-[var(--text-secondary)]"
+                      >
+                        Tutup Semua
+                      </button>
+                    )}
                   </div>
                 </div>
-                <div className="apple-sub-box p-4 space-y-2">
-                  <div className="text-xs font-bold text-[var(--text-primary)]">
-                    Jangkar Faktorial 0!-7!
+
+                {flashcardMode && (
+                  <p className="text-[11px] text-[var(--text-tertiary)]">
+                    Ketuk kartu mana saja untuk mengecek hafalanmu sebelum mulai latihan.
+                  </p>
+                )}
+
+                {anchorTab === "kuadrat" && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2">
+                    {MENCONGAK_ANCHOR_TABLES.squares1to20.map((row) =>
+                      renderAnchorCell(`sq-${row.n}`, `${row.n}\u00b2 =`, formatIdNumber(row.val)),
+                    )}
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5 text-[11px] amount">
-                    {MENCONGAK_ANCHOR_TABLES.factorials0to7.map((row) => (
-                      <div
-                        key={row.n}
-                        className="px-2.5 py-1.5 rounded-lg bg-[var(--glass-fill-strong)] flex items-center justify-between text-[var(--text-primary)]"
-                      >
-                        <span>{row.n}!</span>
-                        <b>{formatIdNumber(row.val)}</b>
+                )}
+
+                {anchorTab === "kubik" && (
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    {MENCONGAK_ANCHOR_TABLES.cubes1to10.map((row) =>
+                      renderAnchorCell(`cb-${row.n}`, `${row.n}\u00b3 =`, formatIdNumber(row.val)),
+                    )}
+                  </div>
+                )}
+
+                {anchorTab === "faktorial" && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {MENCONGAK_ANCHOR_TABLES.factorials0to7.map((row) =>
+                      renderAnchorCell(`fac-${row.n}`, `${row.n}! =`, formatIdNumber(row.val)),
+                    )}
+                  </div>
+                )}
+
+                {anchorTab === "pangkat" && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {MENCONGAK_ANCHOR_TABLES.powersQuick.map((row) =>
+                      renderAnchorCell(
+                        `pw-${row.expr}`,
+                        <>
+                          <RichMathText text={row.expr} /> =
+                        </>,
+                        formatIdNumber(row.val),
+                      ),
+                    )}
+                  </div>
+                )}
+
+                {anchorTab === "pecahan" && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2">
+                    {MENCONGAK_ANCHOR_TABLES.specialFractions.map((row) =>
+                      renderAnchorCell(`fr-${row.frac}`, row.pct, row.frac),
+                    )}
+                  </div>
+                )}
+
+                {anchorTab === "ekor" && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="apple-sub-box p-4 space-y-2 border border-[var(--glass-border)]">
+                      <div className="text-xs font-bold text-[var(--text-primary)]">
+                        Kunci Ekor Akar Kuadrat ({"\u221a"})
                       </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="apple-sub-box p-4 space-y-2">
-                  <div className="text-xs font-bold text-[var(--text-primary)]">
-                    Kunci Ekor Akar Kuadrat & Kubik
-                  </div>
-                  <div className="space-y-1 text-[11px] text-[var(--text-secondary)]">
-                    {MENCONGAK_ANCHOR_TABLES.squareRootEndings.map((row) => (
-                      <div
-                        key={row.lastDigit}
-                        className="flex items-center justify-between px-2 py-1 rounded-lg bg-[var(--glass-fill-strong)]"
-                      >
-                        <span>Ekor √ {row.lastDigit}</span>
-                        <b className="text-[var(--text-primary)]">{row.candidates}</b>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                        {MENCONGAK_ANCHOR_TABLES.squareRootEndings.map((row) =>
+                          renderAnchorCell(`sr-${row.lastDigit}`, `Ekor \u221a${row.lastDigit}`, row.candidates),
+                        )}
                       </div>
-                    ))}
-                    <div className="pt-1 text-[10.5px] text-[var(--text-tertiary)]">
-                      Akar pangkat 3 (∛): tukar hanya <b>2 ↔ 8</b> dan <b>3 ↔ 7</b>; ekor lain tetap.
+                    </div>
+                    <div className="apple-sub-box p-4 space-y-2 border border-[var(--glass-border)]">
+                      <div className="text-xs font-bold text-[var(--text-primary)]">
+                        Kunci Ekor Akar Pangkat Tiga ({"\u221b"})
+                      </div>
+                      <div className="space-y-1.5 text-[11px]">
+                        {MENCONGAK_ANCHOR_TABLES.cubeRootEndings.map((row) =>
+                          renderAnchorCell(`cr-${row.lastDigit}`, `Ekor ${row.lastDigit}`, row.rootDigit),
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
               </div>
             )}
           </section>
         </div>
       )}
 
-      {/* PHASE 2: RUNNING ARENA */}
+      {/* PHASE 2: RUNNING ARENA (2-Column Desktop Focus Stage) */}
       {phase === "running" && currentItem && (
-        <div className="max-w-3xl mx-auto space-y-4">
-          <div className="apple-card p-5 space-y-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="apple-card p-4 sm:p-5 space-y-3.5">
             {/* Top Status Strip */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -849,7 +1143,11 @@ export const MencongakLabView: React.FC = () => {
                   <span>Keluar</span>
                 </button>
                 <span className="px-3 py-1 rounded-full apple-sub-box text-xs font-semibold text-[var(--text-primary)]">
-                  {activeOpMeta.label} · {activeLevelMeta.shortLabel}
+                  {sessionKind === "diagnostic"
+                    ? "Cek Refleks Awal"
+                    : sessionKind === "weakbank"
+                      ? "Latih Bank Salah"
+                      : `${activeOpMeta.label} · ${activeLevelMeta.shortLabel}`}
                   {isRemediationRound ? " · Ulang Salah" : ""}
                 </span>
                 {streak >= 2 && (
@@ -911,136 +1209,150 @@ export const MencongakLabView: React.FC = () => {
               />
             </div>
 
-            {/* Expression & Answer Readout Box */}
-            <div
-              className={cn(
-                "rounded-3xl border p-6 sm:p-8 flex flex-col items-center justify-center gap-4 transition-colors",
-                feedbackState?.kind === "correct"
-                  ? "border-emerald-500/60 bg-emerald-500/10"
-                  : feedbackState?.kind === "wrong"
-                    ? "border-rose-500/60 bg-rose-500/10"
-                    : "border-[var(--glass-border)] bg-[var(--glass-fill)]",
-              )}
-            >
-              <div
-                className="text-3xl sm:text-5xl font-extrabold text-[var(--text-primary)] tracking-tight text-center amount select-none"
-                data-testid="mencongak-prompt"
-              >
-                <RichMathText text={currentItem.promptExpr} />
-              </div>
-
-              <div className="flex items-center justify-center gap-3 w-full max-w-xs">
-                <span className="text-2xl font-bold text-[var(--text-tertiary)]">=</span>
-                <div
-                  role="status"
-                  aria-label="Jawaban saat ini"
-                  data-testid="mencongak-input-display"
-                  className="flex-1 min-h-[54px] px-4 rounded-2xl border-2 border-[var(--glass-border)] bg-[var(--glass-fill-strong)] flex items-center justify-center text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] amount tracking-wide"
-                >
-                  {inputValue ? formatIdNumber(Number(inputValue)) : <span className="opacity-30">?</span>}
-                </div>
-              </div>
-
-              {feedbackState && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              {/* Left 7 Cols: Prompt Stage & Inline Dynamic Trick */}
+              <div className="lg:col-span-7 space-y-3">
                 <div
                   className={cn(
-                    "text-xs font-bold inline-flex items-center gap-1.5 px-3 py-1 rounded-full",
-                    feedbackState.kind === "correct"
-                      ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-300"
-                      : "bg-rose-500/20 text-rose-600 dark:text-rose-300",
+                    "rounded-3xl border p-5 sm:p-7 min-h-[168px] flex flex-col items-center justify-center gap-3.5 transition-colors",
+                    feedbackState?.kind === "correct"
+                      ? "border-emerald-500/60 bg-emerald-500/10"
+                      : feedbackState?.kind === "wrong"
+                        ? "border-rose-500/60 bg-rose-500/10"
+                        : "border-[var(--glass-border)] bg-[var(--glass-fill)]",
                   )}
                 >
-                  {feedbackState.kind === "correct" ? (
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                  ) : (
-                    <XCircle className="w-3.5 h-3.5" />
-                  )}
-                  <span>{feedbackState.text}</span>
-                </div>
-              )}
-            </div>
-
-            {/* Dynamic Per-Item Trick Card */}
-            {(hintVisible || feedbackState?.showTrick) && (
-              <div className="apple-sub-box p-4 rounded-2xl border border-[var(--glass-border)] space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Trik Cepat: {currentItem.trickTitle}</span>
-                  </div>
-                  {feedbackState?.showTrick && (
-                    <button
-                      type="button"
-                      onClick={stepForward}
-                      className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1"
-                    >
-                      <span>Lanjut Soal</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-                <ol className="list-decimal list-inside space-y-1 text-xs text-[var(--text-secondary)] leading-relaxed">
-                  {currentItem.trickSteps.map((step, sIdx) => (
-                    <li key={sIdx}>
-                      <RichMathText text={step} />
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
-
-            {/* Built-in Responsive Keypad */}
-            <div className="max-w-sm mx-auto space-y-2 pt-1">
-              <div className="grid grid-cols-3 gap-2">
-                {KEYPAD_NUMS.map((digit) => (
-                  <button
-                    key={digit}
-                    type="button"
-                    onClick={() => appendDigit(String(digit))}
-                    className="h-12 rounded-2xl inner-pseudo-glass text-base font-bold text-[var(--text-primary)] hover:bg-[var(--glass-fill-strong)] active:scale-95 transition-all amount"
+                  <div
+                    className="font-extrabold text-[var(--text-primary)] tracking-tight text-center amount select-none max-w-full flex flex-wrap items-center justify-center leading-snug"
+                    style={{ fontSize: "clamp(1.65rem, 3.6vw, 2.75rem)" }}
+                    data-testid="mencongak-prompt"
                   >
-                    {digit}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={backspaceDigit}
-                  aria-label="Hapus digit"
-                  className="h-12 rounded-2xl inner-pseudo-glass text-xs font-bold text-[var(--text-secondary)] flex items-center justify-center gap-1 active:scale-95 transition-all"
-                >
-                  <Delete className="w-4 h-4" />
-                  <span>Hapus</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => appendDigit("0")}
-                  className="h-12 rounded-2xl inner-pseudo-glass text-base font-bold text-[var(--text-primary)] hover:bg-[var(--glass-fill-strong)] active:scale-95 transition-all amount"
-                >
-                  0
-                </button>
-                <button
-                  type="button"
-                  onClick={submitManual}
-                  className="h-12 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition-all shadow-sm"
-                >
-                  <span>{feedbackState?.showTrick ? "Lanjut" : "Cek"}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                    <RichMathText text={currentItem.promptExpr} />
+                  </div>
+
+                  <div className="flex items-center justify-center gap-3 w-full max-w-xs">
+                    <span className="text-xl sm:text-2xl font-bold text-[var(--text-tertiary)]">=</span>
+                    <div
+                      role="status"
+                      aria-label="Jawaban saat ini"
+                      data-testid="mencongak-input-display"
+                      className="flex-1 min-h-[48px] sm:min-h-[52px] px-4 rounded-2xl border-2 border-[var(--glass-border)] bg-[var(--glass-fill-strong)] flex items-center justify-center text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] amount tracking-wide"
+                    >
+                      {inputValue ? formatIdNumber(Number(inputValue)) : <span className="opacity-30">?</span>}
+                    </div>
+                  </div>
+
+                  {feedbackState && (
+                    <div
+                      className={cn(
+                        "text-xs font-bold inline-flex items-center gap-1.5 px-3 py-1 rounded-full",
+                        feedbackState.kind === "correct"
+                          ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-300"
+                          : "bg-rose-500/20 text-rose-600 dark:text-rose-300",
+                      )}
+                    >
+                      {feedbackState.kind === "correct" ? (
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      ) : (
+                        <XCircle className="w-3.5 h-3.5" />
+                      )}
+                      <span>{feedbackState.text}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Dynamic Per-Item Trick Card */}
+                {(hintVisible || feedbackState?.showTrick) && (
+                  <div className="apple-sub-box p-3.5 sm:p-4 rounded-2xl border border-[var(--glass-border)] space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Trik Cepat: {currentItem.trickTitle}</span>
+                      </div>
+                      {feedbackState?.showTrick && (
+                        <button
+                          type="button"
+                          onClick={stepForward}
+                          className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold inline-flex items-center gap-1"
+                        >
+                          <span>Lanjut Soal</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    <ol className="list-decimal list-inside space-y-1 text-xs text-[var(--text-secondary)] leading-relaxed">
+                      {currentItem.trickSteps.map((step, sIdx) => (
+                        <li key={sIdx}>
+                          <RichMathText text={step} />
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-[var(--text-tertiary)] pt-1">
-                <span>Keyboard: 0-9 ketik, Enter cek, H lihat trik</span>
-                <button
-                  type="button"
-                  disabled={Boolean(feedbackState?.showTrick)}
-                  onClick={() =>
-                    recordAndAdvance({ userAnswer: null, correct: false, skipped: true })
-                  }
-                  className="inline-flex items-center gap-1 font-semibold hover:text-[var(--text-primary)] disabled:opacity-40"
-                >
-                  <SkipForward className="w-3 h-3" />
-                  <span>Lewati</span>
-                </button>
+              {/* Right 5 Cols: Tactile Keypad Always Above the Fold */}
+              <div className="lg:col-span-5 apple-sub-box p-3.5 sm:p-4 rounded-2xl border border-[var(--glass-border)] space-y-3">
+                <div className="flex items-center justify-between text-[11px] text-[var(--text-tertiary)] px-1">
+                  <span className="font-semibold text-[var(--text-secondary)]">
+                    {sessionKind === "diagnostic" ? "Diagnostic 8 Topik" : activeModeMeta.label}
+                  </span>
+                  <span className="amount">
+                    {logsRef.current.filter((l) => l.correct).length}/{logsRef.current.length} benar
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  {KEYPAD_NUMS.map((digit) => (
+                    <button
+                      key={digit}
+                      type="button"
+                      onClick={() => appendDigit(String(digit))}
+                      className="h-11 sm:h-12 rounded-2xl inner-pseudo-glass text-base font-bold text-[var(--text-primary)] hover:bg-[var(--glass-fill-strong)] active:scale-95 transition-all amount"
+                    >
+                      {digit}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={backspaceDigit}
+                    aria-label="Hapus digit"
+                    className="h-11 sm:h-12 rounded-2xl inner-pseudo-glass text-xs font-bold text-[var(--text-secondary)] flex items-center justify-center gap-1 active:scale-95 transition-all"
+                  >
+                    <Delete className="w-4 h-4" />
+                    <span>Hapus</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => appendDigit("0")}
+                    className="h-11 sm:h-12 rounded-2xl inner-pseudo-glass text-base font-bold text-[var(--text-primary)] hover:bg-[var(--glass-fill-strong)] active:scale-95 transition-all amount"
+                  >
+                    0
+                  </button>
+                  <button
+                    type="button"
+                    onClick={submitManual}
+                    className="h-11 sm:h-12 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition-all shadow-sm"
+                  >
+                    <span>{feedbackState?.showTrick ? "Lanjut" : "Cek"}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-tertiary)] pt-0.5">
+                  <span className="hidden sm:inline">Keyboard: 0-9 ketik, Enter cek, H trik</span>
+                  <button
+                    type="button"
+                    disabled={Boolean(feedbackState?.showTrick)}
+                    onClick={() =>
+                      recordAndAdvance({ userAnswer: null, correct: false, skipped: true })
+                    }
+                    className="flex-1 sm:flex-none justify-center px-3 py-1.5 rounded-full inner-pseudo-glass inline-flex items-center gap-1 font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40"
+                  >
+                    <SkipForward className="w-3 h-3" />
+                    <span>Lewati</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -1050,7 +1362,7 @@ export const MencongakLabView: React.FC = () => {
       {/* PHASE 3: EVALUATION & MISTAKE REVIEW */}
       {phase === "result" && evaluation && (
         <div className="space-y-4">
-          <section className={cn(activeOpMeta.cardVariant, "p-6 space-y-5")}>
+          <section className={cn(sessionKind === "diagnostic" ? "c-navy" : activeOpMeta.cardVariant, "p-6 space-y-5")}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
@@ -1071,7 +1383,11 @@ export const MencongakLabView: React.FC = () => {
                   )}
                 </div>
                 <h2 className="text-xl font-bold text-white">
-                  {activeOpMeta.label} · {activeLevelMeta.shortLabel} ({activeModeMeta.label})
+                  {sessionKind === "diagnostic"
+                    ? "Hasil Cek Refleks Awal (16 Soal)"
+                    : sessionKind === "weakbank"
+                      ? "Hasil Latihan Bank Salah"
+                      : `${activeOpMeta.label} · ${activeLevelMeta.shortLabel} (${activeModeMeta.label})`}
                 </h2>
                 <p className="text-xs text-white/85 max-w-2xl leading-relaxed">
                   {evaluation.nextRecommendation}
@@ -1079,12 +1395,34 @@ export const MencongakLabView: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                {evaluation.weakestOperation && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      startSessionWith({
+                        op: evaluation.weakestOperation!,
+                        lvl: "dasar",
+                        m: "belajar",
+                        kind: "standard",
+                      })
+                    }
+                    className="px-4 py-2 rounded-full bg-white text-[#121212] hover:bg-white/90 text-xs font-bold inline-flex items-center gap-1.5"
+                  >
+                    <Target className="w-3.5 h-3.5" />
+                    <span>
+                      Latih Titik Terlemah:{" "}
+                      {MENCONGAK_OPERATIONS.find((o) => o.key === evaluation.weakestOperation)?.label ??
+                        evaluation.weakestOperation}
+                    </span>
+                  </button>
+                )}
                 {evaluation.mistakes.length > 0 && (
                   <button
                     type="button"
                     onClick={() =>
                       startSessionWith({
                         m: "belajar",
+                        kind: sessionKind,
                         customItems: evaluation.mistakes.map((m) => m.item),
                       })
                     }
@@ -1094,10 +1432,10 @@ export const MencongakLabView: React.FC = () => {
                     <span>Ulangi {evaluation.mistakes.length} Soal Salah</span>
                   </button>
                 )}
-                {NEXT_LEVEL[level] && evaluation.accuracyPct >= 80 && (
+                {sessionKind === "standard" && NEXT_LEVEL[level] && evaluation.accuracyPct >= 80 && (
                   <button
                     type="button"
-                    onClick={() => startSessionWith({ lvl: NEXT_LEVEL[level] })}
+                    onClick={() => startSessionWith({ lvl: NEXT_LEVEL[level], kind: "standard" })}
                     className="px-4 py-2 rounded-full bg-white text-[#121212] hover:bg-white/90 text-xs font-bold inline-flex items-center gap-1.5"
                   >
                     <Gauge className="w-3.5 h-3.5" />
@@ -1106,7 +1444,11 @@ export const MencongakLabView: React.FC = () => {
                 )}
                 <button
                   type="button"
-                  onClick={() => startSessionWith({})}
+                  onClick={() =>
+                    sessionKind === "diagnostic"
+                      ? startDiagnosticSession()
+                      : startSessionWith({ kind: sessionKind })
+                  }
                   className="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold inline-flex items-center gap-1.5"
                 >
                   <Play className="w-3.5 h-3.5" />
@@ -1164,6 +1506,64 @@ export const MencongakLabView: React.FC = () => {
               ))}
             </div>
           </section>
+
+          {(sessionKind === "diagnostic" || operation === "campuran") && (
+            <section className="apple-card p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                  Peta Akurasi Per Operasi
+                </h3>
+                {evaluation.weakestOperation && (
+                  <span className="text-xs font-semibold text-[var(--text-tertiary)]">
+                    Prioritas utama:{" "}
+                    <b className="text-[var(--text-primary)]">
+                      {MENCONGAK_OPERATIONS.find((o) => o.key === evaluation.weakestOperation)?.label}
+                    </b>
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                {MENCONGAK_BASE_OPERATIONS.filter((op) => evaluation.byOperation[op].answered > 0).map(
+                  (opKey) => {
+                    const meta = MENCONGAK_OPERATIONS.find((o) => o.key === opKey);
+                    const stat = evaluation.byOperation[opKey];
+                    const isWeak = evaluation.weakestOperation === opKey;
+                    return (
+                      <button
+                        key={opKey}
+                        type="button"
+                        onClick={() =>
+                          startSessionWith({ op: opKey, lvl: "dasar", m: "belajar", kind: "standard" })
+                        }
+                        className={cn(
+                          "apple-sub-box p-3 rounded-2xl border text-left space-y-1.5 transition-all hover:border-[var(--text-tertiary)]",
+                          isWeak ? "border-amber-500/60" : "border-[var(--glass-border)]",
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-[var(--text-primary)]">
+                            {meta?.symbol} {meta?.label ?? opKey}
+                          </span>
+                          <span className="text-xs font-extrabold amount text-[var(--text-primary)]">
+                            {stat.accuracyPct}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-[var(--glass-fill)] overflow-hidden">
+                          <div
+                            className="h-full bg-[var(--accent)]"
+                            style={{ width: `${Math.max(4, stat.accuracyPct)}%` }}
+                          />
+                        </div>
+                        <div className="text-[10.5px] text-[var(--text-tertiary)]">
+                          {stat.correct}/{stat.answered} benar {isWeak ? "(Klik untuk latih)" : ""}
+                        </div>
+                      </button>
+                    );
+                  },
+                )}
+              </div>
+            </section>
+          )}
 
           {evaluation.mistakes.length > 0 && (
             <section className="apple-card p-5 space-y-3">

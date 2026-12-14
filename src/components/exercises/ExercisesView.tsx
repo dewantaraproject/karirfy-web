@@ -358,7 +358,7 @@ export const ExercisesView: React.FC<{ onOpenMencongak?: () => void }> = ({
       </div>
 
       {/* Quick-access banner for Lab Mencongak (100% Gratis, Dari Nol) */}
-      <div className="c-rose p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="c-wine p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0">
             <Calculator className="w-5 h-5" />
@@ -373,7 +373,7 @@ export const ExercisesView: React.FC<{ onOpenMencongak?: () => void }> = ({
               </span>
             </div>
             <p className="text-xs text-white/80 mt-0.5">
-              Latih perkalian, pembagian, kuadrat, faktorial, dan akar dari pola dasar hingga Sprint CAT 60 detik.
+              Latih kali, bagi, kuadrat, faktorial, akar, persen, eksponen, dan aljabar kilat hingga Sprint CAT.
             </p>
           </div>
         </div>

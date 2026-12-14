@@ -1314,17 +1314,19 @@
 }
 
 .q-radical-index {
-  font-size: 0.56em;
+  font-size: 0.52em;
   font-weight: 800;
   line-height: 1;
   align-self: flex-start;
+  position: relative;
+  top: 0;
   margin-right: -0.24em;
-  margin-top: 0.08em;
+  margin-top: 0.14em;
 }
 
 .q-radical-box {
   display: inline-flex;
-  align-items: stretch;
+  align-items: baseline;
   vertical-align: baseline;
   position: relative;
 }
@@ -1341,6 +1343,7 @@
 .q-radicand {
   display: inline-flex;
   align-items: baseline;
+  align-self: baseline;
   border-top: 1.5px solid currentColor;
   padding: 2px 3.5px 0 2px;
   line-height: 1.25;

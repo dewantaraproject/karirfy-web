@@ -53,8 +53,31 @@ describe("Lab Mencongak Web UI & Zero-Quota Exemption", () => {
     expect(container.textContent).toContain("Lab Mencongak");
     expect(container.textContent).toContain("100% Gratis");
     expect(container.textContent).toContain("Perkalian");
-    expect(container.textContent).toContain("Faktorial");
+    expect(container.textContent).toContain("Persen & Pecahan");
+    expect(container.textContent).toContain("Pangkat & Eksponen");
+    expect(container.textContent).toContain("Aljabar Kilat");
+    expect(container.textContent).toContain("Cek Refleks Awal (16 Soal)");
     expect(container.textContent).toContain("Pahami Polanya Dulu");
+
+    // Verify Tabbed Anchor Table + Flashcard toggle
+    const anchorTabBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Tabel Jangkar Hafalan"),
+    ) as HTMLButtonElement;
+    await act(async () => anchorTabBtn.click());
+    expect(container.textContent).toContain("Kubik 1-10");
+    expect(container.textContent).toContain("Mode Uji Hafalan");
+
+    // Toggle flashcard quiz mode on anchors, then return to Trik Inti tab
+    const flashBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Mode Uji Hafalan"),
+    ) as HTMLButtonElement;
+    await act(async () => flashBtn.click());
+    expect(container.textContent).toContain("Ketuk kartu mana saja");
+
+    const trikTabBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Trik Inti"),
+    ) as HTMLButtonElement;
+    await act(async () => trikTabBtn.click());
 
     // Select Faktorial
     const faktorialBtn = Array.from(container.querySelectorAll("button")).find((b) =>
@@ -124,6 +147,16 @@ describe("Lab Mencongak Web UI & Zero-Quota Exemption", () => {
       const text = fs.readFileSync(path.join(WEB_ROOT, rel), "utf8");
       expect(text.includes("\u2013"), `En dash found in ${rel}`).toBe(false);
       expect(text.includes("\u2014"), `Em dash found in ${rel}`).toBe(false);
+    }
+
+    const noRoseFiles = [
+      "src/lib/mencongakEngine.ts",
+      "src/components/career/MencongakLabView.tsx",
+      "src/components/exercises/ExercisesView.tsx",
+    ];
+    for (const rel of noRoseFiles) {
+      const text = fs.readFileSync(path.join(WEB_ROOT, rel), "utf8");
+      expect(text, `Light pastel c-rose still present in ${rel}`).not.toContain("c-rose");
     }
   });
 });

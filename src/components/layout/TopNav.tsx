@@ -70,7 +70,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   return (
     <header className="floating-slab h-16 px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2.5 sm:gap-4 shrink-0 overflow-hidden">
       {/* Left: Mobile Menu + Dynamic Greeting & Active Target Track */}
-      <div className="flex-1 md:flex-none min-w-0 overflow-hidden flex items-center gap-2 sm:gap-3">
+      <div className="flex-1 md:flex-initial md:max-w-[210px] xl:max-w-[250px] min-w-0 overflow-hidden flex items-center gap-2 sm:gap-3">
         {onOpenMobileMenu && (
           <button
             type="button"
@@ -109,7 +109,7 @@ export const TopNav: React.FC<TopNavProps> = ({
       <button
         type="button"
         onClick={onOpenCommandPalette}
-        className="hidden md:flex items-center justify-between gap-3 w-full max-w-[380px] h-10 px-3.5 rounded-full apple-sub-box hover:opacity-95 transition-all text-xs text-[var(--text-tertiary)]"
+        className="hidden md:flex items-center justify-between gap-3 flex-1 min-w-[140px] max-w-[340px] h-10 px-3.5 rounded-full apple-sub-box hover:opacity-95 transition-all text-xs text-[var(--text-tertiary)]"
       >
         <span className="flex items-center gap-2 truncate">
           <Search className="w-3.5 h-3.5 shrink-0" />

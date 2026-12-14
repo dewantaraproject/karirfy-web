@@ -94,9 +94,9 @@ function renderTokens(
             {token.index === "3" ? (needsSrParens ? "∛(" : "∛") : needsSrParens ? "√(" : "√"}
           </span>
           {token.index ? (
-            <sup className="q-radical-index" aria-hidden="true">
+            <span className="q-radical-index" aria-hidden="true">
               {token.index}
-            </sup>
+            </span>
           ) : null}
           <svg
             className="q-radical-hook"
