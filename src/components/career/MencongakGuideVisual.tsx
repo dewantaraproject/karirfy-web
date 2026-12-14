@@ -6,10 +6,14 @@ interface MencongakGuideVisualProps {
   visual: MencongakVisualSpec;
 }
 
-const TONE_CLASSES: Record<"primary" | "accent" | "muted", string> = {
-  primary: "bg-[var(--ctrl)] text-[var(--text-primary)]",
-  accent: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  muted: "bg-[var(--ctrl)] text-[var(--text-secondary)]",
+const ACCENT_SURFACE_STYLE: React.CSSProperties = {
+  background: "var(--phase-tint-strong, var(--ctrl))",
+  color: "var(--phase-ink, var(--text-primary))",
+};
+
+const SUBTLE_ACCENT_STYLE: React.CSSProperties = {
+  background: "var(--phase-tint, var(--ctrl))",
+  color: "var(--phase-ink, var(--text-primary))",
 };
 
 function StepArrow() {
@@ -45,10 +49,18 @@ export function MencongakGuideVisual({ visual }: MencongakGuideVisualProps) {
           </div>
           <StepArrow />
           {visual.blocks.map((block, index) => {
-            const toneClass = TONE_CLASSES[block.tone ?? "muted"];
+            const isAccent = block.tone === "accent";
+            const toneClass = isAccent
+              ? ""
+              : block.tone === "primary"
+                ? "bg-[var(--ctrl)] text-[var(--text-primary)]"
+                : "bg-[var(--ctrl)] text-[var(--text-secondary)]";
             return (
               <React.Fragment key={`${block.value}-${index}`}>
-                <div className={`rounded-xl px-3 py-1.5 text-center ${toneClass}`}>
+                <div
+                  className={`rounded-xl px-3 py-1.5 text-center ${toneClass}`}
+                  style={isAccent ? ACCENT_SURFACE_STYLE : undefined}
+                >
                   <div className="text-xs sm:text-sm font-bold leading-snug">
                     <RichMathText text={block.value} />
                   </div>
@@ -67,7 +79,10 @@ export function MencongakGuideVisual({ visual }: MencongakGuideVisualProps) {
           <span className="text-xs font-bold text-[var(--text-tertiary)]" aria-hidden="true">
             =
           </span>
-          <div className="rounded-xl bg-emerald-500/15 px-3 py-2 text-xs sm:text-sm font-extrabold text-emerald-700 dark:text-emerald-300">
+          <div
+            className="rounded-xl px-3 py-2 text-xs sm:text-sm font-extrabold"
+            style={ACCENT_SURFACE_STYLE}
+          >
             <RichMathText text={visual.result} />
           </div>
         </div>
@@ -76,10 +91,18 @@ export function MencongakGuideVisual({ visual }: MencongakGuideVisualProps) {
       {visual.kind === "flow-steps" && (
         <div className="flex flex-wrap items-center gap-2">
           {visual.nodes.map((node, index) => {
-            const toneClass = TONE_CLASSES[node.tone ?? "muted"];
+            const isAccent = node.tone === "accent";
+            const toneClass = isAccent
+              ? ""
+              : node.tone === "primary"
+                ? "bg-[var(--ctrl)] text-[var(--text-primary)]"
+                : "bg-[var(--ctrl)] text-[var(--text-secondary)]";
             return (
               <React.Fragment key={`${node.expr}-${index}`}>
-                <div className={`rounded-xl px-3 py-2 ${toneClass}`}>
+                <div
+                  className={`rounded-xl px-3 py-2 ${toneClass}`}
+                  style={isAccent ? ACCENT_SURFACE_STYLE : undefined}
+                >
                   <div className="text-xs sm:text-sm font-bold leading-snug">
                     <RichMathText text={node.expr} />
                   </div>
@@ -100,12 +123,12 @@ export function MencongakGuideVisual({ visual }: MencongakGuideVisualProps) {
             <div className="flex items-center gap-1.5 pb-1 text-xs sm:text-sm font-bold text-[var(--text-primary)] border-b border-[var(--line-strong)]">
               <RichMathText text={visual.numeratorKeep} />
               <span className="text-[var(--text-tertiary)]">x</span>
-              <span className="rounded-md bg-rose-500/15 px-1.5 py-0.5 text-rose-600 dark:text-rose-300 line-through">
+              <span className="rounded-md bg-[var(--bg-card)] px-1.5 py-0.5 text-[var(--text-tertiary)] line-through opacity-75">
                 <RichMathText text={visual.cancelToken} />
               </span>
             </div>
             <div className="flex items-center gap-1.5 pt-1 text-xs sm:text-sm font-bold text-[var(--text-primary)]">
-              <span className="rounded-md bg-rose-500/15 px-1.5 py-0.5 text-rose-600 dark:text-rose-300 line-through">
+              <span className="rounded-md bg-[var(--bg-card)] px-1.5 py-0.5 text-[var(--text-tertiary)] line-through opacity-75">
                 <RichMathText text={visual.cancelToken} />
               </span>
               {visual.denominatorKeep ? (
@@ -117,7 +140,10 @@ export function MencongakGuideVisual({ visual }: MencongakGuideVisualProps) {
             </div>
           </div>
           <StepArrow />
-          <div className="rounded-xl bg-emerald-500/15 px-3.5 py-2 text-xs sm:text-sm font-extrabold text-emerald-700 dark:text-emerald-300">
+          <div
+            className="rounded-xl px-3.5 py-2 text-xs sm:text-sm font-extrabold"
+            style={ACCENT_SURFACE_STYLE}
+          >
             <RichMathText text={visual.result} />
           </div>
         </div>
@@ -132,7 +158,10 @@ export function MencongakGuideVisual({ visual }: MencongakGuideVisualProps) {
             >
               <div className="flex items-center justify-between gap-2 text-xs font-bold text-[var(--text-primary)]">
                 <span>{pair.ending}</span>
-                <span className="rounded-lg bg-emerald-500/15 px-2 py-0.5 text-emerald-700 dark:text-emerald-300">
+                <span
+                  className="rounded-lg px-2 py-0.5"
+                  style={SUBTLE_ACCENT_STYLE}
+                >
                   {pair.candidates}
                 </span>
               </div>

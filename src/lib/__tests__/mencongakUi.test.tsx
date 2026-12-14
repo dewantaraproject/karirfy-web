@@ -164,5 +164,15 @@ describe("Lab Mencongak Web UI & Zero-Quota Exemption", () => {
       const text = fs.readFileSync(path.join(WEB_ROOT, rel), "utf8");
       expect(text, `Light pastel c-rose still present in ${rel}`).not.toContain("c-rose");
     }
+
+    const chromaticPattern =
+      /\b(?:bg|text|border|ring|fill|stroke)-(?:red|rose|emerald|green|amber|yellow|orange|sky|blue|cyan|violet|purple|indigo|pink|teal|lime)-\d+|#(?:10b981|ef4444|fb7185|34d399|38bdf8|a78bfa)\b|rgba\(\s*(?:16,\s*185,\s*129|239,\s*68,\s*68)|var\(--(?:ok|bad)\)/i;
+    for (const rel of [
+      "src/components/career/MencongakGuideVisual.tsx",
+      "src/components/career/MencongakLabView.tsx",
+    ]) {
+      const text = fs.readFileSync(path.join(WEB_ROOT, rel), "utf8");
+      expect(text, `Off-theme chromatic green/red/amber found in ${rel}`).not.toMatch(chromaticPattern);
+    }
   });
 });

@@ -62,6 +62,16 @@ import { MencongakGuideVisual } from "./MencongakGuideVisual";
 
 const KEYPAD_NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
+const CARD_VARIANT_TO_PHASE_TONE: Record<string, string> = {
+  "c-wine": "c-mauve",
+  "c-navy": "c-sapphire",
+  "c-plum": "c-mauve",
+  "c-amber": "c-dune",
+  "c-red": "c-sapphire",
+  "c-emerald": "c-sapphire",
+  "c-pearl": "c-graphite",
+};
+
 const NEXT_LEVEL: Partial<Record<MencongakLevel, MencongakLevel>> = {
   dasar: "menengah",
   menengah: "lanjut",
@@ -156,6 +166,7 @@ export const MencongakLabView: React.FC = () => {
     () => MENCONGAK_OPERATIONS.find((o) => o.key === operation) ?? MENCONGAK_OPERATIONS[0],
     [operation],
   );
+  const activePhaseTone = CARD_VARIANT_TO_PHASE_TONE[activeOpMeta.cardVariant] ?? "c-graphite";
   const activeLevelMeta = useMemo(
     () => MENCONGAK_LEVELS.find((l) => l.key === level) ?? MENCONGAK_LEVELS[0],
     [level],
@@ -582,7 +593,7 @@ export const MencongakLabView: React.FC = () => {
         : 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5" data-phase-tone={activePhaseTone}>
       {/* Header Row */}
       <div
         className={cn(
@@ -995,7 +1006,10 @@ export const MencongakLabView: React.FC = () => {
                           <div className="flex-1">
                             <RichMathText text={step.detail} />
                             {step.highlight ? (
-                              <span className="ml-1.5 inline-flex items-center rounded-lg bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                              <span
+                                className="ml-1.5 inline-flex items-center rounded-lg px-2 py-0.5 text-[11px] font-bold"
+                                style={{ background: "var(--phase-tint)", color: "var(--phase-ink)" }}
+                              >
                                 <RichMathText text={step.highlight} />
                               </span>
                             ) : null}
@@ -1173,7 +1187,10 @@ export const MencongakLabView: React.FC = () => {
                   {isRemediationRound ? " · Ulang Salah" : ""}
                 </span>
                 {streak >= 2 && (
-                  <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 text-xs font-bold inline-flex items-center gap-1 amount">
+                  <span
+                    className="px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 amount"
+                    style={{ background: "var(--phase-tint)", color: "var(--phase-ink)" }}
+                  >
                     <Flame className="w-3.5 h-3.5" />
                     <span>{streak} streak</span>
                   </span>
@@ -1201,7 +1218,7 @@ export const MencongakLabView: React.FC = () => {
                     className={cn(
                       "px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 amount",
                       secondsLeft <= 10
-                        ? "bg-rose-500/20 text-rose-500"
+                        ? "bg-[var(--accent)] text-[var(--accent-ink)]"
                         : "apple-sub-box text-[var(--text-primary)]",
                     )}
                   >
@@ -1235,14 +1252,8 @@ export const MencongakLabView: React.FC = () => {
               {/* Left 7 Cols: Prompt Stage & Inline Dynamic Trick */}
               <div className="lg:col-span-7 space-y-3">
                 <div
-                  className={cn(
-                    "rounded-3xl p-5 sm:p-7 min-h-[168px] flex flex-col items-center justify-center gap-3.5 transition-colors",
-                    feedbackState?.kind === "correct"
-                      ? "bg-emerald-500/15 ring-1 ring-emerald-500/40"
-                      : feedbackState?.kind === "wrong"
-                        ? "bg-rose-500/15 ring-1 ring-rose-500/40"
-                        : "bg-[var(--ctrl)]",
-                  )}
+                  className="rounded-3xl p-5 sm:p-7 min-h-[168px] flex flex-col items-center justify-center gap-3.5 transition-colors bg-[var(--ctrl)]"
+                  style={feedbackState?.kind === "correct" ? { background: "var(--phase-soft)" } : undefined}
                 >
                   <div
                     className="font-extrabold text-[var(--text-primary)] tracking-tight text-center amount select-none max-w-full flex flex-wrap items-center justify-center leading-snug"
@@ -1268,10 +1279,13 @@ export const MencongakLabView: React.FC = () => {
                     <div
                       className={cn(
                         "text-xs font-bold inline-flex items-center gap-1.5 px-3 py-1 rounded-full",
-                        feedbackState.kind === "correct"
-                          ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-300"
-                          : "bg-rose-500/20 text-rose-600 dark:text-rose-300",
+                        feedbackState.kind === "wrong" && "bg-[var(--bg-card)] text-[var(--text-secondary)] shadow-sm",
                       )}
+                      style={
+                        feedbackState.kind === "correct"
+                          ? { background: "var(--phase-tint-strong)", color: "var(--phase-ink)" }
+                          : undefined
+                      }
                     >
                       {feedbackState.kind === "correct" ? (
                         <CheckCircle2 className="w-3.5 h-3.5" />
@@ -1400,7 +1414,7 @@ export const MencongakLabView: React.FC = () => {
                     <span>{formatMencongakMasteryLabel(evaluation.masteryTier)}</span>
                   </span>
                   {isNewBestRpm && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-300/25 text-amber-100 text-[10px] font-bold uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/20 text-white text-[10px] font-bold uppercase tracking-wider">
                       <Sparkles className="w-3 h-3" />
                       <span>Rekor RPM Baru</span>
                     </span>
@@ -1564,10 +1578,8 @@ export const MencongakLabView: React.FC = () => {
                         onClick={() =>
                           startSessionWith({ op: opKey, lvl: "dasar", m: "belajar", kind: "standard" })
                         }
-                        className={cn(
-                          "rounded-2xl bg-[var(--ctrl)] p-3 text-left space-y-1.5 transition-all hover:opacity-90 outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/25",
-                          isWeak && "ring-1 ring-amber-500/45",
-                        )}
+                        className="rounded-2xl bg-[var(--ctrl)] p-3 text-left space-y-1.5 transition-all hover:opacity-90 outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/25"
+                        style={isWeak ? { background: "var(--phase-tint)" } : undefined}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold text-[var(--text-primary)]">
@@ -1609,7 +1621,7 @@ export const MencongakLabView: React.FC = () => {
                       <span className="text-base font-extrabold text-[var(--text-primary)] amount">
                         <RichMathText text={m.item.promptExpr} /> = {formatIdNumber(m.item.answer)}
                       </span>
-                      <span className="text-[11px] font-semibold text-rose-500">
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-[var(--bg-card)] text-[var(--text-secondary)] shadow-sm">
                         {m.skipped
                           ? "Dilewati"
                           : `Jawabanmu: ${m.userAnswer !== null ? formatIdNumber(m.userAnswer) : "-"}`}
