@@ -197,7 +197,15 @@ describe("Lab Mencongak pure engine & math integrity", () => {
       const guides = MENCONGAK_OPERATION_GUIDES[op.key];
       expect(guides.length, `Missing guides for ${op.key}`).toBeGreaterThanOrEqual(2);
       for (const rule of guides) {
-        const text = `${rule.title} ${rule.formula} ${rule.example} ${rule.tip}`;
+        expect(rule.whyItWorks.trim().length, `Missing whyItWorks for ${rule.title}`).toBeGreaterThan(20);
+        expect(rule.exampleProblem.trim().length).toBeGreaterThan(0);
+        expect(rule.exampleAnswer.trim().length).toBeGreaterThan(0);
+        expect(rule.steps.length, `Need >= 3 steps for ${rule.title}`).toBeGreaterThanOrEqual(3);
+        expect(["digit-split", "flow-steps", "cancel-fraction", "ending-why"]).toContain(
+          rule.visual.kind,
+        );
+        const stepsText = rule.steps.map((s) => `${s.detail} ${s.highlight ?? ""}`).join(" ");
+        const text = `${rule.title} ${rule.whyItWorks} ${rule.formula} ${rule.example} ${rule.tip} ${rule.visual.caption} ${stepsText}`;
         expect(text).not.toMatch(/[\u2013\u2014]/);
         expect(text).not.toContain("akar(");
         expect(text).not.toContain("..15^2");

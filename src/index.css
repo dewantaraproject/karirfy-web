@@ -1231,8 +1231,14 @@ body,
 /* ============================================================
    GLOBAL FOCUS, REDUCED MOTION & PRINT ACCESSIBILITY
    ============================================================ */
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid rgba(113, 113, 122, 0.28);
   outline-offset: 2px;
 }
 

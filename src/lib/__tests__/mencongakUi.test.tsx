@@ -86,6 +86,7 @@ describe("Lab Mencongak Web UI & Zero-Quota Exemption", () => {
     expect(faktorialBtn).toBeTruthy();
     await act(async () => faktorialBtn.click());
     expect(container.textContent).toContain("Coret Ekor Pembagian Faktorial");
+    expect(container.textContent).toContain("Kenapa polanya bekerja:");
 
     // Start session
     const startBtn = Array.from(container.querySelectorAll("button")).find((b) =>
@@ -137,8 +138,13 @@ describe("Lab Mencongak Web UI & Zero-Quota Exemption", () => {
       }),
     ).toBe(true);
 
+    const css = fs.readFileSync(path.join(WEB_ROOT, "src/index.css"), "utf8");
+    expect(css).toContain(":focus:not(:focus-visible)");
+    expect(css).not.toMatch(/:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--accent\)/);
+
     const ownedFiles = [
       "src/lib/mencongakEngine.ts",
+      "src/components/career/MencongakGuideVisual.tsx",
       "src/components/career/MencongakLabView.tsx",
       "src/lib/__tests__/mencongakEngine.test.ts",
       "src/lib/__tests__/mencongakUi.test.tsx",
