@@ -1160,7 +1160,10 @@ function buildSquareRootTrick(n: number): { trickTitle: string; trickSteps: stri
   const smallCand = Math.min(ones, 10 - ones);
   const largeCand = 10 - smallCand;
   const threshold = tens * (tens + 1);
-  const cmpWord = left >= threshold ? ">= (pilih besar)" : "< (pilih kecil)";
+  const cmpWord =
+    left >= threshold
+      ? `>= ${threshold} (pilih besar)`
+      : `< ${threshold} (pilih kecil)`;
 
   return {
     trickTitle: "Pisah 2 Digit + Kunci Ekor Kuadrat",

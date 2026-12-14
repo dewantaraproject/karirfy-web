@@ -575,7 +575,12 @@ export const MencongakLabView: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Header Row */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div
+        className={cn(
+          "flex flex-col lg:flex-row lg:items-center justify-between gap-3",
+          phase === "running" && "hidden lg:flex",
+        )}
+      >
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl font-bold text-[var(--text-primary)]">
@@ -961,7 +966,9 @@ export const MencongakLabView: React.FC = () => {
                       key={rule.title}
                       className="apple-sub-box p-4 space-y-2.5 border border-[var(--glass-border)]"
                     >
-                      <div className="text-xs font-bold text-[var(--text-primary)]">{rule.title}</div>
+                      <div className="text-xs font-bold text-[var(--text-primary)]">
+                        <RichMathText text={rule.title} />
+                      </div>
                       {clauses.length > 1 ? (
                         <div className="flex flex-wrap gap-1.5">
                           {clauses.map((clause, cIdx) => (
@@ -1267,7 +1274,9 @@ export const MencongakLabView: React.FC = () => {
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5" />
-                        <span>Trik Cepat: {currentItem.trickTitle}</span>
+                        <span>
+                          Trik Cepat: <RichMathText text={currentItem.trickTitle} />
+                        </span>
                       </div>
                       {feedbackState?.showTrick && (
                         <button
@@ -1587,7 +1596,7 @@ export const MencongakLabView: React.FC = () => {
                       </span>
                     </div>
                     <div className="text-[11px] font-bold text-[var(--text-primary)]">
-                      {m.item.trickTitle}
+                      <RichMathText text={m.item.trickTitle} />
                     </div>
                     <ol className="list-decimal list-inside space-y-0.5 text-[11px] text-[var(--text-secondary)]">
                       {m.item.trickSteps.map((st, sIdx) => (
